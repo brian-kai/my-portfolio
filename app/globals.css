@@ -10,14 +10,14 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), var(--font-noto-sans-tc), "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), var(--font-noto-sans-tc), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 body {
   background: #070a0d;
   color: #ededed;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-geist-sans), var(--font-noto-sans-tc), "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   font-feature-settings:
     "kern" 1,
     "liga" 1,

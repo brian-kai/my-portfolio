@@ -22,8 +22,8 @@
       <path d="M0 0L10 5L0 10z" fill="#6ee7b7"/>
     </marker>
     <style>
-      text { font-family: Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; fill: #e2e8f0; }
-      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      text { font-family: Inter, "Noto Sans TC", "Noto Sans CJK TC", "Source Han Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; fill: #e2e8f0; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, "Noto Sans TC", "Noto Sans CJK TC", monospace; }
       .eyebrow { font-size: 15px; font-weight: 700; letter-spacing: 0.2em; fill: #6ee7b7; }
       .muted { fill: #94a3b8; }
       .card { fill: #0d1418; stroke: #ffffff; stroke-opacity: 0.12; }

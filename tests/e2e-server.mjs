@@ -116,7 +116,69 @@ async function runTests() {
       false,
       "Expected raw SSR HTML not to leak mailto:kevin80609@gmail.com",
     );
+    assert.equal(
+      homeHtml.includes("fonts.googleapis.com"),
+      false,
+      "Expected home HTML not to request external fonts.googleapis.com",
+    );
+    assert.equal(
+      homeHtml.includes("fonts.gstatic.com"),
+      false,
+      "Expected home HTML not to request external fonts.gstatic.com",
+    );
     console.log("✓ IVE removal and SSR email anti-scraping verified");
+
+    // 3b. Self-hosted frontend fonts (Geist + Geist Mono + Noto Sans TC)
+    const stylesheetMatches = Array.from(
+      homeHtml.matchAll(/href="(\/_next\/static\/[^"]+\.css[^"]*)"/g),
+      (match) => match[1],
+    );
+    assert.ok(stylesheetMatches.length > 0, "Expected at least one compiled Next.js stylesheet link in home HTML");
+
+    const cssFiles = [];
+    for (const cssPath of stylesheetMatches) {
+      const cssRes = await fetch(`${BASE_URL}${cssPath}`, {
+        headers: { "x-forwarded-for": "198.51.100.12" },
+      });
+      assert.equal(cssRes.status, 200, `Expected 200 for stylesheet ${cssPath}`);
+      cssFiles.push({ cssPath, cssText: await cssRes.text() });
+    }
+    const combinedCss = cssFiles.map((entry) => entry.cssText).join("\n");
+
+    assert.equal(
+      combinedCss.includes("fonts.googleapis.com") || combinedCss.includes("fonts.gstatic.com"),
+      false,
+      "Compiled CSS must self-host all fonts without referencing Google Fonts hosts",
+    );
+    assert.match(combinedCss, /--font-geist-sans/i, "Expected --font-geist-sans CSS variable in stylesheet");
+    assert.match(combinedCss, /--font-geist-mono/i, "Expected --font-geist-mono CSS variable in stylesheet");
+    assert.match(combinedCss, /--font-noto-sans-tc/i, "Expected --font-noto-sans-tc CSS variable in stylesheet");
+    assert.match(combinedCss, /Geist/i, "Expected Geist @font-face rule in stylesheet");
+    assert.match(combinedCss, /Noto[_ ]Sans[_ ]TC/i, "Expected Noto Sans TC @font-face rule in stylesheet");
+
+    let resolvedNotoWoffUrl = null;
+    for (const { cssPath, cssText } of cssFiles) {
+      const notoWoffMatch = cssText.match(
+        /font-family:[^;}]*Noto[_ ]Sans[_ ]TC[^;}]*[;}][^}]*?url\((['"]?)([^)'"]+\.woff2)\1\)/i,
+      );
+      if (notoWoffMatch?.[2]) {
+        resolvedNotoWoffUrl = new URL(notoWoffMatch[2], `${BASE_URL}${cssPath}`);
+        break;
+      }
+    }
+
+    assert.ok(resolvedNotoWoffUrl, "Expected self-hosted .woff2 URL for Noto Sans TC in stylesheet");
+    assert.equal(resolvedNotoWoffUrl.origin, BASE_URL, "Expected self-hosted font URL to share site origin");
+    assert.ok(
+      resolvedNotoWoffUrl.pathname.startsWith("/_next/static/media/"),
+      `Expected Noto Sans TC font under /_next/static/media/, got ${resolvedNotoWoffUrl.pathname}`,
+    );
+
+    const fontRes = await fetch(resolvedNotoWoffUrl.href, {
+      headers: { "x-forwarded-for": "198.51.100.12" },
+    });
+    assert.equal(fontRes.status, 200, `Expected 200 for self-hosted Noto Sans TC font ${resolvedNotoWoffUrl.pathname}`);
+    console.log("✓ Self-hosted frontend fonts (Geist, Geist Mono, Noto Sans TC) verified");
 
     // Security headers
     assert.equal(homeRes1.headers.get("x-powered-by"), null, "Expected x-powered-by header to be absent");
