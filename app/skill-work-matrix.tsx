@@ -123,11 +123,6 @@ const categories: SkillCategory[] = [
         skills: ["SERP API", "Google Sheets", "Node.js", "Vercel"],
       },
       {
-        title: "IVE K-pop Fan Website",
-        href: "/ive",
-        skills: ["Next.js", "Tailwind CSS"],
-      },
-      {
         title: "這個作品集網站（原始碼）",
         href: "https://github.com/brian-kai/my-portfolio",
         skills: ["Next.js", "Tailwind CSS", "Vercel"],
@@ -147,6 +142,26 @@ export default function SkillWorkMatrix() {
   const [expanded, setExpanded] = useState<string[]>([]);
   const toggleWorks = (key: string) =>
     setExpanded((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]));
+
+  const matchedCount = pinned
+    ? categories.reduce(
+        (total, category) => total + category.works.filter((work) => work.skills.includes(pinned)).length,
+        0,
+      )
+    : 0;
+
+  useEffect(() => {
+    if (!pinned) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        setPinned(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [pinned]);
 
   // Picking a skill answers "where was it used?" in the list at the bottom of its card. On a phone
   // that list is usually below the screen, so bring it into view; nothing moves if it already is.
@@ -174,7 +189,9 @@ export default function SkillWorkMatrix() {
           <p aria-live="polite" className="mt-4 min-h-14 max-w-2xl text-sm leading-7 text-slate-400 md:min-h-0">
             {pinned ? (
               <>
-                已選取 <span className="font-semibold text-white">{pinned}</span>，卡片下方標出用到它的作品。
+                已選取 <span className="font-semibold text-white">{pinned}</span>，標出{" "}
+                <span className="font-semibold text-emerald-300">{matchedCount}</span> 件相關作品
+                <span className="hidden md:inline">（按 Esc 可清除）</span>。
                 <button
                   type="button"
                   onClick={() => setPinned(null)}
@@ -266,14 +283,19 @@ export default function SkillWorkMatrix() {
                 </button>
                 <ul id={worksId} className={`mt-2 scroll-mb-6 lg:block ${worksOpen ? "block" : "hidden"}`}>
                   {category.works.map((work) => {
-                    const dimmed = activeHere && !work.skills.includes(active);
+                    const matched = activeHere && work.skills.includes(active);
+                    const dimmed = activeHere && !matched;
                     const external = isExternalHref(work.href);
                     return (
                       <li key={work.title} className="border-b border-dashed border-white/[0.07] last:border-b-0">
                         <SmartLink
                           href={work.href}
                           className={`flex items-baseline justify-between gap-3 py-2.5 text-sm leading-6 transition hover:text-emerald-200 ${
-                            dimmed ? "text-slate-500 opacity-50" : "text-slate-200"
+                            matched
+                              ? "border-l-2 border-emerald-300/70 pl-2.5 text-white"
+                              : dimmed
+                                ? "text-slate-500 opacity-50"
+                                : "text-slate-200"
                           }`}
                         >
                           <span>{work.title}</span>

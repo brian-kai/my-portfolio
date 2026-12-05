@@ -34,9 +34,26 @@ export default function BackToTop() {
     return () => window.removeEventListener("scroll", update);
   }, []);
 
+  const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+
+    if (window.location.hash) {
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    }
+
+    const content = document.getElementById("content");
+    if (content) {
+      if (!content.hasAttribute("tabindex")) content.setAttribute("tabindex", "-1");
+      content.focus({ preventScroll: true });
+    }
+  };
+
   return (
     <a
       href="#"
+      onClick={handleClick}
       aria-label="回到頁面頂端"
       title="回到頂端"
       aria-hidden={!visible}

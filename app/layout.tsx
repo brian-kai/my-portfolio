@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { headers } from "next/headers";
 import "./globals.css";
-import { contactEmail, githubUrl, linkedinUrl, siteDescription, siteName, siteTitle, siteUrl } from "./site-config";
+import { safeJsonLdStringify } from "../lib/security";
+import { githubUrl, linkedinUrl, siteDescription, siteName, siteTitle, siteUrl } from "./site-config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -43,7 +45,6 @@ const personJsonLd = {
   url: siteUrl,
   jobTitle: "NLP / LLM AI Engineer",
   description: siteDescription,
-  email: `mailto:${contactEmail}`,
   sameAs: [githubUrl, linkedinUrl].filter(Boolean),
   knowsAbout: [
     "Natural Language Processing",
@@ -54,11 +55,13 @@ const personJsonLd = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html
       lang="zh-Hant"
@@ -67,7 +70,8 @@ export default function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(personJsonLd) }}
         />
       </head>
       <body className="min-h-full flex flex-col">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ActiveSectionNav from "./active-section-nav";
 import MobileMenu from "./mobile-menu";
+import ScrollProgress from "./scroll-progress";
 import SiteBrand from "./site-brand";
 import { resumeHref } from "./site-config";
 
@@ -48,6 +49,7 @@ export default function SubpageNav({
             </a>
           </div>
         </div>
+        <ScrollProgress />
       </nav>
       {/* Where the "skip to content" link in the root layout lands. */}
       <span id="content" tabIndex={-1} />

@@ -35,7 +35,7 @@ export default function NotFound() {
 
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-6 pb-16 pt-28 md:pt-32">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">Error 404</p>
-        <h1 className="mt-4 text-3xl font-black leading-tight md:text-5xl">找不到這個頁面</h1>
+        <h1 className="mt-4 text-3xl font-black leading-tight tracking-tight md:text-5xl">找不到這個頁面</h1>
         <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300 md:text-lg">
           網址可能打錯了，或是這個頁面已經搬家。可以回到首頁，或從下面的入口繼續看。
         </p>
@@ -54,7 +54,7 @@ export default function NotFound() {
             <li key={destination.href}>
               <Link
                 href={destination.href}
-                className="group flex h-full items-center justify-between gap-4 border border-white/10 bg-white/[0.045] px-5 py-4 backdrop-blur transition hover:border-emerald-300/40 hover:bg-white/[0.07] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70"
+                className="surface-card-interactive pressable motion-reduce-transform group flex h-full items-center justify-between gap-4 px-5 py-4"
               >
                 <span className="min-w-0">
                   <span className="block text-base font-bold text-white">{destination.label}</span>
@@ -66,6 +66,10 @@ export default function NotFound() {
           ))}
         </ul>
       </div>
+
+      <footer className="relative z-10 border-t border-white/10 px-6 py-8 text-center text-sm text-slate-400">
+        © 2026 Kevin Huang | Kai-Chun Huang. All rights reserved.
+      </footer>
     </main>
   );
 }

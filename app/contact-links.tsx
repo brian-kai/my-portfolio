@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { isSafeHref } from "../lib/security";
 import Arrow from "./arrow-icon";
 
-type ContactLinksProps = {
-  email: string;
+export type ContactLinksProps = {
+  emailUser: string;
+  emailDomain: string;
   github: string;
   linkedin?: string;
   resumeHref: string;
@@ -50,6 +52,10 @@ function Row({ icon, label, value, href, primary, download, arrowFromSm }: {
   /** Drops the trailing arrow on phones, where the row needs the width for its text. */
   arrowFromSm?: boolean;
 }) {
+  if (!isSafeHref(href)) {
+    return null;
+  }
+
   const external = href.startsWith("http");
   return (
     <a
@@ -74,39 +80,121 @@ function Row({ icon, label, value, href, primary, download, arrowFromSm }: {
   );
 }
 
-export default function ContactLinks({ email, github, linkedin, resumeHref }: ContactLinksProps) {
-  const [copied, setCopied] = useState(false);
+export default function ContactLinks({ emailUser, emailDomain, github, linkedin, resumeHref }: ContactLinksProps) {
+  const [email, setEmail] = useState<string | null>(null);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+  const copyTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      setEmail(`${emailUser}@${emailDomain}`);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [emailUser, emailDomain]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+        copyTimeoutRef.current = null;
+      }
+    };
+  }, []);
+
+  const maskedEmail = `${emailUser.slice(0, 1)}***@${emailDomain}`;
+  const mailtoHref = email ? `mailto:${email}` : null;
+  const safeEmailHref = mailtoHref && isSafeHref(mailtoHref) ? mailtoHref : null;
+  const safeLinkedin = linkedin && isSafeHref(linkedin) ? linkedin : null;
+  const safeGithub = isSafeHref(github) ? github : null;
+  const safeResumeHref = isSafeHref(resumeHref) ? resumeHref : null;
+
+  const scheduleReset = () => {
+    if (copyTimeoutRef.current !== null) {
+      window.clearTimeout(copyTimeoutRef.current);
+    }
+    copyTimeoutRef.current = window.setTimeout(() => {
+      setCopyState("idle");
+      copyTimeoutRef.current = null;
+    }, 1800);
+  };
 
   const copyEmail = async () => {
+    const assembled = email ?? `${emailUser}@${emailDomain}`;
+    if (!email) {
+      setEmail(assembled);
+    }
+    if (copyTimeoutRef.current !== null) {
+      window.clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = null;
+    }
     try {
-      await navigator.clipboard.writeText(email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(assembled);
+      setCopyState("copied");
     } catch {
       // Clipboard can be unavailable (permissions, insecure context); the mailto link still works.
+      setCopyState("error");
     }
+    scheduleReset();
   };
+
+  const copyLabel =
+    copyState === "copied" ? "已複製 ✓" : copyState === "error" ? "複製失敗" : "複製";
 
   return (
     <div className="grid min-w-0 gap-3">
       <div className="relative flex min-w-0 gap-3">
-        <Row icon={icons.email} label="Email" value={email} href={`mailto:${email}`} primary arrowFromSm />
+        {email && safeEmailHref ? (
+          <Row icon={icons.email} label="Email" value={email} href={safeEmailHref} primary arrowFromSm />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setEmail(`${emailUser}@${emailDomain}`)}
+            className={`${rowClass} min-w-0 flex-1 border-emerald-300/45 bg-emerald-300/[0.08] text-left`}
+            aria-label="顯示 Email 地址"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-300/50 bg-emerald-300 text-slate-950">
+              {icons.email}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                Email
+              </span>
+              <span className="block text-[15px] leading-6 [overflow-wrap:anywhere] font-semibold text-white">
+                {maskedEmail}
+              </span>
+            </span>
+            <Arrow kind="right" className="arrow-accent hidden sm:block" />
+          </button>
+        )}
         {/* Phones: a small chip in the row's corner, so the address keeps the full width and
             stays on one line. From sm up it is a button beside the row. */}
         <button
           type="button"
           onClick={copyEmail}
-          className="absolute right-1.5 top-1.5 min-h-6 shrink-0 border border-white/15 bg-[#0a1014]/90 px-2 text-sm font-bold text-slate-200 transition after:absolute after:-inset-1.5 after:content-[''] hover:border-emerald-300/45 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:static sm:min-h-0 sm:border-white/10 sm:bg-white/[0.045] sm:px-4 sm:text-sm sm:after:hidden"
+          className={`absolute right-1.5 top-1.5 min-h-6 shrink-0 border px-2 text-sm font-bold transition after:absolute after:-inset-1.5 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:static sm:min-h-0 sm:px-4 sm:text-sm sm:after:hidden ${
+            copyState === "copied"
+              ? "border-emerald-300/70 bg-emerald-300/10 text-emerald-200 sm:border-emerald-300/70 sm:bg-emerald-300/10"
+              : copyState === "error"
+                ? "border-amber-300/60 bg-[#0a1014]/90 text-amber-200 sm:border-amber-300/60 sm:bg-white/[0.045]"
+                : "border-white/15 bg-[#0a1014]/90 text-slate-200 hover:border-emerald-300/45 hover:text-white sm:border-white/10 sm:bg-white/[0.045]"
+          }`}
           aria-live="polite"
         >
-          {copied ? "已複製 ✓" : "複製"}
+          {copyLabel}
         </button>
       </div>
-      {linkedin ? (
-        <Row icon={icons.linkedin} label="LinkedIn" value={linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")} href={linkedin} />
+      {safeLinkedin ? (
+        <Row icon={icons.linkedin} label="LinkedIn" value={safeLinkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")} href={safeLinkedin} />
       ) : null}
-      <Row icon={icons.github} label="GitHub" value={github.replace(/^https?:\/\//, "")} href={github} />
-      <Row icon={icons.resume} label="Resume" value="下載履歷 PDF" href={resumeHref} download />
+      {safeGithub ? (
+        <Row icon={icons.github} label="GitHub" value={safeGithub.replace(/^https?:\/\//, "")} href={safeGithub} />
+      ) : null}
+      {safeResumeHref ? (
+        <Row icon={icons.resume} label="Resume" value="下載履歷 PDF" href={safeResumeHref} download />
+      ) : null}
     </div>
   );
 }

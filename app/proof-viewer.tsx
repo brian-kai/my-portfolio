@@ -3,6 +3,7 @@
 import Image, { type StaticImageData } from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { isSafeHref } from "../lib/security";
 
 export type ProofViewerItem = {
   title: string;
@@ -35,6 +36,7 @@ const ZOOM_STEP = 1.5;
 const MAX_OPENING_ZOOM = 3;
 const NARROW_STAGE = 640;
 const SWIPE_DISTANCE = 56;
+const DRAG_THRESHOLD = 4;
 
 const iconPaths = {
   prev: "M12.5 4.5 7 10l5.5 5.5",
@@ -85,15 +87,25 @@ export default function ProofViewer({
   /** Point of the image (0–1 on each axis) to keep centred across the next zoom change. */
   const anchorRef = useRef<{ x: number; y: number } | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const dragRef = useRef<{
+    startX: number;
+    startY: number;
+    scrollLeft: number;
+    scrollTop: number;
+    didDrag: boolean;
+  } | null>(null);
+  const suppressNextClickRef = useRef(false);
   /** Room available to the image inside the stage, measured so zoom can be relative to "fit". */
   const [stage, setStage] = useState<{ width: number; height: number } | null>(null);
   /** null = the opening zoom for the current image. */
   const [zoom, setZoom] = useState<number | null>(null);
   const [panned, setPanned] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const activeItem = items[currentIndex];
   const hasMultipleItems = items.length > 1;
   const originalHref = activeItem?.originalHref ?? activeItem?.image.src;
+  const safeOriginalHref = originalHref && isSafeHref(originalHref) ? originalHref : null;
   const pageLabel = hasMultipleItems ? `${currentIndex + 1} / ${items.length}` : null;
 
   const ratio = activeItem ? activeItem.image.width / activeItem.image.height : 1;
@@ -105,6 +117,7 @@ export default function ProofViewer({
       ? Math.min(Math.max((stage.height * ratio) / fitWidth, 1), MAX_OPENING_ZOOM)
       : 1;
   const activeZoom = zoom ?? openingZoom;
+  const activelyDragging = isDragging && activeZoom > 1;
   const imageWidth = fitWidth ? Math.round(fitWidth * activeZoom) : null;
   const overflowsSideways = Boolean(stage && imageWidth && imageWidth > stage.width + 1);
 
@@ -125,6 +138,8 @@ export default function ProofViewer({
     const nextIndex = (currentIndexRef.current + direction + itemCount) % itemCount;
     onIndexChangeRef.current?.(nextIndex);
     anchorRef.current = null;
+    dragRef.current = null;
+    setIsDragging(false);
     setZoom(null);
     setPanned(false);
   }, []);
@@ -151,6 +166,8 @@ export default function ProofViewer({
 
   const fitToScreen = useCallback(() => {
     anchorRef.current = null;
+    dragRef.current = null;
+    setIsDragging(false);
     setZoom(1);
   }, []);
 
@@ -189,6 +206,74 @@ export default function ProofViewer({
     element.scrollLeft = anchor ? anchor.x * element.scrollWidth - element.clientWidth / 2 : 0;
     element.scrollTop = anchor ? anchor.y * element.scrollHeight - element.clientHeight / 2 : 0;
   }, [imageWidth, currentIndex]);
+
+  useEffect(() => {
+    const element = stageRef.current;
+    if (!isOpen || !element) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      if (event.deltaY === 0) return;
+      const step = Math.abs(event.deltaY) < 25 ? 1.12 : ZOOM_STEP;
+      zoomBy(event.deltaY < 0 ? step : 1 / step);
+    };
+
+    element.addEventListener("wheel", handleWheel, { passive: false });
+    return () => element.removeEventListener("wheel", handleWheel);
+  }, [isOpen, zoomBy]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      const element = stageRef.current;
+      if (!drag || !element) return;
+
+      const deltaX = event.clientX - drag.startX;
+      const deltaY = event.clientY - drag.startY;
+      if (!drag.didDrag && Math.hypot(deltaX, deltaY) > DRAG_THRESHOLD) {
+        drag.didDrag = true;
+        setIsDragging(true);
+        setPanned(true);
+      }
+
+      if (drag.didDrag) {
+        element.scrollLeft = drag.scrollLeft - deltaX;
+        element.scrollTop = drag.scrollTop - deltaY;
+      }
+    };
+
+    const endDrag = () => {
+      const drag = dragRef.current;
+      if (!drag) return;
+      dragRef.current = null;
+      setIsDragging(false);
+      if (drag.didDrag) {
+        suppressNextClickRef.current = true;
+        window.requestAnimationFrame(() => {
+          suppressNextClickRef.current = false;
+        });
+      }
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+    window.addEventListener("blur", endDrag);
+
+    return () => {
+      dragRef.current = null;
+      suppressNextClickRef.current = false;
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", endDrag);
+      window.removeEventListener("blur", endDrag);
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -278,6 +363,23 @@ export default function ProofViewer({
     return null;
   }
 
+  const handleStagePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (activeZoom <= 1 || event.pointerType !== "mouse" || event.button !== 0) {
+      return;
+    }
+
+    const element = stageRef.current;
+    if (!element) return;
+
+    dragRef.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      scrollLeft: element.scrollLeft,
+      scrollTop: element.scrollTop,
+      didDrag: false,
+    };
+  };
+
   const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
     const start = touchStartRef.current;
     touchStartRef.current = null;
@@ -346,6 +448,12 @@ export default function ProofViewer({
             >
               <Icon name="zoomOut" />
             </button>
+            <span
+              className="inline-flex h-10 min-w-[3.5rem] items-center justify-center rounded-[0.625rem] border border-white/10 bg-white/[0.04] px-2 font-mono text-xs font-semibold tabular-nums text-slate-200"
+              aria-label={`目前縮放比例 ${Math.round(activeZoom * 100)}%`}
+            >
+              {Math.round(activeZoom * 100)}%
+            </span>
             <button
               type="button"
               onClick={() => zoomBy(ZOOM_STEP)}
@@ -365,16 +473,18 @@ export default function ProofViewer({
             >
               <Icon name="fit" />
             </button>
-            <a
-              href={originalHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={toolButtonClass}
-              aria-label="在新分頁開啟原檔"
-              title="開啟原檔"
-            >
-              <Icon name="external" />
-            </a>
+            {safeOriginalHref ? (
+              <a
+                href={safeOriginalHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={toolButtonClass}
+                aria-label="在新分頁開啟原檔"
+                title="開啟原檔"
+              >
+                <Icon name="external" />
+              </a>
+            ) : null}
             <button
               ref={closeButtonRef}
               type="button"
@@ -392,8 +502,15 @@ export default function ProofViewer({
           {/* Clicking the empty area around the image closes the viewer, like the backdrop does. */}
           <div
             ref={stageRef}
-            className="flex min-h-0 flex-1 overflow-auto overscroll-contain p-2 sm:p-4"
+            className={`flex min-h-0 flex-1 overflow-auto overscroll-contain p-2 sm:p-4 ${
+              activelyDragging ? "cursor-grabbing" : ""
+            }`}
+            onPointerDown={handleStagePointerDown}
             onClick={(event) => {
+              if (suppressNextClickRef.current) {
+                suppressNextClickRef.current = false;
+                return;
+              }
               if (event.target === event.currentTarget) onClose();
             }}
             onScroll={() => {
@@ -411,8 +528,22 @@ export default function ProofViewer({
               key={activeItem.image.src}
               src={activeItem.image}
               alt={activeItem.alt ?? activeItem.title}
-              onClick={toggleZoom}
-              className={`m-auto block h-auto max-w-none ${activeZoom > 1 ? "cursor-zoom-out" : "cursor-zoom-in"}`}
+              draggable={false}
+              onDragStart={(event) => event.preventDefault()}
+              onClick={() => {
+                if (suppressNextClickRef.current) {
+                  suppressNextClickRef.current = false;
+                  return;
+                }
+                toggleZoom();
+              }}
+              className={`m-auto block h-auto max-w-none select-none ${
+                activeZoom > 1
+                  ? activelyDragging
+                    ? "cursor-grabbing"
+                    : "cursor-grab"
+                  : "cursor-zoom-in"
+              }`}
               // Until the stage is measured, plain CSS keeps the image inside it.
               style={imageWidth ? { width: imageWidth } : { width: "auto", maxWidth: "100%", maxHeight: "100%" }}
               sizes={imageWidth ? `${imageWidth}px` : "100vw"}
@@ -424,6 +555,10 @@ export default function ProofViewer({
               ← 左右滑動查看全圖 →
             </p>
           ) : null}
+        </div>
+
+        <div className="hidden items-center justify-center border-t border-white/10 bg-white/[0.02] px-4 py-2 font-mono text-xs tracking-wide text-slate-400 md:flex">
+          ← → 切換 · +/- 縮放 · 0 符合畫面 · 拖曳平移 · Esc 關閉
         </div>
       </div>
     </div>,

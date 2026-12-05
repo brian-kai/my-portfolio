@@ -24,8 +24,7 @@ type CertificateGridProps = {
   certificates: Certificate[];
 };
 
-const cardClass =
-  "group relative overflow-hidden border border-white/10 bg-white/[0.045] shadow-[0_24px_80px_rgba(0,0,0,0.16)] backdrop-blur transition hover:border-emerald-300/40 hover:bg-white/[0.07] focus-within:ring-2 focus-within:ring-emerald-300/70 motion-safe:hover:-translate-y-1";
+const cardClass = "surface-card-interactive group relative overflow-hidden";
 
 function Tags({ tags }: { tags: string[] }) {
   return (

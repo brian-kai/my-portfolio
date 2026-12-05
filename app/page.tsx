@@ -3,7 +3,7 @@ import Link from "next/link";
 import Arrow, { arrowFor } from "./arrow-icon";
 import { courseHonors, education, honorSharing, workflowInternship } from "./resume-highlights";
 import { llamaAwards, medalTones } from "./llama-awards";
-import { contactEmail, githubUrl, linkedinUrl, resumeHref } from "./site-config";
+import { contactEmailDomain, contactEmailUser, githubUrl, linkedinUrl, resumeHref } from "./site-config";
 
 import ActiveSectionNav from "./active-section-nav";
 import BackToTop from "./back-to-top";
@@ -17,7 +17,7 @@ import MoreOnMobile from "./more-on-mobile";
 import LightboxImage from "./lightbox-image";
 import SiteBrand from "./site-brand";
 import SkillWorkMatrix from "./skill-work-matrix";
-import { isExternalHref } from "./smart-link";
+import SmartLink, { isExternalHref } from "./smart-link";
 import llamaSystemDiagram from "./llama-marketing-system/images/llama-system-diagram.svg";
 import aiatclCertificate from "./image/AIATCL.jpg";
 import aboutPortrait from "./image/honor-student-portrait.jpg";
@@ -261,7 +261,7 @@ const moreProjects: {
   /** Shown beside the eyebrow in the amber used for awards across the site. */
   award?: string;
   paper?: Paper;
-  /** Spans two columns and gets the award tint. */
+  /** Spans the full row and gets the award tint. */
   featured?: boolean;
   /** Headline number shown beside a featured card's text from md up, where the wide card has room. */
   stat?: { value: string; label: string };
@@ -302,13 +302,6 @@ const moreProjects: {
     summary: "整理 2020–2023 年每日用電資料，以 Python 進行趨勢分析、異常檢測與模型訓練。",
     highlight: "Python · Visualization",
     link: { label: "看海報", href: "/file/electricity-usage-trend-analysis-poster.pdf" },
-  },
-  {
-    eyebrow: "Frontend",
-    title: "IVE K-pop Fan Website",
-    summary: "以 Next.js 與 Tailwind CSS 製作，聚焦響應式版面與視覺層級的粉絲網站。",
-    highlight: "Next.js · Tailwind CSS",
-    link: { label: "看網站", href: "/ive" },
   },
 ];
 
@@ -461,7 +454,7 @@ export default function Home() {
               <span aria-hidden="true">👋</span>
             </p>
 
-            <h1 className="text-[2.6rem] font-black leading-[1.05] text-white sm:text-5xl md:text-6xl xl:text-7xl">
+            <h1 className="text-[2.6rem] font-black leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl xl:text-7xl">
               NLP / LLM
               <span className="block bg-gradient-to-r from-emerald-300 to-amber-300 bg-clip-text text-transparent">
                 AI Engineer
@@ -547,7 +540,7 @@ export default function Home() {
           <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
             Selected work
           </p>
-          <h2 className="text-3xl font-bold md:text-4xl">Projects</h2>
+          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Projects</h2>
           <p className="mt-5 text-sm leading-7 text-slate-400">
             主力專案以系統架構與量化成果呈現完整脈絡，其他研究與作品整理在下方，論文資訊直接寫在各專案上。
           </p>
@@ -667,8 +660,8 @@ export default function Home() {
           <h3 className="mb-5 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
             More research & projects
           </h3>
-          {/* Five cards: the award-winning paper spans two columns, so both rows fill at every width. */}
-          <div data-reveal-group className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {/* Four cards: featured spans the full row; the second paper spans two columns at sm/md so every row fills cleanly. */}
+          <div data-reveal-group className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {moreProjects.map((project) => {
               const external = isExternalHref(project.link.href);
               const text = (
@@ -691,20 +684,18 @@ export default function Home() {
                     {project.highlight}
                   </p>
                   <span className="link-arrow mt-auto pt-5">
-                    {project.link.label} <Arrow kind={arrowFor(project.link.href)} />
+                    {project.link.label} <Arrow kind={external ? "external" : "right"} />
                   </span>
                 </>
               );
               return (
-                <a
+                <SmartLink
                   key={project.title}
                   href={project.link.href}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noopener noreferrer" : undefined}
-                  className={`pressable motion-reduce-transform group h-full border p-5 transition hover:-translate-y-1 hover:border-emerald-300/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 md:p-6 ${
+                  className={`surface-card-interactive pressable motion-reduce-transform group h-full p-5 md:p-6 ${
                     project.featured
-                      ? "grid items-center gap-8 border-amber-300/30 bg-[linear-gradient(150deg,rgba(252,211,77,0.09),rgba(255,255,255,0.035)_55%)] sm:col-span-2 md:grid-cols-[minmax(0,1fr)_auto]"
-                      : "flex flex-col border-white/10 bg-white/[0.045] hover:bg-white/[0.07]"
+                      ? "grid items-center gap-8 border-amber-300/30 bg-[linear-gradient(150deg,rgba(252,211,77,0.09),rgba(255,255,255,0.035)_55%)] sm:col-span-2 lg:col-span-3 md:grid-cols-[minmax(0,1fr)_auto]"
+                      : `flex flex-col ${project.paper ? "sm:col-span-2 lg:col-span-1" : ""}`
                   }`}
                 >
                   {project.featured ? <div className="flex h-full min-w-0 flex-col">{text}</div> : text}
@@ -714,7 +705,7 @@ export default function Home() {
                       <p className="mt-2 max-w-[12em] text-sm leading-6 text-slate-300">{project.stat.label}</p>
                     </div>
                   ) : null}
-                </a>
+                </SmartLink>
               );
             })}
           </div>
@@ -727,7 +718,7 @@ export default function Home() {
           <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
             Education · Work · Certificates
           </p>
-          <h2 className="text-3xl font-bold md:text-4xl">Experience</h2>
+          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Experience</h2>
         </div>
 
         <h3 className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
@@ -737,7 +728,7 @@ export default function Home() {
           {education.map((item) => (
             <li
               key={item.degree}
-              className="flex h-full flex-col border border-white/10 bg-white/[0.045] p-4 backdrop-blur md:p-5"
+              className="surface-card flex h-full flex-col p-4 md:p-5"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-slate-300">{item.school}</span>
@@ -770,17 +761,17 @@ export default function Home() {
                 ) : null}
               </>
             );
-            const cardClass = `flex h-full flex-col border p-4 backdrop-blur md:p-5 ${
+            const cardClass = `${item.href ? "surface-card-interactive" : "surface-card"} flex h-full flex-col p-4 md:p-5 ${
               item.featured
                 ? "border-amber-300/35 bg-[linear-gradient(150deg,rgba(252,211,77,0.1),rgba(255,255,255,0.03)_60%)]"
-                : "border-white/10 bg-white/[0.045]"
+                : ""
             }`;
             return (
               <li key={item.title}>
                 {item.href ? (
                   <Link
                     href={item.href}
-                    className={`${cardClass} pressable motion-reduce-transform group transition hover:-translate-y-1 hover:border-emerald-300/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70`}
+                    className={`${cardClass} pressable motion-reduce-transform group`}
                   >
                     {body}
                   </Link>
@@ -837,7 +828,7 @@ export default function Home() {
           <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
             Background
           </p>
-          <h2 className="text-3xl font-bold md:text-4xl">About Me</h2>
+          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">About Me</h2>
         </div>
 
         <div className="grid items-start gap-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-12 xl:gap-16">
@@ -878,7 +869,7 @@ export default function Home() {
               {beyondCode.map((card) => (
                 <article
                   key={card.title}
-                  className="flex h-full flex-col border border-white/10 bg-white/[0.045] p-5 backdrop-blur"
+                  className="surface-card flex h-full flex-col p-5"
                 >
                   <h3 className="text-lg font-bold text-white">{card.title}</h3>
                   <ul className="mt-4 grid gap-3">
@@ -911,7 +902,7 @@ export default function Home() {
             <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
               Contact
             </p>
-            <h2 className="text-3xl font-bold md:text-5xl">Let&apos;s Connect</h2>
+            <h2 className="text-3xl font-bold tracking-tight md:text-5xl">Let&apos;s Connect</h2>
             <p className="mt-5 max-w-xl text-base leading-8 text-slate-300 md:text-lg">
               我正在尋找 AI Engineer / AI Product Associate 相關職位，也歡迎專題合作與研究交流。如果你對我的作品、研究或技術背景有興趣，歡迎與我聯繫。
             </p>
@@ -921,14 +912,40 @@ export default function Home() {
             </p>
           </div>
 
-          <ContactLinks email={contactEmail} github={githubUrl} linkedin={linkedinUrl || undefined} resumeHref={resumeHref} />
+          <ContactLinks emailUser={contactEmailUser} emailDomain={contactEmailDomain} github={githubUrl} linkedin={linkedinUrl || undefined} resumeHref={resumeHref} />
         </div>
       </section>
 
       <BackToTop />
 
-      <footer className="border-t border-white/10 px-6 py-8 text-center text-sm text-slate-400">
-        © 2026 Kevin Huang | Kai-Chun Huang. All rights reserved.
+      <footer className="relative border-t border-white/10 bg-[#070a0d]/80">
+        <div className={`${container} flex flex-col gap-5 px-6 py-8 text-sm text-slate-400 md:flex-row md:items-center md:justify-between md:px-8`}>
+          <p>© 2026 Kevin Huang | Kai-Chun Huang. All rights reserved.</p>
+          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="rounded-sm py-1 text-slate-400 transition hover:text-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+              >
+                {item.label}
+              </a>
+            ))}
+            <span className="hidden h-3.5 w-px bg-white/15 sm:inline-block" aria-hidden="true" />
+            <SmartLink
+              href={githubUrl}
+              className="inline-flex items-center gap-1 rounded-sm py-1 text-slate-300 transition hover:text-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+            >
+              GitHub <Arrow kind="external" />
+            </SmartLink>
+            <SmartLink
+              href={resumeHref}
+              className="inline-flex items-center gap-1 rounded-sm py-1 text-slate-300 transition hover:text-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+            >
+              Resume <Arrow kind="external" />
+            </SmartLink>
+          </nav>
+        </div>
       </footer>
     </main>
   );
