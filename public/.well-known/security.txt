@@ -1,0 +1,5 @@
+# Security policy for Kevin Huang (Kai-Chun Huang) Portfolio
+Contact: https://github.com/brian-kai/my-portfolio/security
+Preferred-Languages: zh-Hant, en
+Canonical: https://my-portfolio-three-sooty-77.vercel.app/.well-known/security.txt
+Expires: 2027-12-31T23:59:59.000Z

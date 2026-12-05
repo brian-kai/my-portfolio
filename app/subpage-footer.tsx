@@ -76,7 +76,7 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
               <li key={key}>
                 <Link
                   href={page.href}
-                  className="pressable motion-reduce-transform group flex h-full flex-col border border-white/10 bg-white/[0.045] p-5 backdrop-blur transition hover:-translate-y-1 hover:border-[rgb(var(--accent)/0.45)] hover:bg-white/[0.07] focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.7)] md:p-6"
+                  className="surface-card-interactive pressable motion-reduce-transform group flex h-full flex-col p-5 md:p-6"
                 >
                   <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
                     {page.kind}
@@ -92,7 +92,7 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
           })}
         </ul>
 
-        <div className="mt-4 flex flex-col gap-4 border border-white/10 bg-white/[0.03] p-5 md:flex-row md:items-center md:justify-between md:p-6">
+        <div className="surface-card mt-4 flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between md:p-6">
           <p className="text-[15px] leading-7 text-slate-200">想進一步了解這段經歷，或有合適的機會？歡迎直接與我聯繫。</p>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
             <Link href="/#contact" className="btn btn-primary">

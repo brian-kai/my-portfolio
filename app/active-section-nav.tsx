@@ -97,8 +97,26 @@ export default function ActiveSectionNav({
       observer.observe(section.element);
     }
 
+    let frame = 0;
+    const handleScroll = () => {
+      if (frame) {
+        return;
+      }
+
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        updateActiveFromVisibleSections();
+      });
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
     return () => {
       observer.disconnect();
+      window.removeEventListener("scroll", handleScroll);
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+      }
     };
   }, [items]);
 

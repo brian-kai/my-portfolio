@@ -85,6 +85,27 @@ export default function MobileMenu({ items, breakpoint = "lg", title = "Menu" }:
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const mediaQuery = window.matchMedia(
+      breakpoint === "lg" ? "(min-width: 1024px)" : "(min-width: 768px)",
+    );
+
+    const handleBreakpointChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setIsOpen(false);
+      }
+    };
+
+    mediaQuery.addEventListener("change", handleBreakpointChange);
+    return () => {
+      mediaQuery.removeEventListener("change", handleBreakpointChange);
+    };
+  }, [breakpoint, isOpen]);
+
   const goToSection = (
     event: React.MouseEvent<HTMLAnchorElement>,
     href: string,
