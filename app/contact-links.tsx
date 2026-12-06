@@ -39,7 +39,7 @@ const icons = {
 };
 
 const rowClass =
-  "group flex min-h-16 items-center gap-3 border border-white/10 bg-white/[0.045] px-3 py-3 backdrop-blur transition hover:border-emerald-300/45 hover:bg-white/[0.07] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:gap-4 sm:px-4 md:px-5";
+  "surface-card-interactive group flex min-h-16 items-center gap-3 rounded-xl px-3.5 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:gap-4 sm:px-4 md:px-5";
 
 function Row({ icon, label, value, href, primary, download, arrowFromSm }: {
   icon: React.ReactNode;
@@ -63,7 +63,7 @@ function Row({ icon, label, value, href, primary, download, arrowFromSm }: {
       download={download || undefined}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
-      className={`${rowClass} min-w-0 flex-1 ${primary ? "border-emerald-300/45 bg-emerald-300/[0.08]" : ""}`}
+      className={`${rowClass} min-w-0 flex-1 ${primary ? "border-emerald-300/40 bg-emerald-300/[0.08]" : ""}`}
     >
       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${primary ? "border-emerald-300/50 bg-emerald-300 text-slate-950" : "border-white/15 bg-white/[0.06] text-emerald-200"}`}>
         {icon}
@@ -145,14 +145,14 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
 
   return (
     <div className="grid min-w-0 gap-3">
-      <div className="relative flex min-w-0 gap-3">
+      <div className="flex min-w-0 items-stretch gap-2">
         {email && safeEmailHref ? (
           <Row icon={icons.email} label="Email" value={email} href={safeEmailHref} primary arrowFromSm />
         ) : (
           <button
             type="button"
             onClick={() => setEmail(`${emailUser}@${emailDomain}`)}
-            className={`${rowClass} min-w-0 flex-1 border-emerald-300/45 bg-emerald-300/[0.08] text-left`}
+            className={`${rowClass} min-w-0 flex-1 border-emerald-300/40 bg-emerald-300/[0.08] text-left`}
             aria-label="顯示 Email 地址"
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-300/50 bg-emerald-300 text-slate-950">
@@ -169,17 +169,15 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
             <Arrow kind="right" className="arrow-accent hidden sm:block" />
           </button>
         )}
-        {/* Phones: a small chip in the row's corner, so the address keeps the full width and
-            stays on one line. From sm up it is a button beside the row. */}
         <button
           type="button"
           onClick={copyEmail}
-          className={`absolute right-1.5 top-1.5 min-h-6 shrink-0 border px-2 text-sm font-bold transition after:absolute after:-inset-1.5 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:static sm:min-h-0 sm:px-4 sm:text-sm sm:after:hidden ${
+          className={`surface-card-interactive inline-flex min-h-16 min-w-[4.5rem] shrink-0 items-center justify-center rounded-xl px-3 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:min-w-[5.25rem] sm:px-4 ${
             copyState === "copied"
-              ? "border-emerald-300/70 bg-emerald-300/10 text-emerald-200 sm:border-emerald-300/70 sm:bg-emerald-300/10"
+              ? "border-emerald-300/70 bg-emerald-300/12 text-emerald-200"
               : copyState === "error"
-                ? "border-amber-300/60 bg-[#0a1014]/90 text-amber-200 sm:border-amber-300/60 sm:bg-white/[0.045]"
-                : "border-white/15 bg-[#0a1014]/90 text-slate-200 hover:border-emerald-300/45 hover:text-white sm:border-white/10 sm:bg-white/[0.045]"
+                ? "border-amber-300/60 bg-amber-300/[0.08] text-amber-200"
+                : "text-slate-200 hover:text-white"
           }`}
           aria-live="polite"
         >

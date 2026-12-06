@@ -313,6 +313,84 @@ async function runTests() {
     assert.equal(pdfRes.headers.get("x-content-type-options"), "nosniff");
     console.log("✓ PDF asset serving & nosniff header verified");
 
+    // 6. Full-site UI/UX DOM structure, breadcrumbs, and internal link integrity
+    const htmlPages = [
+      "/",
+      "/conference",
+      "/database-design-tutoring",
+      "/honor-student",
+      "/icccm",
+      "/intent-qa-system",
+      "/llama-marketing-system",
+      "/marketing-automation",
+      "/student-association",
+    ];
+    const discoveredInternalPaths = new Set();
+
+    for (const route of htmlPages) {
+      const res = await fetch(`${BASE_URL}${route}`, {
+        headers: { "x-forwarded-for": "198.51.100.40" },
+      });
+      assert.equal(res.status, 200, `Expected 200 for page ${route}, got ${res.status}`);
+      const html = await res.text();
+
+      const h1Matches = html.match(/<h1\b/gi) ?? [];
+      assert.equal(h1Matches.length, 1, `Expected exactly 1 <h1> on ${route}, found ${h1Matches.length}`);
+      assert.equal(
+        html.includes("頁面載入時發生錯誤"),
+        false,
+        `Unexpected error boundary text rendered on ${route}`,
+      );
+      assert.equal(
+        /bg-\[size:(?:64|80)px_(?:64|80)px\]/.test(html),
+        false,
+        `Expected legacy grid-line background class to be removed on ${route}`,
+      );
+      assert.equal(
+        /\b(?:text|border|bg)-violet-\d+/.test(html),
+        false,
+        `Expected no violet/purple accents on dark background on ${route}`,
+      );
+
+      if (route !== "/") {
+        assert.equal(
+          html.includes('aria-label="Breadcrumb"'),
+          true,
+          `Expected Breadcrumb nav (aria-label="Breadcrumb") on subpage ${route}`,
+        );
+      } else {
+        assert.equal(
+          html.includes("bg-clip-text"),
+          false,
+          "Expected no gradient text fill (bg-clip-text) on homepage hero",
+        );
+      }
+
+      for (const match of html.matchAll(/\bhref="([^"]+)"/g)) {
+        const rawHref = match[1];
+        if (!rawHref.startsWith("/") || rawHref.startsWith("//") || rawHref.startsWith("/_next/")) {
+          continue;
+        }
+        const pathname = rawHref.split("#")[0] || "/";
+        discoveredInternalPaths.add(pathname);
+      }
+    }
+
+    for (const internalPath of discoveredInternalPaths) {
+      const res = await fetch(`${BASE_URL}${internalPath}`, {
+        method: "HEAD",
+        headers: { "x-forwarded-for": "198.51.100.41" },
+      });
+      assert.equal(
+        res.status,
+        200,
+        `Expected internal href ${internalPath} to resolve with 200 OK, got ${res.status}`,
+      );
+    }
+    console.log(
+      `✓ Full-site UI/UX integrity (${htmlPages.length} pages, ${discoveredInternalPaths.size} unique internal links) verified`,
+    );
+
     console.log("\nAll E2E and security assertions passed!");
   } catch (error) {
     console.error("\nE2E server logs:\n", logs.join(""));

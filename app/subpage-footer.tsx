@@ -65,7 +65,7 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
           Keep exploring
         </p>
-        <h2 id="keep-exploring" className="mt-3 text-2xl font-bold md:text-3xl">
+        <h2 id="keep-exploring" className="mt-3 text-2xl font-bold tracking-[-0.02em] text-white md:text-3xl">
           接著看
         </h2>
 
@@ -76,14 +76,14 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
               <li key={key}>
                 <Link
                   href={page.href}
-                  className="surface-card-interactive pressable motion-reduce-transform group flex h-full flex-col p-5 md:p-6"
+                  className="surface-card-interactive pressable motion-reduce-transform group flex h-full flex-col rounded-2xl p-5 md:p-6"
                 >
-                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
                     {page.kind}
                   </span>
-                  <span className="mt-2 text-lg font-bold leading-snug text-white md:text-xl">{page.title}</span>
-                  <span className="mt-1.5 text-sm leading-6 text-slate-300">{page.note}</span>
-                  <span className="link-arrow mt-auto pt-4">
+                  <span className="mt-2.5 text-lg font-bold leading-snug text-white md:text-xl">{page.title}</span>
+                  <span className="mt-2 text-sm leading-6 text-slate-300">{page.note}</span>
+                  <span className="link-arrow mt-auto pt-5">
                     查看 <Arrow />
                   </span>
                 </Link>
@@ -92,13 +92,20 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
           })}
         </ul>
 
-        <div className="surface-card mt-4 flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between md:p-6">
-          <p className="text-[15px] leading-7 text-slate-200">想進一步了解這段經歷，或有合適的機會？歡迎直接與我聯繫。</p>
+        <div className="surface-panel mt-5 flex flex-col gap-5 rounded-2xl p-5 md:flex-row md:items-center md:justify-between md:p-6">
+          <div className="min-w-0">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[rgb(var(--accent))]">
+              Next step
+            </p>
+            <p className="mt-1.5 text-[15px] leading-7 text-slate-200">
+              想進一步了解這段經歷，或有合適的機會？歡迎直接與我聯繫。
+            </p>
+          </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
-            <Link href="/#contact" className="btn btn-primary">
+            <Link href="/#contact" className="btn btn-primary rounded-xl">
               聯絡我
             </Link>
-            <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+            <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-secondary rounded-xl">
               履歷 <Arrow kind="external" />
             </a>
             <Link href="/" className="btn btn-ghost">

@@ -29,9 +29,12 @@ export default function BackToTop() {
       if (Math.abs(delta) > DIRECTION_THRESHOLD) lastY = y;
     };
 
-    update();
+    const frame = window.requestAnimationFrame(update);
     window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+    };
   }, []);
 
   const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -58,11 +61,22 @@ export default function BackToTop() {
       title="回到頂端"
       aria-hidden={!visible}
       tabIndex={visible ? undefined : -1}
-      className={`pressable motion-reduce-transform z-nav fixed bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.4)] bg-[#070a0d]/86 text-xl font-bold text-[rgb(var(--accent))] shadow-lg shadow-black/30 backdrop-blur transition hover:-translate-y-1 hover:border-[rgb(var(--accent))] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))] md:bottom-6 md:right-6 md:h-12 md:w-12 md:text-2xl ${
+      className={`pressable motion-reduce-transform z-nav fixed bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.35)] bg-[#070a0d]/88 text-[rgb(var(--accent))] shadow-[0_12px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgb(255_255_255/0.08)] backdrop-blur-md transition hover:-translate-y-1 hover:border-[rgb(var(--accent)/0.85)] hover:bg-[#0c1217]/95 hover:text-white hover:shadow-[0_16px_36px_rgba(0,0,0,0.5),0_0_20px_rgb(var(--accent)/0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070a0d] md:bottom-6 md:right-6 md:h-12 md:w-12 ${
         visible ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"
       }`}
     >
-      ↑
+      <svg
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="h-5 w-5"
+      >
+        <path d="M10 15.5V4.5M5.5 9 10 4.5 14.5 9" />
+      </svg>
     </a>
   );
 }

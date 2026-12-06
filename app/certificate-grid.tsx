@@ -24,16 +24,13 @@ type CertificateGridProps = {
   certificates: Certificate[];
 };
 
-const cardClass = "surface-card-interactive group relative overflow-hidden";
+const cardClass = "surface-card-interactive group relative overflow-hidden rounded-2xl";
 
 function Tags({ tags }: { tags: string[] }) {
   return (
-    <ul className="pointer-events-none flex flex-wrap gap-2">
+    <ul className="pointer-events-none flex flex-wrap gap-1.5">
       {tags.map((tag) => (
-        <li
-          key={tag}
-          className="border border-white/10 bg-slate-950/40 px-2.5 py-0.5 text-xs text-slate-300"
-        >
+        <li key={tag} className="tag-chip">
           {tag}
         </li>
       ))}
@@ -53,7 +50,7 @@ function Sheet({
 }) {
   return (
     <div
-      className={`pointer-events-none relative bg-[radial-gradient(circle_at_30%_20%,rgba(110,231,183,0.12),transparent_60%)] ${className}`}
+      className={`pointer-events-none relative bg-[radial-gradient(circle_at_28%_20%,rgba(110,231,183,0.12),transparent_58%),radial-gradient(circle_at_82%_85%,rgba(252,211,77,0.08),transparent_55%),linear-gradient(180deg,rgba(255,255,255,0.025),rgba(7,11,14,0.35))] ${className}`}
     >
       {/* Absolute box gives the image a definite area to fit into, whatever the card height. */}
       <div className="absolute inset-3 flex items-center justify-center md:inset-4">
@@ -61,9 +58,18 @@ function Sheet({
           src={certificate.image}
           alt={`${certificate.title} 證書`}
           sizes={sizes}
-          className="h-auto max-h-full w-auto max-w-full rounded-sm bg-white shadow-[0_18px_40px_rgba(0,0,0,0.45)] ring-1 ring-white/20 transition duration-300 motion-safe:group-hover:scale-[1.02]"
+          className="h-auto max-h-full w-auto max-w-full rounded-md bg-white p-0.5 shadow-[0_18px_40px_rgba(0,0,0,0.48)] ring-1 ring-white/25 transition duration-300 motion-safe:group-hover:scale-[1.02]"
         />
       </div>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-[#070a0d]/80 text-slate-100 shadow-[0_8px_20px_rgba(0,0,0,0.45)] backdrop-blur-md transition group-hover:border-emerald-300/70 group-hover:text-emerald-300"
+      >
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+          <circle cx="9" cy="9" r="5.6" />
+          <path d="M13.2 13.2 17 17M9 6.6v4.8M6.6 9h4.8" />
+        </svg>
+      </span>
     </div>
   );
 }
@@ -125,11 +131,13 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
               <h4 className="mt-1 text-base font-semibold leading-6 text-white md:text-lg">{certificate.title}</h4>
 
               <div className="mt-3 flex items-end gap-2">
-                <span className="text-3xl font-black leading-none text-white">{certificate.metric.value}</span>
+                <span className="stat-value text-3xl font-black leading-none tabular-nums text-white">
+                  {certificate.metric.value}
+                </span>
                 <span className="pb-0.5 text-xs leading-4 text-slate-400">{certificate.metric.label}</span>
               </div>
 
-              <p className="mt-3 font-mono text-xs leading-5 text-slate-400">
+              <p className="mt-3 font-mono text-xs leading-5 tabular-nums text-slate-400">
                 {certificate.issued}
                 {certificate.expires ? ` – ${certificate.expires}` : ""}
                 {certificate.credentialId ? (

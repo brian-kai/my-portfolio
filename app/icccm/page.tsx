@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
+import BarMetric from "../components/bar-metric";
+import Breadcrumb from "../components/breadcrumb";
+import PageBackdrop from "../components/page-backdrop";
+import SectionHeader from "../components/section-header";
+import StatStrip, { type StatStripItem } from "../components/stat-strip";
+import TagList from "../components/tag-list";
+import ImageLightboxGallery from "../image-lightbox-gallery";
+import PageReveal from "../page-reveal";
 import SubpageFooter from "../subpage-footer";
 import SubpageNav from "../subpage-nav";
-import ImageLightboxGallery from "../image-lightbox-gallery";
 
 import proofPage1 from "../image/icccm-2026-acceptance-notification-page-1.png";
 import proofPage2 from "../image/icccm-2026-acceptance-notification-page-2.png";
@@ -14,10 +21,10 @@ const paper = {
   location: "Tokyo, Japan",
 };
 
-const headline = [
-  ["0.79", "文本分類 F1"],
-  ["0.790", "評分系統 SCC"],
-  ["66.7%", "評語生成整體一致性"],
+const headlineStats: StatStripItem[] = [
+  { value: "0.79", label: "文本分類 F1" },
+  { value: "0.790", label: "評分系統 SCC" },
+  { value: "66.7%", label: "評語生成整體一致性" },
 ];
 
 const problem =
@@ -44,27 +51,40 @@ const approach = [
   },
 ];
 
-const experiments = [
+type ExperimentMetric =
+  | { kind: "bar"; label: string; valueText: string; percent: number }
+  | { kind: "stat"; label: string; valueText: string };
+
+type ExperimentCard = {
+  code: string;
+  title: string;
+  metrics: ExperimentMetric[];
+};
+
+const experiments: ExperimentCard[] = [
   {
+    code: "EXP 01",
     title: "文本分類",
     metrics: [
-      ["0.80", "Precision"],
-      ["0.80", "Recall"],
-      ["0.79", "F1"],
+      { kind: "bar", label: "Precision", valueText: "0.80", percent: 80 },
+      { kind: "bar", label: "Recall", valueText: "0.80", percent: 80 },
+      { kind: "bar", label: "F1", valueText: "0.79", percent: 79 },
     ],
   },
   {
+    code: "EXP 02",
     title: "評分系統",
     metrics: [
-      ["0.749", "PCC（皮爾森相關）"],
-      ["0.790", "SCC（斯皮爾曼相關）"],
+      { kind: "bar", label: "PCC（皮爾森相關）", valueText: "0.749", percent: 74.9 },
+      { kind: "bar", label: "SCC（斯皮爾曼相關）", valueText: "0.790", percent: 79 },
     ],
   },
   {
+    code: "EXP 03",
     title: "評語生成品質（問卷）",
     metrics: [
-      ["> 3.5", "各指標平均分數"],
-      ["66.7%", "整體一致性"],
+      { kind: "bar", label: "整體一致性", valueText: "66.7%", percent: 66.7 },
+      { kind: "stat", label: "各指標平均分數", valueText: "> 3.5" },
     ],
   },
 ];
@@ -89,115 +109,142 @@ export const metadata: Metadata = {
     "Accepted for presentation at ICCCM 2026 (Tokyo): an LSTM-based objective essay scoring and commentary generation system — F1 0.79, SCC 0.790, 66.7% commentary consistency.",
 };
 
-const cardClass = "border border-white/10 bg-white/[0.045] backdrop-blur";
-const eyebrowClass = "font-mono text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300";
-
 export default function IcccmPage() {
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-[#070a0d] text-white [overflow-wrap:anywhere]">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_16%_18%,rgba(16,185,129,0.13),transparent_28%),radial-gradient(circle_at_84%_10%,rgba(245,158,11,0.08),transparent_24%),linear-gradient(180deg,#070a0d_0%,#0a0f12_48%,#070a0d_100%)]" />
-      <div className="pointer-events-none fixed inset-0 bg-[linear-gradient(rgba(148,163,184,0.055)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.045)_1px,transparent_1px)] bg-[size:64px_64px]" />
+    <main className="relative min-h-screen overflow-x-hidden bg-[#070b0e] text-white [overflow-wrap:anywhere]">
+      <PageBackdrop theme="emerald" />
+      <PageReveal />
 
       <SubpageNav items={icccmNavItems} backHref="/#projects" backLabel="Projects" />
 
       <div className="relative z-10 mx-auto max-w-6xl px-6 pb-16 pt-28 md:pt-32">
         <section id="overview" className="pb-14 md:pb-16">
-          <p className="inline-flex items-center gap-2 rounded-full border border-emerald-300/40 bg-emerald-300/[0.08] px-3.5 py-1.5 text-sm font-bold text-emerald-100">
-            <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.9)]" aria-hidden="true" />
-            Accepted for Presentation · ICCCM 2026
-          </p>
-          <h1 className="mt-5 max-w-5xl text-3xl font-black leading-tight md:text-5xl">{paper.title}</h1>
-          <p className="mt-3 text-lg font-semibold text-emerald-100">{paper.titleZh}</p>
+          <div className="hero-intro">
+            <Breadcrumb
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Projects", href: "/#projects" },
+                { label: "ICCCM 2026" },
+              ]}
+            />
+            <p className="mt-5 inline-flex items-center rounded-lg border border-emerald-300/30 bg-emerald-300/[0.08] px-3 py-1.5 font-mono text-xs font-semibold tracking-[0.08em] text-emerald-200">
+              Accepted for Presentation · ICCCM 2026
+            </p>
+            <h1 className="mt-5 max-w-5xl text-3xl font-black leading-tight tracking-[-0.025em] md:text-5xl">
+              {paper.title}
+            </h1>
+            <p className="mt-3 text-lg font-semibold text-emerald-100">{paper.titleZh}</p>
+          </div>
 
-          <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-            <dl className={`${cardClass} grid content-start gap-4 p-5 md:p-6`}>
-              {[
-                ["Conference", paper.conference],
-                ["Date", paper.date],
-                ["Location", paper.location],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{label}</dt>
-                  <dd className="mt-1 text-[15px] font-semibold leading-6 text-slate-100">{value}</dd>
+          <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-stretch">
+            <dl className="surface-panel grid content-start gap-4 rounded-2xl p-5 md:p-6">
+              <div>
+                <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                  Conference
+                </dt>
+                <dd className="mt-1 text-[15px] font-semibold leading-6 text-slate-100">{paper.conference}</dd>
+              </div>
+              <div className="grid gap-4 border-t border-white/10 pt-4 sm:grid-cols-2">
+                <div>
+                  <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Date</dt>
+                  <dd className="stat-value mt-1 text-[15px] font-semibold leading-6 text-slate-100 tabular-nums">
+                    {paper.date}
+                  </dd>
                 </div>
-              ))}
-            </dl>
-            <dl className="grid grid-cols-1 gap-px border border-white/10 bg-white/10 min-[420px]:grid-cols-3">
-              {headline.map(([value, label]) => (
-                <div key={label} className="flex flex-col justify-center bg-[#0a1014]/90 px-5 py-5">
-                  <dt className="order-last mt-1 text-sm leading-5 text-slate-400">{label}</dt>
-                  <dd className="text-3xl font-black text-white md:text-4xl">{value}</dd>
+                <div>
+                  <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                    Location
+                  </dt>
+                  <dd className="mt-1 text-[15px] font-semibold leading-6 text-slate-100">{paper.location}</dd>
                 </div>
-              ))}
+              </div>
             </dl>
+
+            <StatStrip items={headlineStats} columns={3} className="hero-panel h-full" />
           </div>
         </section>
 
-        <section id="approach" className="border-t border-white/10 py-14 md:py-16">
-          <p className={eyebrowClass}>Problem → Approach</p>
-          <h2 className="mt-3 text-2xl font-bold md:text-3xl">不只給分數，也要給回饋</h2>
-          <p className="mt-5 max-w-[42em] border-l-2 border-amber-300/50 pl-4 text-base leading-8 text-slate-200">{problem}</p>
-          <ol className="mt-8 grid gap-4 md:grid-cols-3">
+        <section id="approach" className="section-divider py-14 md:py-16">
+          <SectionHeader eyebrow="Problem → Approach" title="不只給分數，也要給回饋" />
+
+          <div data-reveal className="surface-inset mt-6 max-w-4xl border-l-2 border-l-amber-300/60 p-4 md:p-5">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">Problem</p>
+            <p className="mt-1.5 text-[15px] leading-8 text-slate-200 md:text-base">{problem}</p>
+          </div>
+
+          <ol data-reveal-group className="mt-8 grid gap-4 md:grid-cols-3">
             {approach.map((step) => (
-              <li key={step.title} className={`${cardClass} flex flex-col p-5 md:p-6`}>
-                <p className="font-mono text-xs font-bold text-slate-400">STEP {step.index}</p>
-                <h3 className="mt-2 text-xl font-bold text-white">{step.title}</h3>
+              <li key={step.title} className="surface-card flex flex-col rounded-2xl p-5 md:p-6">
+                <p className="w-fit rounded-md border border-emerald-300/25 bg-emerald-300/[0.07] px-2 py-0.5 font-mono text-xs font-bold text-emerald-200 tabular-nums">
+                  STEP {step.index}
+                </p>
+                <h3 className="mt-3 text-xl font-bold text-white">{step.title}</h3>
                 <p className="mt-2 text-sm leading-7 text-slate-300">{step.text}</p>
-                <div className="mt-auto flex flex-wrap gap-2 pt-5">
-                  {step.methods.map((method) => (
-                    <span key={method} className="border border-white/10 bg-slate-950/40 px-2.5 py-1 text-xs text-slate-300">
-                      {method}
-                    </span>
-                  ))}
-                </div>
+                <TagList items={step.methods} className="mt-auto pt-5" />
               </li>
             ))}
           </ol>
         </section>
 
-        <section id="results" className="border-t border-white/10 py-14 md:py-16">
-          <p className={eyebrowClass}>Results</p>
-          <h2 className="mt-3 text-2xl font-bold md:text-3xl">三項實驗驗證系統表現</h2>
-          <p className="mt-3 text-sm leading-7 text-slate-400">以 Hugging Face 評語資料集訓練模型，並分別驗證文本分類、評分系統與評語生成品質。</p>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <section id="results" className="section-divider py-14 md:py-16">
+          <SectionHeader
+            eyebrow="Results"
+            title="三項實驗驗證系統表現"
+            description="以 Hugging Face 評語資料集訓練模型，並分別驗證文本分類、評分系統與評語生成品質。"
+          />
+
+          <div data-reveal-group className="mt-8 grid gap-5 md:grid-cols-3">
             {experiments.map((experiment) => (
-              <article key={experiment.title} className={`${cardClass} p-5 md:p-6`}>
-                <h3 className="text-lg font-bold text-white">{experiment.title}</h3>
-                <dl className="mt-4 grid gap-3">
-                  {experiment.metrics.map(([value, label]) => (
-                    <div key={label} className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2 last:border-b-0">
-                      <dt className="text-sm text-slate-400">{label}</dt>
-                      <dd className="text-2xl font-black text-white">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
+              <article key={experiment.title} className="surface-panel flex flex-col rounded-2xl p-5 md:p-6">
+                <div className="flex items-baseline justify-between gap-3 border-b border-white/10 pb-3">
+                  <h3 className="text-lg font-bold text-white">{experiment.title}</h3>
+                  <span className="font-mono text-xs font-semibold text-slate-400 tabular-nums">{experiment.code}</span>
+                </div>
+                <div className="mt-5 grid gap-4">
+                  {experiment.metrics.map((metric) =>
+                    metric.kind === "bar" ? (
+                      <BarMetric
+                        key={metric.label}
+                        label={metric.label}
+                        valueText={metric.valueText}
+                        percent={metric.percent}
+                        accent="emerald"
+                      />
+                    ) : (
+                      <div
+                        key={metric.label}
+                        className="surface-inset flex items-baseline justify-between gap-4 px-4 py-3"
+                      >
+                        <span className="text-sm font-semibold text-slate-300">{metric.label}</span>
+                        <span className="stat-value text-xl font-black text-emerald-300 tabular-nums">
+                          {metric.valueText}
+                        </span>
+                      </div>
+                    ),
+                  )}
+                </div>
               </article>
             ))}
           </div>
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            <span className="mr-1 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Applications</span>
-            {applications.map((item) => (
-              <span key={item} className="border border-white/10 bg-slate-950/40 px-3 py-1 text-sm text-slate-200">
-                {item}
-              </span>
-            ))}
-          </div>
+
+          <TagList label="Applications" items={applications} variant="accent" className="mt-7" />
         </section>
 
-        <section id="proof" className="border-t border-white/10 py-14 md:py-16">
-          <p className={eyebrowClass}>Official proof</p>
-          <h2 className="mt-3 text-2xl font-bold md:text-3xl">接受通知函</h2>
-          <ImageLightboxGallery
-            items={proofs}
-            actionLabel="放大文件"
-            cardClassName="group flex h-full flex-col overflow-hidden border border-white/10 bg-white/[0.045] text-left shadow-[0_24px_80px_rgba(0,0,0,0.16)] backdrop-blur transition hover:-translate-y-1 hover:border-emerald-300/40 hover:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-emerald-300/70"
-            gridClassName="mt-8 grid gap-6 md:grid-cols-2"
-            imageClassName="h-full w-full object-contain"
-            imageSizes="(min-width: 768px) 50vw, 100vw"
-            imageWrapperClassName="flex h-[360px] items-center justify-center border-b border-white/10 bg-white/[0.035] p-2 md:h-[460px] md:px-4"
-            showTitle
-            variant="emerald"
-          />
+        <section id="proof" className="section-divider py-14 md:py-16">
+          <SectionHeader eyebrow="Official proof" title="接受通知函" />
+          <div data-reveal>
+            <ImageLightboxGallery
+              items={proofs}
+              actionLabel="放大文件"
+              gridClassName="mt-8 grid gap-6 md:grid-cols-2"
+              imageClassName="h-full w-full rounded-lg object-contain shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition duration-300 group-hover:scale-[1.015]"
+              imageSizes="(min-width: 768px) 50vw, 100vw"
+              imageWrapperClassName="flex h-[360px] w-full items-center justify-center bg-[#0a1014]/90 p-4 md:h-[460px] md:p-5"
+              showTitle
+              titleClassName="text-base font-semibold text-white md:text-lg"
+              variant="emerald"
+            />
+          </div>
         </section>
 
         <SubpageFooter next={["awards", "intentQa"]} />
