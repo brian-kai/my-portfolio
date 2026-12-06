@@ -33,15 +33,15 @@ type ImageLightboxGalleryProps = {
 
 const variantClasses = {
   cyan: {
-    focus: "focus:ring-cyan-300/70",
+    focus: "focus-visible:ring-cyan-300/70",
     hoverBorder: "hover:border-cyan-300/40",
   },
   emerald: {
-    focus: "focus:ring-emerald-300/70",
+    focus: "focus-visible:ring-emerald-300/70",
     hoverBorder: "hover:border-emerald-300/40",
   },
   amber: {
-    focus: "focus:ring-amber-200/70",
+    focus: "focus-visible:ring-amber-200/70",
     hoverBorder: "hover:border-amber-200/40",
   },
 };
@@ -80,10 +80,10 @@ export default function ImageLightboxGallery({
             className={
               cardClassName
                 ? `${interactiveCardClassName} ${cardClassName}`
-                : `${interactiveCardClassName} group flex h-full flex-col overflow-hidden border border-white/10 bg-white/5 text-left transition hover:-translate-y-1 ${styles.hoverBorder} hover:bg-white/10 focus:outline-none focus:ring-2 ${styles.focus}`
+                : `${interactiveCardClassName} surface-card-interactive group flex h-full flex-col overflow-hidden rounded-2xl text-left focus:outline-none focus-visible:ring-2 ${styles.hoverBorder} ${styles.focus}`
             }
           >
-            <div className={imageWrapperClassName}>
+            <div className={`relative overflow-hidden ${imageWrapperClassName}`}>
               <Image
                 src={item.image}
                 alt={item.alt ?? item.title}
@@ -91,6 +91,24 @@ export default function ImageLightboxGallery({
                 priority={index === 0}
                 sizes={imageSizes}
               />
+              {/* Subtle zoom badge so gallery items read as zoomable without hovering. */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 bg-[#070a0d]/80 text-white shadow-[0_8px_20px_rgba(0,0,0,0.45)] ring-1 ring-black/25 backdrop-blur-md transition group-hover:border-[rgb(var(--accent)/0.75)] group-hover:bg-[#070a0d]/95 group-hover:text-[rgb(var(--accent))]"
+              >
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                >
+                  <circle cx="9" cy="9" r="5.6" />
+                  <path d="M13.2 13.2 17 17M9 6.6v4.8M6.6 9h4.8" />
+                </svg>
+              </span>
             </div>
 
             {showTitle || showDescription || item.details || actionLabel ? (
@@ -116,7 +134,7 @@ export default function ImageLightboxGallery({
                     {item.details.map((detail) => (
                       <div
                         key={detail.label}
-                        className={`border px-4 py-3 ${
+                        className={`rounded-xl border px-4 py-3 ${
                           detail.highlight
                             ? "border-emerald-300/45 bg-emerald-300/[0.12]"
                             : "border-white/10 bg-white/[0.045]"
@@ -141,7 +159,7 @@ export default function ImageLightboxGallery({
 
                 {actionLabel ? (
                   <div
-                    className="btn btn-secondary btn-sm btn-in-card mt-auto w-fit"
+                    className="btn btn-secondary btn-sm btn-in-card mt-auto w-fit rounded-xl"
                   >
                     {actionLabel}
                   </div>

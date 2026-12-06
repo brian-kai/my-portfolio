@@ -13,6 +13,8 @@ type LightboxImageProps = {
   sizes: string;
   src: StaticImageData;
   originalHref?: string;
+  surface?: "dark" | "paper";
+  roundedClassName?: string;
 };
 
 export default function LightboxImage({
@@ -24,15 +26,18 @@ export default function LightboxImage({
   sizes,
   src,
   originalHref,
+  surface = "dark",
+  roundedClassName = "rounded-xl",
 }: LightboxImageProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const surfaceClass = surface === "paper" ? "bg-white" : "bg-[#0a1014]";
 
   return (
     <>
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="pressable-subtle group relative block w-full cursor-zoom-in bg-white text-left focus:outline-none focus:ring-2 focus:ring-emerald-300/70"
+        className={`pressable-subtle group relative block w-full cursor-zoom-in overflow-hidden text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] ${roundedClassName} ${surfaceClass}`}
         aria-label={`放大檢視：${alt}`}
       >
         <Image
@@ -56,7 +61,7 @@ export default function LightboxImage({
         {/* Always visible, so the image reads as zoomable without hovering (and on touch screens). */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-2 top-2 flex h-9 w-9 items-center justify-center border border-white/20 bg-[#070a0d]/85 text-white shadow-lg shadow-black/30 transition group-hover:border-[rgb(var(--accent)/0.7)] group-hover:text-[rgb(var(--accent))]"
+          className="pointer-events-none absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-white/25 bg-[#070a0d]/80 text-white shadow-[0_8px_20px_rgba(0,0,0,0.45)] ring-1 ring-black/25 backdrop-blur-md transition group-hover:border-[rgb(var(--accent)/0.75)] group-hover:bg-[#070a0d]/95 group-hover:text-[rgb(var(--accent))]"
         >
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
             <circle cx="9" cy="9" r="5.6" />

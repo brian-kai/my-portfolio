@@ -66,7 +66,8 @@ function Icon({ name }: { name: keyof typeof iconPaths }) {
   );
 }
 
-const toolButtonClass = "btn btn-secondary btn-icon";
+const toolButtonClass =
+  "btn btn-secondary btn-icon h-9 w-9 min-h-9 rounded-lg border-transparent bg-transparent shadow-none hover:border-white/15 hover:bg-white/10";
 
 export default function ProofViewer({
   currentIndex,
@@ -401,20 +402,27 @@ export default function ProofViewer({
     >
       <div
         ref={dialogRef}
-        className="mx-auto flex h-full w-full max-w-7xl flex-col overflow-hidden border border-white/15 bg-[#0a1014]/95 shadow-2xl"
+        className="mx-auto flex h-full w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0a1014]/95 shadow-[0_32px_96px_rgba(0,0,0,0.75),inset_0_1px_0_rgb(255_255_255/0.08)] backdrop-blur-xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/10 px-3 py-2.5 sm:px-4 sm:py-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/10 bg-white/[0.025] px-3 py-2.5 sm:px-5 sm:py-3">
           <div className="min-w-0 flex-1 basis-48">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-              Proof viewer{pageLabel ? ` · ${pageLabel}` : ""}
-            </p>
-            <h2 className="truncate text-sm font-bold text-white sm:text-base md:text-lg">
+            <div className="flex items-center gap-2">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
+                Proof viewer
+              </p>
+              {pageLabel ? (
+                <span className="inline-flex items-center rounded-md border border-white/12 bg-white/[0.05] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-slate-200">
+                  {pageLabel}
+                </span>
+              ) : null}
+            </div>
+            <h2 className="mt-0.5 truncate text-sm font-bold text-white sm:text-base md:text-lg">
               {activeItem.title}
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/12 bg-[#070a0d]/80 p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md">
             {hasMultipleItems ? (
               <>
                 <button
@@ -435,6 +443,7 @@ export default function ProofViewer({
                 >
                   <Icon name="next" />
                 </button>
+                <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-white/12" />
               </>
             ) : null}
 
@@ -449,7 +458,7 @@ export default function ProofViewer({
               <Icon name="zoomOut" />
             </button>
             <span
-              className="inline-flex h-10 min-w-[3.5rem] items-center justify-center rounded-[0.625rem] border border-white/10 bg-white/[0.04] px-2 font-mono text-xs font-semibold tabular-nums text-slate-200"
+              className="inline-flex h-9 min-w-[3.5rem] items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] px-2.5 font-mono text-xs font-semibold tabular-nums text-slate-100"
               aria-label={`目前縮放比例 ${Math.round(activeZoom * 100)}%`}
             >
               {Math.round(activeZoom * 100)}%
@@ -485,11 +494,12 @@ export default function ProofViewer({
                 <Icon name="external" />
               </a>
             ) : null}
+            <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-white/12" />
             <button
               ref={closeButtonRef}
               type="button"
               onClick={onClose}
-              className="btn btn-primary btn-icon"
+              className="btn btn-primary btn-icon h-9 w-9 min-h-9 rounded-lg"
               aria-label="關閉"
               title="關閉（Esc）"
             >
@@ -557,7 +567,7 @@ export default function ProofViewer({
           ) : null}
         </div>
 
-        <div className="hidden items-center justify-center border-t border-white/10 bg-white/[0.02] px-4 py-2 font-mono text-xs tracking-wide text-slate-400 md:flex">
+        <div className="hidden items-center justify-center border-t border-white/10 bg-white/[0.025] px-4 py-2 font-mono text-xs tracking-wide text-slate-400 md:flex">
           ← → 切換 · +/- 縮放 · 0 符合畫面 · 拖曳平移 · Esc 關閉
         </div>
       </div>

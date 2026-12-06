@@ -25,26 +25,35 @@ export default function SubpageNav({
   backHref,
   backLabel,
   widthClassName = "max-w-6xl",
-  barClassName = "border-white/10 bg-[#070a0d]/98",
+  barClassName = "border-white/10 bg-[#070a0d]/85",
 }: SubpageNavProps) {
   return (
     <>
-      <nav className={`z-nav fixed inset-x-0 top-0 border-b shadow-[0_18px_48px_rgba(0,0,0,0.32)] backdrop-blur-md ${barClassName}`}>
+      <nav
+        className={`z-nav fixed inset-x-0 top-0 border-b shadow-[0_18px_48px_rgba(0,0,0,0.32)] backdrop-blur-xl ${barClassName}`}
+      >
         <div className={`mx-auto flex items-center justify-between gap-3 px-4 py-3 md:px-6 ${widthClassName}`}>
-          <MobileMenu items={items} breakpoint="lg" title="On this page" />
+          <MobileMenu
+            items={items}
+            breakpoint="lg"
+            title="On this page"
+            backHref={backHref}
+            backLabel={backLabel}
+          />
 
           <SiteBrand subtitleClassName="hidden xl:block" />
 
-          <Link href={backHref} className="btn btn-secondary btn-sm shrink-0 lg:hidden">
-            ← Back
+          <Link href={backHref} className="btn btn-secondary btn-sm shrink-0 rounded-xl lg:hidden">
+            ← <span className="hidden sm:inline">{backLabel}</span>
+            <span className="sm:hidden">Back</span>
           </Link>
 
-          <div className="hidden items-center gap-3 lg:flex">
+          <div className="hidden items-center gap-2 lg:flex xl:gap-3">
             <ActiveSectionNav items={items} breakpoint="lg" />
-            <Link href={backHref} className="btn btn-secondary btn-sm shrink-0">
+            <Link href={backHref} className="btn btn-secondary btn-sm shrink-0 rounded-xl">
               ← {backLabel}
             </Link>
-            <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm shrink-0">
+            <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm shrink-0 rounded-xl">
               Resume
             </a>
           </div>

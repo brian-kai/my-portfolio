@@ -181,24 +181,18 @@ export default function SkillWorkMatrix() {
     <div>
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
-            Skills in use
+          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
+            <span className="h-px w-4 shrink-0 bg-emerald-300/60" aria-hidden="true" />
+            <span>Skills in use</span>
           </p>
-          <h2 className="text-3xl font-bold md:text-4xl">Skills & Tools</h2>
+          <h2 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-white md:text-3xl">Skills &amp; Tools</h2>
           {/* Two lines are reserved on phones, so selecting a skill never pushes the chips down. */}
-          <p aria-live="polite" className="mt-4 min-h-14 max-w-2xl text-sm leading-7 text-slate-400 md:min-h-0">
+          <p aria-live="polite" className="mt-3 min-h-12 max-w-2xl text-sm leading-7 text-slate-400 md:min-h-0 md:text-[15px]">
             {pinned ? (
               <>
                 已選取 <span className="font-semibold text-white">{pinned}</span>，標出{" "}
-                <span className="font-semibold text-emerald-300">{matchedCount}</span> 件相關作品
+                <span className="font-semibold tabular-nums text-emerald-300">{matchedCount}</span> 件相關作品
                 <span className="hidden md:inline">（按 Esc 可清除）</span>。
-                <button
-                  type="button"
-                  onClick={() => setPinned(null)}
-                  className="relative ml-2 font-bold text-emerald-300 underline underline-offset-4 after:absolute after:-inset-x-3 after:-inset-y-2 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 md:hidden"
-                >
-                  清除
-                </button>
               </>
             ) : (
               "點選任一技術，會標出實際用到它的作品。"
@@ -209,9 +203,10 @@ export default function SkillWorkMatrix() {
           <button
             type="button"
             onClick={() => setPinned(null)}
-            className="btn btn-secondary btn-sm hidden w-fit md:inline-flex"
+            aria-label={`清除選取：${pinned}`}
+            className="btn btn-secondary btn-sm w-fit shrink-0 rounded-xl"
           >
-            清除選取：{pinned}
+            清除選取
           </button>
         ) : null}
       </div>
@@ -220,6 +215,9 @@ export default function SkillWorkMatrix() {
         {categories.map((category) => {
           const categorySkills = category.groups.flatMap((group) => group.skills);
           const activeHere = active !== null && categorySkills.includes(active);
+          const matchedWorksCount = activeHere
+            ? category.works.filter((work) => work.skills.includes(active)).length
+            : 0;
           // Picking a skill opens the list so the matching works are visible.
           const worksOpen = expanded.includes(category.key) || activeHere;
           const worksId = worksIdFor(category);
@@ -227,13 +225,22 @@ export default function SkillWorkMatrix() {
           return (
             <article
               key={category.key}
-              className={`flex h-full flex-col border p-5 backdrop-blur transition md:p-6 ${
-                activeHere ? "border-emerald-300/40 bg-emerald-300/[0.05]" : "border-white/10 bg-white/[0.045]"
+              className={`surface-panel flex h-full flex-col rounded-2xl p-5 transition md:p-6 ${
+                activeHere
+                  ? "border-emerald-300/45 bg-[linear-gradient(180deg,rgba(16,185,129,0.08),rgba(11,17,22,0.88))]"
+                  : ""
               }`}
             >
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-                {category.key}
-              </p>
+              <div className="flex min-h-6 items-center justify-between gap-2">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+                  {category.key}
+                </p>
+                {activeHere && matchedWorksCount > 0 ? (
+                  <span className="inline-flex items-center rounded-md border border-emerald-300/35 bg-emerald-300/12 px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-emerald-200">
+                    {matchedWorksCount} 件相關
+                  </span>
+                ) : null}
+              </div>
               <h3 className="mt-2 text-xl font-bold text-white">{category.title}</h3>
               <p className="mt-1 text-sm text-slate-400">{category.description}</p>
 
@@ -242,7 +249,7 @@ export default function SkillWorkMatrix() {
                   <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
                     {group.label}
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-2">
+                  <div className="mt-2.5 flex flex-wrap gap-2">
                     {group.skills.map((skill) => {
                       const isActive = active === skill;
                       return (
@@ -253,10 +260,10 @@ export default function SkillWorkMatrix() {
                           onClick={() => setPinned((current) => (current === skill ? null : skill))}
                           onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(skill)}
                           onPointerLeave={(event) => event.pointerType === "mouse" && setHovered(null)}
-                          className={`border px-2.5 py-1.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 ${
+                          className={`rounded-lg border px-2.5 py-1.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 ${
                             isActive
-                              ? "border-emerald-300/80 bg-emerald-300/20 text-white"
-                              : "border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-50 hover:border-emerald-300/50"
+                              ? "border-emerald-300/80 bg-emerald-300/20 text-white shadow-[0_0_0_1px_rgba(110,231,183,0.25)]"
+                              : "border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-50 hover:border-emerald-300/50 hover:bg-emerald-300/[0.11]"
                           }`}
                         >
                           {skill}
@@ -276,7 +283,7 @@ export default function SkillWorkMatrix() {
                   aria-expanded={worksOpen}
                   aria-controls={worksId}
                   onClick={() => toggleWorks(category.key)}
-                  className="flex min-h-11 w-full items-center justify-between gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 lg:hidden"
+                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 lg:hidden"
                 >
                   <span className="text-sm font-semibold text-slate-300">用在 {category.works.length} 件作品</span>
                   <Arrow kind="down" className={`arrow-accent transition-transform ${worksOpen ? "rotate-180" : ""}`} />
@@ -292,7 +299,7 @@ export default function SkillWorkMatrix() {
                           href={work.href}
                           className={`flex items-baseline justify-between gap-3 py-2.5 text-sm leading-6 transition hover:text-emerald-200 ${
                             matched
-                              ? "border-l-2 border-emerald-300/70 pl-2.5 text-white"
+                              ? "rounded-r-lg border-l-2 border-emerald-300/75 bg-emerald-300/[0.06] pl-2.5 pr-2 text-white"
                               : dimmed
                                 ? "text-slate-500 opacity-50"
                                 : "text-slate-200"
