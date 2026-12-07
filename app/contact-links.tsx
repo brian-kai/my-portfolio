@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { isSafeHref } from "../lib/security";
-import Arrow from "./arrow-icon";
+import Arrow, { type ArrowKind } from "./arrow-icon";
 
 export type ContactLinksProps = {
   emailUser: string;
@@ -41,16 +41,35 @@ const icons = {
 const rowClass =
   "surface-card-interactive group flex min-h-16 items-center gap-3 rounded-xl px-3.5 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:gap-4 sm:px-4 md:px-5";
 
-function Row({ icon, label, value, href, primary, download, arrowFromSm }: {
+type RowContent = {
   icon: React.ReactNode;
   label: string;
   value: string;
-  href: string;
   primary?: boolean;
-  /** Saves the file instead of opening it, matching the row's "download" wording and arrow. */
-  download?: boolean;
   /** Drops the trailing arrow on phones, where the row needs the width for its text. */
   arrowFromSm?: boolean;
+};
+
+function RowBody({ icon, label, value, primary, arrowFromSm, arrow }: RowContent & { arrow: ArrowKind }) {
+  return (
+    <>
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${primary ? "border-emerald-300/50 bg-emerald-300 text-slate-950" : "border-white/15 bg-white/[0.06] text-emerald-200"}`}>
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{label}</span>
+        <span className="block text-[15px] leading-6 [overflow-wrap:anywhere] font-semibold text-white">{value}</span>
+      </span>
+      <Arrow kind={arrow} className={`arrow-accent ${arrowFromSm ? "hidden sm:block" : ""}`} />
+    </>
+  );
+}
+
+/** A contact link; nothing at all if its href is not safe. */
+function Row({ href, download, ...content }: RowContent & {
+  href: string;
+  /** Saves the file instead of opening it, matching the row's "download" wording and arrow. */
+  download?: boolean;
 }) {
   if (!isSafeHref(href)) {
     return null;
@@ -63,19 +82,9 @@ function Row({ icon, label, value, href, primary, download, arrowFromSm }: {
       download={download || undefined}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
-      className={`${rowClass} min-w-0 flex-1 ${primary ? "border-emerald-300/40 bg-emerald-300/[0.08]" : ""}`}
+      className={`${rowClass} min-w-0 flex-1 ${content.primary ? "border-emerald-300/40 bg-emerald-300/[0.08]" : ""}`}
     >
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${primary ? "border-emerald-300/50 bg-emerald-300 text-slate-950" : "border-white/15 bg-white/[0.06] text-emerald-200"}`}>
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{label}</span>
-        <span className="block text-[15px] leading-6 [overflow-wrap:anywhere] font-semibold text-white">{value}</span>
-      </span>
-      <Arrow
-        kind={download ? "down" : external ? "external" : "right"}
-        className={`arrow-accent ${arrowFromSm ? "hidden sm:block" : ""}`}
-      />
+      <RowBody {...content} arrow={download ? "down" : external ? "external" : "right"} />
     </a>
   );
 }
@@ -104,9 +113,6 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
   const maskedEmail = `${emailUser.slice(0, 1)}***@${emailDomain}`;
   const mailtoHref = email ? `mailto:${email}` : null;
   const safeEmailHref = mailtoHref && isSafeHref(mailtoHref) ? mailtoHref : null;
-  const safeLinkedin = linkedin && isSafeHref(linkedin) ? linkedin : null;
-  const safeGithub = isSafeHref(github) ? github : null;
-  const safeResumeHref = isSafeHref(resumeHref) ? resumeHref : null;
 
   const scheduleReset = () => {
     if (copyTimeoutRef.current !== null) {
@@ -155,18 +161,7 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
             className={`${rowClass} min-w-0 flex-1 border-emerald-300/40 bg-emerald-300/[0.08] text-left`}
             aria-label="顯示 Email 地址"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-300/50 bg-emerald-300 text-slate-950">
-              {icons.email}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                Email
-              </span>
-              <span className="block text-[15px] leading-6 [overflow-wrap:anywhere] font-semibold text-white">
-                {maskedEmail}
-              </span>
-            </span>
-            <Arrow kind="right" className="arrow-accent hidden sm:block" />
+            <RowBody icon={icons.email} label="Email" value={maskedEmail} primary arrowFromSm arrow="right" />
           </button>
         )}
         {/* Phones: a small chip in the row's corner, so the address keeps the full width and
@@ -186,15 +181,11 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
           {copyLabel}
         </button>
       </div>
-      {safeLinkedin ? (
-        <Row icon={icons.linkedin} label="LinkedIn" value={safeLinkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")} href={safeLinkedin} />
+      {linkedin ? (
+        <Row icon={icons.linkedin} label="LinkedIn" value={linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")} href={linkedin} />
       ) : null}
-      {safeGithub ? (
-        <Row icon={icons.github} label="GitHub" value={safeGithub.replace(/^https?:\/\//, "")} href={safeGithub} />
-      ) : null}
-      {safeResumeHref ? (
-        <Row icon={icons.resume} label="Resume" value="下載履歷 PDF" href={safeResumeHref} download />
-      ) : null}
+      <Row icon={icons.github} label="GitHub" value={github.replace(/^https?:\/\//, "")} href={github} />
+      <Row icon={icons.resume} label="Resume" value="下載履歷 PDF" href={resumeHref} download />
     </div>
   );
 }
