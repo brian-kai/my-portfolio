@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Arrow, { arrowFor } from "./arrow-icon";
+import FilterChips from "./filter-chips";
 import MoreOnMobile from "./more-on-mobile";
 
 export const experienceKinds = {
@@ -117,51 +118,20 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
 
   const filtered = selectedKind === "all" ? items : items.filter((item) => item.kind === selectedKind);
 
-  const countFor = (filter: FilterValue) =>
-    filter === "all" ? items.length : items.filter((item) => item.kind === filter).length;
-
   const recentItems = filtered.slice(0, 4);
   const earlierItems = filtered.slice(4);
 
   return (
     <div className="mt-12">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
-          Work, research &amp; teaching
-        </h3>
-
-        <div
-          role="group"
-          aria-label="篩選工作、研究與教學經歷"
-          className="inline-flex w-fit flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1"
-        >
-          {filterOptions.map((option) => {
-            const isActive = selectedKind === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setSelectedKind(option.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:text-sm ${
-                  isActive
-                    ? "bg-emerald-300/15 text-emerald-200 shadow-[inset_0_0_0_1px_rgba(110,231,183,0.4)]"
-                    : "text-slate-300 hover:bg-white/[0.05] hover:text-white"
-                }`}
-              >
-                <span>{option.label}</span>
-                <span
-                  className={`font-mono text-xs tabular-nums ${
-                    isActive ? "text-emerald-300" : "text-slate-400"
-                  }`}
-                >
-                  {countFor(option.id)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <FilterChips
+        heading="Work, research & teaching"
+        label="篩選工作、研究與教學經歷"
+        options={filterOptions}
+        selected={selectedKind}
+        onSelect={setSelectedKind}
+        items={items}
+        kindOf={(item) => item.kind}
+      />
 
       {selectedKind === "all" ? (
         <>

@@ -1,24 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Arrow from "./arrow-icon";
 import { findActiveSection, scrollToSection } from "./scroll-to-section";
 import { resumeHref } from "./site-config";
+import { useDialog } from "./use-dialog";
 
 type NavItem = {
   label: string;
   href: string;
 };
-
-const focusableSelector = [
-  "a[href]",
-  "button:not([disabled])",
-  "textarea:not([disabled])",
-  "input:not([disabled])",
-  "select:not([disabled])",
-  "[tabindex]:not([tabindex='-1'])",
-].join(",");
 
 type MobileMenuProps = {
   items: NavItem[];
@@ -42,58 +34,8 @@ export default function MobileMenu({
   const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const triggerElement = triggerRef.current;
-    document.body.style.overflow = "hidden";
-    window.requestAnimationFrame(() => closeButtonRef.current?.focus());
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setIsOpen(false);
-        return;
-      }
-
-      if (event.key !== "Tab") {
-        return;
-      }
-
-      const focusableElements = Array.from(
-        panelRef.current?.querySelectorAll<HTMLElement>(focusableSelector) ??
-          [],
-      ).filter((element) => !element.hasAttribute("disabled"));
-
-      if (focusableElements.length === 0) {
-        event.preventDefault();
-        return;
-      }
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
-      if (triggerElement?.isConnected) {
-        triggerElement.focus();
-      }
-    };
-  }, [isOpen]);
+  const close = useCallback(() => setIsOpen(false), []);
+  useDialog({ open: isOpen, dialog: panelRef, initialFocus: closeButtonRef, returnFocus: triggerRef, onClose: close });
 
   useEffect(() => {
     if (!isOpen) {

@@ -1,10 +1,11 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isSafeHref } from "../lib/security";
 import { MAX_ZOOM, ZOOM_STEP, clampZoom, fitWidth as fitWidthFor, openingZoom as openingZoomFor } from "../lib/ui";
+import { useDialog } from "./use-dialog";
 
 export type ProofViewerItem = {
   title: string;
@@ -15,20 +16,10 @@ export type ProofViewerItem = {
 
 type ProofViewerProps = {
   currentIndex: number;
-  isOpen: boolean;
   items: ProofViewerItem[];
   onClose: () => void;
   onIndexChange?: (index: number) => void;
 };
-
-const focusableSelector = [
-  "a[href]",
-  "button:not([disabled])",
-  "textarea:not([disabled])",
-  "input:not([disabled])",
-  "select:not([disabled])",
-  "[tabindex]:not([tabindex='-1'])",
-].join(",");
 
 /** Zoom is relative to "fit": at 1 the whole image is visible. */
 const SWIPE_DISTANCE = 56;
@@ -62,20 +53,24 @@ function Icon({ name }: { name: keyof typeof iconPaths }) {
   );
 }
 
+/** The magnifier on images that open in the viewer. */
+export function ZoomIcon({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <circle cx="9" cy="9" r="5.6" />
+      <path d="M13.2 13.2 17 17M9 6.6v4.8M6.6 9h4.8" />
+    </svg>
+  );
+}
+
 const toolButtonClass =
   "btn btn-secondary btn-icon h-9 w-9 min-h-9 rounded-lg border-transparent bg-transparent shadow-none hover:border-white/15 hover:bg-white/10";
 
-export default function ProofViewer({
-  currentIndex,
-  isOpen,
-  items,
-  onClose,
-  onIndexChange,
-}: ProofViewerProps) {
+/** Full-screen image viewer, mounted while open. */
+export default function ProofViewer({ currentIndex, items, onClose, onIndexChange }: ProofViewerProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
   const currentIndexRef = useRef(currentIndex);
   const hasMultipleItemsRef = useRef(false);
   const itemCountRef = useRef(items.length);
@@ -176,7 +171,7 @@ export default function ProofViewer({
   // Measure the stage; ResizeObserver reports once on observe and again on every resize.
   useLayoutEffect(() => {
     const element = stageRef.current;
-    if (!isOpen || !element) return;
+    if (!element) return;
 
     const observer = new ResizeObserver(() => {
       const style = window.getComputedStyle(element);
@@ -188,7 +183,7 @@ export default function ProofViewer({
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [isOpen]);
+  }, []);
 
   // After the image changes size or is swapped, restore the remembered centre (or the top-left).
   useLayoutEffect(() => {
@@ -201,7 +196,7 @@ export default function ProofViewer({
 
   useEffect(() => {
     const element = stageRef.current;
-    if (!isOpen || !element) return;
+    if (!element) return;
 
     const handleWheel = (event: WheelEvent) => {
       if (!event.ctrlKey && !event.metaKey) return;
@@ -213,13 +208,9 @@ export default function ProofViewer({
 
     element.addEventListener("wheel", handleWheel, { passive: false });
     return () => element.removeEventListener("wheel", handleWheel);
-  }, [isOpen, zoomBy]);
+  }, [zoomBy]);
 
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
     const handlePointerMove = (event: PointerEvent) => {
       const drag = dragRef.current;
       const element = stageRef.current;
@@ -265,93 +256,22 @@ export default function ProofViewer({
       window.removeEventListener("pointercancel", endDrag);
       window.removeEventListener("blur", endDrag);
     };
-  }, [isOpen]);
+  }, []);
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
+  const keys = useMemo(
+    () => ({
+      ArrowLeft: () => moveTo(-1),
+      ArrowRight: () => moveTo(1),
+      "+": () => zoomBy(ZOOM_STEP),
+      "=": () => zoomBy(ZOOM_STEP),
+      "-": () => zoomBy(1 / ZOOM_STEP),
+      "0": fitToScreen,
+    }),
+    [fitToScreen, moveTo, zoomBy],
+  );
+  useDialog({ dialog: dialogRef, initialFocus: closeButtonRef, onClose, keys });
 
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
-    document.body.style.overflow = "hidden";
-
-    window.requestAnimationFrame(() => {
-      closeButtonRef.current?.focus();
-    });
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-        return;
-      }
-
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        moveTo(-1);
-        return;
-      }
-
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        moveTo(1);
-        return;
-      }
-
-      if (event.key === "+" || event.key === "=") {
-        event.preventDefault();
-        zoomBy(ZOOM_STEP);
-        return;
-      }
-
-      if (event.key === "-") {
-        event.preventDefault();
-        zoomBy(1 / ZOOM_STEP);
-        return;
-      }
-
-      if (event.key === "0") {
-        event.preventDefault();
-        fitToScreen();
-        return;
-      }
-
-      if (event.key !== "Tab") {
-        return;
-      }
-
-      const focusableElements = Array.from(
-        dialogRef.current?.querySelectorAll<HTMLElement>(focusableSelector) ??
-          [],
-      ).filter((element) => !element.hasAttribute("disabled"));
-
-      if (focusableElements.length === 0) {
-        event.preventDefault();
-        return;
-      }
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
-      previousFocusRef.current?.focus();
-    };
-  }, [fitToScreen, isOpen, moveTo, onClose, zoomBy]);
-
-  if (!isOpen || !activeItem) {
+  if (!activeItem) {
     return null;
   }
 

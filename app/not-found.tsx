@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
-import PageBackdrop from "./components/page-backdrop";
-import SiteBrand from "./site-brand";
+import StatusPage from "./status-page";
 
 export const metadata: Metadata = {
   title: "找不到頁面",
@@ -19,61 +18,42 @@ const destinations = [
 /** Shown for every unmatched URL; keeps the site's nav and offers the main ways back in. */
 export default function NotFound() {
   return (
-    <main className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#070a0d] text-white [overflow-wrap:anywhere]">
-      <PageBackdrop />
+    <StatusPage>
+      <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+        Error 404
+      </p>
+      <h1 className="mt-4 text-3xl font-black leading-tight tracking-[-0.025em] md:text-5xl">
+        找不到這個頁面
+      </h1>
+      <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300 md:text-lg">
+        網址可能打錯了，或是這個頁面已經搬家。可以回到首頁，或從下面的入口繼續看。
+      </p>
 
-      <nav className="z-nav fixed inset-x-0 top-0 border-b border-white/10 bg-[#070a0d]/85 shadow-[0_18px_48px_rgba(0,0,0,0.32)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3 md:px-6">
-          <SiteBrand />
-          <Link href="/" className="btn btn-secondary btn-sm shrink-0 rounded-xl">
-            ← Home
-          </Link>
-        </div>
-      </nav>
-      {/* Where the "skip to content" link in the root layout lands. */}
-      <span id="content" tabIndex={-1} />
-
-      <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-6 pb-16 pt-28 md:pt-32">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
-          Error 404
-        </p>
-        <h1 className="mt-4 text-3xl font-black leading-tight tracking-[-0.025em] md:text-5xl">
-          找不到這個頁面
-        </h1>
-        <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300 md:text-lg">
-          網址可能打錯了，或是這個頁面已經搬家。可以回到首頁，或從下面的入口繼續看。
-        </p>
-
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Link href="/" className="btn btn-primary btn-lg rounded-xl">
-            回首頁
-          </Link>
-          <Link href="/#projects" className="btn btn-secondary btn-lg rounded-xl">
-            看作品 <Arrow />
-          </Link>
-        </div>
-
-        <ul className="mt-10 grid gap-3.5 sm:grid-cols-2">
-          {destinations.map((destination) => (
-            <li key={destination.href}>
-              <Link
-                href={destination.href}
-                className="surface-card-interactive pressable motion-reduce-transform group flex h-full items-center justify-between gap-4 rounded-2xl px-5 py-4"
-              >
-                <span className="min-w-0">
-                  <span className="block text-base font-bold text-white">{destination.label}</span>
-                  <span className="mt-0.5 block text-sm leading-6 text-slate-400">{destination.note}</span>
-                </span>
-                <Arrow className="arrow-accent" />
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Link href="/" className="btn btn-primary btn-lg rounded-xl">
+          回首頁
+        </Link>
+        <Link href="/#projects" className="btn btn-secondary btn-lg rounded-xl">
+          看作品 <Arrow />
+        </Link>
       </div>
 
-      <footer className="relative z-10 border-t border-white/10 px-6 py-8 text-center text-sm text-slate-400">
-        © 2026 Kevin Huang | Kai-Chun Huang. All rights reserved.
-      </footer>
-    </main>
+      <ul className="mt-10 grid gap-3.5 sm:grid-cols-2">
+        {destinations.map((destination) => (
+          <li key={destination.href}>
+            <Link
+              href={destination.href}
+              className="surface-card-interactive pressable motion-reduce-transform group flex h-full items-center justify-between gap-4 rounded-2xl px-5 py-4"
+            >
+              <span className="min-w-0">
+                <span className="block text-base font-bold text-white">{destination.label}</span>
+                <span className="mt-0.5 block text-sm leading-6 text-slate-400">{destination.note}</span>
+              </span>
+              <Arrow className="arrow-accent" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </StatusPage>
   );
 }
