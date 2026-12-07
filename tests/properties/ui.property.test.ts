@@ -90,6 +90,30 @@ test("splitLastCharacters matches the old two-code-unit cut on Chinese and ASCII
   );
 });
 
+test("lib/ui builds its grapheme segmenter on first use, not on import", async () => {
+  // Every page's client components import lib/ui, and building a Segmenter costs a browser about
+  // 15 ms of script on each page load (docs/PERFORMANCE.md); only server components split text.
+  const Original = Intl.Segmenter;
+  let built = 0;
+  Object.assign(Intl, {
+    Segmenter: class extends Original {
+      constructor(...args: ConstructorParameters<typeof Original>) {
+        super(...args);
+        built += 1;
+      }
+    },
+  });
+  try {
+    const fresh = await import(`../../lib/ui.ts?fresh=${Date.now()}`);
+    assert.equal(built, 0, "importing lib/ui built a Segmenter");
+    fresh.splitLastCharacters("看作品");
+    fresh.splitLastCharacters("Projects");
+    assert.equal(built, 1);
+  } finally {
+    Object.assign(Intl, { Segmenter: Original });
+  }
+});
+
 // ---------------------------------------------------------------------------------------------
 // Section highlighting: none on the hero, the section under the reading line, the last at the end.
 // ---------------------------------------------------------------------------------------------

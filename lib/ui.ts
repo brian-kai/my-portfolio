@@ -9,7 +9,9 @@ export function isExternalHref(href: string): boolean {
   return /^https?:/i.test(href) || /\.pdf(?:[?#]|$)/i.test(href);
 }
 
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+// Created on first use: constructing a Segmenter loads ICU's break data, about 15 ms of script in
+// a browser, and every page's client components import this module without ever splitting text.
+let graphemes: Intl.Segmenter | undefined;
 
 /**
  * Splits off the last two characters of a link text, which are rendered together with the link's
@@ -17,6 +19,7 @@ const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
  * an emoji or an accented letter is never cut in half.
  */
 export function splitLastCharacters(text: string, count = 2): [head: string, tail: string] {
+  graphemes ??= new Intl.Segmenter(undefined, { granularity: "grapheme" });
   const characters = Array.from(graphemes.segment(text), ({ segment }) => segment);
   const cut = Math.max(0, characters.length - count);
   return [characters.slice(0, cut).join(""), characters.slice(cut).join("")];
