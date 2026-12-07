@@ -162,16 +162,25 @@ export function monotonicNow(): number {
   return performance.timeOrigin + performance.now();
 }
 
+/** A client's window, and its place in the list of clients from oldest to newest. */
+type Client = { key: string; count: number; resetAt: number; older: Client | null; newer: Client | null };
+
 /**
  * Fixed-window in-memory rate limiter backed by a bounded Map so IP spoofing cannot cause OOM.
  * Entries are kept in insertion order, which on a monotonic clock is also resetAt order, so the
- * expired entries are always a prefix of the Map (see docs/INVARIANTS.md).
+ * expired entries are always a prefix (see docs/INVARIANTS.md).
  */
 export class RateLimiter {
   private readonly maxRequests: number;
   private readonly windowMs: number;
   private readonly maxEntries: number;
-  private readonly entries = new Map<string, { count: number; resetAt: number }>();
+  private readonly entries = new Map<string, Client>();
+  // The same clients, linked from oldest to newest (insertion order, which is resetAt order: see
+  // INVARIANTS.md, L2), so eviction takes them from the front in O(1). Iterating the Map from its
+  // start instead costs O(n) once the table is full: V8 walks over every slot deleted since it
+  // last compacted the table.
+  private oldest: Client | null = null;
+  private newest: Client | null = null;
 
   constructor(options: { maxRequests: number; windowMs: number; maxEntries?: number }) {
     this.maxRequests = options.maxRequests;
@@ -189,20 +198,31 @@ export class RateLimiter {
       existing.count += 1;
       return { allowed: true, limit, remaining: Math.max(0, limit - existing.count), resetAt: existing.resetAt };
     }
-    this.entries.delete(key);
+    if (existing) this.remove(existing);
 
     if (this.entries.size >= this.maxEntries) {
-      // Drop the expired prefix, then the oldest clients, until there is room for this one.
-      for (const [entryKey, entry] of this.entries) {
-        if (entry.resetAt > now && this.entries.size < this.maxEntries) break;
-        this.entries.delete(entryKey);
+      // Full: drop the expired clients (a prefix, by L2), or the oldest client if none has expired.
+      while (this.oldest && !(this.oldest.resetAt > now && this.entries.size < this.maxEntries)) {
+        this.remove(this.oldest);
       }
     }
 
     const resetAt = now + this.windowMs;
     const allowed = limit >= 1;
-    this.entries.set(key, { count: allowed ? 1 : 0, resetAt });
+    const client: Client = { key, count: allowed ? 1 : 0, resetAt, older: this.newest, newer: null };
+    if (this.newest) this.newest.newer = client;
+    else this.oldest = client;
+    this.newest = client;
+    this.entries.set(key, client);
     return { allowed, limit, remaining: Math.max(0, limit - 1), resetAt };
+  }
+
+  private remove(client: Client) {
+    this.entries.delete(client.key);
+    if (client.older) client.older.newer = client.newer;
+    else this.oldest = client.newer;
+    if (client.newer) client.newer.older = client.older;
+    else this.newest = client.older;
   }
 }
 

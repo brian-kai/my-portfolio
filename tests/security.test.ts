@@ -287,6 +287,23 @@ test("RateLimiter enforces limits, resets after window, and evicts expired/oldes
   }
 });
 
+test("RateLimiter.check costs the same with 1,000 or 50,000 clients tracked (eviction is O(1))", () => {
+  // With a full table every new client evicts one. Evicting by scanning the Map from its start
+  // made each check O(n): ~13 µs at 50,000 clients against ~1 µs at 1,000 (INVARIANTS.md, L7).
+  const nsPerCheck = (capacity: number) => {
+    const limiter = new RateLimiter({ maxRequests: 1, windowMs: 60_000, maxEntries: capacity });
+    for (let i = 0; i < capacity; i += 1) limiter.check(`old-${i}`, 0);
+    const keys = Array.from({ length: 20_000 }, (_, i) => `new-${i}`);
+    const started = process.hrtime.bigint();
+    for (const key of keys) limiter.check(key, 1);
+    return Number(process.hrtime.bigint() - started) / keys.length;
+  };
+  nsPerCheck(1_000); // JIT warm-up
+  const small = Math.min(nsPerCheck(1_000), nsPerCheck(1_000));
+  const large = Math.min(nsPerCheck(50_000), nsPerCheck(50_000));
+  assert.ok(large < small * 5, `${large.toFixed(0)} ns per check at 50,000 clients, ${small.toFixed(0)} ns at 1,000`);
+});
+
 test("buildContentSecurityPolicy constructs strict prod/https and dev/http policies", () => {
   const prodHttps = buildContentSecurityPolicy({ nonce: "test-nonce", isDev: false, isHttps: true });
   assert.equal(prodHttps.includes("default-src 'self'"), true);
