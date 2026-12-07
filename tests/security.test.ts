@@ -27,7 +27,7 @@ test("isSafeHref allows safe paths, anchors, http(s), and mailto URLs", () => {
   assert.equal(isSafeHref("http://localhost:3000/test"), true);
   assert.equal(isSafeHref("https://www.linkedin.com/in/凱浚-黃-8197523a9"), true);
   assert.equal(isSafeHref("HTTPS://EXAMPLE.COM/path"), true);
-  assert.equal(isSafeHref("mailto:kevin80609@gmail.com"), true);
+  assert.equal(isSafeHref("mailto:someone.name@example.com"), true);
   assert.equal(isSafeHref("MAILTO:user@example.com?subject=Hello"), true);
 });
 

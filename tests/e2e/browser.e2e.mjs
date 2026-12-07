@@ -1,0 +1,596 @@
+// Browser properties over every page in the sitemap, at phone and desktop sizes (Chromium via
+// Playwright). Each test generalizes a bug fixed before; see docs/TESTING.md for the history.
+// Run `npm run build` first; `npm run test:e2e` runs this file.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { after, before, test } from "node:test";
+import fc from "fast-check";
+import { loadPlaywright, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
+
+const PORT = Number(process.env.E2E_BROWSER_PORT ?? 3101);
+const PHONE = { width: 390, height: 844 };
+const DESKTOP = { width: 1440, height: 900 };
+const VIEWPORTS = { phone: PHONE, desktop: DESKTOP };
+const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+
+let server;
+let browser;
+let paths = [];
+
+before(async () => {
+  server = await startServer(PORT);
+  browser = await loadPlaywright().chromium.launch();
+  paths = await sitemapPaths(server.baseUrl);
+  assert.ok(paths.length >= 9, `sitemap lists ${paths.length} pages`);
+});
+
+after(async () => {
+  await browser?.close();
+  await server?.stop();
+});
+
+/** Opens a page in a fresh context with its own client IP, recording errors, CSP reports and requests. */
+async function open(path, viewport, { reducedMotion = "reduce", waitUntil = "networkidle" } = {}) {
+  const phone = viewport.width < 768;
+  const context = await browser.newContext({
+    viewport,
+    reducedMotion,
+    hasTouch: phone,
+    isMobile: phone,
+    extraHTTPHeaders: { "x-forwarded-for": nextClientIp() },
+  });
+  const page = await context.newPage();
+  const problems = [];
+  const requests = [];
+  page.on("console", (message) => message.type() === "error" && problems.push(`console: ${message.text()}`));
+  page.on("pageerror", (error) => problems.push(`uncaught: ${error.message}`));
+  page.on("request", (request) => requests.push(request.url()));
+  await page.addInitScript(() => {
+    window.__cspViolations = [];
+    document.addEventListener("securitypolicyviolation", (event) =>
+      window.__cspViolations.push(`${event.violatedDirective} blocked ${event.blockedURI}`),
+    );
+  });
+  await page.goto(`${server.baseUrl}${path}`, { waitUntil });
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  return { page, context, problems, requests };
+}
+
+/** Waits until scrolling has settled (smooth scrolling, layout after fonts and images). */
+async function settle(page) {
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let last = -1;
+        let stable = 0;
+        const tick = () => {
+          stable = window.scrollY === last ? stable + 1 : 0;
+          last = window.scrollY;
+          if (stable >= 4) resolve(undefined);
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+}
+
+/** Rendered text runs smaller than `min` px (or `minCjk` px when the run contains Chinese). */
+function smallTextIn(page, scopeSelector = "body") {
+  return page.evaluate((selector) => {
+    const scope = document.querySelector(selector);
+    if (!scope) return [];
+    const cjk = /[㐀-鿿豈-﫿]/;
+    const hits = [];
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent.replace(/\s+/g, " ").trim();
+      const element = node.parentElement;
+      if (!text || !element || element.closest("script, style, noscript, template, .sr-only")) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const box = range.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      if (box.width < 1 || box.height < 1 || style.visibility === "hidden") continue;
+      const size = parseFloat(style.fontSize);
+      if (size < 12 || (cjk.test(text) && size < 14)) hits.push(`${size}px "${text.slice(0, 40)}"`);
+    }
+    return hits;
+  }, scopeSelector);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Text size (#13: nothing below 12px; #14: Chinese text at least 14px), including overlays.
+// ---------------------------------------------------------------------------------------------
+
+test("no rendered text is below 12px, and no Chinese text below 14px, on any page, drawer or viewer", async () => {
+  const failures = [];
+  for (const path of paths) {
+    for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+      const { page, context } = await open(path, viewport);
+      for (const hit of await smallTextIn(page)) failures.push(`${path} @${name}: ${hit}`);
+
+      if (name === "phone") {
+        const menu = page.locator('button[aria-label="開啟導覽選單"]');
+        if (await menu.count()) {
+          await menu.first().click();
+          for (const hit of await smallTextIn(page, '[role="dialog"]')) failures.push(`${path} drawer: ${hit}`);
+          await page.keyboard.press("Escape");
+        }
+      }
+
+      const viewerButton = page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="檢視"]');
+      if (await viewerButton.count()) {
+        await viewerButton.first().scrollIntoViewIfNeeded();
+        await viewerButton.first().click();
+        await page.locator('[role="dialog"]').first().waitFor();
+        await settle(page);
+        for (const hit of await smallTextIn(page, '[role="dialog"]')) failures.push(`${path} viewer @${name}: ${hit}`);
+      }
+      await context.close();
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Pointer cursor on everything clickable (#14: Tailwind v4 resets buttons to the arrow).
+// ---------------------------------------------------------------------------------------------
+
+test("no enabled button, link or summary shows the plain arrow cursor", async () => {
+  const failures = [];
+  for (const path of paths) {
+    const { page, context } = await open(path, DESKTOP);
+    // Pointer for actions; zoomable images deliberately show zoom-in (#14).
+    const wrong = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('button:not([disabled]), [role="button"], a[href], summary'))
+        .filter((element) => element.getClientRects().length > 0 && !["pointer", "zoom-in"].includes(getComputedStyle(element).cursor))
+        .map((element) => `${element.tagName.toLowerCase()} "${(element.getAttribute("aria-label") ?? element.textContent ?? "").trim().slice(0, 30)}": ${getComputedStyle(element).cursor}`),
+    );
+    failures.push(...wrong.map((item) => `${path}: ${item}`));
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Layout across widths (#13: no sideways scrolling; 21054be: one nav at a time, on one line).
+// ---------------------------------------------------------------------------------------------
+
+test("at any width from 320px up: no sideways scrolling, exactly one nav, and the inline nav on one line", async () => {
+  const widths = [320, 360, 390, 768, 1023, 1024, 1280, ...fc.sample(fc.integer({ min: 320, max: 1680 }), { numRuns: 6 })];
+  const failures = [];
+  for (const path of paths) {
+    const { page, context } = await open(path, { width: 1280, height: 900 });
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const layout = await page.evaluate(() => {
+        const visible = (element) => Boolean(element) && element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden";
+        const track = document.querySelector(".nav-track");
+        const links = track ? Array.from(track.querySelectorAll("a")) : [];
+        const header = document.querySelector("nav.fixed, header nav, nav");
+        return {
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+          hamburger: visible(document.querySelector('button[aria-label="開啟導覽選單"]')),
+          inlineNav: visible(track),
+          rows: new Set(links.filter(visible).map((link) => Math.round(link.getBoundingClientRect().top))).size,
+          headerOverflow: header ? header.scrollWidth - header.clientWidth : 0,
+        };
+      });
+      if (layout.overflow > 0) failures.push(`${path} @${width}px scrolls sideways by ${layout.overflow}px`);
+      if (layout.hamburger === layout.inlineNav) failures.push(`${path} @${width}px menu button ${layout.hamburger}, inline nav ${layout.inlineNav}`);
+      if (layout.inlineNav && layout.rows !== 1) failures.push(`${path} @${width}px inline nav wraps onto ${layout.rows} rows`);
+      if (layout.headerOverflow > 0) failures.push(`${path} @${width}px header overflows by ${layout.headerOverflow}px`);
+    }
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Anchors (#13: one offset only; targets land just below the fixed nav; 26edd7f: anchors kept).
+// ---------------------------------------------------------------------------------------------
+
+test("every in-page link target exists and lands just below the fixed nav, at phone and desktop size", async () => {
+  const targets = new Map(); // page path -> Set of ids linked from anywhere on the site
+  for (const path of paths) {
+    const { page, context } = await open(path, DESKTOP, { waitUntil: "load" });
+    const hrefs = await page.evaluate(() => Array.from(document.querySelectorAll("a[href*='#']"), (link) => link.href));
+    for (const href of hrefs) {
+      const url = new URL(href);
+      if (url.origin !== new URL(server.baseUrl).origin || url.hash.length < 2) continue;
+      if (!targets.has(url.pathname)) targets.set(url.pathname, new Set());
+      targets.get(url.pathname).add(decodeURIComponent(url.hash.slice(1)));
+    }
+    await context.close();
+  }
+  assert.ok(targets.size > 0);
+
+  const failures = [];
+  for (const [path, ids] of targets) {
+    for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+      const { page, context } = await open(path, viewport);
+      for (const id of ids) {
+        if (id === "content") continue; // The skip link's target is checked by the keyboard test.
+        const result = await page.evaluate(async (targetId) => {
+          const target = document.getElementById(targetId);
+          if (!target) return { missing: true };
+          if (target.getClientRects().length === 0) return { hidden: true };
+          window.scrollTo(0, 0);
+          history.replaceState(null, "", location.pathname);
+          location.hash = targetId;
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          return null;
+        }, id);
+        if (result?.missing) {
+          failures.push(`${path}#${id} is linked but does not exist`);
+          continue;
+        }
+        if (result?.hidden) continue; // Folded away at this size (e.g. older entries behind a toggle).
+        await settle(page);
+        const landing = await page.evaluate((targetId) => {
+          const target = document.getElementById(targetId);
+          const nav = Array.from(document.querySelectorAll("nav")).find((element) => getComputedStyle(element).position === "fixed");
+          const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+          return {
+            top: target.getBoundingClientRect().top,
+            padding,
+            margin: getComputedStyle(target).scrollMarginTop,
+            navBottom: nav ? nav.getBoundingClientRect().bottom : 0,
+            atBottom: window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2,
+          };
+        }, id);
+        const where = `${path}#${id} @${name}`;
+        if (landing.margin !== "0px") failures.push(`${where} adds scroll-margin-top ${landing.margin} on top of scroll-padding-top`);
+        if (landing.top < landing.navBottom - 1) failures.push(`${where} lands under the nav (top ${landing.top}, nav bottom ${landing.navBottom})`);
+        if (!landing.atBottom && Math.abs(landing.top - landing.padding) > 2) failures.push(`${where} lands at ${landing.top}px, expected ${landing.padding}px`);
+      }
+      await context.close();
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Links (#13/cb9edfd: files and other sites open in a new tab and are never prefetched).
+// ---------------------------------------------------------------------------------------------
+
+test("files and other sites open in a new tab (or download), and no PDF is fetched before a click", async () => {
+  const failures = [];
+  for (const path of paths) {
+    const { page, context, requests } = await open(path, PHONE);
+    const links = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("a[href]"), (link) => ({
+        href: link.getAttribute("href"),
+        target: link.getAttribute("target"),
+        rel: link.getAttribute("rel") ?? "",
+        download: link.hasAttribute("download"),
+      })),
+    );
+    for (const link of links) {
+      const file = /\.pdf(?:[?#]|$)/i.test(link.href);
+      const offSite = /^https?:/i.test(link.href);
+      if (!file && !offSite) continue;
+      if (link.download && file) continue;
+      if (link.target !== "_blank") failures.push(`${path}: ${link.href} opens in the same tab`);
+      if (!/\bnoopener\b/.test(link.rel)) failures.push(`${path}: ${link.href} lacks rel=noopener`);
+    }
+    // Scroll through the page so every link enters the viewport (next/link prefetches on sight).
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < height; y += PHONE.height * 0.8) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await page.waitForTimeout(60);
+    }
+    await page.waitForLoadState("networkidle");
+    for (const url of requests) if (/\.pdf(?:[?#]|$)/i.test(url)) failures.push(`${path}: ${url} was fetched without a click`);
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Runtime health (#15/#16: strict CSP, self-hosted fonts): no errors, CSP reports or third parties.
+// ---------------------------------------------------------------------------------------------
+
+test("no console errors, CSP violations or third-party requests on any page", async () => {
+  const failures = [];
+  const origin = new URL(server.baseUrl).origin;
+  for (const path of paths) {
+    for (const viewport of [PHONE, DESKTOP]) {
+      const { page, context, problems, requests } = await open(path, viewport);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForLoadState("networkidle");
+      const violations = await page.evaluate(() => window.__cspViolations);
+      failures.push(...problems.map((problem) => `${path}: ${problem}`));
+      failures.push(...violations.map((violation) => `${path}: CSP ${violation}`));
+      for (const url of requests) {
+        if (!url.startsWith("data:") && !url.startsWith("blob:") && new URL(url).origin !== origin) {
+          failures.push(`${path}: third-party request ${url}`);
+        }
+      }
+      await context.close();
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Accessibility (#13/#14 reached zero axe violations on every page; keep it there).
+// ---------------------------------------------------------------------------------------------
+
+test("axe finds no WCAG 2.2 A/AA violations on any page, at phone or desktop size", async () => {
+  const failures = [];
+  for (const path of paths) {
+    for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+      const { page, context } = await open(path, viewport);
+      await page.evaluate(axeSource);
+      const violations = await page.evaluate(async () => {
+        // Let reveal animations finish so contrast is measured on the final colours.
+        await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
+        const result = await window.axe.run(document, {
+          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+        });
+        return result.violations.map((violation) => ({
+          id: violation.id,
+          nodes: violation.nodes.slice(0, 3).map((node) => node.target.join(" ")),
+          count: violation.nodes.length,
+        }));
+      });
+      for (const violation of violations) {
+        failures.push(`${path} @${name}: ${violation.id} ×${violation.count} (${violation.nodes.join(" | ")})`);
+      }
+      await context.close();
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Hero (#13): it slides in without fading, so the headline paints at once (LCP).
+// ---------------------------------------------------------------------------------------------
+
+test("nothing in the first screen starts transparent: the hero slides in without fading", async () => {
+  const failures = [];
+  for (const path of paths) {
+    for (const viewport of [PHONE, DESKTOP]) {
+      const { page, context } = await open(path, viewport, { reducedMotion: "no-preference", waitUntil: "domcontentloaded" });
+      const fading = await page.evaluate(() => {
+        const inFirstScreen = (element) => {
+          const box = element.getBoundingClientRect();
+          return box.bottom > 0 && box.top < window.innerHeight && box.width > 0;
+        };
+        const hits = [];
+        for (const animation of document.getAnimations()) {
+          const target = animation.effect?.target;
+          if (!(target instanceof Element) || !inFirstScreen(target) || !target.textContent?.trim()) continue;
+          const keyframes = animation.effect.getKeyframes();
+          if (keyframes.some((frame) => frame.opacity !== undefined && Number(frame.opacity) < 1)) {
+            hits.push(`${target.tagName.toLowerCase()}.${String(target.className).slice(0, 40)}`);
+          }
+        }
+        const heading = document.querySelector("h1");
+        for (let element = heading; element; element = element.parentElement) {
+          if (Number(getComputedStyle(element).opacity) < 1) hits.push(`h1 ancestor ${element.tagName.toLowerCase()} opacity ${getComputedStyle(element).opacity}`);
+        }
+        return hits;
+      });
+      failures.push(...fading.map((hit) => `${path} @${viewport.width}px: ${hit}`));
+      await context.close();
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Section highlighting (11c07f9) and back-to-top (f78fe91, #14) on real pages.
+// ---------------------------------------------------------------------------------------------
+
+test("section nav: nothing highlighted on the hero, never moves backwards while scrolling down, last at the end", async () => {
+  const failures = [];
+  for (const path of paths) {
+    const { page, context } = await open(path, DESKTOP);
+    const hasNav = await page.locator(".nav-track a").count();
+    if (!hasNav) {
+      await context.close();
+      continue;
+    }
+    const current = () =>
+      page.evaluate(() => Array.from(document.querySelectorAll(".nav-track a")).findIndex((link) => link.getAttribute("aria-current") === "true"));
+    await page.waitForTimeout(150);
+    const firstTop = await page.evaluate(() => {
+      const first = document.querySelector(document.querySelector(".nav-track a").getAttribute("href"));
+      return first ? first.getBoundingClientRect().top / window.innerHeight : 0;
+    });
+    if (firstTop > 0.45 && (await current()) !== -1) failures.push(`${path}: a section is highlighted above the first section`);
+
+    const height = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    const stops = fc.sample(fc.integer({ min: 0, max: height }), { numRuns: 12 }).sort((a, b) => a - b);
+    let previous = -1;
+    for (const y of [...stops, height]) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await settle(page);
+      await page.waitForTimeout(80);
+      const index = await current();
+      if (index < previous) failures.push(`${path}: highlight moved back from ${previous} to ${index} at y=${y}`);
+      previous = Math.max(previous, index);
+    }
+    const last = await page.evaluate(() => document.querySelectorAll(".nav-track a").length - 1);
+    if ((await current()) !== last) failures.push(`${path}: last section not highlighted at the end of the page`);
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("back-to-top: hidden on the first screen and while reading down, shown when scrolling up and at the end", async () => {
+  const failures = [];
+  for (const path of paths) {
+    const { page, context } = await open(path, PHONE);
+    const button = page.locator('a[aria-label="回到頁面頂端"]');
+    if (!(await button.count())) {
+      await context.close();
+      continue;
+    }
+    const shown = async () => (await button.getAttribute("aria-hidden")) !== "true";
+    const scrollTo = async (y) => {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await settle(page);
+      await page.waitForTimeout(50);
+    };
+    const end = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    if (end < PHONE.height * 2) {
+      await context.close();
+      continue;
+    }
+    if (await shown()) failures.push(`${path}: shown on the first screen`);
+    await scrollTo(PHONE.height * 1.2);
+    await scrollTo(PHONE.height * 1.6);
+    if (await shown()) failures.push(`${path}: shown while scrolling down`);
+    await scrollTo(PHONE.height * 1.3);
+    if (!(await shown())) failures.push(`${path}: hidden while scrolling up`);
+    await scrollTo(end);
+    if (!(await shown())) failures.push(`${path}: hidden at the end of the page`);
+    await scrollTo(0);
+    if (await shown()) failures.push(`${path}: still shown back on the first screen`);
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Keyboard and viewer (#13): skip link, focus trap, Esc, and the phone opening zoom.
+// ---------------------------------------------------------------------------------------------
+
+test("the first Tab reaches the skip link, which moves focus to the content", async () => {
+  const failures = [];
+  for (const path of paths) {
+    const { page, context } = await open(path, DESKTOP);
+    await page.keyboard.press("Tab");
+    const first = await page.evaluate(() => document.activeElement?.getAttribute("href"));
+    if (first !== "#content") failures.push(`${path}: first Tab focuses ${first}`);
+    await page.keyboard.press("Enter");
+    await settle(page);
+    const focused = await page.evaluate(() => document.activeElement?.id);
+    if (focused !== "content") failures.push(`${path}: skip link moved focus to #${focused}`);
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("image viewer: traps focus, closes on Esc back to its button, and on a phone opens wide images filling the height", async () => {
+  const failures = [];
+  let checkedWide = 0;
+  for (const path of paths) {
+    const { page, context } = await open(path, PHONE);
+    const buttons = page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="檢視"]');
+    const count = await buttons.count();
+    for (let index = 0; index < count; index += 1) {
+      const trigger = buttons.nth(index);
+      if (!(await trigger.isVisible())) continue;
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      const dialog = page.locator('[role="dialog"]').first();
+      await dialog.waitFor();
+      await settle(page);
+      await page.waitForTimeout(100);
+      const geometry = await page.evaluate(() => {
+        const image = document.querySelector('[role="dialog"] img');
+        const stage = image?.closest("[class*='overflow-auto']");
+        if (!image || !stage) return null;
+        const style = getComputedStyle(stage);
+        return {
+          ratio: image.naturalWidth / image.naturalHeight,
+          imageHeight: image.getBoundingClientRect().height,
+          // The room for the image is the stage's content box (inside its padding).
+          stageWidth: stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+          stageHeight: stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom),
+        };
+      });
+      if (geometry && geometry.ratio > geometry.stageWidth / geometry.stageHeight) {
+        checkedWide += 1;
+        const fit = Math.min(geometry.stageWidth, Math.floor(geometry.stageHeight * geometry.ratio));
+        const expected = Math.min(geometry.stageHeight, (3 * fit) / geometry.ratio);
+        if (geometry.imageHeight < expected - 2) {
+          failures.push(`${path} viewer ${index}: wide image opens ${Math.round(geometry.imageHeight)}px tall, expected ~${Math.round(expected)}px`);
+        }
+      }
+      for (let step = 0; step < 12; step += 1) {
+        await page.keyboard.press("Tab");
+        const inside = await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')));
+        if (!inside) {
+          failures.push(`${path} viewer ${index}: Tab left the dialog`);
+          break;
+        }
+      }
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "detached" });
+      const returned = await trigger.evaluate((element) => element === document.activeElement);
+      if (!returned) failures.push(`${path} viewer ${index}: focus not returned to its button`);
+    }
+    await context.close();
+  }
+  assert.ok(checkedWide > 0, "expected at least one wide image in a viewer");
+  assert.deepEqual(failures, []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Home specifics: contact email on one line (#13), skill chips stay put on a phone (#14).
+// ---------------------------------------------------------------------------------------------
+
+test("the contact email stays on one line at every width from 360px", async () => {
+  const failures = [];
+  const { page, context } = await open("/", { width: 360, height: 800 });
+  for (const width of [360, 390, 430, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const lines = await page.evaluate(async () => {
+      document.querySelector("#contact")?.scrollIntoView();
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const walker = document.createTreeWalker(document.querySelector("#contact") ?? document.body, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(node.textContent.trim())) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top))).size;
+      }
+      return 0;
+    });
+    if (lines !== 1) failures.push(`@${width}px the email spans ${lines} line(s)`);
+  }
+  await context.close();
+  assert.deepEqual(failures, []);
+});
+
+test("on a phone, tapping a skill keeps the chip in place and brings every matching work into view", async () => {
+  const failures = [];
+  const { page, context } = await open("/", PHONE);
+  const chips = page.locator("#skills button[aria-pressed]");
+  const count = await chips.count();
+  assert.ok(count > 10, `found ${count} skill chips`);
+  const picks = fc.sample(fc.integer({ min: 0, max: count - 1 }), { numRuns: 6 });
+  for (const index of new Set(picks)) {
+    const chip = chips.nth(index);
+    await chip.scrollIntoViewIfNeeded();
+    await settle(page);
+    const before = await chip.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    await chip.tap();
+    await settle(page);
+    await page.waitForTimeout(400);
+    await settle(page);
+    const after = await chip.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    if (Math.abs(after - before) > 1) failures.push(`chip ${index} moved by ${after - before}px`);
+    const list = await chip.evaluate((element) => {
+      let card = element.parentElement;
+      while (card && !card.querySelector('ul[id^="skill-works-"]')) card = card.parentElement;
+      const box = card?.querySelector('ul[id^="skill-works-"]')?.getBoundingClientRect();
+      return box ? { top: box.top, bottom: box.bottom, viewport: window.innerHeight } : null;
+    });
+    if (!list) failures.push(`chip ${index}: no "used in" list found`);
+    else if (list.bottom - list.top <= list.viewport && (list.top < 0 || list.bottom > list.viewport + 1)) {
+      failures.push(`chip ${index}: its works list is off screen (${Math.round(list.top)}–${Math.round(list.bottom)}px)`);
+    }
+    await chip.tap(); // Unpin before the next pick.
+    await settle(page);
+  }
+  await context.close();
+  assert.deepEqual(failures, []);
+});

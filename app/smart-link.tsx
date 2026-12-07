@@ -1,9 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { isSafeHref } from "../lib/security";
-
-/** Files and other sites open in a new tab; only real routes go through next/link. */
-export const isExternalHref = (href: string) => href.startsWith("http") || href.endsWith(".pdf");
+import { isExternalHref } from "../lib/ui";
 
 type SmartLinkProps = Omit<ComponentProps<"a">, "href"> & { href: string; children: ReactNode };
 
@@ -29,7 +27,7 @@ export default function SmartLink({ href, children, ...rest }: SmartLinkProps) {
     );
   }
 
-  if (href.startsWith("mailto:")) {
+  if (/^mailto:/i.test(href)) {
     return (
       <a href={href} {...rest}>
         {children}

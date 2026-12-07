@@ -148,11 +148,11 @@ export default function IntentQaSystemPage() {
             </p>
             <a
               href="#award"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/40 bg-amber-300/[0.08] px-3 py-1 text-xs font-bold text-amber-100 transition hover:border-amber-300/75 hover:bg-amber-300/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/40 bg-amber-300/[0.08] px-3 py-1 text-sm font-bold text-amber-100 transition hover:border-amber-300/75 hover:bg-amber-300/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
             >
               ★ CIIE 2026 {paper.award}
             </a>
-            <span className="inline-flex items-center rounded-lg border border-white/15 bg-white/[0.05] px-3 py-1 font-mono text-xs font-semibold text-slate-200">
+            <span className="inline-flex items-center rounded-lg border border-white/15 bg-white/[0.05] px-3 py-1 font-mono text-sm font-semibold text-slate-200">
               進行中 · 2025.09–
             </span>
           </div>
@@ -300,7 +300,7 @@ export default function IntentQaSystemPage() {
               {/* Each dt/dd pair sits in one direct child of the dl, which is all a dl may contain. */}
               <dl className="mt-6 grid gap-5 border-t border-white/10 pt-6 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <dt className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
+                  <dt className="font-mono text-sm font-semibold uppercase tracking-[0.12em] text-slate-400">
                     論文題目
                   </dt>
                   <dd className="mt-1 text-base font-semibold leading-7 text-white">
@@ -311,7 +311,7 @@ export default function IntentQaSystemPage() {
                   </dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
+                  <dt className="font-mono text-sm font-semibold uppercase tracking-[0.12em] text-slate-400">
                     作者
                   </dt>
                   <dd className="mt-1 text-base leading-7 text-slate-200">
@@ -326,13 +326,13 @@ export default function IntentQaSystemPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
+                  <dt className="font-mono text-sm font-semibold uppercase tracking-[0.12em] text-slate-400">
                     頒發單位
                   </dt>
                   <dd className="mt-1 text-base leading-7 text-slate-200">{paper.issuer}</dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
+                  <dt className="font-mono text-sm font-semibold uppercase tracking-[0.12em] text-slate-400">
                     頒發日期
                   </dt>
                   <dd className="stat-value mt-1 font-mono text-base leading-7 text-slate-200">

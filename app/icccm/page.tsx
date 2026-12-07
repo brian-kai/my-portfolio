@@ -137,26 +137,25 @@ export default function IcccmPage() {
           </div>
 
           <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-stretch">
-            <dl className="surface-panel grid content-start gap-4 rounded-2xl p-5 md:p-6">
-              <div>
+            {/* A dl may only hold dt/dd groups wrapped in one level of div. */}
+            <dl className="surface-panel grid content-start gap-4 rounded-2xl p-5 sm:grid-cols-2 md:p-6">
+              <div className="border-b border-white/10 pb-4 sm:col-span-2">
                 <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
                   Conference
                 </dt>
                 <dd className="mt-1 text-[15px] font-semibold leading-6 text-slate-100">{paper.conference}</dd>
               </div>
-              <div className="grid gap-4 border-t border-white/10 pt-4 sm:grid-cols-2">
-                <div>
-                  <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Date</dt>
-                  <dd className="stat-value mt-1 text-[15px] font-semibold leading-6 text-slate-100 tabular-nums">
-                    {paper.date}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                    Location
-                  </dt>
-                  <dd className="mt-1 text-[15px] font-semibold leading-6 text-slate-100">{paper.location}</dd>
-                </div>
+              <div>
+                <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Date</dt>
+                <dd className="stat-value mt-1 text-[15px] font-semibold leading-6 text-slate-100 tabular-nums">
+                  {paper.date}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                  Location
+                </dt>
+                <dd className="mt-1 text-[15px] font-semibold leading-6 text-slate-100">{paper.location}</dd>
               </div>
             </dl>
 

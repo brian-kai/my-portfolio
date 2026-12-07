@@ -5,6 +5,8 @@ import { setTimeout as delay } from "node:timers/promises";
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.E2E_PORT || 3099);
 const BASE_URL = `http://${HOST}:${PORT}`;
+// Any harvestable `local@domain.tld` address. A masked address such as `a***@domain.tld` does not match.
+const EMAIL_ADDRESS_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
 
 function extractNonce(csp) {
   const match = csp.match(/'nonce-([^']+)'/);
@@ -106,16 +108,9 @@ async function runTests() {
 
     assert.equal(homeHtml.includes("/ive"), false, "Expected home HTML not to contain /ive");
     assert.equal(homeHtml.includes("IVE K-pop"), false, "Expected home HTML not to contain IVE K-pop");
-    assert.equal(
-      homeHtml.includes("kevin80609@gmail.com"),
-      false,
-      "Expected raw SSR HTML not to leak kevin80609@gmail.com",
-    );
-    assert.equal(
-      homeHtml.includes("mailto:kevin80609@gmail.com"),
-      false,
-      "Expected raw SSR HTML not to leak mailto:kevin80609@gmail.com",
-    );
+    const leakedAddress = homeHtml.match(EMAIL_ADDRESS_PATTERN);
+    assert.equal(leakedAddress, null, `Expected raw SSR HTML not to leak an email address (${leakedAddress?.[0]})`);
+    assert.equal(/mailto:/i.test(homeHtml), false, "Expected raw SSR HTML not to contain a mailto: link");
     assert.equal(
       homeHtml.includes("fonts.googleapis.com"),
       false,

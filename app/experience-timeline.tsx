@@ -143,7 +143,7 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setSelectedKind(option.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:text-sm ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:text-sm ${
                   isActive
                     ? "bg-emerald-300/15 text-emerald-200 shadow-[inset_0_0_0_1px_rgba(110,231,183,0.4)]"
                     : "text-slate-300 hover:bg-white/[0.05] hover:text-white"
@@ -151,7 +151,7 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
               >
                 <span>{option.label}</span>
                 <span
-                  className={`font-mono text-[11px] tabular-nums ${
+                  className={`font-mono text-xs tabular-nums ${
                     isActive ? "text-emerald-300" : "text-slate-400"
                   }`}
                 >

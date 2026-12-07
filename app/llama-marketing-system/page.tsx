@@ -195,7 +195,7 @@ export default function LlamaMarketingSystemPage() {
             </p>
             <Link
               href="#awards"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/40 bg-amber-300/[0.08] px-3 py-1 text-xs font-bold text-amber-100 transition hover:border-amber-300/70 hover:bg-amber-300/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/40 bg-amber-300/[0.08] px-3 py-1 text-sm font-bold text-amber-100 transition hover:border-amber-300/70 hover:bg-amber-300/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
             >
               ★ CIIE 2025 最佳論文 · 5 項獎項
             </Link>
@@ -356,7 +356,7 @@ export default function LlamaMarketingSystemPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-400">
+            <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-400">
               <span className="inline-flex items-center gap-2">
                 <span className="h-2 w-4 rounded-full bg-emerald-300" aria-hidden="true" />
                 本研究（CIIE 2025）
@@ -368,7 +368,7 @@ export default function LlamaMarketingSystemPage() {
             </p>
           </div>
 
-          <h3 className="mt-10 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <h3 className="mt-10 font-mono text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">
             論文終版（2025.12）的三個實驗
           </h3>
           <ExperimentTabs

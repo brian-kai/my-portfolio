@@ -148,12 +148,19 @@ export function isAllowedMethod(method: string): boolean {
   return ALLOWED_METHODS.has(method.trim().toUpperCase());
 }
 
-function safeDecodePathname(pathname: string): string {
-  try {
-    return decodeURIComponent(pathname);
-  } catch {
-    return pathname;
-  }
+/**
+ * Decodes every well-formed percent-escape. Each run of escapes is decoded on its own, so a
+ * malformed escape elsewhere in the path (e.g. `/%zz`) cannot switch decoding off for the rest.
+ */
+function decodePathname(pathname: string): string {
+  return pathname.replace(/(?:%[0-9A-Fa-f]{2})+/g, (run) => {
+    try {
+      return decodeURIComponent(run);
+    } catch {
+      // Not valid UTF-8: still decode the ASCII escapes, which are all the probe rules look at.
+      return run.replace(/%[0-7][0-9A-Fa-f]/g, (escape) => String.fromCharCode(parseInt(escape.slice(1), 16)));
+    }
+  });
 }
 
 /**
@@ -170,7 +177,7 @@ export function isBlockedProbePath(pathname: string): boolean {
     return false;
   }
 
-  const decodedLower = safeDecodePathname(pathname).toLowerCase();
+  const decodedLower = decodePathname(pathname).toLowerCase();
   const candidates = decodedLower === rawLower ? [rawLower] : [rawLower, decodedLower];
 
   for (const candidate of candidates) {
@@ -335,7 +342,9 @@ export function buildContentSecurityPolicy(options: {
   isDev: boolean;
   isHttps: boolean;
 }): string {
-  const safeNonce = options.nonce.replace(/[\r\n;]/g, "");
+  // A nonce is base64 (CSP3 `base64-value`); anything else could end the source expression
+  // (`'`, spaces) or the directive (`;`, `,`, line breaks) and inject sources.
+  const safeNonce = options.nonce.replace(/[^A-Za-z0-9+/_=-]/g, "");
   const scriptSrc = options.isDev
     ? `'self' 'nonce-${safeNonce}' 'strict-dynamic' 'unsafe-eval'`
     : `'self' 'nonce-${safeNonce}' 'strict-dynamic'`;

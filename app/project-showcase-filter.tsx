@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Arrow from "./arrow-icon";
 import BarMetric from "./components/bar-metric";
-import SmartLink, { isExternalHref } from "./smart-link";
+import { isExternalHref } from "../lib/ui";
+import SmartLink from "./smart-link";
 
 export type MoreProjectCategory = "research" | "tools";
 
@@ -80,7 +81,7 @@ export default function ProjectShowcaseFilter({ items }: ProjectShowcaseFilterPr
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setSelected(option.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:text-sm ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:text-sm ${
                   isActive
                     ? "bg-emerald-300/15 text-emerald-200 shadow-[inset_0_0_0_1px_rgba(110,231,183,0.4)]"
                     : "text-slate-300 hover:bg-white/[0.05] hover:text-white"
@@ -88,7 +89,7 @@ export default function ProjectShowcaseFilter({ items }: ProjectShowcaseFilterPr
               >
                 <span>{option.label}</span>
                 <span
-                  className={`font-mono text-[11px] tabular-nums ${
+                  className={`font-mono text-xs tabular-nums ${
                     isActive ? "text-emerald-300" : "text-slate-400"
                   }`}
                 >
@@ -118,7 +119,7 @@ export default function ProjectShowcaseFilter({ items }: ProjectShowcaseFilterPr
                   {project.eyebrow}
                 </span>
                 {project.award ? (
-                  <span className="inline-flex items-center rounded-md border border-amber-300/35 bg-amber-300/10 px-2 py-0.5 text-xs font-bold text-amber-200">
+                  <span className="inline-flex items-center rounded-md border border-amber-300/35 bg-amber-300/10 px-2 py-0.5 text-sm font-bold text-amber-200">
                     ★ {project.award}
                   </span>
                 ) : null}

@@ -47,7 +47,7 @@ function MetricGrid({
     >
       {metrics.map(([value, label]) => (
         <div key={label} className="flex flex-col bg-[var(--bg-cell)] px-4 py-3.5">
-          <dt className="order-last mt-1 text-xs leading-5 text-slate-400 sm:text-sm">{label}</dt>
+          <dt className="order-last mt-1 text-sm leading-5 text-slate-400">{label}</dt>
           <dd
             className={`stat-value font-black text-white ${
               value.length > 7 ? "text-lg md:text-xl" : "text-xl md:text-2xl"
@@ -107,7 +107,7 @@ function HumanExperimentCard({
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-right font-mono text-xs text-slate-400">滿分 1.00</p>
+        <p className="mt-3 text-right font-mono text-sm text-slate-400">滿分 1.00</p>
       </figure>
       <p className="mt-4 border-l-2 border-emerald-300/45 pl-3.5 text-sm leading-6 text-slate-200">
         {experiment.finding}
@@ -142,7 +142,7 @@ export default function ExperimentTabs({
               aria-selected={isSelected}
               aria-controls="experiment-tabpanel"
               onClick={() => setActiveTab(tab.id)}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))] ${
+              className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))] ${
                 isSelected
                   ? "bg-[rgb(var(--accent)/0.16)] text-white shadow-[inset_0_0_0_1px_rgb(var(--accent)/0.45)]"
                   : "text-slate-300 hover:bg-white/[0.06] hover:text-white"

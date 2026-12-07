@@ -299,7 +299,7 @@ export default function MarketingAutomationPage() {
             data-reveal-group
           >
             <article className="surface-card rounded-2xl p-5 md:p-6">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+              <p className="font-mono text-sm font-semibold uppercase tracking-[0.16em] text-slate-400">
                 Before · 影像模型
               </p>
               <h3 className="mt-2 text-lg font-bold text-white">字和版面交給模型畫</h3>
@@ -310,7 +310,7 @@ export default function MarketingAutomationPage() {
             </article>
 
             <article className="surface-card rounded-2xl border-emerald-300/30 bg-emerald-300/[0.05] p-5 md:p-6">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
+              <p className="font-mono text-sm font-semibold uppercase tracking-[0.16em] text-emerald-300">
                 After · HTML 模板
               </p>
               <h3 className="mt-2 text-lg font-bold text-white">文字由模板排版後再輸出成圖</h3>

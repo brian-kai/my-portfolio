@@ -1,8 +1,10 @@
+import { isExternalHref } from "../lib/ui";
+
 export type ArrowKind = "right" | "external" | "down";
 
 /** Links leaving the site (or opening a file) get the ↗ arrow; everything else points right. */
 export function arrowFor(href: string): ArrowKind {
-  return href.startsWith("http") || href.endsWith(".pdf") ? "external" : "right";
+  return isExternalHref(href) ? "external" : "right";
 }
 
 const paths: Record<ArrowKind, string> = {

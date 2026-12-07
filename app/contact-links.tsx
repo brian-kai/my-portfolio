@@ -145,7 +145,7 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
 
   return (
     <div className="grid min-w-0 gap-3">
-      <div className="flex min-w-0 items-stretch gap-2">
+      <div className="relative flex min-w-0 items-stretch gap-2">
         {email && safeEmailHref ? (
           <Row icon={icons.email} label="Email" value={email} href={safeEmailHref} primary arrowFromSm />
         ) : (
@@ -169,10 +169,12 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
             <Arrow kind="right" className="arrow-accent hidden sm:block" />
           </button>
         )}
+        {/* Phones: a small chip in the row's corner, so the address keeps the full width and
+            stays on one line from 360px. From sm up it is a button beside the row. */}
         <button
           type="button"
           onClick={copyEmail}
-          className={`surface-card-interactive inline-flex min-h-16 min-w-[4.5rem] shrink-0 items-center justify-center rounded-xl px-3 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:min-w-[5.25rem] sm:px-4 ${
+          className={`surface-card-interactive absolute right-1.5 top-1.5 inline-flex min-h-6 shrink-0 items-center justify-center rounded-md px-2 text-sm max-sm:bg-[#0a1014]/90 font-bold after:absolute after:-inset-1.5 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 sm:static sm:min-h-16 sm:min-w-[5.25rem] sm:rounded-xl sm:px-4 sm:after:hidden ${
             copyState === "copied"
               ? "border-emerald-300/70 bg-emerald-300/12 text-emerald-200"
               : copyState === "error"

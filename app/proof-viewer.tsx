@@ -4,6 +4,7 @@ import Image, { type StaticImageData } from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isSafeHref } from "../lib/security";
+import { MAX_ZOOM, ZOOM_STEP, clampZoom, fitWidth as fitWidthFor, openingZoom as openingZoomFor } from "../lib/ui";
 
 export type ProofViewerItem = {
   title: string;
@@ -30,11 +31,6 @@ const focusableSelector = [
 ].join(",");
 
 /** Zoom is relative to "fit": at 1 the whole image is visible. */
-const MAX_ZOOM = 6;
-const ZOOM_STEP = 1.5;
-/** A wide image on a phone opens filling the height instead of the width, up to this much. */
-const MAX_OPENING_ZOOM = 3;
-const NARROW_STAGE = 640;
 const SWIPE_DISTANCE = 56;
 const DRAG_THRESHOLD = 4;
 
@@ -110,13 +106,10 @@ export default function ProofViewer({
   const pageLabel = hasMultipleItems ? `${currentIndex + 1} / ${items.length}` : null;
 
   const ratio = activeItem ? activeItem.image.width / activeItem.image.height : 1;
-  const fitWidth = stage ? Math.min(stage.width, Math.floor(stage.height * ratio)) : null;
+  const fitWidth = stage ? fitWidthFor(stage, ratio) : null;
   // Fitting a wide diagram to a phone's width leaves it smaller than it was on the page,
   // so on narrow screens it opens filling the height and pans sideways instead.
-  const openingZoom =
-    stage && fitWidth && stage.width < NARROW_STAGE
-      ? Math.min(Math.max((stage.height * ratio) / fitWidth, 1), MAX_OPENING_ZOOM)
-      : 1;
+  const openingZoom = stage ? openingZoomFor(stage, ratio) : 1;
   const activeZoom = zoom ?? openingZoom;
   const activelyDragging = isDragging && activeZoom > 1;
   const imageWidth = fitWidth ? Math.round(fitWidth * activeZoom) : null;
@@ -158,9 +151,7 @@ export default function ProofViewer({
   const zoomBy = useCallback(
     (factor: number) => {
       rememberCentre();
-      setZoom((current) =>
-        Math.min(Math.max((current ?? openingZoomRef.current) * factor, 1), MAX_ZOOM),
-      );
+      setZoom((current) => clampZoom((current ?? openingZoomRef.current) * factor));
     },
     [rememberCentre],
   );
@@ -412,7 +403,7 @@ export default function ProofViewer({
                 Proof viewer
               </p>
               {pageLabel ? (
-                <span className="inline-flex items-center rounded-md border border-white/12 bg-white/[0.05] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-slate-200">
+                <span className="inline-flex items-center rounded-md border border-white/12 bg-white/[0.05] px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-slate-200">
                   {pageLabel}
                 </span>
               ) : null}
@@ -567,7 +558,7 @@ export default function ProofViewer({
           ) : null}
         </div>
 
-        <div className="hidden items-center justify-center border-t border-white/10 bg-white/[0.025] px-4 py-2 font-mono text-xs tracking-wide text-slate-400 md:flex">
+        <div className="hidden items-center justify-center border-t border-white/10 bg-white/[0.025] px-4 py-2 font-mono text-sm tracking-wide text-slate-400 md:flex">
           ← → 切換 · +/- 縮放 · 0 符合畫面 · 拖曳平移 · Esc 關閉
         </div>
       </div>

@@ -58,7 +58,7 @@ export default function PipelineFlow({ label, steps, className }: PipelineFlowPr
               }`}
             >
               {step.index ? (
-                <span className="mb-1 font-mono text-[11px] font-bold tracking-[0.14em] text-[rgb(var(--accent))]">
+                <span className="mb-1 font-mono text-xs font-bold tracking-[0.14em] text-[rgb(var(--accent))]">
                   {step.index}
                 </span>
               ) : null}

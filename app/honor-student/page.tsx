@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { splitLastCharacters } from "../../lib/ui";
 import Arrow, { arrowFor } from "../arrow-icon";
 import Breadcrumb from "../components/breadcrumb";
 import PageBackdrop from "../components/page-backdrop";
@@ -100,8 +101,7 @@ export const metadata: Metadata = {
 
 /** Keeps the arrow on the same line as the last two characters, so it never wraps alone. */
 function GluedArrow({ text, href }: { text: string; href: string }) {
-  const head = text.slice(0, -2);
-  const tail = text.slice(-2);
+  const [head, tail] = splitLastCharacters(text);
   return (
     <>
       {head}

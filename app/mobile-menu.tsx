@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { sectionAtReadingLine } from "../lib/ui";
 import Arrow from "./arrow-icon";
 import { scrollToSection } from "./scroll-to-section";
 import { resumeHref } from "./site-config";
@@ -33,35 +34,19 @@ type MobileMenuProps = {
 };
 
 function findActiveSection(items: NavItem[]): string | null {
-  const sections = items
-    .map((item) => ({
-      href: item.href,
-      element: item.href.startsWith("#") ? document.querySelector<HTMLElement>(item.href) : null,
-    }))
-    .filter(
-      (section): section is { href: string; element: HTMLElement } =>
-        Boolean(section.element),
-    );
-
-  if (sections.length === 0) {
-    return null;
-  }
-
-  const documentHeight = document.documentElement.scrollHeight;
-  const viewportBottom = window.scrollY + window.innerHeight;
-  if (viewportBottom >= documentHeight - 24) {
-    return sections[sections.length - 1].href;
-  }
-
-  const threshold = window.innerHeight * 0.35;
-  let current: string | null = null;
-  for (const section of sections) {
-    if (section.element.getBoundingClientRect().top <= threshold) {
-      current = section.href;
-    }
-  }
-
-  return current;
+  const sections = items.flatMap((item) => {
+    const element = item.href.startsWith("#") ? document.querySelector<HTMLElement>(item.href) : null;
+    return element ? [{ href: item.href, top: element.getBoundingClientRect().top }] : [];
+  });
+  const index = sectionAtReadingLine(
+    sections.map((section) => section.top),
+    {
+      scrollY: window.scrollY,
+      viewportHeight: window.innerHeight,
+      pageHeight: document.documentElement.scrollHeight,
+    },
+  );
+  return index === null ? null : sections[index].href;
 }
 
 export default function MobileMenu({

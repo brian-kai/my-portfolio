@@ -224,7 +224,7 @@ export default function ConferencePage() {
                   key={award.name}
                   id={item.id}
                   data-reveal
-                  className={`surface-panel relative scroll-mt-4 overflow-hidden rounded-2xl p-5 md:p-6 ${tone.row}`}
+                  className={`surface-panel relative overflow-hidden rounded-2xl p-5 md:p-6 ${tone.row}`}
                 >
                   <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-[2px] ${toneTopAccent[award.tone]}`} />
                   <header className="flex flex-wrap items-start gap-x-4 gap-y-3">
@@ -239,7 +239,7 @@ export default function ConferencePage() {
                       <h3 className="mt-0.5 text-lg font-bold leading-7 text-white md:text-xl">{award.name}</h3>
                       <p className="mt-0.5 text-sm text-slate-400">{award.category}</p>
                     </div>
-                    <p className="tag-chip ml-14 font-mono text-xs font-semibold text-slate-300 tabular-nums sm:ml-0">
+                    <p className="tag-chip ml-14 font-mono font-semibold text-slate-300 tabular-nums sm:ml-0">
                       {award.level} · {award.year}
                     </p>
                   </header>
