@@ -7,18 +7,21 @@ browser, never against one hand-picked example.
 | Suite | Command | Checks |
 | --- | --- | --- |
 | Unit and property | `npm test` | `tests/*.test.ts`, `tests/properties/*.test.ts` (fast-check) |
-| End-to-end | `npm run build && npm run test:e2e` | `tests/e2e-server.mjs` (HTTP and security headers), `tests/e2e/content.e2e.mjs` (every page's content), `tests/e2e/browser.e2e.mjs` (Chromium, phone and desktop) |
+| End-to-end | `npm run build && npm run test:e2e` | `tests/e2e-server.mjs` (HTTP and security headers), `tests/e2e/content.e2e.mjs` (every page's content and metadata), `tests/e2e/http.e2e.mjs` (every method on every path), `tests/e2e/browser.e2e.mjs` (Chromium, phone and desktop) |
 
 - **Replay a failure:** fast-check prints a seed when a property fails. Run
   `FC_SEED=<seed> npm test` to reproduce it, or set `FC_NUM_RUNS=10000` for a deeper search
   (the default is 300 cases per property; some properties ask for 1000–3000).
 - **Browser suite:** it needs Playwright with Chromium (`npm i -D playwright && npx playwright
-  install chromium`). Each suite starts its own `next start` on its own port (3099, 3101, 3102;
-  override them with `E2E_PORT`, `E2E_BROWSER_PORT` and `E2E_CONTENT_PORT`). Requests use
+  install chromium`). Each suite starts its own `next start` on its own port (3099, 3101, 3102,
+  3103; override them with `E2E_PORT`, `E2E_BROWSER_PORT`, `E2E_CONTENT_PORT` and
+  `E2E_HTTP_PORT`). Requests use
   documentation-range client IPs, one per request, so the proxy's rate limiter never interferes.
 - **Pure logic is kept out of components.** Rules for links, arrows, section highlighting,
   back-to-top and the image viewer live in `lib/ui.ts`; the request filters, CSP and rate
   limiter live in `lib/security.ts`. Components measure the DOM and call them.
+- **Invariants:** the rules the code relies on beyond these bug classes, and how each is proved
+  or which counterexample refuted it, are listed in [INVARIANTS.md](INVARIANTS.md).
 
 ## Bug classes and the properties that cover them
 

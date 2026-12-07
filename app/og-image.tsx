@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
-import { siteTitle } from "./site-config";
+import { shareImage } from "./site-config";
 
-export const ogImageSize = { width: 1200, height: 630 };
-export const ogImageContentType = "image/png";
-export const ogImageAlt = siteTitle;
+export const ogImageSize = { width: shareImage.width, height: shareImage.height };
+export const ogImageContentType = shareImage.type;
+export const ogImageAlt = shareImage.alt;
 
 const tags = ["LLM Fine-tuning", "NLP Research", "Workflow Automation"];
 

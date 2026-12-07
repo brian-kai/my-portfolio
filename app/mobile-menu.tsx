@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { sectionAtReadingLine } from "../lib/ui";
 import Arrow from "./arrow-icon";
-import { scrollToSection } from "./scroll-to-section";
+import { findActiveSection, scrollToSection } from "./scroll-to-section";
 import { resumeHref } from "./site-config";
 
 type NavItem = {
@@ -23,8 +22,6 @@ const focusableSelector = [
 
 type MobileMenuProps = {
   items: NavItem[];
-  /** Width at which the inline nav takes over and this menu disappears. */
-  breakpoint?: "md" | "lg";
   /** Heading shown at the top of the drawer. */
   title?: string;
   /** Optional back destination shown inside the drawer on subpages. */
@@ -33,30 +30,12 @@ type MobileMenuProps = {
   backLabel?: string;
 };
 
-function findActiveSection(items: NavItem[]): string | null {
-  const sections = items.flatMap((item) => {
-    const element = item.href.startsWith("#") ? document.querySelector<HTMLElement>(item.href) : null;
-    return element ? [{ href: item.href, top: element.getBoundingClientRect().top }] : [];
-  });
-  const index = sectionAtReadingLine(
-    sections.map((section) => section.top),
-    {
-      scrollY: window.scrollY,
-      viewportHeight: window.innerHeight,
-      pageHeight: document.documentElement.scrollHeight,
-    },
-  );
-  return index === null ? null : sections[index].href;
-}
-
 export default function MobileMenu({
   items,
-  breakpoint = "lg",
   title = "Menu",
   backHref,
   backLabel,
 }: MobileMenuProps) {
-  const hiddenFrom = breakpoint === "lg" ? "lg:hidden" : "md:hidden";
   const [isOpen, setIsOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -121,9 +100,8 @@ export default function MobileMenu({
       return;
     }
 
-    const mediaQuery = window.matchMedia(
-      breakpoint === "lg" ? "(min-width: 1024px)" : "(min-width: 768px)",
-    );
+    // From lg up the inline nav takes over (ActiveSectionNav).
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
 
     const handleBreakpointChange = (event: MediaQueryListEvent) => {
       if (event.matches) {
@@ -135,10 +113,10 @@ export default function MobileMenu({
     return () => {
       mediaQuery.removeEventListener("change", handleBreakpointChange);
     };
-  }, [breakpoint, isOpen]);
+  }, [isOpen]);
 
   const openMenu = () => {
-    setActiveHref(findActiveSection(items));
+    setActiveHref(findActiveSection(items.map((item) => item.href)));
     setIsOpen(true);
   };
 
@@ -160,7 +138,7 @@ export default function MobileMenu({
         aria-label="開啟導覽選單"
         aria-expanded={isOpen}
         onClick={openMenu}
-        className={`btn btn-secondary btn-icon shrink-0 rounded-xl ${hiddenFrom}`}
+        className="btn btn-secondary btn-icon shrink-0 rounded-xl lg:hidden"
       >
         <span className="flex flex-col gap-1.5" aria-hidden="true">
           <span className="block h-0.5 w-5 rounded bg-current" />
@@ -170,7 +148,7 @@ export default function MobileMenu({
       </button>
 
       {isOpen ? (
-        <div className={`z-menu fixed inset-0 h-dvh ${hiddenFrom}`}>
+        <div className="z-menu fixed inset-0 h-dvh lg:hidden">
           <button
             type="button"
             aria-label="關閉導覽選單"

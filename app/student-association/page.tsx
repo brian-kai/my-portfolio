@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Breadcrumb from "../components/breadcrumb";
 import PageBackdrop from "../components/page-backdrop";
 import SectionHeader from "../components/section-header";
@@ -14,6 +13,7 @@ import christmasPartyImage from "../image/christmas-eve-event.jpg";
 import cultureFestivalImage from "../image/culture-festival.jpg";
 import departmentNightImage from "../image/ie-department-night.jpg";
 import studentAssociationAward from "../image/student-association-award.png";
+import { pageMetadata } from "../site-config";
 
 // Source: autobiography (2026-03), 社團活動經歷.
 
@@ -74,11 +74,7 @@ const associationNavItems = [
   { label: "Award", href: "#award" },
 ];
 
-export const metadata: Metadata = {
-  title: "系學會活動組長",
-  description:
-    "工業工程與系統管理學系系學會活動組長（2024–2025）：擔任抽直屬、聖誕傳情副召與文化季攤販長，並參與運動週、耶誕晚會、工工之夜，獲系學會服務獎狀。",
-};
+export const metadata = pageMetadata("/student-association", "系學會活動組長", "工業工程與系統管理學系系學會活動組長（2024–2025）：擔任抽直屬、聖誕傳情副召與文化季攤販長，並參與運動週、耶誕晚會、工工之夜，獲系學會服務獎狀。");
 
 export default function StudentAssociationPage() {
   return (

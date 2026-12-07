@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { splitLastCharacters } from "../../lib/ui";
@@ -20,6 +19,7 @@ import honorStudentCertificate from "../image/honor-student-certificate.png";
 import honorStudentPortrait from "../image/honor-student-portrait.jpg";
 import honorStudentPortraitAlt from "../image/honor-student-portrait-alt.jpg";
 import honorStudentSharingSession from "../image/honor-student-sharing-session.jpg";
+import { pageMetadata } from "../site-config";
 
 const photos = [
   {
@@ -93,11 +93,7 @@ const honorNavItems = [
   { label: "Proof", href: "#proof" },
 ];
 
-export const metadata: Metadata = {
-  title: "校級榮譽學生入選",
-  description:
-    "逢甲大學 115 級榮譽學生入選紀錄：學術成就、跨域學習、國際參與、專業實習與公共服務領導五大面向的對應經歷，以及榮譽學生經驗分享會、官方證書與照片。",
-};
+export const metadata = pageMetadata("/honor-student", "校級榮譽學生入選", "逢甲大學 115 級榮譽學生入選紀錄：學術成就、跨域學習、國際參與、專業實習與公共服務領導五大面向的對應經歷，以及榮譽學生經驗分享會、官方證書與照片。");
 
 /** Keeps the arrow on the same line as the last two characters, so it never wraps alone. */
 function GluedArrow({ text, href }: { text: string; href: string }) {

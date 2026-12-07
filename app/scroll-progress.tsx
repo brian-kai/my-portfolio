@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { readingProgress } from "../lib/ui";
 
 /** Thin bar along the bottom of the nav showing how far the page has been read. */
 export default function ScrollProgress() {
@@ -10,8 +11,11 @@ export default function ScrollProgress() {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+      const progress = readingProgress({
+        scrollY: window.scrollY,
+        viewportHeight: window.innerHeight,
+        pageHeight: document.documentElement.scrollHeight,
+      });
       if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
     };
     const onScroll = () => {

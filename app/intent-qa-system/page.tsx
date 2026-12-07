@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import Arrow from "../arrow-icon";
 import BarMetric from "../components/bar-metric";
@@ -13,6 +12,7 @@ import PageReveal from "../page-reveal";
 import SubpageFooter from "../subpage-footer";
 import SubpageNav from "../subpage-nav";
 import bestPaperCertificate from "./images/2026-11-14-ciie2026-best-paper-award.png";
+import { pageMetadata } from "../site-config";
 
 // Sources: Huang_Kai-Chun_Resume.pdf (projects and conference sections) for the method and figures;
 // the CIIE 2026 Best Paper certificate (public/file/ciie-2026-best-paper-award.pdf) for the paper's
@@ -118,11 +118,7 @@ const intentNavItems = [
   { label: "Status", href: "#status" },
 ];
 
-export const metadata: Metadata = {
-  title: "知識蒸餾 × 意圖辨識問答系統",
-  description:
-    "以知識蒸餾將微調後的 GPT-OSS-20B 轉移到輕量 BiLSTM，意圖分類準確率由 88.13% 提升至 92.76%；並以 69,476 組 QA 微調 Gemma 4-E4B 生成答案。論文獲 CIIE 2026 最佳論文獎。",
-};
+export const metadata = pageMetadata("/intent-qa-system", "知識蒸餾 × 意圖辨識問答系統", "以知識蒸餾將微調後的 GPT-OSS-20B 轉移到輕量 BiLSTM，意圖分類準確率由 88.13% 提升至 92.76%；並以 69,476 組 QA 微調 Gemma 4-E4B 生成答案。論文獲 CIIE 2026 最佳論文獎。");
 
 export default function IntentQaSystemPage() {
   return (

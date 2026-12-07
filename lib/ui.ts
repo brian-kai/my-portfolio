@@ -45,6 +45,13 @@ export function sectionAtReadingLine(
   return current;
 }
 
+/** Share of the page scrolled past, for the reading-progress bar. */
+export function readingProgress(view: { scrollY: number; viewportHeight: number; pageHeight: number }): number {
+  const max = view.pageHeight - view.viewportHeight;
+  // iOS reports a negative scrollY (or one past the end) while the page bounces.
+  return max > 0 ? Math.min(Math.max(view.scrollY / max, 0), 1) : 0;
+}
+
 /** Scroll movements smaller than this (px) are jitter, not intent. */
 export const SCROLL_INTENT = 6;
 

@@ -8,10 +8,14 @@ import {
   isApiPath,
   isBlockedProbePath,
   isBlockedUserAgent,
+  monotonicNow,
   RateLimiter,
 } from "./lib/security";
 
 const pageLimiter = new RateLimiter({ maxRequests: 120, windowMs: 60_000 });
+// The client router prefetches every link in view, so a reader skimming the site sends several
+// router requests per page; they get a budget of their own.
+const routerLimiter = new RateLimiter({ maxRequests: 600, windowMs: 60_000 });
 const probeLimiter = new RateLimiter({ maxRequests: 15, windowMs: 60_000 });
 
 function rateLimitHeaders(limit: number, remaining: number, resetAt: number): Record<string, string> {
@@ -23,7 +27,7 @@ function rateLimitHeaders(limit: number, remaining: number, resetAt: number): Re
 }
 
 function retryAfterSeconds(resetAt: number): string {
-  return String(Math.max(1, Math.ceil((resetAt - Date.now()) / 1000)));
+  return String(Math.max(1, Math.ceil((resetAt - monotonicNow()) / 1000)));
 }
 
 export function proxy(request: NextRequest) {
@@ -125,8 +129,20 @@ export function proxy(request: NextRequest) {
     );
   }
 
-  // 5) Rate-limit normal page requests.
-  const pageRate = pageLimiter.check(clientIp);
+  // 5) Answer OPTIONS here: Next.js has no handler for it (pages answer 400, public files 500).
+  if (request.method === "OPTIONS") {
+    return new NextResponse(null, {
+      status: 204,
+      headers: { Allow: "GET, HEAD, OPTIONS", "Cache-Control": "no-store" },
+    });
+  }
+
+  // 6) Rate-limit page requests. Requests from the client router (navigations and the prefetches
+  //    it sends for every link in view) are counted apart, so they can never lock a reader out of
+  //    the pages they open. Next.js strips the router's other headers before the proxy runs;
+  //    next-url is the one left.
+  const limiter = request.headers.has("next-url") ? routerLimiter : pageLimiter;
+  const pageRate = limiter.check(clientIp);
   if (!pageRate.allowed) {
     return NextResponse.json(
       { error: "Too Many Requests" },
@@ -141,14 +157,14 @@ export function proxy(request: NextRequest) {
     );
   }
 
-  // 6) Build a fresh per-request CSP nonce.
+  // 7) Build a fresh per-request CSP nonce.
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV !== "production";
   const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
   const isHttps = request.nextUrl.protocol === "https:" || forwardedProto === "https";
   const csp = buildContentSecurityPolicy({ nonce, isDev, isHttps });
 
-  // 7) Forward nonce + CSP to Next.js Server Components and return CSP + rate-limit headers.
+  // 8) Forward nonce + CSP to Next.js Server Components and return CSP + rate-limit headers.
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
@@ -168,5 +184,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|favicon.ico).*)"],
+  // Static assets and optimized images need no CSP and must not count against a reader's budget.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

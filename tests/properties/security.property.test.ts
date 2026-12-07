@@ -429,6 +429,18 @@ test("RateLimiter behaves exactly like its specification on every request sequen
   );
 });
 
+test("a rate-limit window lasts windowMs of elapsed time, even if the wall clock is set back", async (t) => {
+  // Windows are measured on a monotonic clock. On Date.now() a clock step (NTP, a VM resuming)
+  // would keep a client blocked for as long as the clock was set back.
+  const limiter = new RateLimiter({ maxRequests: 1, windowMs: 40 });
+  assert.equal(limiter.check("client").allowed, true);
+  assert.equal(limiter.check("client").allowed, false);
+  const wallClock = Date.now();
+  t.mock.method(Date, "now", () => wallClock - 10 * 60_000);
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  assert.equal(limiter.check("client").allowed, true, "still blocked after the window ended");
+});
+
 test("RateLimiter: while every client fits, no key gets more than the limit in one window", () => {
   fc.assert(
     fc.property(limiterScenario, ({ max, windowMs, requests }) => {

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import BarMetric from "../components/bar-metric";
 import Breadcrumb from "../components/breadcrumb";
 import PageBackdrop from "../components/page-backdrop";
@@ -12,6 +11,7 @@ import { automationMetrics, workflowInternship } from "../resume-highlights";
 import SubpageFooter from "../subpage-footer";
 import SubpageNav from "../subpage-nav";
 import workflowOverview from "./images/hreasy-n8n-workflow-overview.webp";
+import { pageMetadata } from "../site-config";
 
 // Sources: Huang_Kai-Chun_Resume.pdf (experience section) and the n8n workflow overview diagram on this page.
 
@@ -117,11 +117,7 @@ const automationNavItems = [
   { label: "Handover", href: "#handover" },
 ];
 
-export const metadata: Metadata = {
-  title: "AI 行銷內容自動化",
-  description:
-    "ZOUSTEC AI 工作流程研究實習：以 51 個 n8n 工作流程串接 AI 生成、LLM 品質檢查與 4 個發布平台，每篇內容由 30 分鐘縮短為 2 分鐘、執行成功率 97.1%，並以 GA4 與統計檢定回饋改善。",
-};
+export const metadata = pageMetadata("/marketing-automation", "AI 行銷內容自動化", "ZOUSTEC AI 工作流程研究實習：以 51 個 n8n 工作流程串接 AI 生成、LLM 品質檢查與 4 個發布平台，每篇內容由 30 分鐘縮短為 2 分鐘、執行成功率 97.1%，並以 GA4 與統計檢定回饋改善。");
 
 function FlowArrow() {
   return (

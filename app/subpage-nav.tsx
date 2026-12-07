@@ -35,7 +35,7 @@ export default function SubpageNav({
         <div className={`mx-auto flex items-center justify-between gap-3 px-4 py-3 md:px-6 ${widthClassName}`}>
           <MobileMenu
             items={items}
-            breakpoint="lg"
+           
             title="On this page"
             backHref={backHref}
             backLabel={backLabel}
@@ -49,7 +49,7 @@ export default function SubpageNav({
           </Link>
 
           <div className="hidden items-center gap-2 lg:flex xl:gap-3">
-            <ActiveSectionNav items={items} breakpoint="lg" />
+            <ActiveSectionNav items={items} />
             <Link href={backHref} className="btn btn-secondary btn-sm shrink-0 rounded-xl">
               ← {backLabel}
             </Link>

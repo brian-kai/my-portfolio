@@ -3,7 +3,7 @@ import Link from "next/link";
 import Arrow, { arrowFor } from "./arrow-icon";
 import { courseHonors, education, honorSharing, workflowInternship } from "./resume-highlights";
 import { llamaAwards, medalTones } from "./llama-awards";
-import { contactEmailDomain, contactEmailUser, githubUrl, linkedinUrl, resumeHref } from "./site-config";
+import { contactEmailDomain, contactEmailUser, githubUrl, linkedinUrl, pageMetadata, resumeHref, siteDescription, siteTitle } from "./site-config";
 
 import ActiveSectionNav from "./active-section-nav";
 import BackToTop from "./back-to-top";
@@ -29,6 +29,8 @@ import aboutPortrait from "./image/honor-student-portrait.jpg";
 import aiCertificate from "./image/ai-certificate.png";
 import googleCertificate from "./image/google-certificate.png";
 import toeicCertificate from "./image/toeic-score-report.png";
+
+export const metadata = pageMetadata("/", siteTitle, siteDescription);
 
 const navItems = [
   { label: "Projects", href: "#projects" },
@@ -363,7 +365,7 @@ export default function Home() {
 
           <SiteBrand />
 
-          <ActiveSectionNav items={navItems} breakpoint="lg" />
+          <ActiveSectionNav items={navItems} />
 
           <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm shrink-0">
             Resume

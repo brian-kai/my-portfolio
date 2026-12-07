@@ -386,7 +386,7 @@ test("nothing in the first screen starts transparent: the hero slides in without
 // Section highlighting (11c07f9) and back-to-top (f78fe91, #14) on real pages.
 // ---------------------------------------------------------------------------------------------
 
-test("section nav: nothing highlighted on the hero, never moves backwards while scrolling down, last at the end", async () => {
+test("section nav: highlights the section under the reading line (none on the hero, the last at the end), never moving back while scrolling down", async () => {
   const failures = [];
   for (const path of paths) {
     const { page, context } = await open(path, DESKTOP);
@@ -414,6 +414,14 @@ test("section nav: nothing highlighted on the hero, never moves backwards while 
       const index = await current();
       if (index < previous) failures.push(`${path}: highlight moved back from ${previous} to ${index} at y=${y}`);
       previous = Math.max(previous, index);
+      // The reading-line rule (lib/ui.ts), computed here from the layout: the drawer uses it too,
+      // so the inline nav and the drawer always agree.
+      const expected = await page.evaluate(() => {
+        const sections = Array.from(document.querySelectorAll(".nav-track a"), (link) => document.querySelector(link.getAttribute("href")));
+        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) return sections.length - 1;
+        return sections.reduce((found, section, index) => (section && section.getBoundingClientRect().top <= window.innerHeight * 0.35 ? index : found), -1);
+      });
+      if (index !== expected) failures.push(`${path}: at y=${y} the nav highlights ${index}, the reader is in ${expected}`);
     }
     const last = await page.evaluate(() => document.querySelectorAll(".nav-track a").length - 1);
     if ((await current()) !== last) failures.push(`${path}: last section not highlighted at the end of the page`);
@@ -593,4 +601,23 @@ test("on a phone, tapping a skill keeps the chip in place and brings every match
   }
   await context.close();
   assert.deepEqual(failures, []);
+});
+
+test("a reader skimming every page, and coming back to some, is never refused by the rate limiter", async () => {
+  // One reader, one IP: every page in a few seconds each, with the prefetches and images it brings.
+  const { page, context } = await open("/", PHONE, { waitUntil: "load" });
+  const refused = [];
+  page.on("response", (response) => response.status() === 429 && refused.push(new URL(response.url()).pathname));
+  for (const path of [...paths, ...paths.slice(0, 3)]) {
+    await page.goto(`${server.baseUrl}${path}`, { waitUntil: "load" });
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight) {
+        window.scrollTo(0, y);
+        await new Promise((resolve) => setTimeout(resolve, 120));
+      }
+    });
+  }
+  await page.waitForLoadState("networkidle");
+  await context.close();
+  assert.deepEqual(refused, []);
 });

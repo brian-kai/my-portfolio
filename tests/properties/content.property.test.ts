@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { access } from "node:fs/promises";
 import test from "node:test";
+import sitemap from "../../app/sitemap";
 import { categories } from "../../app/skill-work-data";
 import { automationMetrics, cieAward, courseHonors, education, honorSharing, workflowInternship } from "../../app/resume-highlights";
 import { isSafeHref } from "../../lib/security";
@@ -99,4 +100,10 @@ test("every date in the shared résumé data is a real month and every range run
   // The internship is shown with its dates on three surfaces; they all read this one string.
   assert.match(workflowInternship.meta, /｜\d{4}\.\d{2}–\d{4}\.\d{2}$/);
   assert.match(honorSharing.meta, /｜\d{4}\.\d{2}$/);
+});
+
+test("the sitemap lists every page of the site exactly once, and nothing else", async () => {
+  const listed = sitemap().map((entry) => new URL(entry.url).pathname);
+  assert.equal(new Set(listed).size, listed.length, "a page is listed twice");
+  assert.deepEqual([...listed].sort(), await pageRoutes());
 });

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import Arrow from "../arrow-icon";
 import Breadcrumb from "../components/breadcrumb";
@@ -14,6 +13,7 @@ import SubpageNav from "../subpage-nav";
 
 import tutoringPhotoOne from "../image/6BD131C2-112B-48C8-B90B-FD36B7C5F348.jpg";
 import tutoringPhotoTwo from "../image/96339D99-F8F2-4006-966F-1B68C750CA3C.jpg";
+import { pageMetadata } from "../site-config";
 
 // Sources: the autobiography (2026-03: 100 分、單科第一、系友獎學金; TA duties) and the homepage experience entry.
 
@@ -95,11 +95,7 @@ const tutoringNavItems = [
   { label: "Photos", href: "#photos" },
 ];
 
-export const metadata: Metadata = {
-  title: "資料庫設計課程助教",
-  description:
-    "逢甲大學資料庫設計課程以 100 分、單科第一修畢後，於 113-2、114-2 學期擔任該課程助教，負責 SQL 輔導、資料庫設計引導與上機考流程說明。",
-};
+export const metadata = pageMetadata("/database-design-tutoring", "資料庫設計課程助教", "逢甲大學資料庫設計課程以 100 分、單科第一修畢後，於 113-2、114-2 學期擔任該課程助教，負責 SQL 輔導、資料庫設計引導與上機考流程說明。");
 
 export default function DatabaseDesignTutoringPage() {
   return (

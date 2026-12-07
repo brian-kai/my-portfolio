@@ -17,6 +17,7 @@ import {
   isExternalHref,
   nextBackToTop,
   openingZoom,
+  readingProgress,
   sectionAtReadingLine,
   splitLastCharacters,
 } from "../../lib/ui";
@@ -156,6 +157,23 @@ test("scrolling down never moves the highlight back to an earlier section", () =
   );
 });
 
+test("the reading-progress bar stays within [0, 1], also while iOS overscrolls past either end", () => {
+  fc.assert(
+    fc.property(
+      fc.integer({ min: 0, max: 50_000 }),
+      fc.integer({ min: 1, max: 2000 }),
+      fc.integer({ min: -400, max: 50_400 }),
+      (pageHeight, viewportHeight, scrollY) => {
+        const progress = readingProgress({ scrollY, viewportHeight, pageHeight });
+        assert.ok(progress >= 0 && progress <= 1, `progress ${progress} at scrollY ${scrollY}`);
+        const max = pageHeight - viewportHeight;
+        if (max > 0 && scrollY >= 0 && scrollY <= max) assert.equal(progress, scrollY / max);
+      },
+    ),
+    { numRuns: 1000 },
+  );
+});
+
 // ---------------------------------------------------------------------------------------------
 // Back-to-top: never on the first screen, shown when scrolling up or at the end, hidden going down.
 // ---------------------------------------------------------------------------------------------
@@ -181,21 +199,48 @@ test("back-to-top follows the reader's scroll direction and stays off the first 
     fc.property(scrollSession, ({ viewportHeight, pageHeight, maxScroll, steps }) => {
       let scrollY = 0;
       let state: BackToTopState = { visible: false, anchorY: 0 };
+      // Intent is measured from where the reader last moved on purpose, which the test tracks
+      // itself: many small steps in one direction add up to intent, back-and-forth jitter does not.
+      let intentFrom = 0;
       for (const step of steps) {
-        const previous = state;
+        const before = state.visible;
         scrollY = Math.min(Math.max(scrollY + step, 0), maxScroll);
         state = nextBackToTop(state, { scrollY, viewportHeight, pageHeight });
         const pastFirstScreen = scrollY > viewportHeight * 0.6;
         const atEnd = scrollY + viewportHeight >= pageHeight - PAGE_END_SLACK;
-        const movement = scrollY - previous.anchorY;
+        const movement = scrollY - intentFrom;
+        if (Math.abs(movement) > SCROLL_INTENT) intentFrom = scrollY;
 
         if (!pastFirstScreen) assert.equal(state.visible, false, "visible on the first screen");
         else if (atEnd) assert.equal(state.visible, true, "hidden at the end of the page");
         else if (movement < -SCROLL_INTENT) assert.equal(state.visible, true, "hidden while scrolling up");
         else if (movement > SCROLL_INTENT) assert.equal(state.visible, false, "covering content while scrolling down");
-        else assert.equal(state.visible, previous.visible, "flickered on scroll jitter");
+        else assert.equal(state.visible, before, "flickered on scroll jitter");
       }
     }),
+    { numRuns: 1000 },
+  );
+});
+
+test("scrolling up slowly, in steps too small to count on their own, still shows back-to-top", () => {
+  fc.assert(
+    fc.property(
+      fc.integer({ min: 300, max: 1400 }),
+      fc.array(fc.integer({ min: 1, max: SCROLL_INTENT }), { minLength: 1, maxLength: 40 }),
+      (viewportHeight, upSteps) => {
+        const total = upSteps.reduce((sum, step) => sum + step, 0);
+        fc.pre(total > SCROLL_INTENT);
+        const pageHeight = viewportHeight * 20;
+        let scrollY = viewportHeight * 5; // well past the first screen, far from the end
+        let state = nextBackToTop({ visible: false, anchorY: 0 }, { scrollY, viewportHeight, pageHeight });
+        assert.equal(state.visible, false, "visible while reading down");
+        for (const step of upSteps) {
+          scrollY -= step;
+          state = nextBackToTop(state, { scrollY, viewportHeight, pageHeight });
+        }
+        assert.equal(state.visible, true, `hidden after scrolling up ${total}px in ${upSteps.length} small steps`);
+      },
+    ),
     { numRuns: 1000 },
   );
 });

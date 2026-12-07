@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import BarMetric from "../components/bar-metric";
 import Breadcrumb from "../components/breadcrumb";
 import PageBackdrop from "../components/page-backdrop";
@@ -12,6 +11,7 @@ import SubpageNav from "../subpage-nav";
 
 import proofPage1 from "../image/icccm-2026-acceptance-notification-page-1.png";
 import proofPage2 from "../image/icccm-2026-acceptance-notification-page-2.png";
+import { pageMetadata } from "../site-config";
 
 const paper = {
   title: "An Objective Essay Scoring and Commentary Generation System with LSTM Model",
@@ -103,11 +103,7 @@ const icccmNavItems = [
   { label: "Proof", href: "#proof" },
 ];
 
-export const metadata: Metadata = {
-  title: "ICCCM 2026 · LSTM Essay Scoring",
-  description:
-    "Accepted for presentation at ICCCM 2026 (Tokyo): an LSTM-based objective essay scoring and commentary generation system — F1 0.79, SCC 0.790, 66.7% commentary consistency.",
-};
+export const metadata = pageMetadata("/icccm", "ICCCM 2026 · LSTM Essay Scoring", "Accepted for presentation at ICCCM 2026 (Tokyo): an LSTM-based objective essay scoring and commentary generation system — F1 0.79, SCC 0.790, 66.7% commentary consistency.");
 
 export default function IcccmPage() {
   return (

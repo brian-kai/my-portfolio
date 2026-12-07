@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import Arrow from "../arrow-icon";
 import { projectLeadership } from "../academic-experiences";
@@ -18,6 +17,7 @@ import ExperimentTabs, {
   type MetricExperiment,
 } from "./experiment-tabs";
 import systemDiagram from "./images/llama-system-diagram.svg";
+import { pageMetadata } from "../site-config";
 
 // Sources: 2025-12 graduation thesis 「基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式」;
 // the baseline comparison is the CIIE 2025 paper version, as printed on the research poster (public/file).
@@ -165,11 +165,7 @@ const llamaNavItems = [
   { label: "Awards", href: "#awards" },
 ];
 
-export const metadata: Metadata = {
-  title: "LLaMA 3 個人化產品行銷文案生成系統",
-  description:
-    "結合消費者偏好分析、語意分群與 QLoRA 微調 LLaMA 3 的個人化行銷文案生成研究，獲 CIIE 2025 最佳論文等 5 項獎項。",
-};
+export const metadata = pageMetadata("/llama-marketing-system", "LLaMA 3 個人化產品行銷文案生成系統", "結合消費者偏好分析、語意分群與 QLoRA 微調 LLaMA 3 的個人化行銷文案生成研究，獲 CIIE 2025 最佳論文等 5 項獎項。");
 
 export default function LlamaMarketingSystemPage() {
   return (

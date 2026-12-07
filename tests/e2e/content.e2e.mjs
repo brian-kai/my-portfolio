@@ -260,3 +260,48 @@ test("the experience timeline is newest first and its filter counts match its en
     { all: entries.length, work: count("Work"), research: count("Research"), teaching: count("Teaching"), speaking: count("Speaking") },
   );
 });
+
+// ---------------------------------------------------------------------------------------------
+// Share metadata: a link to any page previews and canonicalizes as that page, not the homepage.
+// ---------------------------------------------------------------------------------------------
+
+test("every page's title, description, canonical URL and share card describe that page", () => {
+  const meta = (html, attribute, name) =>
+    decodeEntities(new RegExp(`<meta ${attribute}="${name}" content="([^"]*)"`).exec(html)?.[1] ?? "");
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const [path, { html }] of pages) {
+    const title = decodeEntities(/<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "");
+    const description = meta(html, "name", "description");
+    const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
+    assert.ok(title && description, `${path} has no title or description`);
+    assert.ok(canonical, `${path} has no canonical URL`);
+    assert.equal(new URL(canonical).pathname, path, `${path} declares ${canonical} as canonical`);
+    assert.equal(meta(html, "property", "og:url"), canonical, `${path}: og:url is not the page's own URL`);
+    for (const [attribute, prefix] of [["property", "og"], ["name", "twitter"]]) {
+      assert.equal(meta(html, attribute, `${prefix}:title`), title, `${path}: ${prefix}:title is not the page's title`);
+      assert.equal(meta(html, attribute, `${prefix}:description`), description, `${path}: ${prefix}:description is not the page's description`);
+      assert.match(meta(html, attribute, `${prefix}:image`), /^https:\/\/.+-image/, `${path} has no ${prefix}:image`);
+    }
+    assert.ok(!titles.has(title), `${path} repeats the title "${title}"`);
+    assert.ok(!descriptions.has(description), `${path} repeats another page's description`);
+    titles.add(title);
+    descriptions.add(description);
+  }
+});
+
+test("every page can be reached from the homepage by following links", () => {
+  const reached = new Set(["/"]);
+  const queue = ["/"];
+  while (queue.length) {
+    const { html } = pages.get(queue.shift());
+    for (const [, raw] of html.matchAll(/<a\b[^>]*?\shref="(\/[^"#?]*)/g)) {
+      const path = decodeEntities(raw).replace(/(.)\/$/, "$1");
+      if (pages.has(path) && !reached.has(path)) {
+        reached.add(path);
+        queue.push(path);
+      }
+    }
+  }
+  assert.deepEqual([...pages.keys()].filter((path) => !reached.has(path)), [], "orphan pages");
+});

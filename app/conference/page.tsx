@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import type { StaticImageData } from "next/image";
 import Link from "next/link";
 import Arrow from "../arrow-icon";
@@ -21,6 +20,7 @@ import orCompetitionAward from "./or-competition-award-2026.png";
 import orCompetitionAwardCeremony from "./or-competition-award-ceremony-2026.jpg";
 import bestPaperCertificate from "./2025-11-29-ciie2025-best-paper-award-llama3-marketing-copy.png";
 import presentationCertificate from "./2025-11-29-ciie2025-presentation-proof-llama3-marketing-copy.png";
+import { pageMetadata } from "../site-config";
 
 type Proof = { title: string; image: StaticImageData; alt: string; description?: string; originalHref?: string };
 
@@ -113,11 +113,7 @@ const conferenceNavItems = [
   { label: "Presentation", href: "#presentation" },
 ];
 
-export const metadata: Metadata = {
-  title: "研究獲獎與發表證明",
-  description:
-    "LLaMA 3 個人化行銷文案研究的 5 項獎項證明：全國工工專題競賽第一名、CIIE 2025 最佳論文、畢業專題第二名、作業研究專題競賽第三名與工程論文競賽佳作，以及研討會發表照片。",
-};
+export const metadata = pageMetadata("/conference", "研究獲獎與發表證明", "LLaMA 3 個人化行銷文案研究的 5 項獎項證明：全國工工專題競賽第一名、CIIE 2025 最佳論文、畢業專題第二名、作業研究專題競賽第三名與工程論文競賽佳作，以及研討會發表照片。");
 
 export default function ConferencePage() {
   return (

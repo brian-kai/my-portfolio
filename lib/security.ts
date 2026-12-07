@@ -264,7 +264,17 @@ export function getClientIp(headers: Headers): string {
 }
 
 /**
+ * Milliseconds since the Unix epoch on a clock that never steps back or jumps (Date.now() does
+ * when the system clock is adjusted), so rate-limit windows last exactly their length.
+ */
+export function monotonicNow(): number {
+  return performance.timeOrigin + performance.now();
+}
+
+/**
  * Fixed-window in-memory rate limiter backed by a bounded Map so IP spoofing cannot cause OOM.
+ * Entries are kept in insertion order, which on a monotonic clock is also resetAt order, so the
+ * expired entries are always a prefix of the Map (see docs/INVARIANTS.md).
  */
 export class RateLimiter {
   private readonly maxRequests: number;
@@ -279,7 +289,7 @@ export class RateLimiter {
     this.entries = new Map<string, RateLimitEntry>();
   }
 
-  check(key: string, now: number = Date.now()): RateLimitResult {
+  check(key: string, now: number = monotonicNow()): RateLimitResult {
     const existing = this.entries.get(key);
     if (existing) {
       if (existing.resetAt > now) {
