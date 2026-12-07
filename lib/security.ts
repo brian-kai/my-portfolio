@@ -2,44 +2,12 @@ const CONTROL_CHAR_REGEX = /[\u0000-\u001F\u007F]/;
 
 const ALLOWED_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-const BLOCKED_PROBE_PREFIXES = [
-  "/.env",
-  "/.git",
-  "/.svn",
-  "/.htaccess",
-  "/.ds_store",
-  "/wp-admin",
-  "/wp-login",
-  "/wp-content",
-  "/wp-includes",
-  "/xmlrpc.php",
-  "/phpinfo",
-  "/phpmyadmin",
-  "/cgi-bin",
-  "/actuator",
-  "/admin",
-  "/console",
-] as const;
-
-const BLOCKED_EXACT_OR_SUBPATH = ["/server-status", "/graphql"] as const;
-
-const BLOCKED_EXTENSIONS = [
-  ".php",
-  ".asp",
-  ".aspx",
-  ".jsp",
-  ".sql",
-  ".bak",
-  ".old",
-  ".orig",
-  ".ini",
-  ".log",
-  ".sh",
-  ".yml",
-  ".yaml",
-  ".toml",
-  ".env",
-] as const;
+// Scanner probes: admin consoles and CMS paths, secrets, version control, server-side scripts and
+// backups. Matched case-insensitively against the raw and the percent-decoded path.
+const PROBE_PREFIX =
+  /^\/(wp-admin|wp-login|wp-content|wp-includes|xmlrpc\.php|phpinfo|phpmyadmin|cgi-bin|actuator|admin|console|\.htaccess|\.ds_store)/;
+const PROBE_PATH = /^\/(server-status|graphql)(\/|$)/;
+const PROBE_SEGMENT = /^\.(env|git|svn)|^\.(htaccess|ds_store)$|\.(php|aspx?|jsp|sql|bak|old|orig|ini|log|sh|ya?ml|toml|env)$/;
 
 const BLOCKED_USER_AGENT_PATTERN =
   /(?<![a-z])(sqlmap|nikto|nessus|masscan|zgrab|nmap|nuclei|dirbuster|gobuster|ffuf|wpscan|acunetix|havij|openvas|netsparker|burpsuite|httrack|scrapy)(?![a-z])/i;
@@ -60,10 +28,13 @@ export type RateLimitResult = {
   resetAt: number;
 };
 
-type RateLimitEntry = {
-  count: number;
-  resetAt: number;
-};
+function parseUrl(href: string, base?: string): URL | null {
+  try {
+    return new URL(href, base);
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Validates href values used in links and buttons.
@@ -71,60 +42,27 @@ type RateLimitEntry = {
  * and whitespace/control-char tricks), `#...` fragment anchors, `https://`, `http://`, or `mailto:`.
  */
 export function isSafeHref(href: string): boolean {
-  if (typeof href !== "string" || href.length === 0) {
+  if (typeof href !== "string" || href.length === 0 || href.trim() !== href || CONTROL_CHAR_REGEX.test(href)) {
     return false;
   }
-
-  if (href.trim() !== href || CONTROL_CHAR_REGEX.test(href)) {
-    return false;
-  }
-
   if (href.startsWith("#")) {
     return !/\s/.test(href);
   }
-
   if (href.startsWith("/")) {
-    if (href.startsWith("//") || href.startsWith("/\\") || /^\/[\s\\]/.test(href)) {
-      return false;
-    }
-    try {
-      const parsed = new URL(href, "https://safe.invalid");
-      return parsed.origin === "https://safe.invalid";
-    } catch {
-      return false;
-    }
+    return !/^\/[/\s\\]/.test(href) && parseUrl(href, "https://safe.invalid")?.origin === "https://safe.invalid";
   }
-
   const lower = href.toLowerCase();
   if (lower.startsWith("https://") || lower.startsWith("http://")) {
-    try {
-      const parsed = new URL(href);
-      return (
-        (parsed.protocol === "https:" || parsed.protocol === "http:") &&
-        parsed.hostname.length > 0
-      );
-    } catch {
-      return false;
-    }
+    return Boolean(parseUrl(href)?.hostname);
   }
-
   if (lower.startsWith("mailto:")) {
-    const afterScheme = href.slice("mailto:".length);
-    const [address] = afterScheme.split("?");
-    if (!address || /\s/.test(href)) {
-      return false;
-    }
-    try {
-      const parsed = new URL(href);
-      return (
-        parsed.protocol === "mailto:" &&
-        /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(address)
-      );
-    } catch {
-      return false;
-    }
+    const [address] = href.slice("mailto:".length).split("?");
+    return (
+      !/\s/.test(href) &&
+      parseUrl(href)?.protocol === "mailto:" &&
+      /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(address)
+    );
   }
-
   return false;
 }
 
@@ -142,10 +80,7 @@ export function safeJsonLdStringify(data: unknown): string {
 
 /** Allows only read-only / preflight HTTP methods (`GET`, `HEAD`, `OPTIONS`, case-insensitive). */
 export function isAllowedMethod(method: string): boolean {
-  if (typeof method !== "string") {
-    return false;
-  }
-  return ALLOWED_METHODS.has(method.trim().toUpperCase());
+  return typeof method === "string" && ALLOWED_METHODS.has(method.trim().toUpperCase());
 }
 
 /**
@@ -163,6 +98,14 @@ function decodePathname(pathname: string): string {
   });
 }
 
+function isProbe(lowerPath: string): boolean {
+  return (
+    PROBE_PREFIX.test(lowerPath) ||
+    PROBE_PATH.test(lowerPath) ||
+    lowerPath.split("/").some((segment) => PROBE_SEGMENT.test(segment))
+  );
+}
+
 /**
  * Identifies vulnerability scanner & secret-harvesting probes case-insensitively
  * while explicitly allowing `/.well-known/security.txt`.
@@ -171,56 +114,17 @@ export function isBlockedProbePath(pathname: string): boolean {
   if (typeof pathname !== "string" || pathname.length === 0) {
     return false;
   }
-
-  const rawLower = pathname.toLowerCase();
-  if (rawLower === "/.well-known/security.txt") {
+  const raw = pathname.toLowerCase();
+  if (raw === "/.well-known/security.txt") {
     return false;
   }
-
-  const decodedLower = decodePathname(pathname).toLowerCase();
-  const candidates = decodedLower === rawLower ? [rawLower] : [rawLower, decodedLower];
-
-  for (const candidate of candidates) {
-    if (BLOCKED_PROBE_PREFIXES.some((prefix) => candidate.startsWith(prefix))) {
-      return true;
-    }
-
-    if (
-      BLOCKED_EXACT_OR_SUBPATH.some(
-        (prefix) => candidate === prefix || candidate.startsWith(`${prefix}/`),
-      )
-    ) {
-      return true;
-    }
-
-    const segments = candidate.split("/").filter(Boolean);
-    for (const segment of segments) {
-      if (
-        segment.startsWith(".env") ||
-        segment.startsWith(".git") ||
-        segment.startsWith(".svn") ||
-        segment === ".htaccess" ||
-        segment === ".ds_store"
-      ) {
-        return true;
-      }
-
-      if (BLOCKED_EXTENSIONS.some((ext) => segment.endsWith(ext))) {
-        return true;
-      }
-    }
-  }
-
-  return false;
+  const decoded = decodePathname(pathname).toLowerCase();
+  return isProbe(raw) || (decoded !== raw && isProbe(decoded));
 }
 
 /** Matches `/api` or `/api/*` case-insensitively. */
 export function isApiPath(pathname: string): boolean {
-  if (typeof pathname !== "string") {
-    return false;
-  }
-  const lower = pathname.toLowerCase();
-  return lower === "/api" || lower.startsWith("/api/");
+  return typeof pathname === "string" && /^\/api(\/|$)/i.test(pathname);
 }
 
 /**
@@ -228,10 +132,7 @@ export function isApiPath(pathname: string): boolean {
  * browsers and crawlers (e.g., Googlebot, Bingbot, LinkedInBot, etc.).
  */
 export function isBlockedUserAgent(userAgent: string | null): boolean {
-  if (!userAgent) {
-    return false;
-  }
-  return BLOCKED_USER_AGENT_PATTERN.test(userAgent);
+  return userAgent ? BLOCKED_USER_AGENT_PATTERN.test(userAgent) : false;
 }
 
 /** Detects spoofed Next.js internal routing/middleware headers. */
@@ -244,22 +145,12 @@ export function hasBlockedInternalHeaders(headers: Headers): boolean {
  * keeping only `[a-zA-Z0-9.:_-]` and capping at 64 characters.
  */
 export function getClientIp(headers: Headers): string {
-  const forwardedFirst = (headers.get("x-forwarded-for")?.split(",")[0] ?? "")
-    .trim()
-    .replace(/[^a-zA-Z0-9.:_-]/g, "")
-    .slice(0, 64);
-  if (forwardedFirst.length > 0) {
-    return forwardedFirst;
+  for (const value of [headers.get("x-forwarded-for")?.split(",")[0], headers.get("x-real-ip")]) {
+    const ip = (value ?? "").replace(/[^a-zA-Z0-9.:_-]/g, "").slice(0, 64);
+    if (ip) {
+      return ip;
+    }
   }
-
-  const realIp = (headers.get("x-real-ip") ?? "")
-    .trim()
-    .replace(/[^a-zA-Z0-9.:_-]/g, "")
-    .slice(0, 64);
-  if (realIp.length > 0) {
-    return realIp;
-  }
-
   return "unknown";
 }
 
@@ -280,69 +171,38 @@ export class RateLimiter {
   private readonly maxRequests: number;
   private readonly windowMs: number;
   private readonly maxEntries: number;
-  private readonly entries: Map<string, RateLimitEntry>;
+  private readonly entries = new Map<string, { count: number; resetAt: number }>();
 
   constructor(options: { maxRequests: number; windowMs: number; maxEntries?: number }) {
     this.maxRequests = options.maxRequests;
     this.windowMs = options.windowMs;
     this.maxEntries = Math.max(1, options.maxEntries ?? 10_000);
-    this.entries = new Map<string, RateLimitEntry>();
   }
 
   check(key: string, now: number = monotonicNow()): RateLimitResult {
+    const limit = this.maxRequests;
     const existing = this.entries.get(key);
-    if (existing) {
-      if (existing.resetAt > now) {
-        if (existing.count >= this.maxRequests) {
-          return {
-            allowed: false,
-            limit: this.maxRequests,
-            remaining: 0,
-            resetAt: existing.resetAt,
-          };
-        }
-        existing.count += 1;
-        return {
-          allowed: true,
-          limit: this.maxRequests,
-          remaining: Math.max(0, this.maxRequests - existing.count),
-          resetAt: existing.resetAt,
-        };
+    if (existing && existing.resetAt > now) {
+      if (existing.count >= limit) {
+        return { allowed: false, limit, remaining: 0, resetAt: existing.resetAt };
       }
-      this.entries.delete(key);
+      existing.count += 1;
+      return { allowed: true, limit, remaining: Math.max(0, limit - existing.count), resetAt: existing.resetAt };
     }
+    this.entries.delete(key);
 
     if (this.entries.size >= this.maxEntries) {
-      this.evictBeforeInsert(now);
+      // Drop the expired prefix, then the oldest clients, until there is room for this one.
+      for (const [entryKey, entry] of this.entries) {
+        if (entry.resetAt > now && this.entries.size < this.maxEntries) break;
+        this.entries.delete(entryKey);
+      }
     }
 
     const resetAt = now + this.windowMs;
-    const allowed = this.maxRequests >= 1;
+    const allowed = limit >= 1;
     this.entries.set(key, { count: allowed ? 1 : 0, resetAt });
-    return {
-      allowed,
-      limit: this.maxRequests,
-      remaining: Math.max(0, this.maxRequests - 1),
-      resetAt,
-    };
-  }
-
-  private evictBeforeInsert(now: number): void {
-    for (const [entryKey, entry] of this.entries) {
-      if (entry.resetAt <= now) {
-        this.entries.delete(entryKey);
-      } else {
-        break;
-      }
-    }
-
-    while (this.entries.size >= this.maxEntries) {
-      const oldestKey = this.entries.keys().next().value;
-      if (oldestKey === undefined) {
-        break;
-      }
-      this.entries.delete(oldestKey);
-    }
+    return { allowed, limit, remaining: Math.max(0, limit - 1), resetAt };
   }
 }
 
