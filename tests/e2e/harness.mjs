@@ -14,10 +14,11 @@ export function nextClientIp() {
   return `2001:db8::${process.pid.toString(16)}:${ipCounter.toString(16)}`;
 }
 
-export async function startServer(port) {
+export async function startServer(port, cwd = process.cwd()) {
   const baseUrl = `http://${HOST}:${port}`;
   const logs = [];
   const server = spawn(process.execPath, ["./node_modules/next/dist/bin/next", "start", "-p", String(port), "-H", HOST], {
+    cwd,
     stdio: ["ignore", "pipe", "pipe"],
     env: { ...process.env, NODE_ENV: "production" },
   });
