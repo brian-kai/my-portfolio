@@ -141,17 +141,15 @@ export function hasBlockedInternalHeaders(headers: Headers): boolean {
 }
 
 /**
- * Extracts and sanitizes the client IP from `x-forwarded-for` (first hop) or `x-real-ip`,
- * keeping only `[a-zA-Z0-9.:_-]` and capping at 64 characters.
+ * Extracts and sanitizes the client IP from `x-forwarded-for` (first hop) or, only when that
+ * gives none, `x-real-ip`, keeping only `[a-zA-Z0-9.:_-]` and capping at 64 characters.
  */
 export function getClientIp(headers: Headers): string {
-  for (const value of [headers.get("x-forwarded-for")?.split(",")[0], headers.get("x-real-ip")]) {
-    const ip = (value ?? "").replace(/[^a-zA-Z0-9.:_-]/g, "").slice(0, 64);
-    if (ip) {
-      return ip;
-    }
-  }
-  return "unknown";
+  return ipCharacters(headers.get("x-forwarded-for")?.split(",")[0]) || ipCharacters(headers.get("x-real-ip")) || "unknown";
+}
+
+function ipCharacters(value: string | null | undefined): string {
+  return (value ?? "").replace(/[^a-zA-Z0-9.:_-]/g, "").slice(0, 64);
 }
 
 /**
