@@ -3,7 +3,6 @@
 :root {
   /* Accent for buttons and nav; amber pages override it with .theme-amber. */
   --accent: 110 231 183;
-  --accent-strong: 52 211 153;
   --bg-page: #070b0e;
   --bg-panel: rgb(11 17 22 / 0.84);
   --bg-cell: rgb(10 16 20 / 0.92);
@@ -11,7 +10,6 @@
   --surface-highlight: rgb(255 255 255 / 0.08);
   --radius-card: 0.875rem;
   --radius-panel: 1rem;
-  --radius-media: 0.75rem;
   --z-nav: 50;
   --z-menu: 70;
   --z-modal: 100;
@@ -101,7 +99,6 @@ section[tabindex="-1"]:focus {
 
 .theme-amber {
   --accent: 252 211 77;
-  --accent-strong: 245 158 11;
   --bg-page: #0a0806;
   --bg-panel: rgb(18 14 9 / 0.84);
   --bg-cell: rgb(18 14 9 / 0.92);
