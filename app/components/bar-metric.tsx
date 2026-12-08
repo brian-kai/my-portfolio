@@ -86,7 +86,7 @@ export default function BarMetric({
       </div>
 
       {secondaryText ? (
-        <p className="mt-1.5 text-xs leading-5 text-slate-400 tabular-nums">{secondaryText}</p>
+        <p className="mt-1.5 text-sm leading-5 text-slate-400 tabular-nums">{secondaryText}</p>
       ) : null}
     </div>
   );

@@ -1,0 +1,78 @@
+# Testing
+
+Every bug fixed in this repository's history is now a **property**: a rule checked against
+generated inputs (fast-check), against every rendered page, or against the site in a real
+browser, never against one hand-picked example.
+
+| Suite | Command | Checks |
+| --- | --- | --- |
+| Unit and property | `npm test` | `tests/*.test.ts`, `tests/properties/*.test.ts` (fast-check) |
+| End-to-end | `npm run build && npm run test:e2e` | `tests/e2e-server.mjs` (HTTP and security headers), `tests/e2e/content.e2e.mjs` (every page's content and metadata), `tests/e2e/http.e2e.mjs` (every method on every path), `tests/e2e/browser.e2e.mjs` (Chromium, phone and desktop) |
+
+- **Replay a failure:** fast-check prints a seed when a property fails. Run
+  `FC_SEED=<seed> npm test` to reproduce it, or set `FC_NUM_RUNS=10000` for a deeper search
+  (the default is 300 cases per property; some properties ask for 1000–3000).
+- **Browser suite:** it needs Playwright with Chromium (`npm i -D playwright && npx playwright
+  install chromium`). Each suite starts its own `next start` on its own port (3099, 3101, 3102,
+  3103; override them with `E2E_PORT`, `E2E_BROWSER_PORT`, `E2E_CONTENT_PORT` and
+  `E2E_HTTP_PORT`). Requests use
+  documentation-range client IPs, one per request, so the proxy's rate limiter never interferes.
+- **Pure logic is kept out of components.** Rules for links, arrows, section highlighting,
+  back-to-top and the image viewer live in `lib/ui.ts`; the request filters, CSP and rate
+  limiter live in `lib/security.ts`. Components measure the DOM and call them.
+- **Invariants:** the rules the code relies on beyond these bug classes, and how each is proved
+  or which counterexample refuted it, are listed in [INVARIANTS.md](INVARIANTS.md).
+- **Benchmarks:** `npm run bench` (every critical HTTP path), `npm run bench:gate` (the proxy, the
+  security helpers and the rate limiter in a flood) and `npm run bench:browser` (page loads in
+  Chromium). Results and method are in [PERFORMANCE.md](PERFORMANCE.md).
+
+## Bug classes and the properties that cover them
+
+| Bug class (where it was fixed) | Property |
+| --- | --- |
+| Unsafe or off-site `href` values (#15) | `isSafeHref` accepts only http(s), mailto and same-origin paths, rejects every disguise of script schemes and protocol-relative prefixes, and accepts every real site path, URL and RFC 6068 address |
+| JSON-LD ending its `<script>` element (#15) | `safeJsonLdStringify` round-trips any JSON value and never emits `<`, `>` or `&` |
+| Scanner probes (#15) | `isBlockedProbePath` blocks the four probe families in any letter case and **any percent-encoding**, and blocks no file the site serves |
+| Scanner user agents (#15) | blocked tokens match at word boundaries only; 20 real browser and crawler user agents pass |
+| Spoofed Next.js internal headers (#15, CVE-2025-29927) | flagged iff any internal header is present, in any letter case |
+| Client IP parsing (#15) | output is `unknown` or 1–64 safe characters; the first forwarded hop wins |
+| Rate limiter memory and fairness (#15) | behaves exactly like an executable model on every request sequence; memory never exceeds capacity; a full table never locks out a new client |
+| CSP (#15) | exact directive list and order; no nonce value can add, remove or weaken a directive; never `'unsafe-inline'` for scripts |
+| Static headers (#15) | unique names, HSTS of at least a year with preload, framing denied consistently with the CSP |
+| PDFs prefetched by `next/link` (cb9edfd, #13) | a PDF link is external in any letter case, query or fragment; no PDF is fetched before a click (browser) |
+| Arrow wrapping onto its own line (303f2e0) | the last two characters travel with the arrow and the cut never splits a character (grapheme-safe) |
+| Section highlighted on the hero (11c07f9, #13) | none above the first section, the section under the reading line, the last one at the end, never moving backwards while scrolling down (model and browser) |
+| Back-to-top covering content (f78fe91, #14) | never on the first screen, shown when scrolling up (also in many small steps) or at the end, hidden while reading down, stable under jitter |
+| Phone image viewer (#13, #14) | fit shows the whole image; on phones wide images open filling the height; zoom stays within [1, 6]; focus is trapped and returns on Esc (browser) |
+| Text too small (#13, #14) | no rendered text below 12px, no Chinese text below 14px, on any page, drawer or viewer (browser) |
+| Missing pointer cursor (#14) | no enabled control shows the plain arrow cursor (browser) |
+| Nav wrapping, sideways scroll (21054be, #13) | at any width from 320px: no horizontal overflow, exactly one nav, the inline nav on one line (browser) |
+| Doubled anchor offsets (#13) | every in-page target exists and lands just below the fixed nav (browser) |
+| Hero fading in (#13) | nothing on the first screen starts transparent (browser) |
+| Accessibility (#13, #14) | axe finds no WCAG 2.2 A/AA violation on any page at phone or desktop size; the first Tab reaches the skip link (browser) |
+| Third-party requests, CSP violations (#15, #16) | no console error, CSP violation or request to another origin on any page (browser) |
+| Contact address wrapping (#13) | the address stays on one line at every width from 360px (browser) |
+| Skill chips jumping (#14) | tapping a skill moves no chip and brings every matching work into view (browser) |
+| Harvestable contact address (#15) | no page's HTML contains an email address or `mailto:` (content) |
+| Figures drifting between pages and the diagram (cb9edfd, 9646ff2, 12e6826) | every metric value on any page or diagram is one of the recorded results; every relative gain is the rounded ratio of the figures it compares; every percentage-point gain is a difference of two figures on the page (content) |
+| Claims contradicting the source documents (a12b194, cb9edfd) | ICCCM is never called a publication; Google Data Analytics is never credited with R; the society is spelled 台灣作業研究學會 (content and data) |
+| Removed pages, files and anchors (12e6826, 26edd7f, #15) | every link on every page reaches a page or file, and every `#fragment` names an element on it (content and data) |
+| Timeline order and dates (26edd7f, 24b1b87) | newest first, filter counts equal to the entries, every date a real month, every range running forwards (content and data) |
+| Skill matrix (9d7a472, cb9edfd) | every listed skill highlights a work, every work's skills are listed, keys and ids are unique (data) |
+
+## Do the properties catch the old bugs?
+
+Each historical bug was put back into the code and the suites were run against it
+(mutation testing; the full list is in the pull request that added this file).
+
+- **Pure logic and data:** 27 of 27 mutants fail at least one property. These include the
+  pre-fix probe decoding and CSP nonce handling, the old external-link check, the
+  code-unit arrow split, the hero highlight, both earlier back-to-top versions, the old phone
+  viewer and the content mistakes from a12b194.
+- **Rendered content:** 11 of 11 mutants fail. These are the a12b194 wording, a drifted
+  diagram figure, wrong derived gains, the removed resume file, the renamed
+  `#student-association` anchor, an out-of-order timeline and a leaked address.
+- **Browser:** the browser properties failed on the code as it was before this suite was added.
+  They found 166 text runs below the size floor, doubled anchor offsets, a wrapping contact
+  address, chips shifting on tap and an invalid `dl`, all regressions of #13 and #14. All of
+  them are fixed.

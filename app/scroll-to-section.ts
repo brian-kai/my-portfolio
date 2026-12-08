@@ -1,3 +1,5 @@
+import { sectionAtReadingLine } from "../lib/ui";
+
 /**
  * In-page navigation shared by the desktop section nav and the mobile menu.
  *
@@ -19,4 +21,21 @@ export function scrollToSection(href: string) {
     if (!section.hasAttribute("tabindex")) section.setAttribute("tabindex", "-1");
     section.focus({ preventScroll: true });
   });
+}
+
+/** The in-page link (#id) of the section being read, by the reading-line rule in lib/ui.ts. */
+export function findActiveSection(hrefs: readonly string[]): string | null {
+  const sections = hrefs.flatMap((href) => {
+    const element = href.startsWith("#") ? document.querySelector<HTMLElement>(href) : null;
+    return element ? [{ href, top: element.getBoundingClientRect().top }] : [];
+  });
+  const index = sectionAtReadingLine(
+    sections.map((section) => section.top),
+    {
+      scrollY: window.scrollY,
+      viewportHeight: window.innerHeight,
+      pageHeight: document.documentElement.scrollHeight,
+    },
+  );
+  return index === null ? null : sections[index].href;
 }

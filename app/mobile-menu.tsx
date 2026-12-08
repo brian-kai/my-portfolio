@@ -1,29 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Arrow from "./arrow-icon";
-import { scrollToSection } from "./scroll-to-section";
+import { findActiveSection, scrollToSection } from "./scroll-to-section";
 import { resumeHref } from "./site-config";
+import { useDialog } from "./use-dialog";
 
 type NavItem = {
   label: string;
   href: string;
 };
 
-const focusableSelector = [
-  "a[href]",
-  "button:not([disabled])",
-  "textarea:not([disabled])",
-  "input:not([disabled])",
-  "select:not([disabled])",
-  "[tabindex]:not([tabindex='-1'])",
-].join(",");
-
 type MobileMenuProps = {
   items: NavItem[];
-  /** Width at which the inline nav takes over and this menu disappears. */
-  breakpoint?: "md" | "lg";
   /** Heading shown at the top of the drawer. */
   title?: string;
   /** Optional back destination shown inside the drawer on subpages. */
@@ -32,113 +22,28 @@ type MobileMenuProps = {
   backLabel?: string;
 };
 
-function findActiveSection(items: NavItem[]): string | null {
-  const sections = items
-    .map((item) => ({
-      href: item.href,
-      element: item.href.startsWith("#") ? document.querySelector<HTMLElement>(item.href) : null,
-    }))
-    .filter(
-      (section): section is { href: string; element: HTMLElement } =>
-        Boolean(section.element),
-    );
-
-  if (sections.length === 0) {
-    return null;
-  }
-
-  const documentHeight = document.documentElement.scrollHeight;
-  const viewportBottom = window.scrollY + window.innerHeight;
-  if (viewportBottom >= documentHeight - 24) {
-    return sections[sections.length - 1].href;
-  }
-
-  const threshold = window.innerHeight * 0.35;
-  let current: string | null = null;
-  for (const section of sections) {
-    if (section.element.getBoundingClientRect().top <= threshold) {
-      current = section.href;
-    }
-  }
-
-  return current;
-}
-
 export default function MobileMenu({
   items,
-  breakpoint = "lg",
   title = "Menu",
   backHref,
   backLabel,
 }: MobileMenuProps) {
-  const hiddenFrom = breakpoint === "lg" ? "lg:hidden" : "md:hidden";
   const [isOpen, setIsOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const triggerElement = triggerRef.current;
-    document.body.style.overflow = "hidden";
-    window.requestAnimationFrame(() => closeButtonRef.current?.focus());
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setIsOpen(false);
-        return;
-      }
-
-      if (event.key !== "Tab") {
-        return;
-      }
-
-      const focusableElements = Array.from(
-        panelRef.current?.querySelectorAll<HTMLElement>(focusableSelector) ??
-          [],
-      ).filter((element) => !element.hasAttribute("disabled"));
-
-      if (focusableElements.length === 0) {
-        event.preventDefault();
-        return;
-      }
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
-      if (triggerElement?.isConnected) {
-        triggerElement.focus();
-      }
-    };
-  }, [isOpen]);
+  const close = useCallback(() => setIsOpen(false), []);
+  useDialog({ open: isOpen, dialog: panelRef, initialFocus: closeButtonRef, returnFocus: triggerRef, onClose: close });
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
 
-    const mediaQuery = window.matchMedia(
-      breakpoint === "lg" ? "(min-width: 1024px)" : "(min-width: 768px)",
-    );
+    // From lg up the inline nav takes over (ActiveSectionNav).
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
 
     const handleBreakpointChange = (event: MediaQueryListEvent) => {
       if (event.matches) {
@@ -150,10 +55,10 @@ export default function MobileMenu({
     return () => {
       mediaQuery.removeEventListener("change", handleBreakpointChange);
     };
-  }, [breakpoint, isOpen]);
+  }, [isOpen]);
 
   const openMenu = () => {
-    setActiveHref(findActiveSection(items));
+    setActiveHref(findActiveSection(items.map((item) => item.href)));
     setIsOpen(true);
   };
 
@@ -175,7 +80,7 @@ export default function MobileMenu({
         aria-label="開啟導覽選單"
         aria-expanded={isOpen}
         onClick={openMenu}
-        className={`btn btn-secondary btn-icon shrink-0 rounded-xl ${hiddenFrom}`}
+        className="btn btn-secondary btn-icon shrink-0 rounded-xl lg:hidden"
       >
         <span className="flex flex-col gap-1.5" aria-hidden="true">
           <span className="block h-0.5 w-5 rounded bg-current" />
@@ -185,7 +90,7 @@ export default function MobileMenu({
       </button>
 
       {isOpen ? (
-        <div className={`z-menu fixed inset-0 h-dvh ${hiddenFrom}`}>
+        <div className="z-menu fixed inset-0 h-dvh lg:hidden">
           <button
             type="button"
             aria-label="關閉導覽選單"

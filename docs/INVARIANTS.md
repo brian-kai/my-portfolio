@@ -1,0 +1,71 @@
+# Invariants
+
+The rules the site relies on, made explicit. Each is either **proved** (by construction, types or
+a short deductive argument, usually also exercised by a property test) or was **refuted**: a
+counterexample turned into a failing test, and the code was fixed until the test passed. Test names
+refer to `tests/` (see [TESTING.md](TESTING.md)).
+
+## Requests (proxy.ts, lib/security.ts)
+
+| # | Invariant | Status |
+| --- | --- | --- |
+| R1 | Every request gets exactly one outcome: passed to Next.js (200) or answered by the proxy with 204, 403, 404, 405 or 429; every refusal is `no-store` | Proved: the proxy is a decision list ending in `NextResponse.next()`. Property: *every request gets exactly one outcome* |
+| R2 | Internal Next.js headers, then scanner user agents, are refused before any other rule, on every path and method | Proved by statement order; property over method × path × header |
+| R3 | Probe paths and `/api` never reach Next.js and are never indexed | Property: *probe paths and API paths never reach Next.js* |
+| R4 | Only GET and HEAD reach Next.js | **Refuted, fixed.** `OPTIONS` was passed through: pages answered 400 and public files **500**, while the proxy's 405s advertised `Allow: GET, HEAD, OPTIONS`. The proxy now answers OPTIONS with 204 and `Allow`. Properties: *only GET and HEAD reach Next.js*, *a 405 lists the allowed methods…*; end to end: *no method on any path makes the server fail* |
+| R5 | Every page response carries a CSP whose nonce is the one the page renders with, fresh per request | Proved: one `nonce` value goes into the request header and the CSP; `randomUUID` gives 122 random bits, so q requests repeat a nonce with probability ≤ q²/2¹²³. Property: *a page request carries a fresh nonce…*; browser: *no CSP violations* |
+| R6 | No nonce value can add, remove or weaken a CSP directive | Proved: the nonce is filtered to the base64 alphabet `[A-Za-z0-9+/_=-]`, which has no `'`, `;`, `,` or whitespace, so it cannot end the source expression or the directive. The proxy's own nonce is base64 already, so the filter is the identity on it. (Phase 1 counterexample, fixed.) |
+| R7 | Percent-encoding never hides a probe path | Proved: every run of valid escapes is decoded, and for invalid UTF-8 the ASCII escapes still are, and every probe token is ASCII. (Phase 1 counterexample, fixed.) |
+| R8 | The client IP is `unknown` or 1–64 characters of `[A-Za-z0-9.:_-]` | Proved by construction (filter, cap, non-empty check); property |
+
+## Rate limiter
+
+| # | Invariant | Status |
+| --- | --- | --- |
+| L1 | The limiter never holds more than `maxEntries` clients | Proved: a client is inserted only after eviction has brought the size below `maxEntries`. Property: *memory stays within capacity* |
+| L2 | Entries are in `resetAt` order, so the expired entries are always a prefix and eviction, which takes clients from the front, removes exactly the expired ones | Proved on a monotonic clock, by induction: an insertion appends `now + windowMs`, which is ≥ every stored `resetAt = t + windowMs` because t ≤ now; deletions keep the order of the rest; counting does not change `resetAt`. A sorted sequence's entries with `resetAt ≤ now` form a prefix. The model-based property checks the implementation against a specification that drops *all* expired entries |
+| L3 | A window lasts exactly `windowMs` of elapsed time | **Refuted, fixed.** Windows were measured with `Date.now()`, so setting the system clock back kept a blocked client blocked for that much longer, and L2's proof needed a clock that never goes backwards. The limiter now reads `performance.timeOrigin + performance.now()`, which is monotonic and still close to Unix time for `X-RateLimit-Reset`. Test: *a rate-limit window lasts windowMs of elapsed time, even if the wall clock is set back* |
+| L4 | A reader is never refused: skimming every page and coming back to some within seconds stays within budget | **Refuted, fixed.** Skimming the 9 pages in 10–15 seconds, a desktop reader was refused 3 of the pages they opened and a phone reader 11 requests (429). Images and the client router's requests (70–80 in that skim) counted against the 120-a-minute page budget. Images now skip the proxy: they are cached, come in a bounded set of variants and need no CSP. Router requests (navigations and prefetches) have their own budget of 600 a minute. Next.js strips its router headers before the proxy runs, so they are recognised by `next-url`, the one it keeps. Properties: *the client router's requests never use up a reader's page budget*, *images are served without the proxy*; browser: *a reader skimming every page… is never refused* |
+| L5 | One client is served exactly its budget per window, then gets `Retry-After` of 1–60 s and `Remaining: 0` | Property: *one client is served exactly its page budget per window…* |
+| L6 | `check()` is atomic | Proved: it is synchronous, and JavaScript runs each call to completion, so no two requests interleave inside it |
+| L7 | `check()` costs O(1) amortized, however many clients are tracked | **Refuted, fixed.** Eviction iterated the Map from its start, and V8 steps over every slot deleted since it last compacted the table, so once the table was full (10,000 clients, as in a flood from many or spoofed addresses) every new client cost O(n): 12 µs a check at the proxy's 10,000 clients and 133 µs at 100,000, against 0.4 µs now at any size. The clients are now also linked from oldest to newest; each is linked and unlinked once, so a check is O(1) amortized. Eviction is unchanged: the list holds the Map's clients in the Map's order (a differential test against the previous implementation agrees on 5,000 request sequences, clocks that go backwards included). Test: *RateLimiter.check costs the same with 1,000 or 50,000 clients tracked*; benchmark in [PERFORMANCE.md](PERFORMANCE.md) |
+
+## Navigation and interaction (lib/ui.ts and the components using it)
+
+| # | Invariant | Status |
+| --- | --- | --- |
+| N1 | The highlighted section is the one under the reading line: none above the first section, the last at the end of the page | Property over random layouts |
+| N2 | Scrolling down never moves the highlight back | Proved: tops are `start − scrollY`, so as `scrollY` grows each top shrinks and the set of sections past the line only grows. The end-of-page condition is upward closed too and yields the largest index. Property and browser test |
+| N3 | The inline nav and the drawer always highlight the same section | **Refuted, fixed.** The inline nav picked the section with the largest IntersectionObserver ratio in a band. Across the 9 pages it disagreed with the reading line at 55 of 963 scroll positions: it highlighted *Projects* while the reader was still on the hero, and it jumped ahead to short sections or lagged behind long ones. Both navs now use the same rule (`findActiveSection`). Browser test: *section nav: highlights the section under the reading line…*, now 0 of 963 |
+| N4 | Back-to-top is hidden on the first screen and while reading down, shown when scrolling up (also in many small steps) or at the end, and stable under jitter | Properties, plus a model of scroll intent kept by the test itself |
+| N5 | The reading-progress bar stays within [0, 1] | **Refuted, fixed.** iOS reports a negative `scrollY` while the page bounces, which drew a mirrored bar. It is now clamped. Property: *the reading-progress bar stays within [0, 1]…* |
+| N6 | The viewer's index stays in `[0, n)` and moving resets zoom and pan | Proved: from `i ∈ [0, n)` and `d ∈ {−1, 1}`, `(i + d + n) mod n ∈ [0, n)`; `moveTo` sets zoom to the opening value and clears the pan |
+| N7 | Zoom stays within [1, 6]; it opens within [1, 3], filling the height for wide images on phones | Proved: every write goes through `clampZoom`, sets 1, or sets the opening zoom or 2 (both ≤ 3). Properties |
+| N8 | The open drawer locks page scroll and traps focus; closing it releases the lock and returns focus | Proved: the lock is set in an effect whose cleanup, which runs on close and on unmount, restores it. Browser test for the focus trap |
+| N9 | Filters show a stable subsequence of the list, their counts equal what they show, and "recent" plus "earlier" is the filtered list | Proved: `filter` keeps relative order; `slice(0, 4) ++ slice(4)` is the identity. Content test checks the rendered counts |
+| N10 | At most one copy-feedback timer is pending, and none outlives the component | Proved: the timer is cleared before a new one is set and in the unmount cleanup |
+
+## Content and metadata
+
+| # | Invariant | Status |
+| --- | --- | --- |
+| C1 | Every page's title, description, canonical URL and share card describe that page | **Refuted, fixed.** No page had a canonical URL. Every subpage inherited the homepage's Open Graph and Twitter title, description and URL, because Next.js replaces nested metadata as a whole. Sharing a case study therefore previewed and canonicalized as the homepage. All pages now use `pageMetadata()`. Content test: *every page's title, description, canonical URL and share card describe that page* |
+| C2 | The sitemap lists every page exactly once; every page is reachable from the homepage | Properties (data and rendered) |
+| C3 | Figures, derived gains, claims, links, anchors, the timeline and the skill matrix stay consistent | Phase 1 properties (see TESTING.md); exhaustive over the finite data |
+| C4 | No page's HTML contains an email address | Content property; the address is assembled only in the browser |
+
+## Known limits (documented, not changed)
+
+- `next start` answers any method other than GET and HEAD on `/_next/static/*` with a 500. That
+  is a framework bug on a path the proxy deliberately skips. In production the CDN serves
+  these files.
+- Limits are per server instance, held in memory: with several instances the effective limit
+  is the per-instance limit times the instance count. The client IP is the first
+  `X-Forwarded-For` hop, which is trustworthy only behind a proxy that sets it (Vercel does).
+- A client can send `next-url` to use the router budget (600 a minute) instead of the page budget
+  (120 a minute). It is still bounded.
+- With 10,000 clients tracked at once, the oldest is forgotten and starts a fresh window. This
+  fails open by design, so spoofed IPs cannot lock out real visitors.
+- Content: the LLaMA case study quotes 78,113 training records but a split of 62,490 training
+  and 15,622 test records, which sums to 78,112. The source thesis is not in the repository, so
+  the figures are unchanged and flagged for the author.

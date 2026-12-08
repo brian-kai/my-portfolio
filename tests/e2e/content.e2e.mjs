@@ -1,0 +1,307 @@
+// Content properties of every rendered page (run `npm run build` first; see docs/TESTING.md).
+// Each rule generalizes a content bug fixed before:
+// - figures that drifted between pages, the diagram and the source documents (9646ff2, 12e6826)
+// - derived claims (+27%, +4.63 pp) that must follow from the figures they compare
+// - claims that contradicted the source documents (a12b194)
+// - links to pages, files or sections that were removed or renamed (12e6826, 26edd7f, b46c7a0)
+// - the newest-first experience timeline and its filter counts (26edd7f, 24b1b87)
+// - the contact address, which must never be harvestable from the HTML (b46c7a0)
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { fetchText, nextClientIp, sitemapPaths, startServer, visibleText } from "./harness.mjs";
+
+const PORT = Number(process.env.E2E_CONTENT_PORT ?? 3102);
+
+let server;
+/** @type {Map<string, {html: string, text: string}>} */
+const pages = new Map();
+
+before(async () => {
+  server = await startServer(PORT);
+  for (const path of await sitemapPaths(server.baseUrl)) {
+    const { response, text: html } = await fetchText(server.baseUrl, path);
+    assert.equal(response.status, 200, `${path} answered ${response.status}`);
+    pages.set(path, { html, text: visibleText(html) });
+  }
+  assert.ok(pages.size >= 2, "the sitemap lists the pages");
+});
+
+after(async () => {
+  await server?.stop();
+});
+
+const decodeEntities = (value) =>
+  value.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+
+/** Text of each element on its own line, so a rule can look at one statement at a time. */
+function textBlocks(html) {
+  return decodeEntities(
+    html
+      .replace(/<(script|style|noscript|template)[^>]*>[\s\S]*?<\/\1>/gi, "\n")
+      .replace(/<[^>]+>/g, "\n")
+      .replace(/&nbsp;/g, " "),
+  )
+    .split(/\n|。/)
+    .map((block) => block.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
+const ids = (html) => new Set(Array.from(html.matchAll(/\sid="([^"]+)"/g), ([, id]) => decodeEntities(id)));
+
+// ---------------------------------------------------------------------------------------------
+
+const EMAIL_ADDRESS = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
+
+test("no page's HTML contains an email address or a mailto: link", async () => {
+  const { text: notFoundHtml } = await fetchText(server.baseUrl, "/no-such-page");
+  for (const [path, { html }] of [...pages, ["/no-such-page (404)", { html: notFoundHtml }]]) {
+    const leaked = html.match(EMAIL_ADDRESS);
+    assert.equal(leaked, null, `${path} leaks an address (${leaked?.[0]})`);
+    assert.doesNotMatch(html, /mailto:/i, `${path} has a mailto: link`);
+  }
+});
+
+test("every link on every page reaches a page or file, and every #fragment names an element on it", async () => {
+  const targets = new Map(); // path -> Set of fragments (and the pages that link there)
+  for (const [from, { html }] of pages) {
+    for (const [, raw] of html.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) {
+      const href = decodeEntities(raw);
+      if (/^https?:\/\//i.test(href)) continue;
+      const url = new URL(href, `${server.baseUrl}${from}`);
+      assert.equal(url.origin, server.baseUrl, `${from} links off-site with ${href}`);
+      if (!targets.has(url.pathname)) targets.set(url.pathname, new Map());
+      if (url.hash) targets.get(url.pathname).set(decodeURIComponent(url.hash.slice(1)), from);
+    }
+  }
+  assert.ok(targets.size > pages.size, "pages link to each other and to files");
+
+  for (const [path, fragments] of targets) {
+    const known = pages.get(path);
+    const response = known ? null : await fetch(`${server.baseUrl}${path}`, { method: "HEAD", headers: { "x-forwarded-for": nextClientIp() } });
+    if (response) {
+      assert.equal(response.status, 200, `${path} answered ${response.status}`);
+      if (/\.pdf$/i.test(path)) assert.match(response.headers.get("content-type") ?? "", /^application\/pdf/, `${path} is not served as a PDF`);
+    }
+    const html = known?.html ?? (fragments.size ? (await fetchText(server.baseUrl, path)).text : "");
+    const present = ids(html);
+    for (const [fragment, from] of fragments) {
+      assert.ok(present.has(fragment), `${from} links to ${path}#${fragment}, which has no element with that id`);
+    }
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Figures. A comparison is stated as "<metric> +<gain>% <value> 基準 <baseline>"; any other page
+// that quotes the metric must use the same value and gain, and every gain must follow from the
+// numbers it compares (rounded to a whole percent).
+// ---------------------------------------------------------------------------------------------
+
+const METRIC = String.raw`BLEU-[1-4]|METEOR|ROUGE-(?:1|2|L)|Precision|Recall|F1|SCC|PCC`;
+
+/** The only values each metric takes anywhere on the site: this study's results and the
+ *  comparisons it cites. A drifted copy of a figure is a value outside this list. */
+const METRIC_VALUES = {
+  "BLEU-2": ["15.11"],
+  "BLEU-3": ["18.92"],
+  "BLEU-4": ["14.44"],
+  METEOR: ["23.62", "16.16"],
+  "ROUGE-1": ["29.25"],
+  "ROUGE-L": ["22.34"],
+  Precision: ["0.80"],
+  Recall: ["0.80"],
+  F1: ["0.79"],
+  SCC: ["0.790"],
+  PCC: ["0.749"],
+};
+
+/** "BLEU-4 14.44", "BLEU-4 +27% 14.44", "PCC（皮爾森相關） 0.749", "METEOR（基準 14.44） 23.62". */
+function metricMentions(text) {
+  const pattern = new RegExp(String.raw`(?<![\w-])(${METRIC})(?![\w-])\s*(?:（[^）]{0,20}）\s*)?(?:\+\d+%\s*)?(\d+\.\d+)`, "g");
+  return Array.from(text.matchAll(pattern), ([, metric, value]) => ({ metric, value }));
+}
+
+/** Text of the SVG diagrams a page shows (their figures are part of the page too, 9646ff2). */
+async function svgTexts(html) {
+  const sources = new Set(Array.from(html.matchAll(/\/_next\/static\/media\/[^"'\s)]+\.svg/g), ([source]) => source));
+  const texts = [];
+  for (const source of sources) {
+    const { text: svg } = await fetchText(server.baseUrl, source);
+    const nodes = Array.from(svg.matchAll(/>([^<>]+)</g), ([, node]) => decodeEntities(node).trim()).filter(Boolean);
+    // The diagram's evaluation strip puts each value above its label.
+    const swapped = nodes.map((node, index) => (/^\d+\.\d+$/.test(node) && new RegExp(`^(?:${METRIC})$`).test(nodes[index + 1] ?? "") ? `${nodes[index + 1]} ${node}` : node));
+    texts.push(swapped.join("\n"));
+  }
+  return texts;
+}
+
+test("every metric figure on any page or diagram is one of the recorded results", async () => {
+  const seen = new Map(Object.keys(METRIC_VALUES).map((metric) => [metric, new Set()]));
+  for (const [path, { html, text }] of pages) {
+    for (const source of [text, ...(await svgTexts(html))]) {
+      for (const { metric, value } of metricMentions(source)) {
+        assert.ok(METRIC_VALUES[metric]?.includes(value), `${path}: ${metric} ${value} is not a recorded result (${METRIC_VALUES[metric]})`);
+        seen.get(metric).add(value);
+      }
+    }
+  }
+  for (const [metric, values] of Object.entries(METRIC_VALUES)) {
+    for (const value of values) assert.ok(seen.get(metric).has(value), `${metric} ${value} is recorded but never shown; update METRIC_VALUES`);
+  }
+});
+
+const percentGain = (value, baseline) => Math.round((Number(value) / Number(baseline) - 1) * 100);
+
+test("every relative gain is the rounded ratio of the figures it compares, wherever it is quoted", () => {
+  const comparisons = new Map();
+  for (const [path, { text }] of pages) {
+    const pattern = new RegExp(String.raw`(${METRIC})\s*\+(\d+)%\s*(\d+\.\d+)\s*基準\s*(\d+\.\d+)`, "g");
+    for (const [, metric, gain, value, baseline] of text.matchAll(pattern)) {
+      assert.equal(Number(gain), percentGain(value, baseline), `${path}: ${metric} ${value} vs ${baseline} is +${percentGain(value, baseline)}%, not +${gain}%`);
+      comparisons.set(metric, { gain: Number(gain), value });
+    }
+  }
+  assert.ok(comparisons.size >= 3, "the comparison table was found");
+
+  // Summaries elsewhere: "BLEU-4 14.44、METEOR 23.62，分別比已發表的基準高 27% 與 64%".
+  let summaries = 0;
+  for (const [path, { text }] of pages) {
+    const pattern = new RegExp(String.raw`(${METRIC}) (\d+\.\d+)、(${METRIC}) (\d+\.\d+)，分別比[^0-9]{0,12}高 (\d+)% 與 (\d+)%`, "g");
+    for (const [, metricA, valueA, metricB, valueB, gainA, gainB] of text.matchAll(pattern)) {
+      summaries += 1;
+      for (const [metric, value, gain] of [[metricA, valueA, gainA], [metricB, valueB, gainB]]) {
+        const source = comparisons.get(metric);
+        assert.ok(source, `${path} summarizes ${metric}, which no comparison states`);
+        assert.equal(value, source.value, `${path}: ${metric} is ${value} here but ${source.value} in the comparison`);
+        assert.equal(Number(gain), source.gain, `${path}: ${metric} gain is ${gain}% here but ${source.gain}% in the comparison`);
+      }
+    }
+  }
+  assert.ok(summaries >= 1, "the homepage summary was found");
+});
+
+test("every percentage-point gain is the difference of two accuracies stated on the same page", () => {
+  let claims = 0;
+  for (const [path, { text }] of pages) {
+    const percentages = Array.from(text.matchAll(/(\d+\.\d+)%/g), ([, value]) => Number(value));
+    for (const [, gain] of text.matchAll(/\+\s?(\d+\.\d+)\s?(?:pp|個百分點)/g)) {
+      claims += 1;
+      const found = percentages.some((from) => percentages.some((to) => Math.abs(to - from - Number(gain)) < 0.005));
+      assert.ok(found, `${path}: +${gain} pp is not the difference of any two percentages on the page`);
+    }
+    for (const [, from, to] of text.matchAll(/(\d+\.\d+)%\s?→\s?(\d+\.\d+)%/g)) {
+      assert.ok(Number(to) >= Number(from), `${path}: ${from}% → ${to}% is presented as a gain`);
+    }
+  }
+  assert.ok(claims >= 2, "the gains were found");
+});
+
+// ---------------------------------------------------------------------------------------------
+// Claims checked against the source documents (a12b194).
+// ---------------------------------------------------------------------------------------------
+
+test("ICCCM is described as accepted for presentation, never as a publication", () => {
+  const publication = /publish|publication|論文獲|期刊|刊登|收錄/i;
+  for (const [path, { html }] of pages) {
+    const blocks = textBlocks(html);
+    blocks.forEach((block, index) => {
+      if (!/ICCCM/.test(block)) return;
+      for (const neighbour of blocks.slice(Math.max(0, index - 1), index + 2)) {
+        assert.doesNotMatch(neighbour, publication, `${path}: "${neighbour}" calls the ICCCM work a publication`);
+      }
+    });
+  }
+});
+
+test("the Google Data Analytics certificate is never credited with R", () => {
+  for (const [path, { html }] of pages) {
+    for (const block of textBlocks(html)) {
+      const listed = /Google Data Analytics[^：:]*[：:]\s*(.+)$/.exec(block)?.[1];
+      if (!listed) continue;
+      const items = listed.split(/[、,，/]/).map((item) => item.trim().split(/\s/)[0]);
+      assert.ok(!items.includes("R"), `${path}: "${block}" lists R`);
+    }
+  }
+});
+
+test("the Operations Research Society is spelled 台灣作業研究學會 in text and alt text", () => {
+  for (const [path, { html }] of pages) {
+    assert.doesNotMatch(decodeEntities(html), /臺灣作業研究學會/, `${path} misspells the society's name`);
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// The experience timeline: newest first, and the filter tabs count what the list shows.
+// ---------------------------------------------------------------------------------------------
+
+test("the experience timeline is newest first and its filter counts match its entries", () => {
+  const { text } = pages.get("/");
+  const month = (value) => {
+    const [year, monthNumber] = value.split(".").map(Number);
+    return year * 12 + monthNumber;
+  };
+  const entries = Array.from(text.matchAll(/(\d{4}\.\d{2})(?:–(\d{4}\.\d{2}))? (Work|Research|Teaching|Speaking) /g), ([, start, end, kind]) => ({
+    start: month(start),
+    end: month(end ?? start),
+    kind,
+  }));
+  assert.ok(entries.length >= 2, "the timeline was found");
+  for (let index = 1; index < entries.length; index += 1) {
+    const [newer, older] = [entries[index - 1], entries[index]];
+    // Newest first by start date; entries that end together may lead with the longer one.
+    assert.ok(newer.start >= older.start || newer.end === older.end, `entry ${index} starts after the entry above it`);
+  }
+
+  const counts = /全部 (\d+) 工作實習 (\d+) 研究 (\d+) 教學 (\d+) 演講分享 (\d+)/.exec(text);
+  assert.ok(counts, "the filter tabs were found");
+  const [all, work, research, teaching, speaking] = counts.slice(1).map(Number);
+  const count = (kind) => entries.filter((entry) => entry.kind === kind).length;
+  assert.deepEqual(
+    { all, work, research, teaching, speaking },
+    { all: entries.length, work: count("Work"), research: count("Research"), teaching: count("Teaching"), speaking: count("Speaking") },
+  );
+});
+
+// ---------------------------------------------------------------------------------------------
+// Share metadata: a link to any page previews and canonicalizes as that page, not the homepage.
+// ---------------------------------------------------------------------------------------------
+
+test("every page's title, description, canonical URL and share card describe that page", () => {
+  const meta = (html, attribute, name) =>
+    decodeEntities(new RegExp(`<meta ${attribute}="${name}" content="([^"]*)"`).exec(html)?.[1] ?? "");
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const [path, { html }] of pages) {
+    const title = decodeEntities(/<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "");
+    const description = meta(html, "name", "description");
+    const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
+    assert.ok(title && description, `${path} has no title or description`);
+    assert.ok(canonical, `${path} has no canonical URL`);
+    assert.equal(new URL(canonical).pathname, path, `${path} declares ${canonical} as canonical`);
+    assert.equal(meta(html, "property", "og:url"), canonical, `${path}: og:url is not the page's own URL`);
+    for (const [attribute, prefix] of [["property", "og"], ["name", "twitter"]]) {
+      assert.equal(meta(html, attribute, `${prefix}:title`), title, `${path}: ${prefix}:title is not the page's title`);
+      assert.equal(meta(html, attribute, `${prefix}:description`), description, `${path}: ${prefix}:description is not the page's description`);
+      assert.match(meta(html, attribute, `${prefix}:image`), /^https:\/\/.+-image/, `${path} has no ${prefix}:image`);
+    }
+    assert.ok(!titles.has(title), `${path} repeats the title "${title}"`);
+    assert.ok(!descriptions.has(description), `${path} repeats another page's description`);
+    titles.add(title);
+    descriptions.add(description);
+  }
+});
+
+test("every page can be reached from the homepage by following links", () => {
+  const reached = new Set(["/"]);
+  const queue = ["/"];
+  while (queue.length) {
+    const { html } = pages.get(queue.shift());
+    for (const [, raw] of html.matchAll(/<a\b[^>]*?\shref="(\/[^"#?]*)/g)) {
+      const path = decodeEntities(raw).replace(/(.)\/$/, "$1");
+      if (pages.has(path) && !reached.has(path)) {
+        reached.add(path);
+        queue.push(path);
+      }
+    }
+  }
+  assert.deepEqual([...pages.keys()].filter((path) => !reached.has(path)), [], "orphan pages");
+});

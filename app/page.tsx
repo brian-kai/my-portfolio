@@ -3,7 +3,7 @@ import Link from "next/link";
 import Arrow, { arrowFor } from "./arrow-icon";
 import { courseHonors, education, honorSharing, workflowInternship } from "./resume-highlights";
 import { llamaAwards, medalTones } from "./llama-awards";
-import { contactEmailDomain, contactEmailUser, githubUrl, linkedinUrl, resumeHref } from "./site-config";
+import { contactEmailDomain, contactEmailUser, githubUrl, linkedinUrl, pageMetadata, resumeHref, siteDescription, siteTitle } from "./site-config";
 
 import ActiveSectionNav from "./active-section-nav";
 import BackToTop from "./back-to-top";
@@ -29,6 +29,8 @@ import aboutPortrait from "./image/honor-student-portrait.jpg";
 import aiCertificate from "./image/ai-certificate.png";
 import googleCertificate from "./image/google-certificate.png";
 import toeicCertificate from "./image/toeic-score-report.png";
+
+export const metadata = pageMetadata("/", siteTitle, siteDescription);
 
 const navItems = [
   { label: "Projects", href: "#projects" },
@@ -363,7 +365,7 @@ export default function Home() {
 
           <SiteBrand />
 
-          <ActiveSectionNav items={navItems} breakpoint="lg" />
+          <ActiveSectionNav items={navItems} />
 
           <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm shrink-0">
             Resume
@@ -491,7 +493,7 @@ export default function Home() {
                   <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                     {llamaShowcase.eyebrow}
                   </span>
-                  <span className="inline-flex items-center rounded-md border border-amber-300/35 bg-amber-300/10 px-2.5 py-0.5 text-xs font-bold text-amber-200">
+                  <span className="inline-flex items-center rounded-md border border-amber-300/35 bg-amber-300/10 px-2.5 py-0.5 text-sm font-bold text-amber-200">
                     ★ {llamaShowcase.award}
                   </span>
                 </div>
@@ -550,7 +552,7 @@ export default function Home() {
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <span className="inline-flex items-center rounded-lg border border-amber-300/30 bg-amber-300/[0.08] px-2.5 py-1 font-mono text-xs font-semibold text-amber-200">
+                  <span className="inline-flex items-center rounded-lg border border-amber-300/30 bg-amber-300/[0.08] px-2.5 py-1 font-mono text-sm font-semibold text-amber-200">
                     實習 @ {automationShowcase.company}
                   </span>
                   <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
@@ -636,7 +638,7 @@ export default function Home() {
           ))}
         </ul>
 
-        <h3 id="student-association" className="mb-4 scroll-mt-6 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
+        <h3 id="student-association" className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
           Honors &amp; leadership
         </h3>
         <ul data-reveal-group className="grid gap-4 md:grid-cols-3">
@@ -724,7 +726,7 @@ export default function Home() {
               </figcaption>
             </figure>
 
-            <div className="surface-inset mt-3 px-4 py-3 text-xs leading-6">
+            <div className="surface-inset mt-3 px-4 py-3 text-sm leading-6">
               <p className="font-semibold text-emerald-200">逢甲大學 4+1 碩士班</p>
               <p className="mt-0.5 font-mono text-slate-400">NLP · LLM · Automation · Taichung, Taiwan</p>
             </div>

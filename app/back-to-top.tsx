@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-/** Scrolling up by less than this (px) is treated as jitter, not intent. */
-const DIRECTION_THRESHOLD = 6;
+import { nextBackToTop } from "../lib/ui";
 
 /**
  * Appears only while the reader scrolls back up (or has reached the end of the page).
@@ -14,19 +12,15 @@ export default function BackToTop() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    let lastY = window.scrollY;
+    let state = { visible: false, anchorY: window.scrollY };
 
     const update = () => {
-      const y = window.scrollY;
-      const delta = y - lastY;
-      const pastFirstScreen = y > window.innerHeight * 0.6;
-      const atPageEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 24;
-
-      if (!pastFirstScreen) setVisible(false);
-      else if (atPageEnd || delta < -DIRECTION_THRESHOLD) setVisible(true);
-      else if (delta > DIRECTION_THRESHOLD) setVisible(false);
-
-      if (Math.abs(delta) > DIRECTION_THRESHOLD) lastY = y;
+      state = nextBackToTop(state, {
+        scrollY: window.scrollY,
+        viewportHeight: window.innerHeight,
+        pageHeight: document.documentElement.scrollHeight,
+      });
+      setVisible(state.visible);
     };
 
     const frame = window.requestAnimationFrame(update);

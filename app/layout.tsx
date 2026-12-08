@@ -3,7 +3,7 @@ import { Geist, Geist_Mono, Noto_Sans_TC } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
 import { safeJsonLdStringify } from "../lib/security";
-import { githubUrl, linkedinUrl, siteDescription, siteName, siteTitle, siteUrl } from "./site-config";
+import { githubUrl, linkedinUrl, siteDescription, siteTitle, siteUrl } from "./site-config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,24 +27,8 @@ const notoSansTC = Noto_Sans_TC({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: siteTitle,
-    template: "%s | Kevin Huang",
-  },
+  title: siteTitle,
   description: siteDescription,
-  openGraph: {
-    title: siteTitle,
-    description: siteDescription,
-    url: "/",
-    siteName,
-    type: "website",
-    locale: "zh_TW",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteTitle,
-    description: siteDescription,
-  },
 };
 
 const personJsonLd = {

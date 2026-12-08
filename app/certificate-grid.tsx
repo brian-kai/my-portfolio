@@ -3,7 +3,7 @@
 import Image, { type StaticImageData } from "next/image";
 import { useState } from "react";
 import Arrow from "./arrow-icon";
-import ProofViewer, { type ProofViewerItem } from "./proof-viewer";
+import ProofViewer, { ZoomIcon, type ProofViewerItem } from "./proof-viewer";
 
 export type Certificate = {
   title: string;
@@ -65,10 +65,7 @@ function Sheet({
         aria-hidden="true"
         className="pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-[#070a0d]/80 text-slate-100 shadow-[0_8px_20px_rgba(0,0,0,0.45)] backdrop-blur-md transition group-hover:border-emerald-300/70 group-hover:text-emerald-300"
       >
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-          <circle cx="9" cy="9" r="5.6" />
-          <path d="M13.2 13.2 17 17M9 6.6v4.8M6.6 9h4.8" />
-        </svg>
+        <ZoomIcon className="h-4 w-4" />
       </span>
     </div>
   );
@@ -165,7 +162,6 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
       {selectedIndex !== null ? (
         <ProofViewer
           currentIndex={selectedIndex}
-          isOpen
           items={viewerItems}
           onClose={() => setSelectedIndex(null)}
           onIndexChange={setSelectedIndex}

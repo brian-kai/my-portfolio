@@ -1,0 +1,252 @@
+# Performance
+
+What the site's critical paths cost, how to measure them again, what was changed, and why pages
+cannot get much faster without a decision about the security policy.
+
+**In short.** *Before* is commit 5e3e803, *after* is this branch.
+
+- **The rate limiter's check during a flood went from O(n) to O(1).** It is 32x faster at the
+  proxy's 10,000 tracked clients and 327x faster at 100,000.
+- **The proxy itself is faster where it evicts.** It answers a flood of new clients 2.1x faster
+  and scanner probes 2.4x faster.
+- **Pages cost what they did.** Server CPU is at 1.01–1.07x, and the browser's work at
+  1.01–1.05x.
+- **A 100x speedup of pages is not reachable here.** With a fresh nonce in every page, the site's
+  own code can win at most 1.06x. Even a server that does nothing but send the finished page with
+  a new nonce reaches only 86–103x. The proof is at the end.
+
+## Reproducing the numbers
+
+```bash
+npm run build
+npm run bench          # HTTP: every critical path on `next start`, plus the bare-server floor
+npm run bench:gate     # in-process: proxy(), the security helpers and the rate limiter
+npm run bench:browser  # Chromium: page loads (needs Playwright, like the browser e2e suite)
+```
+
+Each script takes `--root <dir>` to measure another checkout, such as the commit before this work.
+`bench/browser.mjs --against <dir>` loads the pages of both checkouts in alternation:
+
+```bash
+git worktree add ../before 5e3e803
+cp -al node_modules ../before/   # Turbopack refuses a node_modules symlinked from outside the project
+(cd ../before && npm run build)
+node bench/http.mjs --root ../before
+node bench/browser.mjs --against ../before --runs 9
+```
+
+The machine is a shared cloud VM: 4 vCPU Intel Xeon at 2.1 GHz and 15 GiB of memory, running
+Linux, Node 22.23.5 and Next.js 16.2.6. The same code can measure a fifth or more apart between
+runs. Two rows below show this, because they run identical code on both sides: the static file in
+the HTTP table and the reference row in the gate table. So before and after were always measured
+in alternation, never in separate sessions, and every figure is a median.
+
+### HTTP: what a request costs the server
+
+`npm run bench` drives `next start` with 8 keep-alive connections: 2 s of warm-up, then 10 s
+measured, with every request from a new client address. Each side ran three times, alternating;
+the figures are medians.
+
+*CPU ms/request* is the server process's own CPU time (user + system) divided by the requests it
+served. Of these measures, it is the least disturbed by the load generator sharing the machine.
+
+| Path | CPU ms/request, before → after | Speedup | Requests/s, before → after | p50 latency (ms), before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Home page (rendered per request) | 18.88 → 18.16 | 1.04x | 62 → 62 | 129.0 → 118.1 |
+| Detail page, `/llama-marketing-system` | 13.67 → 12.80 | 1.07x | 87 → 94 | 89.4 → 83.2 |
+| Unknown page (404) | 7.38 → 7.29 | 1.01x | 162 → 163 | 46.9 → 47.6 |
+| Client navigation (RSC payload) | 5.14 → 4.94 | 1.04x | 224 → 232 | 33.7 → 31.6 |
+| `robots.txt` (prerendered) | 1.53 → 1.51 | 1.01x | 730 → 741 | 9.8 → 9.6 |
+| Scanner probe (the proxy answers 403) | 0.82 → 0.89 | 0.93x | 1,362 → 1,268 | 5.2 → 5.5 |
+| JavaScript chunk (static file, no proxy) | 0.37 → 0.41 | 0.89x | 3,237 → 2,839 | 2.3 → 2.5 |
+
+Pages cost what they did, as expected. The work on the server was in the request gate, which is
+a few microseconds of each request (next table), and the render cannot get much faster (see the
+limit below). Differences under about 10% are noise here: the static file is served without the
+proxy and no change touched it, yet its runs spread from 0.33 to 0.42 ms on both sides.
+
+### The request gate, in process
+
+`npm run bench:gate` times `proxy()` and the helpers it calls, each over fresh inputs in one
+process: seven timed passes after a warm-up, median per call. There were three pairs of runs
+(before, then after). The table gives the medians, and the range of the speedup over the three
+pairs.
+
+| Operation | Before (ns/call) | After (ns/call) | Speedup | Range |
+| --- | ---: | ---: | ---: | ---: |
+| `RateLimiter.check`: new client, full table (10,000) | 23,419 | 666 | **35x** | 34–40x |
+| `proxy()`: page request, new client (a flood) | 53,402 | 25,738 | **2.07x** | 1.58–2.21x |
+| `proxy()`: client-router request | 51,494 | 28,329 | **1.82x** | 1.34–1.99x |
+| `proxy()`: scanner probe | 43,962 | 18,089 | **2.43x** | 2.22–2.43x |
+| `proxy()`: page request, returning client | 24,704 | 25,926 | 0.95x | 0.82–1.07x |
+| `proxy()`: blocked user agent | 14,528 | 15,252 | 0.95x | 0.86–1.16x |
+| `isBlockedProbePath` (benign and probe paths) | 568 | 333 | 1.70x | 1.20–2.01x |
+| `isSafeHref` (mixed hrefs) | 686 | 453 | 1.51x | 0.88–1.58x |
+| `isBlockedUserAgent` (browser user agent) | 273 | 287 | 0.95x | 0.92–1.24x |
+| `getClientIp` | 599 | 556 | 1.08x | 1.08–1.25x |
+| `buildContentSecurityPolicy` | 951 | 771 | 1.23x | 0.95–1.23x |
+| Reference, identical code: `new NextRequest` | 14,384 | 11,103 | 1.30x | 1.26–1.52x |
+
+The last row runs the same code on both sides. Process state alone (heap, JIT, the machine) moved
+it by up to 1.5x, so only the gains well beyond that count:
+
+- **The gains that count.** They are the limiter, and the proxy requests that make it evict:
+  floods of new clients, client-router requests and probes, all of which fill a 10,000-client
+  table in this benchmark.
+- **Returning clients and blocked user agents are unchanged.** They run the same code as before,
+  apart from how the refusal is built. Both proxies were then loaded into one process and timed
+  in alternation (21 to 61 rounds). Those comparisons put them at 0.90–1.20x. The refusal helper
+  costs the same as the inline response it replaced, when the two are timed alternately in one
+  process.
+- **No gain is claimed for the helpers.** Their changes are within the same noise.
+
+### The rate limiter in a flood
+
+This is also part of `npm run bench:gate`. Every check comes from a new client, so once the table
+is full, every check evicts the oldest client. Each size gets 3x its capacity of warm-up checks,
+then 2x its capacity timed; the figures are the median of three runs.
+
+| Clients tracked | Before (ns per check) | After (ns per check) | Speedup |
+| ---: | ---: | ---: | ---: |
+| 1,000 | 1,469 | 420 | 3.5x |
+| 10,000 (the proxy's setting) | 12,105 | 381 | **32x** |
+| 100,000 | 132,918 | 407 | **327x** |
+
+Before, a check cost ten times more for each tenfold larger table: O(n). Now it costs the same at
+every size: O(1).
+
+### Page loads in Chromium
+
+The command is `node bench/browser.mjs --against <before> --runs 9`. It loads every page in the
+sitemap 9 times per side, alternating, each time in a fresh desktop context (1440×900, no cache).
+The figures are medians of the main thread's work until the network is idle (Chrome DevTools
+Protocol `Performance.getMetrics`).
+
+| Page | Script (ms) | Layout and style (ms) | All main-thread tasks (ms) | JavaScript (KB) |
+| --- | ---: | ---: | ---: | ---: |
+| `/` | 75.0 → 79.9 | 259.7 → 255.6 | 560 → 584 | 591 → 590 |
+| `/conference` | 68.5 → 71.9 | 170.1 → 164.6 | 427 → 412 | 564 → 564 |
+| `/database-design-tutoring` | 59.4 → 58.8 | 161.6 → 153.6 | 381 → 376 | 566 → 565 |
+| `/honor-student` | 67.9 → 73.1 | 173.1 → 178.5 | 412 → 390 | 566 → 565 |
+| `/icccm` | 67.4 → 59.4 | 161.5 → 165.6 | 403 → 387 | 564 → 564 |
+| `/intent-qa-system` | 61.3 → 52.7 | 232.8 → 210.3 | 438 → 409 | 564 → 564 |
+| `/llama-marketing-system` | 64.2 → 59.2 | 266.3 → 234.3 | 567 → 556 | 568 → 569 |
+| `/marketing-automation` | 64.7 → 52.6 | 211.1 → 216.9 | 422 → 433 | 563 → 563 |
+| `/student-association` | 72.3 → 65.2 | 190.1 → 183.3 | 450 → 453 | 566 → 565 |
+| **All pages** | **601 → 573 (1.05x)** | **1,826 → 1,763 (1.04x)** | **4,060 → 4,001 (1.01x)** | |
+
+The browser does the same work as before. Before the segmenter fix below, it did not: measured
+the same way against the base commit, all pages took 588 → 763 ms of script (+30%).
+
+## What was changed
+
+- **Rate-limiter eviction, O(n) → O(1)** (INVARIANTS.md, L7). Once the table was full, every new
+  client evicted the oldest by iterating the Map from its start. V8 steps over every slot deleted
+  since it last compacted the table, so each check cost time proportional to the table. During a
+  flood from many addresses, which is when the limiter matters most, that was every request.
+  - The clients are now also linked from oldest to newest, and eviction takes them from the
+    front, so each client is linked and unlinked once.
+  - The answers are unchanged: a differential test agrees with the previous implementation on
+    5,000 request sequences, clocks that go backwards included.
+  - A test fails if a check costs 5 times more with 50,000 clients than with 1,000.
+- **The grapheme segmenter is built on first use.** Phase 1 of this work made link texts split
+  only between whole characters, with an `Intl.Segmenter` created when `lib/ui.ts` loads.
+  - Every page's client components import that module. Constructing a segmenter loads ICU's
+    break data: 14–25 ms of script on every page load, 30% more script in all.
+  - Only one server component splits text, so the segmenter is now created when it is first
+    needed. The browser bundles no longer contain it at all (7 chunks did).
+  - The interleaved browser benchmark found this regression. The checks of phases 1–3 could
+    not, since they test behaviour, not cost. A test now fails if importing the module constructs
+    a segmenter.
+- **`getClientIp` reads `X-Real-IP` only when `X-Forwarded-For` gives no address.** It had been
+  reading both headers on every request since the helpers were simplified.
+
+Nothing else on the server was worth changing for speed. The site's own code is at most 5.6% of
+a page request, and the proxy's own checks are a few microseconds of the proxy layer's 0.4 ms.
+
+## Where the time goes
+
+This is a CPU profile of the server while it serves the home page (`node --cpu-prof`, 10.8 s of
+busy samples; run `bench/http.mjs` with `NODE_OPTIONS="--cpu-prof"`), grouped by where the code
+lives:
+
+| Where | Share of server CPU |
+| --- | ---: |
+| React's renderers and Next.js's app renderer (`next/dist/compiled/next-server`) | 40.8% |
+| Node.js internals: web streams, text encoding, async hooks, URL parsing | 22.2% |
+| V8 built-ins (microtasks, `encodeInto`, regular expressions, `writev`) | 10.4% |
+| Garbage collection | 6.7% |
+| Next.js server (routing, base server, request handling) | ≈ 4% |
+| Compiled server chunks that contain the site's own modules (with Next.js components) | ≤ 5.6% |
+| Everything else | ≈ 10% |
+
+The site's own code, including every component's render function, is at most 5.6% of a page
+request. The rest is the cost of rendering React Server Components to HTML and streaming it,
+which grows with the size of the page. The home page is 198 KB, 84 KB of which is the inline RSC
+payload that React needs to hydrate it.
+
+Per request, the layers add up like this (HTTP table):
+
+| Layer | CPU per request |
+| --- | ---: |
+| A static file, which skips the proxy | 0.33–0.42 ms |
+| A request the proxy answers itself (the scanner probe) | about 0.4 ms more |
+| A prerendered file behind the proxy (`robots.txt`) | about 1.5 ms |
+| A render, client router's payload | 5 ms |
+| A render, 404 page | 7.3 ms |
+| A render, detail page | 12.8 ms |
+| A render, home page | 18.2 ms |
+
+## The limit for pages, with proof
+
+The goal was a 100x speedup or the hardware limit. The rate limiter's check got there at large
+tables and 32x at the proxy's size (above). Pages cannot get anywhere near 100x while every page
+carries a per-request nonce, and no work on the site's code changes that:
+
+1. **Every page request is a full render.**
+   - Invariant R5 (INVARIANTS.md) requires a fresh nonce in every page. Next.js writes the nonce
+     into its script tags while rendering, taking it from the request's CSP header.
+   - Its CSP guide (`node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md`)
+     says so directly. With nonces, "all pages must be dynamically rendered": static
+     optimization and ISR are disabled, and Partial Prerendering is incompatible.
+   - The build output agrees: every page is `ƒ (Dynamic)`. So the server cost of a page is at
+     least the cost of rendering it.
+2. **The render is the framework's work, not the site's.** In the profile above, at most 5.6% of
+   the busy time is in chunks that contain the site's own modules, and those chunks also hold
+   Next.js components. By Amdahl's law, making all of the site's own code free would speed a
+   page up by at most 1 / (1 − 0.056) = 1.06x.
+3. **Even a page with no content pays the pipeline.** The 404 page renders the shared layout and
+   one short message: 91 elements, a tenth of the home page's 910. It still costs 7.3 ms of CPU
+   per request, against 18.2 ms for the home page. Emptying the home page entirely would
+   therefore make it at most 2.5x faster while it is rendered per request. The rest is the
+   layout and the pipeline that every request pays.
+
+What the nonce costs, measured rather than estimated. Two measurements give the rows below:
+`bench/http.mjs --floor`, and a throwaway build whose layout does not read the nonce, so Next.js
+prerenders every page.
+
+| Way of serving the home page | CPU ms per request | Requests/s | Against today |
+| --- | ---: | ---: | ---: |
+| Today: rendered per request with a fresh nonce (R5) | 18.2 | 62 | 1x |
+| Prerendered by Next.js, no nonce (throwaway build) | 3.02 | 370 | 6.0x |
+| The cheapest answer Next.js gives: a 17 KB static file, no proxy | 0.33–0.42 | 2,800–3,600 | at most 55x |
+| Bare `node:http` server: the finished page, a fresh nonce stamped in | 0.18–0.21 | 3,700–4,000 | 86–103x |
+
+The ranges are the spread over separate runs.
+
+**The prerendered build is the only one of these that Next.js supports, and it gives up R5.**
+Its scripts carry no nonce, so the CSP would have to allow them by hash. Next.js's experimental
+`sri` option covers external scripts. The inline scripts that carry the React Server Components
+payload would need their hashes computed after each build and sent per page. That is a change to
+the site's security policy and build, so it is left to the owner rather than made here.
+
+**The bare server is the floor on this hardware for any server that must send a fresh nonce.**
+It does nothing but generate the nonce and copy the page's bytes to the socket. A 100x speedup of
+the home page means 0.18 ms of CPU per request, and only the bare server comes near that
+(0.18–0.21 ms).
+
+- **100x is the floor itself.** It is what this machine needs to send this page from Node.js at
+  all, with no rendering, routing or request checks left in the budget.
+- **Anything built on Next.js stays at or below 55x,** since its cheapest answer, a small static
+  file, already costs 0.33 ms or more.
+- **The site's own code can win at most 1.06x** while the nonce is per request.

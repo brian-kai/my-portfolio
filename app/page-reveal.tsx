@@ -2,14 +2,10 @@
 
 import { useEffect } from "react";
 
-type PageRevealProps = {
-  rootSelector?: string;
-};
-
 /** Progressive enhancement: above-the-fold content never animates from opacity 0 (preserves LCP). */
-export default function PageReveal({ rootSelector = "main" }: PageRevealProps) {
+export default function PageReveal() {
   useEffect(() => {
-    const root = document.querySelector<HTMLElement>(rootSelector);
+    const root = document.querySelector<HTMLElement>("main");
     if (!root || !("IntersectionObserver" in window)) return;
 
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -105,7 +101,7 @@ export default function PageReveal({ rootSelector = "main" }: PageRevealProps) {
       preference.removeEventListener("change", stopMotion);
       root.removeEventListener("focusin", revealFocused);
     };
-  }, [rootSelector]);
+  }, []);
 
   return null;
 }
