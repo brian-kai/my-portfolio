@@ -22,6 +22,9 @@ browser, never against one hand-picked example.
   limiter live in `lib/security.ts`. Components measure the DOM and call them.
 - **Invariants:** the rules the code relies on beyond these bug classes, and how each is proved
   or which counterexample refuted it, are listed in [INVARIANTS.md](INVARIANTS.md).
+- **Benchmarks:** `npm run bench` (every critical HTTP path), `npm run bench:gate` (the proxy, the
+  security helpers and the rate limiter in a flood) and `npm run bench:browser` (page loads in
+  Chromium). Results and method are in [PERFORMANCE.md](PERFORMANCE.md).
 
 ## Bug classes and the properties that cover them
 

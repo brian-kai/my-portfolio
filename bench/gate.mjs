@@ -3,7 +3,8 @@
 //   node --import ./tests/setup/register.mjs bench/gate.mjs [--root <project dir>] [--runs 5]
 //
 // --root points at another checkout (say, an older commit) to compare. Each case is timed over
-// fresh inputs, `runs` times after a warm-up run; the median time per call is reported.
+// fresh inputs, `runs` times after a warm-up run; the median time per call is reported. Then the
+// rate limiter is flooded at three table sizes, to show how a check's cost grows with the table.
 import { parseArgs } from "node:util";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -69,9 +70,27 @@ const results = [];
 for (const [name, makeInput, fn, count] of cases) {
   const ns = time(makeInput, fn, count);
   results.push({ name, ns });
-  console.log(`${name.padEnd(44)} ${ns.toFixed(0).padStart(8)} ns/call`);
+  console.log(`${name.padEnd(50)} ${ns.toFixed(0).padStart(8)} ns/call`);
 }
 // Building the NextRequest itself, which Next.js does for every request before proxy() runs.
 const construct = time(() => null, () => request("/llama-marketing-system"), 20_000);
-console.log(`${"(reference) new NextRequest".padEnd(44)} ${construct.toFixed(0).padStart(8)} ns/call`);
-if (options.json) (await import("node:fs")).writeFileSync(options.json, JSON.stringify({ root, runs, results, construct }, null, 2));
+console.log(`${"(reference) new NextRequest".padEnd(50)} ${construct.toFixed(0).padStart(8)} ns/call`);
+
+// The limiter in a sustained flood, at three table sizes: every check comes from a new client, so
+// once the table is full every check evicts. An eviction that is not O(1) shows here. The first
+// 3x the capacity warms up (V8's table reaches its steady size); the next 2x is timed.
+const scaling = [];
+for (const maxEntries of [1_000, 10_000, 100_000]) {
+  const limiter = new security.RateLimiter({ maxRequests: 120, windowMs: 60_000, maxEntries });
+  let client = 0;
+  const flood = (count) => {
+    const started = process.hrtime.bigint();
+    for (let i = 0; i < count; i++) limiter.check(`flood-${client++}`, 1_000_000);
+    return Number(process.hrtime.bigint() - started) / count;
+  };
+  flood(3 * maxEntries);
+  const ns = flood(2 * maxEntries);
+  scaling.push({ maxEntries, ns });
+  console.log(`${`RateLimiter.check, flood, ${maxEntries.toLocaleString("en-US")} clients tracked`.padEnd(50)} ${ns.toFixed(0).padStart(8)} ns/call`);
+}
+if (options.json) (await import("node:fs")).writeFileSync(options.json, JSON.stringify({ root, runs, results, construct, scaling }, null, 2));
