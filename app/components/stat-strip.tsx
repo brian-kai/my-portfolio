@@ -27,24 +27,24 @@ export default function StatStrip({ items, columns, className }: StatStripProps)
 
   return (
     <dl
-      className={`surface-panel grid gap-px overflow-hidden bg-white/10 ${columnClasses[resolvedColumns]}${
+      className={`surface-panel grid gap-px overflow-hidden bg-white/[0.08] ${columnClasses[resolvedColumns]}${
         className ? ` ${className}` : ""
       }`}
     >
       {items.map((item) => (
         <div
           key={item.label}
-          className="flex flex-col justify-center bg-[var(--bg-cell)] px-5 py-4 md:px-6 md:py-5"
+          className="flex flex-col justify-center bg-cell px-5 py-4 md:px-6 md:py-5"
         >
-          <dt className="order-last mt-1.5 text-sm leading-5 text-slate-300">
+          <dt className="order-last mt-1.5 text-sm leading-5 text-ink-secondary">
             <span>{item.label}</span>
             {item.note ? (
-              <span className="mt-0.5 block text-xs leading-5 text-slate-400">{item.note}</span>
+              <span className="mt-0.5 block text-sm leading-5 text-ink-muted">{item.note}</span>
             ) : null}
           </dt>
           <dd
             className={`stat-value text-2xl font-black tracking-tight tabular-nums sm:text-3xl md:text-4xl ${
-              item.highlight ? "text-amber-300" : "text-white"
+              item.highlight ? "text-[var(--gold-text)]" : "text-ink"
             }`}
           >
             {item.value}

@@ -81,7 +81,7 @@ export default function StudentAssociationPage() {
       backLabel="Experience"
       next={["honor", "tutoring"]}
       theme="amber"
-      barClassName="border-amber-200/10 bg-[#0a0806]/90"
+      barClassName="border-line-subtle bg-[var(--bg-nav)]"
     >
       <section id="overview" className="pb-14 md:pb-20">
         <Breadcrumb
@@ -100,20 +100,20 @@ export default function StudentAssociationPage() {
                 <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
                 <span>Student Association · Leadership</span>
               </p>
-              <span className="rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 py-0.5 font-mono text-xs font-bold tracking-[0.06em] text-amber-100">
+              <span className="rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 py-0.5 font-mono text-xs font-bold tracking-[0.06em] text-amber-200">
                 2024–2025
               </span>
             </div>
-            <h1 className="mt-4 text-3xl font-black leading-tight tracking-[-0.025em] md:text-5xl">系學會活動組長</h1>
-            <p className="mt-2 text-lg font-semibold text-amber-100">逢甲大學工業工程與系統管理學系系學會</p>
-            <p className="mt-5 text-base leading-8 text-slate-300">
+            <h1 className="mt-4 text-3xl font-black leading-tight tracking-[-0.025em] text-ink md:text-5xl">系學會活動組長</h1>
+            <p className="mt-2 text-lg font-semibold text-amber-200">逢甲大學工業工程與系統管理學系系學會</p>
+            <p className="mt-5 text-base leading-8 text-ink-secondary">
               大三起加入系學會擔任活動組長，從活動企劃、表單與流程設計到當天的人員調度與突發狀況處理，
               在有限時間內把活動從規劃帶到落地。
             </p>
             <StatStrip items={stats} columns={3} className="mt-8" />
           </div>
 
-          <figure className="hero-panel surface-panel relative overflow-hidden rounded-2xl border-amber-200/20">
+          <figure className="hero-panel surface-panel relative overflow-hidden rounded-2xl border-amber-200/20 bg-cell">
             <LightboxImage
               src={cultureFestivalImage}
               alt="捌零重逢文化季活動照片"
@@ -123,24 +123,24 @@ export default function StudentAssociationPage() {
               sizes="(min-width: 1024px) 540px, 100vw"
               className="aspect-[4/3] h-auto w-full object-cover transition duration-300 group-hover:scale-[1.02]"
             />
-            <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-2xl bg-gradient-to-t from-[#0a0806]/95 via-[#0a0806]/60 to-transparent px-5 pb-3.5 pt-12 text-sm font-semibold text-slate-100">
+            <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-2xl bg-gradient-to-t from-[var(--bg-canvas)] via-[rgb(11_10_9/0.68)] to-transparent px-5 pb-3.5 pt-12 text-sm font-semibold text-ink">
               捌零重逢文化季 · 擔任攤販長
             </figcaption>
           </figure>
         </div>
       </section>
 
-      <section id="led" className="border-t border-amber-200/10 py-14 md:py-16">
+      <section id="led" className="section-divider py-14 md:py-16">
         <SectionHeader eyebrow="Events I led" title="擔任負責人的活動" />
         <ol data-reveal-group className="mt-8 grid gap-4 md:grid-cols-3">
           {ledEvents.map((event) => (
-            <li key={event.title} className="surface-card flex flex-col rounded-2xl p-5 md:p-6">
-              <span className="w-fit rounded-lg border border-amber-300/40 bg-amber-300/[0.1] px-3 py-1 text-sm font-bold text-amber-200">
+            <li key={event.title} className="surface-card flex flex-col p-5 md:p-6">
+              <span className="w-fit rounded-lg border border-amber-300/35 bg-amber-300/[0.1] px-3 py-1 text-sm font-bold text-amber-200">
                 {event.role}
               </span>
-              <h3 className="mt-4 text-xl font-bold leading-snug text-white">{event.title}</h3>
-              <p className="mt-0.5 text-sm font-semibold text-amber-100/80">{event.subtitle}</p>
-              <p className="mt-3 text-sm leading-7 text-slate-300">{event.description}</p>
+              <h3 className="mt-4 text-xl font-bold leading-snug text-ink">{event.title}</h3>
+              <p className="mt-0.5 text-sm font-semibold text-amber-200">{event.subtitle}</p>
+              <p className="mt-3 text-sm leading-7 text-ink-secondary">{event.description}</p>
               <TagList items={event.skills} className="mt-auto pt-5" />
             </li>
           ))}
@@ -149,17 +149,17 @@ export default function StudentAssociationPage() {
           data-reveal
           className="surface-panel mt-4 flex flex-col gap-3 rounded-2xl p-5 md:flex-row md:items-center md:gap-6"
         >
-          <p className="shrink-0 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+          <p className="shrink-0 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
             Also on staff
           </p>
           <TagList items={supportedEvents} variant="accent" />
-          <p className="text-sm leading-6 text-slate-400 md:ml-auto md:text-right">
+          <p className="text-sm leading-6 text-ink-secondary md:ml-auto md:text-right">
             前期準備、場地布置、流程執行與秩序維持
           </p>
         </div>
       </section>
 
-      <section id="photos" className="border-t border-amber-200/10 py-14 md:py-16">
+      <section id="photos" className="section-divider py-14 md:py-16">
         <SectionHeader eyebrow="On site" title="活動現場紀錄" />
         <div data-reveal className="mt-8">
           <ImageLightboxGallery
@@ -167,23 +167,24 @@ export default function StudentAssociationPage() {
             actionLabel="放大照片"
             gridClassName="grid gap-5 md:grid-cols-3"
             imageClassName="aspect-[4/3] w-full object-cover object-center transition duration-300 group-hover:scale-[1.02]"
-            imageWrapperClassName="w-full overflow-hidden border-b border-amber-100/10"
+            imageWrapperClassName="w-full overflow-hidden border-b border-line-subtle"
             imageSizes="(min-width: 768px) 33vw, 100vw"
             showDescription
             showTitle
+            titleClassName="text-lg font-semibold text-ink md:text-xl"
             variant="amber"
           />
         </div>
       </section>
 
-      <section id="award" className="border-t border-amber-200/10 py-14 md:py-16">
+      <section id="award" className="section-divider py-14 md:py-16">
         <SectionHeader eyebrow="Official proof" title="系學會服務獎狀" />
         <div
           data-reveal
           className="surface-panel mt-8 grid overflow-hidden rounded-2xl md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
         >
-          <div className="flex items-center justify-center border-b border-amber-200/10 bg-[#080604]/80 p-5 md:border-b-0 md:border-r md:p-7">
-            <div className="w-full max-w-[340px] shadow-[0_20px_50px_rgba(0,0,0,0.55)]">
+          <div className="flex items-center justify-center border-b border-line-subtle bg-cell p-5 md:border-b-0 md:border-r md:p-7">
+            <div className="w-full max-w-[340px] shadow-[var(--shadow-panel)]">
               <LightboxImage
                 src={studentAssociationAward}
                 alt="系學會服務獎狀"
@@ -195,14 +196,14 @@ export default function StudentAssociationPage() {
             </div>
           </div>
           <div className="flex min-w-0 flex-col justify-center p-5 md:p-7">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-amber-200/90">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
               Certificate · 2024–2025
             </p>
-            <h3 className="mt-2 text-xl font-bold text-white">系學會活動組長 服務獎狀</h3>
-            <p className="mt-3 text-[15px] leading-7 text-slate-300">
+            <h3 className="mt-2 text-xl font-bold text-ink">系學會活動組長 服務獎狀</h3>
+            <p className="mt-3 text-[15px] leading-7 text-ink-secondary">
               系學會正式核發的服務獎狀，肯定擔任活動組長期間在活動規劃、團隊協作與現場執行上的貢獻。
             </p>
-            <p className="mt-4 text-sm text-slate-400">點獎狀可放大檢視。</p>
+            <p className="mt-4 text-sm text-ink-muted">點獎狀可放大檢視。</p>
           </div>
         </div>
       </section>

@@ -3,6 +3,7 @@
 import Image, { type StaticImageData } from "next/image";
 import { useState } from "react";
 import Arrow from "./arrow-icon";
+import { EmptyState } from "./components/ui-feedback";
 import ProofViewer, { ZoomIcon, type ProofViewerItem } from "./proof-viewer";
 
 export type Certificate = {
@@ -50,7 +51,7 @@ function Sheet({
 }) {
   return (
     <div
-      className={`pointer-events-none relative bg-[radial-gradient(circle_at_28%_20%,rgba(110,231,183,0.12),transparent_58%),radial-gradient(circle_at_82%_85%,rgba(252,211,77,0.08),transparent_55%),linear-gradient(180deg,rgba(255,255,255,0.025),rgba(7,11,14,0.35))] ${className}`}
+      className={`pointer-events-none relative bg-[radial-gradient(circle_at_30%_20%,rgb(var(--accent)/0.11),transparent_58%),linear-gradient(180deg,rgba(255,255,255,0.02),rgba(9,9,11,0.5))] ${className}`}
     >
       {/* Absolute box gives the image a definite area to fit into, whatever the card height. */}
       <div className="absolute inset-3 flex items-center justify-center md:inset-4">
@@ -58,12 +59,12 @@ function Sheet({
           src={certificate.image}
           alt={`${certificate.title} 證書`}
           sizes={sizes}
-          className="h-auto max-h-full w-auto max-w-full rounded-md bg-white p-0.5 shadow-[0_18px_40px_rgba(0,0,0,0.48)] ring-1 ring-white/25 transition duration-300 motion-safe:group-hover:scale-[1.02]"
+          className="h-auto max-h-full w-auto max-w-full rounded-md bg-white p-0.5 shadow-[0_14px_32px_rgba(0,0,0,0.48)] ring-1 ring-white/20 transition duration-200 motion-safe:group-hover:scale-[1.02]"
         />
       </div>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-[#070a0d]/80 text-slate-100 shadow-[0_8px_20px_rgba(0,0,0,0.45)] backdrop-blur-md transition group-hover:border-emerald-300/70 group-hover:text-emerald-300"
+        className="pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 group-hover:border-[rgb(var(--accent)/0.6)] group-hover:text-[rgb(var(--accent-strong))]"
       >
         <ZoomIcon className="h-4 w-4" />
       </span>
@@ -77,7 +78,7 @@ function ViewButton({ title, onClick }: { title: string; onClick: () => void }) 
       type="button"
       onClick={onClick}
       aria-label={`檢視證書：${title}`}
-      className="absolute inset-0 z-10 cursor-zoom-in focus:outline-none"
+      className="absolute inset-0 z-10 cursor-zoom-in rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[rgb(var(--accent)/0.75)]"
     />
   );
 }
@@ -106,7 +107,12 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
   }));
 
   if (certificates.length === 0) {
-    return null;
+    return (
+      <EmptyState
+        title="尚無證照資料"
+        description="目前沒有可顯示的證書紀錄。"
+      />
+    );
   }
 
   return (
@@ -120,21 +126,23 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
             <Sheet
               certificate={certificate}
               sizes="(min-width: 1280px) 20vw, (min-width: 640px) 44vw, 36vw"
-              className="min-h-44 w-[36%] shrink-0 border-r border-white/10 sm:h-56 sm:w-full sm:border-b sm:border-r-0"
+              className="min-h-44 w-[36%] shrink-0 border-r border-line-subtle sm:h-56 sm:w-full sm:border-b sm:border-r-0"
             />
 
             <div className="flex min-w-0 flex-1 flex-col p-4 md:p-5">
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">{certificate.issuer}</p>
-              <h4 className="mt-1 text-base font-semibold leading-6 text-white md:text-lg">{certificate.title}</h4>
+              <p className="font-mono text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                {certificate.issuer}
+              </p>
+              <h4 className="mt-1.5 text-base font-semibold leading-6 text-ink md:text-lg">{certificate.title}</h4>
 
-              <div className="mt-3 flex items-end gap-2">
-                <span className="stat-value text-3xl font-black leading-none tabular-nums text-white">
+              <div className="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 rounded-xl border border-line-subtle bg-cell px-3.5 py-2.5">
+                <span className="stat-value text-2xl font-black leading-none tabular-nums text-ink md:text-3xl">
                   {certificate.metric.value}
                 </span>
-                <span className="pb-0.5 text-xs leading-4 text-slate-400">{certificate.metric.label}</span>
+                <span className="text-sm leading-5 text-ink-secondary">{certificate.metric.label}</span>
               </div>
 
-              <p className="mt-3 font-mono text-xs leading-5 tabular-nums text-slate-400">
+              <p className="mt-3 font-mono text-xs leading-5 tabular-nums text-ink-muted">
                 {certificate.issued}
                 {certificate.expires ? ` – ${certificate.expires}` : ""}
                 {certificate.credentialId ? (

@@ -2,10 +2,26 @@ import { cieAward } from "./resume-highlights";
 
 // Awards earned by the LLaMA 3 graduation project; shown on the homepage and the case-study page.
 export const medalTones = {
-  gold: { medal: "bg-amber-300 text-slate-950 shadow-[0_0_16px_rgba(252,211,77,0.45)]", rank: "text-amber-300", row: "bg-[linear-gradient(90deg,rgba(252,211,77,0.09),transparent_60%)]" },
-  silver: { medal: "bg-slate-200 text-slate-950 shadow-[0_0_16px_rgba(226,232,240,0.35)]", rank: "text-slate-100", row: "" },
-  bronze: { medal: "bg-orange-300 text-slate-950 shadow-[0_0_16px_rgba(253,186,116,0.4)]", rank: "text-orange-300", row: "" },
-  emerald: { medal: "bg-emerald-300 text-slate-950 shadow-[0_0_16px_rgba(110,231,183,0.4)]", rank: "text-emerald-300", row: "" },
+  gold: {
+    medal: "bg-amber-300 text-ink-inverse ring-1 ring-amber-200/50",
+    rank: "text-amber-300",
+    row: "bg-[linear-gradient(90deg,rgba(251,191,36,0.08),transparent_60%)]",
+  },
+  silver: {
+    medal: "bg-zinc-200 text-ink-inverse ring-1 ring-white/40",
+    rank: "text-ink",
+    row: "",
+  },
+  bronze: {
+    medal: "bg-orange-300 text-ink-inverse ring-1 ring-orange-200/45",
+    rank: "text-orange-300",
+    row: "",
+  },
+  emerald: {
+    medal: "bg-emerald-300 text-ink-inverse ring-1 ring-emerald-200/50",
+    rank: "text-emerald-300",
+    row: "",
+  },
 };
 
 export type LlamaAward = {

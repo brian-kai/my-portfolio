@@ -257,17 +257,17 @@ const moreProjects: MoreProject[] = [
 const projectButtonClass = "btn btn-secondary w-full sm:w-auto";
 
 /** Shared page width: the nav and every section use it, so their left edges line up. */
-const container = "mx-auto max-w-[88rem]";
+const container = "mx-auto max-w-[82rem]";
 
 function ProjectSteps({ steps }: { steps: string[][] }) {
   return (
     <dl className="mt-6 grid gap-4">
       {steps.map(([label, value]) => (
-        <div key={label} className="border-l-2 border-emerald-300/35 pl-4">
-          <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+        <div key={label} className="border-l-2 border-[rgb(var(--accent)/0.38)] pl-4">
+          <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
             {label}
           </dt>
-          <dd className="mt-1 text-[15px] leading-7 text-slate-200">{value}</dd>
+          <dd className="mt-1 text-[15px] leading-7 text-ink">{value}</dd>
         </div>
       ))}
     </dl>
@@ -277,8 +277,8 @@ function ProjectSteps({ steps }: { steps: string[][] }) {
 /** The paper a project produced: venue and status first, then the paper's own title. */
 function PaperLine({ paper, className = "" }: { paper: MoreProjectPaper; className?: string }) {
   return (
-    <p className={`max-w-[42em] border-l-2 border-white/15 pl-3 text-sm leading-6 text-slate-400 ${className}`}>
-      <span className="font-semibold text-slate-200">論文｜{paper.venue}</span>
+    <p className={`max-w-[42em] border-l-2 border-line-default pl-3 text-sm leading-6 text-ink-secondary ${className}`}>
+      <span className="font-semibold text-ink">論文｜{paper.venue}</span>
       <span className="block">{paper.title}</span>
     </p>
   );
@@ -355,11 +355,11 @@ const beyondCode = [
 
 export default function Home() {
   return (
-    <main id="portfolio-home" className="relative min-h-screen overflow-x-hidden bg-[#070b0e] text-white [overflow-wrap:anywhere]">
+    <main id="portfolio-home" className="relative min-h-screen overflow-x-hidden bg-canvas text-ink [overflow-wrap:anywhere]">
       <PageBackdrop theme="emerald" />
       <PageReveal />
 
-      <nav className="z-nav fixed inset-x-0 top-0 border-b border-white/10 bg-[#070b0e]/85 backdrop-blur-xl">
+      <nav className="z-nav fixed inset-x-0 top-0 border-b border-line-subtle bg-[var(--bg-nav)] backdrop-blur-xl">
         <div className={`${container} flex items-center justify-between gap-3 px-4 py-3 md:px-8`}>
           <MobileMenu items={navItems} />
 
@@ -376,29 +376,31 @@ export default function Home() {
       {/* Where the "skip to content" link in the root layout lands. */}
       <span id="content" tabIndex={-1} />
 
-      <section className="relative isolate overflow-hidden border-b border-white/10 pt-16">
-        <div className="hero-glow" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_24%,rgba(16,185,129,0.14),transparent_32%),radial-gradient(circle_at_86%_18%,rgba(245,158,11,0.08),transparent_26%)]" />
+      <section className="relative isolate overflow-hidden pt-16">
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_22%_18%,rgb(var(--accent)/0.07),transparent_65%)]"
+          aria-hidden="true"
+        />
 
-        <div className={`relative ${container} grid min-h-[82dvh] items-center gap-10 px-6 py-14 md:px-8 md:py-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(24rem,0.9fr)] xl:grid-cols-[minmax(0,1.1fr)_minmax(28rem,0.9fr)] xl:gap-14`}>
+        <div className={`relative ${container} grid min-h-[82dvh] items-center gap-10 px-5 py-12 sm:px-6 md:px-8 md:py-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(24rem,0.9fr)] xl:grid-cols-[minmax(0,1.1fr)_minmax(28rem,0.9fr)] xl:gap-14`}>
           <div className="hero-intro max-w-3xl">
-            <p className="mb-4 text-base text-slate-300 md:text-lg">
-              Hi, I&apos;m <span className="font-bold text-white">Kevin Huang</span>{" "}
+            <p className="mb-4 text-base text-ink-secondary md:text-lg">
+              Hi, I&apos;m <span className="font-semibold text-ink">Kevin Huang</span>{" "}
               <span aria-hidden="true">👋</span>
             </p>
 
-            <h1 className="text-[2.6rem] font-black leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl md:text-6xl xl:text-7xl">
+            <h1 className="text-[2.45rem] font-black leading-[1.05] tracking-[-0.03em] text-ink min-[360px]:text-[2.6rem] sm:text-5xl md:text-6xl xl:text-[4.25rem]">
               NLP / LLM
-              <span className="block text-emerald-300">AI Engineer</span>
+              <span className="block text-[rgb(var(--accent))]">AI Engineer</span>
             </h1>
 
-            <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 md:text-lg">
+            <p className="mt-6 max-w-2xl text-base leading-8 text-ink-secondary md:text-lg">
               逢甲大學工業工程碩士生（4+1 學碩一貫，預計 2027.07 畢業），結合 LLM 應用與 AI 工作流程自動化：
               從模型微調與評估，到實際上線運作的自動化系統。
             </p>
 
-            <div className="mt-6 inline-flex max-w-full items-center gap-2.5 rounded-lg border border-emerald-300/25 bg-emerald-300/[0.05] px-3.5 py-2 text-sm font-semibold text-emerald-100">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-300" aria-hidden="true" />
+            <div className="mt-6 inline-flex max-w-full items-center gap-2.5 rounded-lg border border-[rgb(var(--accent)/0.28)] bg-[rgb(var(--accent)/0.07)] px-3.5 py-2 text-sm font-semibold text-ink">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[rgb(var(--accent))]" aria-hidden="true" />
               <span>Open to AI Engineer / AI Product Associate</span>
             </div>
 
@@ -423,31 +425,31 @@ export default function Home() {
           </div>
 
           <aside aria-labelledby="selected-proof" className="hero-panel surface-panel overflow-hidden rounded-2xl">
-            <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-white/[0.02] px-5 py-3.5">
-              <h2 id="selected-proof" className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
+            <div className="flex items-center justify-between gap-3 border-b border-line-subtle bg-white/[0.02] px-5 py-3.5">
+              <h2 id="selected-proof" className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
                 Selected proof
               </h2>
-              <span className="text-sm font-semibold text-slate-400">點擊看證據</span>
+              <span className="text-sm font-medium text-ink-muted">點擊看證據</span>
             </div>
-            <ul className="grid grid-cols-2 gap-px bg-white/10">
+            <ul className="grid grid-cols-2 gap-px bg-white/[0.08]">
               {heroProof.map((proof) => (
-                <li key={proof.label} className="bg-[var(--bg-cell)]">
+                <li key={proof.label} className="bg-cell">
                   <Link
                     href={proof.href}
-                    className="group flex h-full flex-col p-4 transition hover:bg-white/[0.045] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300/70 sm:p-5 md:p-6 lg:p-5 xl:p-6"
+                    className="group flex h-full flex-col p-3.5 transition-colors duration-150 hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[rgb(var(--accent)/0.75)] min-[360px]:p-4 sm:p-5 md:p-6 lg:p-5 xl:p-6"
                   >
-                    <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
                       {proof.label}
                     </span>
-                    {/* Sized so "Best Paper" stays on one line in the narrower lg column. */}
+                    {/* Sized so "Best Paper" stays on one line in the narrower lg column and 320px cells. */}
                     <span
-                      className={`stat-value mt-2.5 text-2xl font-black leading-tight tracking-tight tabular-nums sm:text-3xl md:text-[2.1rem] lg:text-[1.7rem] xl:text-[2.1rem] ${
-                        proof.highlight ? "text-amber-300" : "text-white"
+                      className={`stat-value mt-2.5 text-xl font-black leading-tight tracking-tight tabular-nums min-[380px]:text-2xl sm:text-3xl md:text-[2.1rem] lg:text-[1.7rem] xl:text-[2.1rem] ${
+                        proof.highlight ? "text-amber-300" : "text-ink"
                       }`}
                     >
                       {proof.value}
                     </span>
-                    <span className="mt-2 text-sm leading-6 text-slate-300">{proof.detail}</span>
+                    <span className="mt-2 text-sm leading-6 text-ink-secondary">{proof.detail}</span>
                     <span className="link-arrow mt-auto pt-3">
                       {proof.action} <Arrow kind={arrowFor(proof.href)} />
                     </span>
@@ -459,8 +461,8 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="border-y border-white/10 bg-white/[0.015]">
-        <section id="projects" className={`relative ${container} px-6 py-16 md:px-8 md:py-24`}>
+      <div className="border-y border-line-subtle bg-subtle">
+        <section id="projects" className={`relative ${container} px-5 py-16 sm:px-6 md:px-8 md:py-24`}>
           <SectionHeader
             eyebrow="Selected work"
             title="Projects"
@@ -470,10 +472,10 @@ export default function Home() {
           <div className="mt-10 grid gap-8">
             <article
               data-reveal
-              className="surface-panel grid items-center gap-8 rounded-2xl p-6 md:p-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-10"
+              className="surface-panel grid items-center gap-8 rounded-2xl p-5 sm:p-6 md:p-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-10"
             >
               <figure className="min-w-0">
-                <div className="overflow-hidden rounded-xl border border-white/10 shadow-[0_18px_48px_rgba(0,0,0,0.28)]">
+                <div className="overflow-hidden rounded-xl border border-line-subtle bg-cell shadow-[var(--shadow-card)]">
                   <LightboxImage
                     src={llamaSystemDiagram}
                     alt="LLaMA 3 個人化產品行銷文案生成系統架構圖"
@@ -483,27 +485,27 @@ export default function Home() {
                     className="h-auto w-full"
                   />
                 </div>
-                <figcaption className="mt-3 text-sm text-slate-400">
+                <figcaption className="mt-3 text-sm text-ink-muted">
                   系統架構：資料 → 偏好分析 → LLaMA 3 → 評估（點圖可放大）
                 </figcaption>
               </figure>
 
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
                     {llamaShowcase.eyebrow}
                   </span>
                   <span className="inline-flex items-center rounded-md border border-amber-300/35 bg-amber-300/10 px-2.5 py-0.5 text-sm font-bold text-amber-200">
                     ★ {llamaShowcase.award}
                   </span>
                 </div>
-                <h3 className="mt-3 text-2xl font-bold leading-tight text-white md:text-3xl">{llamaShowcase.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-400">{llamaShowcase.role}</p>
+                <h3 className="mt-3 text-2xl font-bold leading-tight text-ink md:text-3xl">{llamaShowcase.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-ink-secondary">{llamaShowcase.role}</p>
                 <PaperLine paper={llamaShowcase.paper} className="mt-4" />
                 <ProjectSteps steps={llamaShowcase.steps} />
                 <TagList items={llamaShowcase.tags} className="mt-6" />
-                <div className="mt-6 border-t border-white/10 pt-5">
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                <div className="mt-6 border-t border-line-subtle pt-5">
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
                     One research · Five awards
                   </p>
                   <ul className="mt-3 flex flex-wrap gap-2">
@@ -512,7 +514,7 @@ export default function Home() {
                       return (
                         <li
                           key={award.name}
-                          className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] py-1 pl-1.5 pr-2.5 text-sm text-slate-200"
+                          className="inline-flex items-center gap-2 rounded-lg border border-line-subtle bg-elevated/80 py-1 pl-1.5 pr-2.5 text-sm text-ink"
                         >
                           <span
                             className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-black ${tone.medal}`}
@@ -548,19 +550,19 @@ export default function Home() {
 
             <article
               data-reveal
-              className="surface-panel grid items-center gap-8 rounded-2xl p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-10"
+              className="surface-panel grid items-center gap-8 rounded-2xl p-5 sm:p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-10"
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <span className="inline-flex items-center rounded-lg border border-amber-300/30 bg-amber-300/[0.08] px-2.5 py-1 font-mono text-sm font-semibold text-amber-200">
                     實習 @ {automationShowcase.company}
                   </span>
-                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
                     {automationShowcase.eyebrow}
                   </span>
                 </div>
-                <h3 className="mt-4 text-2xl font-bold leading-tight text-white md:text-3xl">{automationShowcase.title}</h3>
-                <p className="mt-2 text-sm font-semibold text-amber-100/80">{automationShowcase.role}</p>
+                <h3 className="mt-4 text-2xl font-bold leading-tight text-ink md:text-3xl">{automationShowcase.title}</h3>
+                <p className="mt-2 text-sm font-semibold text-amber-200">{automationShowcase.role}</p>
                 <ProjectSteps steps={automationShowcase.steps} />
                 <TagList items={automationShowcase.tags} className="mt-6" />
                 <div className="mt-7">
@@ -571,13 +573,13 @@ export default function Home() {
               </div>
 
               <div className="min-w-0 space-y-5">
-                <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10">
+                <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line-subtle bg-white/[0.08]">
                   {automationShowcase.metrics.map(([value, label], index) => (
-                    <div key={label} className="flex flex-col justify-center bg-[var(--bg-cell)] px-5 py-4 md:px-6 md:py-5">
-                      <dt className="order-last mt-1.5 text-sm text-slate-400">{label}</dt>
+                    <div key={label} className="flex flex-col justify-center bg-cell p-4 sm:px-5 sm:py-4 md:px-6 md:py-5">
+                      <dt className="order-last mt-1.5 text-sm text-ink-muted">{label}</dt>
                       <dd
                         className={`stat-value text-2xl font-black tracking-tight tabular-nums sm:text-3xl md:text-4xl ${
-                          index === 0 ? "text-amber-300" : "text-white"
+                          index === 0 ? "text-amber-300" : "text-ink"
                         }`}
                       >
                         {value}
@@ -587,7 +589,7 @@ export default function Home() {
                 </dl>
 
                 <figure className="min-w-0">
-                  <div className="overflow-hidden rounded-xl border border-white/10 shadow-[0_18px_48px_rgba(0,0,0,0.28)]">
+                  <div className="overflow-hidden rounded-xl border border-line-subtle bg-cell shadow-[var(--shadow-card)]">
                     <LightboxImage
                       src={workflowOverview}
                       alt="HReasy n8n AI 內容生成、審核、發布與成效回饋全景圖"
@@ -597,7 +599,7 @@ export default function Home() {
                       className="h-auto w-full"
                     />
                   </div>
-                  <figcaption className="mt-2.5 text-sm text-slate-400">
+                  <figcaption className="mt-2.5 text-sm text-ink-muted">
                     完整流程全景圖：51 個 n8n 工作流程與 4 平台自動發布回饋（點圖可放大）
                   </figcaption>
                 </figure>
@@ -605,40 +607,40 @@ export default function Home() {
             </article>
           </div>
 
-          <div className="mt-12 border-t border-white/10 pt-10">
+          <div className="mt-12 border-t border-line-subtle pt-10">
             <ProjectShowcaseFilter items={moreProjects} />
           </div>
         </section>
       </div>
 
-      <section id="experience" className={`relative ${container} px-6 py-16 md:px-8 md:py-20`}>
+      <section id="experience" className={`relative ${container} px-5 py-16 sm:px-6 md:px-8 md:py-20`}>
         <SectionHeader
           eyebrow="Education · Work · Certificates"
           title="Experience"
           className="mb-10"
         />
 
-        <h3 className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
+        <h3 className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-ink-muted">
           Education
         </h3>
         <ul data-reveal-group className="mb-12 grid gap-4 md:grid-cols-2">
           {education.map((item) => (
             <li
               key={item.degree}
-              className="surface-card flex h-full flex-col rounded-xl p-5 md:p-6"
+              className="surface-card flex h-full flex-col p-5 md:p-6"
             >
               <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-semibold text-slate-300">{item.school}</span>
-                <span className="font-mono text-sm font-semibold tabular-nums text-slate-400">{item.period}</span>
+                <span className="text-sm font-semibold text-ink-secondary">{item.school}</span>
+                <span className="font-mono text-sm font-semibold tabular-nums text-ink-muted">{item.period}</span>
               </div>
-              <p className="mt-3 text-lg font-bold leading-snug text-white">{item.degree}</p>
-              <p className="mt-1.5 text-sm font-semibold text-slate-100">{item.detail}</p>
-              <p className="mt-1 text-sm leading-6 text-slate-400">{item.note}</p>
+              <p className="mt-3 text-lg font-bold leading-snug text-ink">{item.degree}</p>
+              <p className="mt-1.5 text-sm font-semibold text-ink">{item.detail}</p>
+              <p className="mt-1 text-sm leading-6 text-ink-secondary">{item.note}</p>
             </li>
           ))}
         </ul>
 
-        <h3 id="student-association" className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
+        <h3 id="student-association" className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-ink-muted">
           Honors &amp; leadership
         </h3>
         <ul data-reveal-group className="grid gap-4 md:grid-cols-3">
@@ -646,21 +648,21 @@ export default function Home() {
             const body = (
               <>
                 <div className="flex items-center justify-between gap-3">
-                  <span className={`font-mono text-xs font-semibold uppercase tracking-[0.16em] ${item.featured ? "text-amber-300" : "text-slate-400"}`}>
+                  <span className={`font-mono text-xs font-semibold uppercase tracking-[0.16em] ${item.featured ? "text-amber-300" : "text-ink-muted"}`}>
                     {item.kind}
                   </span>
-                  <span className="font-mono text-xs font-semibold tabular-nums text-slate-400">{item.date}</span>
+                  <span className="font-mono text-xs font-semibold tabular-nums text-ink-muted">{item.date}</span>
                 </div>
-                <p className="mt-3 text-lg font-bold leading-snug text-white">{item.title}</p>
-                <p className="mt-1.5 text-sm leading-6 text-slate-400">{item.detail}</p>
+                <p className="mt-3 text-lg font-bold leading-snug text-ink">{item.title}</p>
+                <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{item.detail}</p>
                 {item.href ? (
                   <span className="link-arrow mt-auto pt-4">查看 <Arrow /></span>
                 ) : null}
               </>
             );
-            const cardClass = `${item.href ? "surface-card-interactive" : "surface-card"} flex h-full flex-col rounded-xl p-5 md:p-6 ${
+            const cardClass = `${item.href ? "surface-card-interactive" : "surface-card"} flex h-full flex-col p-5 md:p-6 ${
               item.featured
-                ? "border-amber-300/35 bg-[linear-gradient(150deg,rgba(252,211,77,0.1),rgba(255,255,255,0.03)_60%)]"
+                ? "border-amber-300/35 bg-[linear-gradient(150deg,rgb(251_191_36/0.09),rgb(255_255_255/0.02)_60%)]"
                 : ""
             }`;
             return (
@@ -684,22 +686,22 @@ export default function Home() {
 
         <div id="certificates" className="mt-14">
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
+            <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-ink-muted">
               Certificates
             </h3>
-            <p className="text-sm leading-6 text-slate-400">點擊卡片可檢視完整證書。</p>
+            <p className="text-sm leading-6 text-ink-secondary">點擊卡片可檢視完整證書。</p>
           </div>
           <CertificateGrid certificates={certificates} />
         </div>
       </section>
 
-      <div className="border-y border-white/10 bg-white/[0.015]">
-        <section id="skills" data-reveal className={`relative ${container} px-6 py-16 md:px-8 md:py-20`}>
+      <div className="border-y border-line-subtle bg-subtle">
+        <section id="skills" data-reveal className={`relative ${container} px-5 py-16 sm:px-6 md:px-8 md:py-20`}>
           <SkillWorkMatrix />
         </section>
       </div>
 
-      <section id="about" className={`relative ${container} px-6 py-16 md:px-8 md:py-20`}>
+      <section id="about" className={`relative ${container} px-5 py-16 sm:px-6 md:px-8 md:py-20`}>
         <SectionHeader
           eyebrow="Background"
           title="About Me"
@@ -710,7 +712,7 @@ export default function Home() {
           <div className="lg:sticky lg:top-24">
             <figure
               data-reveal
-              className="relative h-[24rem] overflow-hidden rounded-2xl border border-white/10 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.48)] sm:h-[30rem] lg:h-auto lg:aspect-[4/5]"
+              className="relative h-[24rem] overflow-hidden rounded-2xl border border-line-subtle bg-cell shadow-[var(--shadow-panel)] sm:h-[30rem] lg:h-auto lg:aspect-[4/5]"
             >
               <Image
                 src={aboutPortrait}
@@ -718,27 +720,27 @@ export default function Home() {
                 sizes="(min-width: 1024px) 320px, 100vw"
                 className="h-full w-full object-cover object-[50%_18%]"
               />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#070b0e]/95 via-[#070b0e]/70 to-transparent px-5 pb-4 pt-16">
-                <span className="block text-lg font-bold text-white">Kevin Huang | 黃凱浚</span>
-                <span className="mt-1 block font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[var(--bg-canvas)] via-[rgb(9_9_11/0.72)] to-transparent px-5 pb-4 pt-16">
+                <span className="block text-lg font-bold text-ink">Kevin Huang | 黃凱浚</span>
+                <span className="mt-1 block font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-secondary">
                   NLP / LLM AI Engineer
                 </span>
               </figcaption>
             </figure>
 
             <div className="surface-inset mt-3 px-4 py-3 text-sm leading-6">
-              <p className="font-semibold text-emerald-200">逢甲大學 4+1 碩士班</p>
-              <p className="mt-0.5 font-mono text-slate-400">NLP · LLM · Automation · Taichung, Taiwan</p>
+              <p className="font-semibold text-emerald-300">逢甲大學 4+1 碩士班</p>
+              <p className="mt-0.5 font-mono text-ink-muted">NLP · LLM · Automation · Taichung, Taiwan</p>
             </div>
           </div>
 
           <div className="min-w-0">
-            <p data-reveal lang="zh-Hant" className="max-w-[34em] text-xl font-semibold leading-9 text-white md:text-2xl md:leading-10">
+            <p data-reveal lang="zh-Hant" className="max-w-[34em] text-xl font-semibold leading-9 text-ink md:text-2xl md:leading-10">
               {aboutIntro.lead}
             </p>
             <div data-reveal className="mt-5 grid gap-4">
               {aboutIntro.paragraphs.map((paragraph) => (
-                <p key={paragraph} lang="zh-Hant" className="max-w-[44em] text-base leading-8 text-slate-300">
+                <p key={paragraph} lang="zh-Hant" className="max-w-[44em] text-base leading-8 text-ink-secondary">
                   {paragraph}
                 </p>
               ))}
@@ -746,23 +748,23 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-white/10 pt-10">
-          <p className="mb-5 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
+        <div className="mt-12 border-t border-line-subtle pt-10">
+          <p className="mb-5 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-ink-muted">
             Beyond the code
           </p>
           <div data-reveal-group className="grid gap-4 md:grid-cols-3">
             {beyondCode.map((card) => (
               <article
                 key={card.title}
-                className="surface-card flex h-full flex-col rounded-xl p-5 md:p-6"
+                className="surface-card flex h-full flex-col p-5 md:p-6"
               >
-                <h3 className="text-lg font-bold text-white">{card.title}</h3>
+                <h3 className="text-lg font-bold text-ink">{card.title}</h3>
                 <ul className="mt-4 grid gap-3">
                   {card.points.map(([role, detail]) => (
-                    <li key={role} className="flex gap-3 text-sm leading-6 text-slate-300">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" aria-hidden="true" />
+                    <li key={role} className="flex gap-3 text-sm leading-6 text-ink-secondary">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[rgb(var(--accent))]" aria-hidden="true" />
                       <span>
-                        <span className="font-semibold text-white">{role}</span>
+                        <span className="font-semibold text-ink">{role}</span>
                         <span className="block">{detail}</span>
                       </span>
                     </li>
@@ -777,22 +779,22 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="contact" className={`relative ${container} px-6 py-16 md:px-8 md:py-24`}>
+      <section id="contact" className={`relative ${container} px-5 py-16 sm:px-6 md:px-8 md:py-24`}>
         <div
           data-reveal
-          className="surface-panel grid grid-cols-[minmax(0,1fr)] items-center gap-10 rounded-2xl bg-[linear-gradient(135deg,rgba(16,185,129,0.09),rgba(11,17,22,0.88)_48%,rgba(245,158,11,0.04))] p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-14"
+          className="surface-panel grid grid-cols-[minmax(0,1fr)] items-center gap-10 rounded-2xl bg-[linear-gradient(135deg,rgb(var(--accent)/0.08),var(--bg-surface)_50%,rgb(251_191_36/0.04))] p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-14"
         >
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
-              <span className="h-px w-4 shrink-0 bg-emerald-300/60" aria-hidden="true" />
+            <p className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+              <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
               <span>Contact</span>
             </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-white md:text-4xl">Let&apos;s Connect</h2>
-            <p className="mt-5 max-w-xl text-base leading-8 text-slate-300 md:text-lg">
+            <h2 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-ink md:text-4xl">Let&apos;s Connect</h2>
+            <p className="mt-5 max-w-xl text-base leading-8 text-ink-secondary md:text-lg">
               我正在尋找 AI Engineer / AI Product Associate 相關職位，也歡迎專題合作與研究交流。如果你對我的作品、研究或技術背景有興趣，歡迎與我聯繫。
             </p>
-            <div className="mt-6 inline-flex max-w-full items-center gap-2.5 rounded-lg border border-emerald-300/25 bg-emerald-300/[0.05] px-3.5 py-2 text-sm font-semibold text-emerald-100">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-300" aria-hidden="true" />
+            <div className="mt-6 inline-flex max-w-full items-center gap-2.5 rounded-lg border border-[rgb(var(--accent)/0.28)] bg-[rgb(var(--accent)/0.07)] px-3.5 py-2 text-sm font-semibold text-ink">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[rgb(var(--accent))]" aria-hidden="true" />
               <span>Open to AI Engineer / AI Product Associate</span>
             </div>
           </div>
@@ -809,32 +811,32 @@ export default function Home() {
 
       <BackToTop />
 
-      <footer className="relative border-t border-white/10 bg-[#070b0e]/85">
-        <div className={`${container} flex flex-col gap-6 px-6 py-10 text-sm text-slate-400 md:px-8 lg:flex-row lg:items-center lg:justify-between`}>
+      <footer className="relative border-t border-line-subtle bg-canvas">
+        <div className={`${container} flex flex-col gap-6 px-5 py-10 text-sm text-ink-muted sm:px-6 md:px-8 lg:flex-row lg:items-center lg:justify-between`}>
           <div>
             <SiteBrand subtitleClassName="hidden sm:block" />
-            <p className="mt-3 text-xs text-slate-400">© 2026 Kevin Huang | Kai-Chun Huang. All rights reserved.</p>
+            <p className="mt-3 text-xs text-ink-muted">© 2026 Kevin Huang | Kai-Chun Huang. All rights reserved.</p>
           </div>
           <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2">
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="rounded-sm py-1 text-slate-400 transition hover:text-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+                className="rounded-sm py-1 text-ink-muted transition-colors duration-150 hover:text-[rgb(var(--accent))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]"
               >
                 {item.label}
               </a>
             ))}
-            <span className="hidden h-3.5 w-px bg-white/15 sm:inline-block" aria-hidden="true" />
+            <span className="hidden h-3.5 w-px bg-line-default sm:inline-block" aria-hidden="true" />
             <SmartLink
               href={githubUrl}
-              className="inline-flex items-center gap-1 rounded-sm py-1 text-slate-300 transition hover:text-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+              className="inline-flex items-center gap-1 rounded-sm py-1 text-ink-secondary transition-colors duration-150 hover:text-[rgb(var(--accent))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]"
             >
               GitHub <Arrow kind="external" />
             </SmartLink>
             <SmartLink
               href={resumeHref}
-              className="inline-flex items-center gap-1 rounded-sm py-1 text-slate-300 transition hover:text-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+              className="inline-flex items-center gap-1 rounded-sm py-1 text-ink-secondary transition-colors duration-150 hover:text-[rgb(var(--accent))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]"
             >
               Resume <Arrow kind="external" />
             </SmartLink>

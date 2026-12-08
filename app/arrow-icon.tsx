@@ -23,12 +23,12 @@ export default function Arrow({ kind = "right", className = "" }: { kind?: Arrow
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       data-kind={kind}
-      className={`arrow-icon ${className}`}
+      className={`arrow-icon${className ? ` ${className}` : ""}`}
     >
       <path d={paths[kind]} />
     </svg>

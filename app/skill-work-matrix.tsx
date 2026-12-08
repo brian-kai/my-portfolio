@@ -56,17 +56,17 @@ export default function SkillWorkMatrix() {
     <div>
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
-            <span className="h-px w-4 shrink-0 bg-emerald-300/60" aria-hidden="true" />
+          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+            <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.65)]" aria-hidden="true" />
             <span>Skills in use</span>
           </p>
-          <h2 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-white md:text-3xl">Skills &amp; Tools</h2>
+          <h2 className="mt-3 text-2xl font-bold tracking-[-0.025em] text-ink md:text-3xl">Skills &amp; Tools</h2>
           {/* Two lines are reserved on phones, so selecting a skill never pushes the chips down. */}
-          <p aria-live="polite" className="mt-3 min-h-12 max-w-2xl text-sm leading-7 text-slate-400 md:min-h-0 md:text-[15px]">
+          <p aria-live="polite" className="mt-3 min-h-12 max-w-2xl text-sm leading-7 text-ink-secondary md:min-h-0 md:text-[15px]">
             {pinned ? (
               <>
-                已選取 <span className="font-semibold text-white">{pinned}</span>，標出{" "}
-                <span className="font-semibold tabular-nums text-emerald-300">{matchedCount}</span> 件相關作品
+                已選取 <span className="font-semibold text-ink">{pinned}</span>，標出{" "}
+                <span className="font-semibold tabular-nums text-[rgb(var(--accent-strong))]">{matchedCount}</span> 件相關作品
                 <span className="hidden md:inline">（按 Esc 可清除）</span>。
               </>
             ) : (
@@ -100,28 +100,28 @@ export default function SkillWorkMatrix() {
           return (
             <article
               key={category.key}
-              className={`surface-panel flex h-full flex-col rounded-2xl p-5 transition md:p-6 ${
+              className={`surface-panel flex h-full flex-col rounded-2xl p-5 transition duration-200 md:p-6 ${
                 activeHere
-                  ? "border-emerald-300/45 bg-[linear-gradient(180deg,rgba(16,185,129,0.08),rgba(11,17,22,0.88))]"
+                  ? "border-[rgb(var(--accent)/0.45)] bg-[linear-gradient(180deg,rgb(var(--accent)/0.08),var(--bg-surface)_55%)]"
                   : ""
               }`}
             >
-              <div className="flex min-h-6 items-center justify-between gap-2">
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+              <div className="flex min-h-7 items-center justify-between gap-2">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
                   {category.key}
                 </p>
                 {activeHere && matchedWorksCount > 0 ? (
-                  <span className="inline-flex items-center rounded-md border border-emerald-300/35 bg-emerald-300/12 px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-emerald-200">
+                  <span className="inline-flex items-center rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 text-sm font-semibold tabular-nums text-[rgb(var(--accent-strong))]">
                     {matchedWorksCount} 件相關
                   </span>
                 ) : null}
               </div>
-              <h3 className="mt-2 text-xl font-bold text-white">{category.title}</h3>
-              <p className="mt-1 text-sm text-slate-400">{category.description}</p>
+              <h3 className="mt-2 text-xl font-bold text-ink">{category.title}</h3>
+              <p className="mt-1 text-sm text-ink-secondary">{category.description}</p>
 
               {category.groups.map((group) => (
                 <div key={group.label} className="mt-5">
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
                     {group.label}
                   </p>
                   <div className="mt-2.5 flex flex-wrap gap-2">
@@ -135,10 +135,10 @@ export default function SkillWorkMatrix() {
                           onClick={() => setPinned((current) => (current === skill ? null : skill))}
                           onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(skill)}
                           onPointerLeave={(event) => event.pointerType === "mouse" && setHovered(null)}
-                          className={`rounded-lg border px-2.5 py-1.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 ${
+                          className={`rounded-lg border px-2.5 py-1.5 text-sm font-semibold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] ${
                             isActive
-                              ? "border-emerald-300/80 bg-emerald-300/20 text-white shadow-[0_0_0_1px_rgba(110,231,183,0.25)]"
-                              : "border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-50 hover:border-emerald-300/50 hover:bg-emerald-300/[0.11]"
+                              ? "border-[rgb(var(--accent)/0.75)] bg-[rgb(var(--accent)/0.18)] text-ink shadow-[0_0_0_1px_rgb(var(--accent)/0.25)]"
+                              : "border-line-subtle bg-elevated text-ink-secondary hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-ink"
                           }`}
                         >
                           {skill}
@@ -149,8 +149,8 @@ export default function SkillWorkMatrix() {
                 </div>
               ))}
 
-              <div className="mt-6 border-t border-white/10 pt-2 lg:pt-4">
-                <p className="hidden font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400 lg:block">
+              <div className="mt-6 border-t border-line-subtle pt-2 lg:pt-4">
+                <p className="hidden font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted lg:block">
                   Used in
                 </p>
                 <button
@@ -158,10 +158,10 @@ export default function SkillWorkMatrix() {
                   aria-expanded={worksOpen}
                   aria-controls={worksId}
                   onClick={() => toggleWorks(category.key)}
-                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 lg:hidden"
+                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] lg:hidden"
                 >
-                  <span className="text-sm font-semibold text-slate-300">用在 {category.works.length} 件作品</span>
-                  <Arrow kind="down" className={`arrow-accent transition-transform ${worksOpen ? "rotate-180" : ""}`} />
+                  <span className="text-sm font-semibold text-ink-secondary">用在 {category.works.length} 件作品</span>
+                  <Arrow kind="down" className={`arrow-accent transition-transform duration-150 ${worksOpen ? "rotate-180" : ""}`} />
                 </button>
                 <ul id={worksId} className={`mt-2 scroll-mb-6 lg:block ${worksOpen ? "block" : "hidden"}`}>
                   {category.works.map((work) => {
@@ -169,15 +169,15 @@ export default function SkillWorkMatrix() {
                     const dimmed = activeHere && !matched;
                     const external = isExternalHref(work.href);
                     return (
-                      <li key={work.title} className="border-b border-dashed border-white/[0.07] last:border-b-0">
+                      <li key={work.title} className="border-b border-dashed border-line-subtle last:border-b-0">
                         <SmartLink
                           href={work.href}
-                          className={`flex items-baseline justify-between gap-3 py-2.5 text-sm leading-6 transition hover:text-emerald-200 ${
+                          className={`flex items-baseline justify-between gap-3 py-2.5 text-sm leading-6 transition-colors duration-150 hover:text-[rgb(var(--accent-strong))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))] ${
                             matched
-                              ? "rounded-r-lg border-l-2 border-emerald-300/75 bg-emerald-300/[0.06] pl-2.5 pr-2 text-white"
+                              ? "rounded-r-lg border-l-2 border-[rgb(var(--accent)/0.8)] bg-[var(--accent-soft)] pl-2.5 pr-2 text-ink"
                               : dimmed
-                                ? "text-slate-500 opacity-50"
-                                : "text-slate-200"
+                                ? "text-ink-muted"
+                                : "text-ink-secondary"
                           }`}
                         >
                           <span>{work.title}</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import BarMetric from "../components/bar-metric";
 
 export type MetricExperiment = {
@@ -41,15 +41,15 @@ function MetricGrid({
 }) {
   return (
     <dl
-      className={`grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 min-[360px]:grid-cols-2 ${
+      className={`grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-line-subtle bg-white/[0.08] min-[360px]:grid-cols-2 ${
         expanded ? "lg:grid-cols-4" : ""
       }`}
     >
       {metrics.map(([value, label]) => (
-        <div key={label} className="flex flex-col bg-[var(--bg-cell)] px-4 py-3.5">
-          <dt className="order-last mt-1 text-sm leading-5 text-slate-400">{label}</dt>
+        <div key={label} className="flex flex-col bg-cell px-4 py-3.5">
+          <dt className="order-last mt-1 text-sm leading-5 text-ink-muted">{label}</dt>
           <dd
-            className={`stat-value font-black text-white ${
+            className={`stat-value font-extrabold text-ink ${
               value.length > 7 ? "text-lg md:text-xl" : "text-xl md:text-2xl"
             }`}
           >
@@ -70,12 +70,12 @@ function MetricExperimentCard({
 }) {
   return (
     <article className="surface-card flex flex-col rounded-2xl p-5 md:p-6">
-      <h4 className="text-lg font-bold text-white">{experiment.title}</h4>
-      <p className="mt-2 text-sm leading-6 text-slate-400">{experiment.setup}</p>
+      <h4 className="text-lg font-bold text-ink">{experiment.title}</h4>
+      <p className="mt-2 text-sm leading-6 text-ink-secondary">{experiment.setup}</p>
       <div className="mt-5">
         <MetricGrid metrics={experiment.metrics} expanded={expanded} />
       </div>
-      <p className="mt-5 border-l-2 border-emerald-300/45 pl-3.5 text-sm leading-6 text-slate-200">
+      <p className="mt-5 border-l-2 border-[var(--accent-border)] pl-3.5 text-sm leading-6 text-ink">
         {experiment.finding}
       </p>
     </article>
@@ -91,8 +91,8 @@ function HumanExperimentCard({
 }) {
   return (
     <article className="surface-card flex flex-col rounded-2xl p-5 md:p-6">
-      <h4 className="text-lg font-bold text-white">{experiment.title}</h4>
-      <p className="mt-2 text-sm leading-6 text-slate-400">{experiment.setup}</p>
+      <h4 className="text-lg font-bold text-ink">{experiment.title}</h4>
+      <p className="mt-2 text-sm leading-6 text-ink-secondary">{experiment.setup}</p>
       <figure className="mt-5">
         <figcaption className="sr-only">人工評估各指標分數（滿分 1.0）</figcaption>
         <ul className={`grid gap-3.5 ${expanded ? "sm:grid-cols-2 sm:gap-5" : ""}`}>
@@ -107,9 +107,9 @@ function HumanExperimentCard({
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-right font-mono text-sm text-slate-400">滿分 1.00</p>
+        <p className="mt-3 text-right font-mono text-sm text-ink-muted">滿分 1.00</p>
       </figure>
-      <p className="mt-4 border-l-2 border-emerald-300/45 pl-3.5 text-sm leading-6 text-slate-200">
+      <p className="mt-4 border-l-2 border-[var(--accent-border)] pl-3.5 text-sm leading-6 text-ink">
         {experiment.finding}
       </p>
     </article>
@@ -122,30 +122,66 @@ export default function ExperimentTabs({
   human,
 }: ExperimentTabsProps) {
   const [activeTab, setActiveTab] = useState<TabId>("all");
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const isAll = activeTab === "all";
+
+  const focusTab = (index: number) => {
+    const nextTab = tabs[index];
+    if (!nextTab) return;
+    setActiveTab(nextTab.id);
+    tabRefs.current[index]?.focus();
+  };
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    switch (event.key) {
+      case "ArrowRight":
+        event.preventDefault();
+        focusTab((index + 1) % tabs.length);
+        break;
+      case "ArrowLeft":
+        event.preventDefault();
+        focusTab((index - 1 + tabs.length) % tabs.length);
+        break;
+      case "Home":
+        event.preventDefault();
+        focusTab(0);
+        break;
+      case "End":
+        event.preventDefault();
+        focusTab(tabs.length - 1);
+        break;
+      default:
+        break;
+    }
+  };
 
   return (
     <div className="mt-4">
       <div
         role="tablist"
         aria-label="論文實驗結果切換"
-        className="surface-inset inline-flex flex-wrap gap-1.5 rounded-xl p-1.5"
+        className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-line-subtle bg-elevated p-1"
       >
-        {tabs.map((tab) => {
+        {tabs.map((tab, index) => {
           const isSelected = activeTab === tab.id;
           return (
             <button
               key={tab.id}
+              ref={(element) => {
+                tabRefs.current[index] = element;
+              }}
               type="button"
               role="tab"
               id={`experiment-tab-${tab.id}`}
+              tabIndex={isSelected ? 0 : -1}
               aria-selected={isSelected}
               aria-controls="experiment-tabpanel"
               onClick={() => setActiveTab(tab.id)}
-              className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))] ${
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
+              className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] ${
                 isSelected
-                  ? "bg-[rgb(var(--accent)/0.16)] text-white shadow-[inset_0_0_0_1px_rgb(var(--accent)/0.45)]"
-                  : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                  ? "bg-[var(--accent-soft)] text-[rgb(var(--accent-strong))] shadow-[inset_0_0_0_1px_var(--accent-border)]"
+                  : "text-ink-secondary hover:bg-white/[0.05] hover:text-ink"
               }`}
             >
               {tab.label}
@@ -157,8 +193,9 @@ export default function ExperimentTabs({
       <div
         id="experiment-tabpanel"
         role="tabpanel"
+        tabIndex={0}
         aria-labelledby={`experiment-tab-${activeTab}`}
-        className="mt-4"
+        className="mt-4 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.65)]"
       >
         {isAll ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

@@ -119,35 +119,35 @@ export default function IcccmPage() {
               { label: "ICCCM 2026" },
             ]}
           />
-          <p className="mt-5 inline-flex items-center rounded-lg border border-emerald-300/30 bg-emerald-300/[0.08] px-3 py-1.5 font-mono text-xs font-semibold tracking-[0.08em] text-emerald-200">
+          <p className="mt-5 inline-flex items-center rounded-lg border border-[rgb(var(--accent)/0.3)] bg-[rgb(var(--accent)/0.08)] px-3 py-1.5 font-mono text-xs font-semibold tracking-[0.08em] text-emerald-200">
             Accepted for Presentation · ICCCM 2026
           </p>
-          <h1 className="mt-5 max-w-5xl text-3xl font-black leading-tight tracking-[-0.025em] md:text-5xl">
+          <h1 className="mt-5 max-w-5xl text-3xl font-black leading-tight tracking-[-0.025em] text-ink md:text-5xl">
             {paper.title}
           </h1>
-          <p className="mt-3 text-lg font-semibold text-emerald-100">{paper.titleZh}</p>
+          <p className="mt-3 text-lg font-semibold text-emerald-200">{paper.titleZh}</p>
         </div>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-stretch">
           {/* A dl may only hold dt/dd groups wrapped in one level of div. */}
           <dl className="surface-panel grid content-start gap-4 rounded-2xl p-5 sm:grid-cols-2 md:p-6">
-            <div className="border-b border-white/10 pb-4 sm:col-span-2">
-              <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+            <div className="border-b border-line-subtle pb-4 sm:col-span-2">
+              <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
                 Conference
               </dt>
-              <dd className="mt-1 text-[15px] font-semibold leading-6 text-slate-100">{paper.conference}</dd>
+              <dd className="mt-1 text-[15px] font-semibold leading-6 text-ink">{paper.conference}</dd>
             </div>
             <div>
-              <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Date</dt>
-              <dd className="stat-value mt-1 text-[15px] font-semibold leading-6 text-slate-100 tabular-nums">
+              <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">Date</dt>
+              <dd className="stat-value mt-1 text-[15px] font-semibold leading-6 text-ink tabular-nums">
                 {paper.date}
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+              <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
                 Location
               </dt>
-              <dd className="mt-1 text-[15px] font-semibold leading-6 text-slate-100">{paper.location}</dd>
+              <dd className="mt-1 text-[15px] font-semibold leading-6 text-ink">{paper.location}</dd>
             </div>
           </dl>
 
@@ -160,17 +160,17 @@ export default function IcccmPage() {
 
         <div data-reveal className="surface-inset mt-6 max-w-4xl border-l-2 border-l-amber-300/60 p-4 md:p-5">
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">Problem</p>
-          <p className="mt-1.5 text-[15px] leading-8 text-slate-200 md:text-base">{problem}</p>
+          <p className="mt-1.5 text-[15px] leading-8 text-ink md:text-base">{problem}</p>
         </div>
 
         <ol data-reveal-group className="mt-8 grid gap-4 md:grid-cols-3">
           {approach.map((step) => (
-            <li key={step.title} className="surface-card flex flex-col rounded-2xl p-5 md:p-6">
-              <p className="w-fit rounded-md border border-emerald-300/25 bg-emerald-300/[0.07] px-2 py-0.5 font-mono text-xs font-bold text-emerald-200 tabular-nums">
+            <li key={step.title} className="surface-card flex flex-col p-5 md:p-6">
+              <p className="w-fit rounded-md border border-[rgb(var(--accent)/0.28)] bg-[rgb(var(--accent)/0.08)] px-2 py-0.5 font-mono text-xs font-bold text-emerald-200 tabular-nums">
                 STEP {step.index}
               </p>
-              <h3 className="mt-3 text-xl font-bold text-white">{step.title}</h3>
-              <p className="mt-2 text-sm leading-7 text-slate-300">{step.text}</p>
+              <h3 className="mt-3 text-xl font-bold text-ink">{step.title}</h3>
+              <p className="mt-2 text-sm leading-7 text-ink-secondary">{step.text}</p>
               <TagList items={step.methods} className="mt-auto pt-5" />
             </li>
           ))}
@@ -187,9 +187,9 @@ export default function IcccmPage() {
         <div data-reveal-group className="mt-8 grid gap-5 md:grid-cols-3">
           {experiments.map((experiment) => (
             <article key={experiment.title} className="surface-panel flex flex-col rounded-2xl p-5 md:p-6">
-              <div className="flex items-baseline justify-between gap-3 border-b border-white/10 pb-3">
-                <h3 className="text-lg font-bold text-white">{experiment.title}</h3>
-                <span className="font-mono text-xs font-semibold text-slate-400 tabular-nums">{experiment.code}</span>
+              <div className="flex items-baseline justify-between gap-3 border-b border-line-subtle pb-3">
+                <h3 className="text-lg font-bold text-ink">{experiment.title}</h3>
+                <span className="font-mono text-xs font-semibold text-ink-muted tabular-nums">{experiment.code}</span>
               </div>
               <div className="mt-5 grid gap-4">
                 {experiment.metrics.map((metric) =>
@@ -206,8 +206,8 @@ export default function IcccmPage() {
                       key={metric.label}
                       className="surface-inset flex items-baseline justify-between gap-4 px-4 py-3"
                     >
-                      <span className="text-sm font-semibold text-slate-300">{metric.label}</span>
-                      <span className="stat-value text-xl font-black text-emerald-300 tabular-nums">
+                      <span className="text-sm font-semibold text-ink-secondary">{metric.label}</span>
+                      <span className="stat-value text-xl font-black text-[rgb(var(--accent))] tabular-nums">
                         {metric.valueText}
                       </span>
                     </div>
@@ -228,11 +228,11 @@ export default function IcccmPage() {
             items={proofs}
             actionLabel="放大文件"
             gridClassName="mt-8 grid gap-6 md:grid-cols-2"
-            imageClassName="h-full w-full rounded-lg object-contain shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition duration-300 group-hover:scale-[1.015]"
+            imageClassName="h-full w-full rounded-lg object-contain shadow-[var(--shadow-card)] transition duration-300 group-hover:scale-[1.015]"
             imageSizes="(min-width: 768px) 50vw, 100vw"
-            imageWrapperClassName="flex h-[360px] w-full items-center justify-center bg-[#0a1014]/90 p-4 md:h-[460px] md:p-5"
+            imageWrapperClassName="flex h-[360px] w-full items-center justify-center bg-cell p-4 md:h-[460px] md:p-5"
             showTitle
-            titleClassName="text-base font-semibold text-white md:text-lg"
+            titleClassName="text-base font-semibold text-ink md:text-lg"
             variant="emerald"
           />
         </div>

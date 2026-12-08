@@ -118,7 +118,7 @@ export const metadata = pageMetadata("/marketing-automation", "AI 行銷內容�
 
 function FlowArrow() {
   return (
-    <span aria-hidden="true" className="flex shrink-0 items-center justify-center text-emerald-300/85 md:px-0.5">
+    <span aria-hidden="true" className="flex shrink-0 items-center justify-center text-[rgb(var(--accent))] md:px-0.5">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 rotate-90 md:rotate-0">
         <path d="M4 10h11m-4-4.5L15.5 10 11 14.5" />
       </svg>
@@ -144,25 +144,25 @@ export default function MarketingAutomationPage() {
         />
 
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
-            <span className="h-px w-4 shrink-0 bg-emerald-300/60" aria-hidden="true" />
+          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+            <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
             <span>Case study · Internship</span>
           </p>
-          <span className="inline-flex items-center rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-3 py-1 font-mono text-xs font-semibold text-amber-200">
+          <span className="inline-flex items-center rounded-lg border border-amber-300/30 bg-amber-300/[0.08] px-3 py-1 font-mono text-xs font-semibold text-amber-200">
             ZOUSTEC · {period}
           </span>
         </div>
 
-        <h1 className="mt-4 text-3xl font-black leading-tight md:text-5xl lg:text-[3.4rem]">
+        <h1 className="mt-4 text-3xl font-black leading-tight text-ink md:text-5xl lg:text-[3.4rem]">
           AI 行銷內容自動化
         </h1>
-        <p className="mt-3 text-lg font-semibold text-emerald-100">{workflowInternship.title}</p>
-        <p className="mt-5 max-w-3xl text-base leading-8 text-slate-300 md:text-lg">
+        <p className="mt-3 text-lg font-semibold text-emerald-200">{workflowInternship.title}</p>
+        <p className="mt-5 max-w-3xl text-base leading-8 text-ink-secondary md:text-lg">
           把內容的生成、審核、發布與成效分析，接成一條會自己把關、也會從數據學習的工作流程，讓團隊不必再重複同樣的人工操作。
         </p>
 
         <StatStrip items={heroStats} columns={4} className="mt-8" />
-        <p className="mt-3 text-sm leading-6 text-slate-400">
+        <p className="mt-3 text-sm leading-6 text-ink-muted">
           數據為實習期間的專案成果紀錄，並非即時服務數字。
         </p>
       </section>
@@ -172,12 +172,12 @@ export default function MarketingAutomationPage() {
 
         <div className="mt-8 grid gap-4 md:grid-cols-3" data-reveal-group>
           {problems.map((problem) => (
-            <article key={problem.title} className="surface-card rounded-2xl p-5 md:p-6">
-              <p className="font-mono text-xs font-bold tracking-[0.14em] text-emerald-300">
+            <article key={problem.title} className="surface-card p-5 md:p-6">
+              <p className="font-mono text-xs font-bold tracking-[0.14em] text-[rgb(var(--accent))]">
                 {problem.index}
               </p>
-              <h3 className="mt-2 text-lg font-bold text-white">{problem.title}</h3>
-              <p className="mt-2 text-[15px] leading-7 text-slate-300">{problem.text}</p>
+              <h3 className="mt-2 text-lg font-bold text-ink">{problem.title}</h3>
+              <p className="mt-2 text-[15px] leading-7 text-ink-secondary">{problem.text}</p>
             </article>
           ))}
         </div>
@@ -203,7 +203,7 @@ export default function MarketingAutomationPage() {
               className="h-auto w-full"
             />
           </div>
-          <figcaption className="mt-3 text-sm leading-6 text-slate-400">
+          <figcaption className="mt-3 text-sm leading-6 text-ink-muted">
             完整流程全景圖（點圖可放大）：資料來源 → 派工 → 五路內容生成與 AI 審核 → 審核分流與發布 → Instagram 互動 → GA4 成效分析 → 核准建議回饋。
           </figcaption>
         </figure>
@@ -213,36 +213,36 @@ export default function MarketingAutomationPage() {
         <SectionHeader eyebrow="03 · Reliability" title="讓流程自己把關：品質檢查與自動重試" />
 
         <div className="surface-panel mt-8 rounded-2xl p-5 md:p-6" data-reveal>
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
             Quality loop
           </p>
           <div className="mt-4 flex flex-col gap-2 md:flex-row md:items-stretch">
             <div className="surface-inset flex-1 px-4 py-3.5">
-              <p className="font-bold text-white">AI 生成草稿</p>
-              <p className="mt-1 text-sm leading-6 text-slate-400">結構化 JSON 輸出</p>
+              <p className="font-bold text-ink">AI 生成草稿</p>
+              <p className="mt-1 text-sm leading-6 text-ink-muted">結構化 JSON 輸出</p>
             </div>
             <FlowArrow />
             <div className="surface-inset flex-1 border-[rgb(var(--accent)/0.35)] bg-[rgb(var(--accent)/0.07)] px-4 py-3.5">
-              <p className="font-bold text-white">LLM 品質檢查</p>
-              <p className="mt-1 text-sm leading-6 text-emerald-100/85">通過才放行</p>
+              <p className="font-bold text-ink">LLM 品質檢查</p>
+              <p className="mt-1 text-sm leading-6 text-emerald-200">通過才放行</p>
             </div>
             <FlowArrow />
             <div className="surface-inset flex-1 px-4 py-3.5">
-              <p className="font-bold text-white">發布到 4 個平台</p>
-              <p className="mt-1 text-sm leading-6 text-slate-400">回寫發布紀錄</p>
+              <p className="font-bold text-ink">發布到 4 個平台</p>
+              <p className="mt-1 text-sm leading-6 text-ink-muted">回寫發布紀錄</p>
             </div>
           </div>
-          <ul className="mt-4 grid gap-3 text-sm leading-6 text-slate-300 md:grid-cols-2">
+          <ul className="mt-4 grid gap-3 text-sm leading-6 text-ink-secondary md:grid-cols-2">
             <li className="surface-inset flex items-start gap-2.5 border-amber-300/20 bg-amber-300/[0.04] px-4 py-3">
               <span className="font-mono font-bold text-amber-300" aria-hidden="true">↺</span>
               <span>
-                <span className="font-semibold text-white">未通過檢查：</span>草稿退回重寫，再檢查一次。
+                <span className="font-semibold text-ink">未通過檢查：</span>草稿退回重寫，再檢查一次。
               </span>
             </li>
             <li className="surface-inset flex items-start gap-2.5 border-amber-300/20 bg-amber-300/[0.04] px-4 py-3">
               <span className="font-mono font-bold text-amber-300" aria-hidden="true">↻</span>
               <span>
-                <span className="font-semibold text-white">API 逾時或限流：</span>自動重試，不必人工重跑。
+                <span className="font-semibold text-ink">API 逾時或限流：</span>自動重試，不必人工重跑。
               </span>
             </li>
           </ul>
@@ -250,25 +250,25 @@ export default function MarketingAutomationPage() {
 
         <div className="mt-4 grid gap-4 md:grid-cols-3" data-reveal-group>
           {safeguards.map((item) => (
-            <article key={item.title} className="surface-card rounded-2xl p-5 md:p-6">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
+            <article key={item.title} className="surface-card p-5 md:p-6">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
                 {item.label}
               </p>
-              <h3 className="mt-2 text-lg font-bold text-white">{item.title}</h3>
-              <p className="mt-2 text-[15px] leading-7 text-slate-300">{item.text}</p>
+              <h3 className="mt-2 text-lg font-bold text-ink">{item.title}</h3>
+              <p className="mt-2 text-[15px] leading-7 text-ink-secondary">{item.text}</p>
             </article>
           ))}
         </div>
 
         <div
           data-reveal
-          className="surface-panel mt-4 grid gap-5 rounded-2xl border-emerald-300/25 bg-[linear-gradient(120deg,rgba(110,231,183,0.08),transparent_60%)] p-5 md:p-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center"
+          className="surface-panel mt-4 grid gap-5 rounded-2xl border-[rgb(var(--accent)/0.25)] bg-[linear-gradient(120deg,rgb(var(--accent)/0.07),transparent_60%)] p-5 md:p-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-7">
-            <p className="stat-value shrink-0 text-4xl font-black text-emerald-300 md:text-5xl">
+            <p className="stat-value shrink-0 text-4xl font-black text-[rgb(var(--accent))] md:text-5xl">
               97.1%
             </p>
-            <p className="text-[15px] leading-7 text-slate-200">
+            <p className="text-[15px] leading-7 text-ink">
               的執行成功率，統計範圍為已發布的 128 篇內容；每篇內容的處理時間由 30 分鐘縮短為 2 分鐘。
             </p>
           </div>
@@ -291,38 +291,38 @@ export default function MarketingAutomationPage() {
           className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)]"
           data-reveal-group
         >
-          <article className="surface-card rounded-2xl p-5 md:p-6">
-            <p className="font-mono text-sm font-semibold uppercase tracking-[0.16em] text-slate-400">
+          <article className="surface-card p-5 md:p-6">
+            <p className="font-mono text-sm font-semibold uppercase tracking-[0.16em] text-ink-muted">
               Before · 影像模型
             </p>
-            <h3 className="mt-2 text-lg font-bold text-white">字和版面交給模型畫</h3>
-            <ul className="mt-3 grid gap-2 text-[15px] leading-7 text-slate-300">
-              <li className="border-l-2 border-white/15 pl-3">中文字會拼錯</li>
-              <li className="border-l-2 border-white/15 pl-3">版面會跑位</li>
+            <h3 className="mt-2 text-lg font-bold text-ink">字和版面交給模型畫</h3>
+            <ul className="mt-3 grid gap-2 text-[15px] leading-7 text-ink-secondary">
+              <li className="border-l-2 border-line-default pl-3">中文字會拼錯</li>
+              <li className="border-l-2 border-line-default pl-3">版面會跑位</li>
             </ul>
           </article>
 
-          <article className="surface-card rounded-2xl border-emerald-300/30 bg-emerald-300/[0.05] p-5 md:p-6">
-            <p className="font-mono text-sm font-semibold uppercase tracking-[0.16em] text-emerald-300">
+          <article className="surface-card border-[rgb(var(--accent)/0.3)] bg-[rgb(var(--accent)/0.05)] p-5 md:p-6">
+            <p className="font-mono text-sm font-semibold uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
               After · HTML 模板
             </p>
-            <h3 className="mt-2 text-lg font-bold text-white">文字由模板排版後再輸出成圖</h3>
-            <ul className="mt-3 grid gap-2 text-[15px] leading-7 text-slate-200">
-              <li className="border-l-2 border-emerald-300/45 pl-3">
+            <h3 className="mt-2 text-lg font-bold text-ink">文字由模板排版後再輸出成圖</h3>
+            <ul className="mt-3 grid gap-2 text-[15px] leading-7 text-ink">
+              <li className="border-l-2 border-[rgb(var(--accent)/0.45)] pl-3">
                 排查影像模型的文字錯誤後，以 HTML 模板重做 Instagram 輪播圖
               </li>
-              <li className="border-l-2 border-emerald-300/45 pl-3">
+              <li className="border-l-2 border-[rgb(var(--accent)/0.45)] pl-3">
                 文字與版面錯誤問題獲得解決
               </li>
             </ul>
           </article>
 
-          <div className="surface-panel flex flex-col justify-center rounded-2xl border-amber-300/30 bg-[linear-gradient(150deg,rgba(252,211,77,0.1),rgba(255,255,255,0.03)_60%)] p-5 md:p-6">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-amber-200/80">
+          <div className="surface-panel flex flex-col justify-center rounded-2xl border-amber-300/30 bg-[linear-gradient(150deg,rgb(251_191_36/0.09),rgb(255_255_255/0.02)_60%)] p-5 md:p-6">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-amber-200">
               Render time
             </p>
             <p className="stat-value mt-2 text-5xl font-black text-amber-300">−55%</p>
-            <p className="mt-2 text-sm leading-6 text-slate-200">輪播圖渲染時間</p>
+            <p className="mt-2 text-sm leading-6 text-ink">輪播圖渲染時間</p>
           </div>
         </div>
       </section>
@@ -334,24 +334,24 @@ export default function MarketingAutomationPage() {
           className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.5fr)]"
           data-reveal-group
         >
-          <ol className="surface-panel grid gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-2">
+          <ol className="surface-panel grid gap-px overflow-hidden rounded-2xl bg-white/[0.08] sm:grid-cols-2">
             {feedbackSteps.map(([title, text], index) => (
-              <li key={title} className="bg-[var(--bg-cell)] p-5 md:p-6">
-                <p className="font-mono text-xs font-bold tracking-[0.14em] text-emerald-300">
+              <li key={title} className="bg-cell p-5 md:p-6">
+                <p className="font-mono text-xs font-bold tracking-[0.14em] text-[rgb(var(--accent))]">
                   0{index + 1}
                 </p>
-                <h3 className="mt-2 text-base font-bold text-white">{title}</h3>
-                <p className="mt-1.5 text-sm leading-6 text-slate-300">{text}</p>
+                <h3 className="mt-2 text-base font-bold text-ink">{title}</h3>
+                <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{text}</p>
               </li>
             ))}
           </ol>
 
-          <div className="surface-card flex flex-col justify-center rounded-2xl p-5 md:p-6">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
+          <div className="surface-card flex flex-col justify-center p-5 md:p-6">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[rgb(var(--accent))]">
               Threads reach
             </p>
-            <p className="stat-value mt-2 text-4xl font-black text-white md:text-5xl">22,761</p>
-            <p className="mt-2 text-sm leading-6 text-slate-300">
+            <p className="stat-value mt-2 text-4xl font-black text-ink md:text-5xl">22,761</p>
+            <p className="mt-2 text-sm leading-6 text-ink-secondary">
               HReasy Threads 帳號 30 天內累積的瀏覽次數
             </p>
           </div>
@@ -362,8 +362,8 @@ export default function MarketingAutomationPage() {
         <SectionHeader eyebrow="06 · Handover" title="做到別人接得下去" />
 
         <div className="surface-panel mt-6 rounded-2xl p-5 md:p-6" data-reveal>
-          <div className="border-l-2 border-emerald-300/50 pl-4">
-            <p className="max-w-3xl text-[15px] leading-7 text-slate-200">
+          <div className="border-l-2 border-[rgb(var(--accent)/0.5)] pl-4">
+            <p className="max-w-3xl text-[15px] leading-7 text-ink">
               撰寫交接文件，整理憑證到期日、token 更新方式與待辦事項，讓同事可以接手維運整套系統。
             </p>
           </div>

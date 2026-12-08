@@ -18,33 +18,45 @@ export default function OgImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px",
-          backgroundColor: "#070a0d",
+          backgroundColor: "#09090b",
           backgroundImage:
-            "radial-gradient(circle at 16% 18%, rgba(16,185,129,0.35) 0%, rgba(16,185,129,0) 32%), radial-gradient(circle at 84% 12%, rgba(245,158,11,0.22) 0%, rgba(245,158,11,0) 28%)",
+            "radial-gradient(circle at 18% 12%, rgba(52,211,153,0.18) 0%, rgba(52,211,153,0) 36%), radial-gradient(circle at 86% 10%, rgba(245,196,81,0.14) 0%, rgba(245,196,81,0) 30%)",
+          borderTop: "2px solid rgba(52,211,153,0.45)",
           fontFamily: "sans-serif",
         }}
       >
         <div
           style={{
             display: "flex",
-            fontSize: 28,
+            alignItems: "center",
+            gap: 14,
+            fontSize: 26,
             fontWeight: 700,
             letterSpacing: 4,
             textTransform: "uppercase",
-            color: "#6ee7b7",
+            color: "#34d399",
           }}
         >
-          Kevin Huang · Kai-Chun Huang
+          <div
+            style={{
+              width: 10,
+              height: 10,
+              borderRadius: 9999,
+              backgroundColor: "#34d399",
+            }}
+          />
+          <span>Kevin Huang · Kai-Chun Huang</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
             style={{
               display: "flex",
-              fontSize: 88,
+              fontSize: 84,
               fontWeight: 800,
-              color: "#ffffff",
-              lineHeight: 1.1,
+              letterSpacing: -2,
+              color: "#f4f4f5",
+              lineHeight: 1.08,
             }}
           >
             NLP / LLM AI Engineer
@@ -52,10 +64,11 @@ export default function OgImage() {
           <div
             style={{
               display: "flex",
-              marginTop: 28,
-              fontSize: 32,
-              color: "#cbd5e1",
-              maxWidth: 900,
+              marginTop: 26,
+              fontSize: 30,
+              lineHeight: 1.4,
+              color: "#a1a1aa",
+              maxWidth: 920,
             }}
           >
             LLM fine-tuning, NLP research, and AI workflow automation — from
@@ -63,23 +76,39 @@ export default function OgImage() {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: 16 }}>
-          {tags.map((tag) => (
-            <div
-              key={tag}
-              style={{
-                display: "flex",
-                padding: "12px 24px",
-                fontSize: 24,
-                fontWeight: 600,
-                color: "#a7f3d0",
-                border: "2px solid rgba(110,231,183,0.4)",
-                backgroundColor: "rgba(16,185,129,0.08)",
-              }}
-            >
-              {tag}
-            </div>
-          ))}
+        <div style={{ display: "flex", gap: 14 }}>
+          {tags.map((tag, index) => {
+            const isAmber = index === tags.length - 1;
+            return (
+              <div
+                key={tag}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  padding: "12px 22px",
+                  borderRadius: 10,
+                  fontSize: 22,
+                  fontWeight: 600,
+                  color: "#f4f4f5",
+                  border: isAmber
+                    ? "1px solid rgba(245,196,81,0.42)"
+                    : "1px solid rgba(52,211,153,0.34)",
+                  backgroundColor: "#121215",
+                }}
+              >
+                <div
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: 9999,
+                    backgroundColor: isAmber ? "#f5c451" : "#34d399",
+                  }}
+                />
+                <span>{tag}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
     ),

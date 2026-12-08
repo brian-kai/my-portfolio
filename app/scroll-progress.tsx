@@ -36,7 +36,7 @@ export default function ScrollProgress() {
     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden" aria-hidden="true">
       <div
         ref={barRef}
-        className="h-full origin-left bg-[rgb(var(--accent))] shadow-[0_0_8px_rgb(var(--accent)/0.4)]"
+        className="h-full origin-left bg-gradient-to-r from-[rgb(var(--accent))] to-[rgb(var(--accent-strong))] opacity-90"
         style={{ transform: "scaleX(0)" }}
       />
     </div>

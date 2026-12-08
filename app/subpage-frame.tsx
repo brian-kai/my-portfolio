@@ -37,36 +37,36 @@ export default function SubpageFrame({
   next,
   theme = "emerald",
   wide = false,
-  barClassName = "border-white/10 bg-[#070a0d]/85",
+  barClassName = "border-line-subtle bg-[var(--bg-nav)]",
   children,
 }: SubpageFrameProps) {
   // The bar's edges line up with the content column.
   const width = wide ? "max-w-7xl" : "max-w-6xl";
   return (
     <main
-      className={`${theme === "amber" ? "theme-amber relative min-h-screen overflow-x-hidden bg-[#0a0806]" : "relative min-h-screen overflow-x-hidden bg-[#070b0e]"} text-white [overflow-wrap:anywhere]`}
+      className={`${theme === "amber" ? "theme-amber " : ""}relative min-h-screen overflow-x-hidden bg-canvas text-ink [overflow-wrap:anywhere]`}
     >
       <PageBackdrop theme={theme} />
       <PageReveal />
       <nav
-        className={`z-nav fixed inset-x-0 top-0 border-b shadow-[0_18px_48px_rgba(0,0,0,0.32)] backdrop-blur-xl ${barClassName}`}
+        className={`z-nav fixed inset-x-0 top-0 border-b backdrop-blur-xl ${barClassName}`}
       >
         <div className={`mx-auto flex items-center justify-between gap-3 px-4 py-3 md:px-6 ${width}`}>
           <MobileMenu items={items} title="On this page" backHref={backHref} backLabel={backLabel} />
 
           <SiteBrand subtitleClassName="hidden xl:block" />
 
-          <Link href={backHref} className="btn btn-secondary btn-sm shrink-0 rounded-xl lg:hidden">
+          <Link href={backHref} className="btn btn-secondary btn-sm shrink-0 lg:hidden">
             ← <span className="hidden sm:inline">{backLabel}</span>
             <span className="sm:hidden">Back</span>
           </Link>
 
           <div className="hidden items-center gap-2 lg:flex xl:gap-3">
             <ActiveSectionNav items={items} />
-            <Link href={backHref} className="btn btn-secondary btn-sm shrink-0 rounded-xl">
+            <Link href={backHref} className="btn btn-secondary btn-sm shrink-0">
               ← {backLabel}
             </Link>
-            <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm shrink-0 rounded-xl">
+            <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm shrink-0">
               Resume
             </a>
           </div>
@@ -76,7 +76,7 @@ export default function SubpageFrame({
       {/* Where the "skip to content" link in the root layout lands. */}
       <span id="content" tabIndex={-1} />
 
-      <div className={`relative z-10 mx-auto ${width} px-6 pb-16 pt-28 md:pt-32`}>
+      <div className={`relative z-10 mx-auto ${width} px-5 pb-16 pt-28 sm:px-6 md:pt-32`}>
         {children}
         <SubpageFooter next={next} />
       </div>
