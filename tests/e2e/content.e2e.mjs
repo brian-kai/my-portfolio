@@ -239,7 +239,7 @@ test("the experience timeline is newest first and its filter counts match its en
     const [year, monthNumber] = value.split(".").map(Number);
     return year * 12 + monthNumber;
   };
-  const entries = Array.from(text.matchAll(/(\d{4}\.\d{2})(?:–(\d{4}\.\d{2}))? (Work|Research|Teaching|Speaking) /g), ([, start, end, kind]) => ({
+  const entries = Array.from(text.matchAll(/(\d{4}\.\d{2})(?:–(\d{4}\.\d{2}))? (Work|Research|Teaching|Speaking|Club) /g), ([, start, end, kind]) => ({
     start: month(start),
     end: month(end ?? start),
     kind,
@@ -251,13 +251,13 @@ test("the experience timeline is newest first and its filter counts match its en
     assert.ok(newer.start >= older.start || newer.end === older.end, `entry ${index} starts after the entry above it`);
   }
 
-  const counts = /全部 (\d+) 工作實習 (\d+) 研究 (\d+) 教學 (\d+) 演講分享 (\d+)/.exec(text);
+  const counts = /全部 (\d+) 工作實習 (\d+) 研究 (\d+) 教學 (\d+) 演講分享 (\d+) 社團 (\d+)/.exec(text);
   assert.ok(counts, "the filter tabs were found");
-  const [all, work, research, teaching, speaking] = counts.slice(1).map(Number);
+  const [all, work, research, teaching, speaking, club] = counts.slice(1).map(Number);
   const count = (kind) => entries.filter((entry) => entry.kind === kind).length;
   assert.deepEqual(
-    { all, work, research, teaching, speaking },
-    { all: entries.length, work: count("Work"), research: count("Research"), teaching: count("Teaching"), speaking: count("Speaking") },
+    { all, work, research, teaching, speaking, club },
+    { all: entries.length, work: count("Work"), research: count("Research"), teaching: count("Teaching"), speaking: count("Speaking"), club: count("Club") },
   );
 });
 

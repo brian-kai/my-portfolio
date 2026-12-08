@@ -126,6 +126,16 @@ const experiences: ExperienceItemData[] = [
     action: "看照片",
   },
   {
+    period: "2024.08–2025.07",
+    kind: "Club",
+    title: "系學會活動組長",
+    org: "逢甲大學工業工程與系統管理學系系學會｜113 學年度",
+    description:
+      "擔任抽直屬、聖誕傳情副召與文化季攤販長，負責活動企劃、表單與流程設計、攤位規劃及人員排班，並協辦運動週、耶誕晚會與工工之夜等系上活動，獲頒系學會服務獎狀。",
+    href: "/student-association",
+    action: "看社團紀錄",
+  },
+  {
     period: "2024.07–2025.07",
     kind: "Teaching",
     title: "國中補習班理化助教",

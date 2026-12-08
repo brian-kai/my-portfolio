@@ -28,6 +28,11 @@ export const experienceKinds = {
     badge: "border-teal-400/30 bg-teal-400/10 text-teal-200",
     dot: "bg-teal-300",
   },
+  Club: {
+    label: "Club",
+    badge: "border-orange-400/30 bg-orange-400/10 text-orange-200",
+    dot: "bg-orange-300",
+  },
 } as const;
 
 export type ExperienceKind = keyof typeof experienceKinds;
@@ -50,6 +55,7 @@ const filterOptions: { id: FilterValue; label: string }[] = [
   { id: "Research", label: "研究" },
   { id: "Teaching", label: "教學" },
   { id: "Speaking", label: "演講分享" },
+  { id: "Club", label: "社團" },
 ];
 
 function ExperienceItem({
@@ -125,8 +131,8 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
   return (
     <div className="mt-12">
       <FilterChips
-        heading="Work, research & teaching"
-        label="篩選工作、研究與教學經歷"
+        heading="Work, research, teaching & club"
+        label="篩選工作、研究、教學與社團經歷"
         options={filterOptions}
         selected={selectedKind}
         onSelect={setSelectedKind}
