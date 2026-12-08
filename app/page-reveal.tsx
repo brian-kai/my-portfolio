@@ -9,13 +9,15 @@ export default function PageReveal() {
     if (!root || !("IntersectionObserver" in window)) return;
 
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (preference.matches) return;
+
     const animations = new Map<HTMLElement, Animation>();
     const seen = new WeakSet<HTMLElement>();
     const targets = Array.from(
-      root.querySelectorAll<HTMLElement>("[data-reveal], [data-reveal-group] > *"),
+      new Set(root.querySelectorAll<HTMLElement>("[data-reveal], [data-reveal-group] > *")),
     );
 
-    const foldThreshold = window.innerHeight * 0.95;
+    const foldThreshold = window.innerHeight;
     const pendingTargets: HTMLElement[] = [];
 
     for (const target of targets) {
@@ -39,6 +41,7 @@ export default function PageReveal() {
 
           if (
             preference.matches ||
+            (window.scrollY <= 1 && entry.boundingClientRect.top < window.innerHeight) ||
             element.contains(document.activeElement) ||
             typeof element.animate !== "function"
           ) {
@@ -48,17 +51,17 @@ export default function PageReveal() {
           const siblings = element.parentElement?.hasAttribute("data-reveal-group")
             ? Array.from(element.parentElement.children)
             : [];
-          const delay = Math.max(0, siblings.indexOf(element) % 3) * 65;
+          const delay = Math.max(0, siblings.indexOf(element) % 3) * 45;
 
           const animation = element.animate(
             [
-              { opacity: 0.01, translate: "0 14px" },
+              { opacity: 0.01, translate: "0 12px" },
               { opacity: 1, translate: "0 0" },
             ],
             {
-              duration: 460,
+              duration: 320,
               delay,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
               fill: "backwards",
             },
           );

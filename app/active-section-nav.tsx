@@ -35,7 +35,7 @@ export default function ActiveSectionNav({ items }: { items: NavItem[] }) {
   }, [items]);
 
   return (
-    <div className="nav-track hidden shrink-0 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] backdrop-blur-md lg:flex">
+    <div className="nav-track hidden shrink-0 lg:flex">
       {items.map((item) => (
         <a
           key={item.href}

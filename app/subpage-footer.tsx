@@ -61,11 +61,12 @@ export type SubpageKey = keyof typeof pages;
 export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
   return (
     <>
-      <section aria-labelledby="keep-exploring" className="border-t border-white/10 pt-12 md:pt-16">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
-          Keep exploring
+      <section aria-labelledby="keep-exploring" className="section-divider pt-12 md:pt-16">
+        <p className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+          <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
+          <span>Keep exploring</span>
         </p>
-        <h2 id="keep-exploring" className="mt-3 text-2xl font-bold tracking-[-0.02em] text-white md:text-3xl">
+        <h2 id="keep-exploring" className="mt-3 text-2xl font-bold tracking-[-0.02em] text-ink md:text-3xl">
           接著看
         </h2>
 
@@ -76,13 +77,13 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
               <li key={key}>
                 <Link
                   href={page.href}
-                  className="surface-card-interactive pressable motion-reduce-transform group flex h-full flex-col rounded-2xl p-5 md:p-6"
+                  className="surface-card-interactive pressable motion-reduce-transform group flex h-full flex-col p-5 md:p-6"
                 >
                   <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
                     {page.kind}
                   </span>
-                  <span className="mt-2.5 text-lg font-bold leading-snug text-white md:text-xl">{page.title}</span>
-                  <span className="mt-2 text-sm leading-6 text-slate-300">{page.note}</span>
+                  <span className="mt-2.5 text-lg font-bold leading-snug text-ink md:text-xl">{page.title}</span>
+                  <span className="mt-2 text-sm leading-6 text-ink-secondary">{page.note}</span>
                   <span className="link-arrow mt-auto pt-5">
                     查看 <Arrow />
                   </span>
@@ -97,15 +98,15 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[rgb(var(--accent))]">
               Next step
             </p>
-            <p className="mt-1.5 text-[15px] leading-7 text-slate-200">
+            <p className="mt-1.5 text-[15px] leading-7 text-ink">
               想進一步了解這段經歷，或有合適的機會？歡迎直接與我聯繫。
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
-            <Link href="/#contact" className="btn btn-primary rounded-xl">
+            <Link href="/#contact" className="btn btn-primary">
               聯絡我
             </Link>
-            <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-secondary rounded-xl">
+            <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
               履歷 <Arrow kind="external" />
             </a>
             <Link href="/" className="btn btn-ghost">

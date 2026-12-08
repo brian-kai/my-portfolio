@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Noto_Sans_TC } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
 import { safeJsonLdStringify } from "../lib/security";
+import { ToastProvider } from "./components/ui-feedback";
 import { githubUrl, linkedinUrl, siteDescription, siteTitle, siteUrl } from "./site-config";
 
 const geistSans = Geist({
@@ -68,11 +69,11 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(personJsonLd) }}
         />
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-canvas text-ink antialiased">
         <a href="#content" className="skip-link">
           跳到主要內容
         </a>
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

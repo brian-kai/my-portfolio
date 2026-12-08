@@ -3,28 +3,29 @@
 import Link from "next/link";
 import { useState } from "react";
 import Arrow, { arrowFor } from "./arrow-icon";
+import { EmptyState } from "./components/ui-feedback";
 import FilterChips from "./filter-chips";
 import MoreOnMobile from "./more-on-mobile";
 
 export const experienceKinds = {
   Work: {
     label: "Work",
-    badge: "border-amber-300/35 bg-amber-300/[0.1] text-amber-100",
+    badge: "border-amber-400/30 bg-amber-400/10 text-amber-200",
     dot: "bg-amber-300",
   },
   Research: {
     label: "Research",
-    badge: "border-emerald-300/35 bg-emerald-300/[0.1] text-emerald-100",
+    badge: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
     dot: "bg-emerald-300",
   },
   Teaching: {
     label: "Teaching",
-    badge: "border-sky-300/35 bg-sky-300/[0.1] text-sky-100",
+    badge: "border-sky-400/30 bg-sky-400/10 text-sky-200",
     dot: "bg-sky-300",
   },
   Speaking: {
     label: "Speaking",
-    badge: "border-teal-300/35 bg-teal-300/[0.1] text-teal-100",
+    badge: "border-teal-400/30 bg-teal-400/10 text-teal-200",
     dot: "bg-teal-300",
   },
 } as const;
@@ -71,22 +72,22 @@ function ExperienceItem({
       {/* Rail segments connect dot-to-dot cleanly without dangling past the first or last node. */}
       {!first ? (
         <span
-          className="absolute left-[5px] top-0 h-[15px] w-px bg-white/10 md:left-[10.4rem] md:h-[25px]"
+          className="absolute left-[5px] top-0 h-[15px] w-px bg-[var(--border-default)] md:left-[10.4rem] md:h-[25px]"
           aria-hidden="true"
         />
       ) : null}
       {!last ? (
         <span
-          className="absolute bottom-0 left-[5px] top-[15px] w-px bg-white/10 md:left-[10.4rem] md:top-[25px]"
+          className="absolute bottom-0 left-[5px] top-[15px] w-px bg-[var(--border-default)] md:left-[10.4rem] md:top-[25px]"
           aria-hidden="true"
         />
       ) : null}
       <span
-        className={`absolute left-0 top-2.5 h-[11px] w-[11px] rounded-full ring-4 ring-[#070b0e] md:left-[calc(10.4rem-5px)] md:top-5 ${kind.dot}`}
+        className={`absolute left-0 top-2.5 h-[11px] w-[11px] rounded-full ring-4 ring-[var(--bg-canvas)] md:left-[calc(10.4rem-5px)] md:top-5 ${kind.dot}`}
         aria-hidden="true"
       />
 
-      <p className="font-mono text-sm font-semibold tabular-nums text-slate-300 md:pt-4 md:text-right">
+      <p className="font-mono text-sm font-semibold tabular-nums text-ink-secondary md:pt-4 md:text-right">
         {experience.period}
       </p>
 
@@ -98,10 +99,10 @@ function ExperienceItem({
             >
               {kind.label}
             </span>
-            <h4 className="text-lg font-bold leading-7 text-white md:text-xl">{experience.title}</h4>
+            <h4 className="text-lg font-bold leading-7 text-ink md:text-xl">{experience.title}</h4>
           </div>
-          <p className="mt-1.5 text-sm leading-6 text-slate-400">{experience.org}</p>
-          <p className="mt-3 max-w-[44em] text-[15px] leading-7 text-slate-300">{experience.description}</p>
+          <p className="mt-1.5 text-sm leading-6 text-ink-muted">{experience.org}</p>
+          <p className="mt-3 max-w-[44em] text-[15px] leading-7 text-ink-secondary">{experience.description}</p>
           {experience.href && experience.action ? (
             <Link href={experience.href} className="link-arrow mt-3">
               {experience.action} <Arrow kind={arrowFor(experience.href)} />
@@ -133,7 +134,14 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
         kindOf={(item) => item.kind}
       />
 
-      {selectedKind === "all" ? (
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="目前沒有符合條件的經歷"
+          description="可以切換其他篩選分類，或重設回全部經歷。"
+          actionLabel={selectedKind !== "all" ? "顯示全部" : undefined}
+          onAction={selectedKind !== "all" ? () => setSelectedKind("all") : undefined}
+        />
+      ) : selectedKind === "all" ? (
         <>
           <ol className="relative">
             {recentItems.map((experience, index) => (

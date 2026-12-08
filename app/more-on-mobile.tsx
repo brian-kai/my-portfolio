@@ -27,10 +27,10 @@ export default function MoreOnMobile({ children, moreLabel, lessLabel }: MoreOnM
         aria-expanded={open}
         aria-controls={contentId}
         onClick={() => setOpen((current) => !current)}
-        className={`btn btn-secondary w-full md:hidden ${open ? "mt-6" : ""}`}
+        className={`btn btn-secondary w-full rounded-xl md:hidden ${open ? "mt-6" : ""}`}
       >
         {open ? lessLabel : moreLabel}
-        <Arrow kind="down" className={open ? "rotate-180" : ""} />
+        <Arrow kind="down" className={`transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
       </button>
     </>
   );

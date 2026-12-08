@@ -22,10 +22,10 @@ export default function NotFound() {
       <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
         Error 404
       </p>
-      <h1 className="mt-4 text-3xl font-black leading-tight tracking-[-0.025em] md:text-5xl">
+      <h1 className="mt-4 text-3xl font-bold leading-tight tracking-[-0.025em] text-ink md:text-5xl">
         找不到這個頁面
       </h1>
-      <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300 md:text-lg">
+      <p className="mt-4 max-w-2xl text-base leading-7 text-ink-secondary md:text-lg">
         網址可能打錯了，或是這個頁面已經搬家。可以回到首頁，或從下面的入口繼續看。
       </p>
 
@@ -38,18 +38,21 @@ export default function NotFound() {
         </Link>
       </div>
 
-      <ul className="mt-10 grid gap-3.5 sm:grid-cols-2">
-        {destinations.map((destination) => (
+      <ul className="mt-10 grid gap-3 sm:grid-cols-2">
+        {destinations.map((destination, index) => (
           <li key={destination.href}>
             <Link
               href={destination.href}
-              className="surface-card-interactive pressable motion-reduce-transform group flex h-full items-center justify-between gap-4 rounded-2xl px-5 py-4"
+              className="surface-card-interactive pressable motion-reduce-transform group flex h-full items-center justify-between gap-4 rounded-xl px-5 py-4"
             >
               <span className="min-w-0">
-                <span className="block text-base font-bold text-white">{destination.label}</span>
-                <span className="mt-0.5 block text-sm leading-6 text-slate-400">{destination.note}</span>
+                <span className="block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                  0{index + 1}
+                </span>
+                <span className="mt-1 block text-base font-bold text-ink">{destination.label}</span>
+                <span className="mt-0.5 block text-sm leading-6 text-ink-secondary">{destination.note}</span>
               </span>
-              <Arrow className="arrow-accent" />
+              <Arrow className="arrow-accent shrink-0" />
             </Link>
           </li>
         ))}

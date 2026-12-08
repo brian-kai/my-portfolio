@@ -23,14 +23,14 @@ export default function Breadcrumb({ items, className }: BreadcrumbProps) {
           return (
             <li key={`${item.label}-${index}`} className="inline-flex items-center gap-2">
               {index > 0 ? (
-                <span aria-hidden="true" className="font-mono text-slate-600 select-none">
+                <span aria-hidden="true" className="select-none font-mono text-sm text-ink-muted">
                   /
                 </span>
               ) : null}
               {item.href && !isLast ? (
                 <Link
                   href={item.href}
-                  className="inline-flex min-h-6 items-center rounded-sm font-mono text-xs font-medium tracking-[0.04em] text-slate-400 transition-colors hover:text-[rgb(var(--accent))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]"
+                  className="inline-flex min-h-6 items-center rounded-sm text-sm font-medium text-ink-muted transition-colors duration-150 hover:text-[rgb(var(--accent))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]"
                 >
                   {item.label}
                 </Link>
@@ -38,14 +38,14 @@ export default function Breadcrumb({ items, className }: BreadcrumbProps) {
                 <Link
                   href={item.href}
                   aria-current="page"
-                  className="inline-flex min-h-6 items-center rounded-sm font-medium text-slate-200 transition-colors hover:text-[rgb(var(--accent))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]"
+                  className="inline-flex min-h-6 items-center rounded-sm text-sm font-medium text-ink transition-colors duration-150 hover:text-[rgb(var(--accent))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]"
                 >
                   {item.label}
                 </Link>
               ) : (
                 <span
                   aria-current={isLast ? "page" : undefined}
-                  className={isLast ? "font-medium text-slate-200" : "font-mono text-xs text-slate-400"}
+                  className={isLast ? "text-sm font-medium text-ink" : "text-sm font-medium text-ink-muted"}
                 >
                   {item.label}
                 </span>

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import { isSafeHref } from "../lib/security";
 import { MAX_ZOOM, ZOOM_STEP, clampZoom, fitWidth as fitWidthFor, openingZoom as openingZoomFor } from "../lib/ui";
+import { Spinner } from "./components/ui-feedback";
 import { useDialog } from "./use-dialog";
 
 export type ProofViewerItem = {
@@ -64,12 +65,16 @@ export function ZoomIcon({ className }: { className: string }) {
 }
 
 const toolButtonClass =
-  "btn btn-secondary btn-icon h-9 w-9 min-h-9 rounded-lg border-transparent bg-transparent shadow-none hover:border-white/15 hover:bg-white/10";
+  "btn btn-secondary btn-icon h-9 w-9 min-h-9 rounded-lg border-transparent bg-transparent text-ink-secondary shadow-none hover:border-line-default hover:bg-surface-hover hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed";
+
+const kbdClass =
+  "inline-flex items-center justify-center rounded border border-line-default bg-elevated px-1.5 py-0.5 font-mono text-xs font-semibold text-ink shadow-[inset_0_-1px_0_rgb(255_255_255/0.06)]";
 
 /** Full-screen image viewer, mounted while open. */
 export default function ProofViewer({ currentIndex, items, onClose, onIndexChange }: ProofViewerProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const currentIndexRef = useRef(currentIndex);
   const hasMultipleItemsRef = useRef(false);
@@ -93,8 +98,11 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
   const [zoom, setZoom] = useState<number | null>(null);
   const [panned, setPanned] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
 
   const activeItem = items[currentIndex];
+  const activeSrc = activeItem?.image.src ?? null;
+  const isImageLoading = Boolean(activeSrc) && loadedSrc !== activeSrc;
   const hasMultipleItems = items.length > 1;
   const originalHref = activeItem?.originalHref ?? activeItem?.image.src;
   const safeOriginalHref = originalHref && isSafeHref(originalHref) ? originalHref : null;
@@ -117,6 +125,15 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
     onIndexChangeRef.current = onIndexChange;
     openingZoomRef.current = openingZoom;
   }, [currentIndex, hasMultipleItems, items.length, onIndexChange, openingZoom]);
+
+  useEffect(() => {
+    const img = imageRef.current;
+    if (!activeSrc || !img?.complete || img.naturalWidth === 0) return;
+    const frame = window.requestAnimationFrame(() => {
+      setLoadedSrc((current) => (current === activeSrc ? current : activeSrc));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeSrc]);
 
   const moveTo = useCallback((direction: -1 | 1) => {
     if (!hasMultipleItemsRef.current) {
@@ -305,7 +322,7 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
 
   return createPortal(
     <div
-      className="z-modal fixed inset-x-0 top-0 flex h-dvh bg-black/85 p-2 backdrop-blur-sm sm:p-4 md:p-6"
+      className="z-modal fixed inset-x-0 top-0 flex h-dvh bg-[var(--bg-overlay)] p-2 backdrop-blur-sm sm:p-4 md:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={activeItem.title}
@@ -313,27 +330,27 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
     >
       <div
         ref={dialogRef}
-        className="mx-auto flex h-full w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0a1014]/95 shadow-[0_32px_96px_rgba(0,0,0,0.75),inset_0_1px_0_rgb(255_255_255/0.08)] backdrop-blur-xl"
+        className="mx-auto flex h-full w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-line-default bg-surface shadow-[var(--shadow-modal)]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/10 bg-white/[0.025] px-3 py-2.5 sm:px-5 sm:py-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-subtle bg-subtle/85 px-3 py-2.5 sm:px-5 sm:py-3">
           <div className="min-w-0 flex-1 basis-48">
             <div className="flex items-center gap-2">
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
                 Proof viewer
               </p>
               {pageLabel ? (
-                <span className="inline-flex items-center rounded-md border border-white/12 bg-white/[0.05] px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-slate-200">
+                <span className="inline-flex items-center rounded-md border border-line-subtle bg-elevated px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-ink-secondary">
                   {pageLabel}
                 </span>
               ) : null}
             </div>
-            <h2 className="mt-0.5 truncate text-sm font-bold text-white sm:text-base md:text-lg">
+            <h2 className="mt-0.5 truncate text-sm font-bold text-ink sm:text-base md:text-lg">
               {activeItem.title}
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/12 bg-[#070a0d]/80 p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-line-default bg-elevated p-1">
             {hasMultipleItems ? (
               <>
                 <button
@@ -354,7 +371,7 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
                 >
                   <Icon name="next" />
                 </button>
-                <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-white/12" />
+                <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-[var(--border-default)]" />
               </>
             ) : null}
 
@@ -362,14 +379,14 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
               type="button"
               onClick={() => zoomBy(1 / ZOOM_STEP)}
               disabled={activeZoom <= 1}
-              className={`${toolButtonClass} disabled:pointer-events-none disabled:opacity-40`}
+              className={toolButtonClass}
               aria-label="縮小"
               title="縮小（-）"
             >
               <Icon name="zoomOut" />
             </button>
             <span
-              className="inline-flex h-9 min-w-[3.5rem] items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] px-2.5 font-mono text-xs font-semibold tabular-nums text-slate-100"
+              className="inline-flex h-9 min-w-[3.5rem] items-center justify-center rounded-lg border border-line-subtle bg-surface px-2.5 font-mono text-xs font-semibold tabular-nums text-ink"
               aria-label={`目前縮放比例 ${Math.round(activeZoom * 100)}%`}
             >
               {Math.round(activeZoom * 100)}%
@@ -378,7 +395,7 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
               type="button"
               onClick={() => zoomBy(ZOOM_STEP)}
               disabled={activeZoom >= MAX_ZOOM}
-              className={`${toolButtonClass} disabled:pointer-events-none disabled:opacity-40`}
+              className={toolButtonClass}
               aria-label="放大"
               title="放大（+）"
             >
@@ -405,7 +422,7 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
                 <Icon name="external" />
               </a>
             ) : null}
-            <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-white/12" />
+            <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-[var(--border-default)]" />
             <button
               ref={closeButtonRef}
               type="button"
@@ -419,7 +436,15 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
           </div>
         </div>
 
-        <div className="relative flex min-h-0 flex-1">
+        <div className="relative flex min-h-0 flex-1 bg-canvas/70">
+          {isImageLoading ? (
+            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+              <div className="rounded-xl border border-line-default bg-surface/90 px-4 py-2.5 shadow-[var(--shadow-panel)] backdrop-blur-md">
+                <Spinner label="載入圖片中…" />
+              </div>
+            </div>
+          ) : null}
+
           {/* Clicking the empty area around the image closes the viewer, like the backdrop does. */}
           <div
             ref={stageRef}
@@ -447,9 +472,12 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
           >
             <Image
               key={activeItem.image.src}
+              ref={imageRef}
               src={activeItem.image}
               alt={activeItem.alt ?? activeItem.title}
               draggable={false}
+              onLoad={() => setLoadedSrc(activeItem.image.src)}
+              onError={() => setLoadedSrc(activeItem.image.src)}
               onDragStart={(event) => event.preventDefault()}
               onClick={() => {
                 if (suppressNextClickRef.current) {
@@ -472,14 +500,34 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
           </div>
 
           {overflowsSideways && !panned ? (
-            <p className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full border border-white/15 bg-[#0a1014]/95 px-3 py-1.5 text-sm font-semibold text-slate-200 sm:hidden">
+            <p className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full border border-line-default bg-elevated/95 px-3.5 py-1.5 text-sm font-semibold text-ink shadow-md sm:hidden">
               ← 左右滑動查看全圖 →
             </p>
           ) : null}
         </div>
 
-        <div className="hidden items-center justify-center border-t border-white/10 bg-white/[0.025] px-4 py-2 font-mono text-sm tracking-wide text-slate-400 md:flex">
-          ← → 切換 · +/- 縮放 · 0 符合畫面 · 拖曳平移 · Esc 關閉
+        <div className="hidden flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-line-subtle bg-subtle/85 px-4 py-2 text-sm text-ink-muted md:flex">
+          {hasMultipleItems ? (
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className={kbdClass}>←</kbd>
+              <kbd className={kbdClass}>→</kbd>
+              切換
+            </span>
+          ) : null}
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className={kbdClass}>+</kbd>
+            <kbd className={kbdClass}>-</kbd>
+            縮放
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className={kbdClass}>0</kbd>
+            符合畫面
+          </span>
+          <span>拖曳平移</span>
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className={kbdClass}>Esc</kbd>
+            關閉
+          </span>
         </div>
       </div>
     </div>,

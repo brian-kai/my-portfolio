@@ -80,12 +80,12 @@ export default function MobileMenu({
         aria-label="開啟導覽選單"
         aria-expanded={isOpen}
         onClick={openMenu}
-        className="btn btn-secondary btn-icon shrink-0 rounded-xl lg:hidden"
+        className="btn btn-secondary btn-icon shrink-0 lg:hidden"
       >
         <span className="flex flex-col gap-1.5" aria-hidden="true">
-          <span className="block h-0.5 w-5 rounded bg-current" />
-          <span className="block h-0.5 w-5 rounded bg-current" />
-          <span className="block h-0.5 w-5 rounded bg-current" />
+          <span className="block h-0.5 w-4 rounded-full bg-current" />
+          <span className="block h-0.5 w-4 rounded-full bg-current" />
+          <span className="block h-0.5 w-4 rounded-full bg-current" />
         </span>
       </button>
 
@@ -94,7 +94,7 @@ export default function MobileMenu({
           <button
             type="button"
             aria-label="關閉導覽選單"
-            className="absolute inset-0 bg-black/70 backdrop-blur-xs"
+            className="absolute inset-0 bg-[var(--bg-overlay)] backdrop-blur-xs"
             onClick={() => setIsOpen(false)}
           />
 
@@ -103,9 +103,9 @@ export default function MobileMenu({
             role="dialog"
             aria-modal="true"
             aria-label="導覽選單"
-            className="drawer-panel absolute bottom-3 left-3 top-3 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col overflow-y-auto rounded-2xl border border-white/12 bg-[#0a1014]/96 p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+            className="drawer-panel absolute bottom-3 left-3 top-3 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col overflow-y-auto rounded-2xl border border-line-default bg-surface/95 p-5 shadow-[var(--shadow-modal)] backdrop-blur-xl"
           >
-            <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+            <div className="flex items-center justify-between gap-4 border-b border-line-subtle pb-4">
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
                 {title}
               </p>
@@ -114,9 +114,11 @@ export default function MobileMenu({
                 type="button"
                 aria-label="關閉導覽選單"
                 onClick={() => setIsOpen(false)}
-                className="btn btn-secondary btn-icon rounded-xl text-xl leading-none"
+                className="btn btn-secondary btn-icon"
               >
-                &times;
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="h-4 w-4" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5 5 15" />
+                </svg>
               </button>
             </div>
 
@@ -129,10 +131,10 @@ export default function MobileMenu({
                     href={item.href}
                     aria-current={isActive ? "true" : undefined}
                     onClick={(event) => goToSection(event, item.href)}
-                    className={`pressable-subtle flex items-center justify-between rounded-xl px-3.5 py-2.5 text-base font-medium transition ${
+                    className={`pressable-subtle flex items-center justify-between rounded-lg px-3.5 py-2.5 text-base font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))] ${
                       isActive
-                        ? "bg-[rgb(var(--accent)/0.14)] text-white ring-1 ring-inset ring-[rgb(var(--accent)/0.4)]"
-                        : "text-slate-200 hover:bg-white/[0.08] hover:text-white"
+                        ? "bg-[rgb(var(--accent)/0.12)] text-ink ring-1 ring-inset ring-[rgb(var(--accent)/0.38)]"
+                        : "text-ink-secondary hover:bg-surface-hover hover:text-ink"
                     }`}
                   >
                     <span>{item.label}</span>
@@ -148,12 +150,12 @@ export default function MobileMenu({
             </nav>
 
             {/* The bar has no room for Resume on every page at this width, so it is always here. */}
-            <div className="mt-auto flex flex-col gap-2.5 border-t border-white/10 pt-4">
+            <div className="mt-auto flex flex-col gap-2.5 border-t border-line-subtle pt-4">
               {backHref ? (
                 <Link
                   href={backHref}
                   onClick={() => setIsOpen(false)}
-                  className="btn btn-secondary w-full rounded-xl"
+                  className="btn btn-secondary w-full"
                 >
                   ← {backLabel ?? "Back"}
                 </Link>
@@ -162,7 +164,7 @@ export default function MobileMenu({
                 href={resumeHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-primary w-full rounded-xl"
+                className="btn btn-primary w-full"
               >
                 Resume <Arrow kind="external" />
               </a>

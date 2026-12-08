@@ -55,7 +55,7 @@ export default function BackToTop() {
       title="回到頂端"
       aria-hidden={!visible}
       tabIndex={visible ? undefined : -1}
-      className={`pressable motion-reduce-transform z-nav fixed bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.35)] bg-[#070a0d]/88 text-[rgb(var(--accent))] shadow-[0_12px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgb(255_255_255/0.08)] backdrop-blur-md transition hover:-translate-y-1 hover:border-[rgb(var(--accent)/0.85)] hover:bg-[#0c1217]/95 hover:text-white hover:shadow-[0_16px_36px_rgba(0,0,0,0.5),0_0_20px_rgb(var(--accent)/0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070a0d] md:bottom-6 md:right-6 md:h-12 md:w-12 ${
+      className={`pressable motion-reduce-transform z-nav fixed bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full border border-line-default bg-elevated/92 text-ink shadow-[var(--shadow-panel)] backdrop-blur-md transition duration-150 hover:-translate-y-0.5 hover:border-[rgb(var(--accent)/0.55)] hover:bg-surface-hover hover:text-[rgb(var(--accent-strong))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] md:bottom-6 md:right-6 md:h-12 md:w-12 ${
         visible ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"
       }`}
     >
