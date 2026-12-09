@@ -28,11 +28,11 @@ type ImageLightboxGalleryProps = {
 
 const variantClasses = {
   emerald: {
-    focus: "focus-visible:ring-[rgb(var(--accent)/0.75)]",
-    hoverBorder: "hover:border-[rgb(var(--accent)/0.4)]",
+    focus: "focus-visible:outline-[rgb(var(--accent))]",
+    hoverBorder: "hover:border-line-strong",
   },
   amber: {
-    focus: "focus-visible:ring-amber-300/75",
+    focus: "focus-visible:outline-amber-300",
     hoverBorder: "hover:border-amber-300/40",
   },
 };
@@ -47,12 +47,13 @@ export default function ImageLightboxGallery({
   imageWrapperClassName,
   showDescription = false,
   showTitle = false,
-  titleClassName = "text-lg font-semibold text-ink md:text-xl",
+  titleClassName = "text-lg font-semibold tracking-tight text-ink md:text-xl",
   variant,
 }: ImageLightboxGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const styles = variantClasses[variant];
   const interactiveCardClassName = "pressable motion-reduce-transform cursor-zoom-in";
+  const normalizedImageClassName = imageClassName.replace(/\bduration-300\b/g, "duration-200 ease-out");
   const viewerItems: ProofViewerItem[] = items.map((item) => ({
     title: item.title,
     image: item.image,
@@ -72,21 +73,21 @@ export default function ImageLightboxGallery({
             className={
               cardClassName
                 ? `${interactiveCardClassName} ${cardClassName}`
-                : `${interactiveCardClassName} surface-card-interactive group flex h-full flex-col overflow-hidden rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 ${styles.hoverBorder} ${styles.focus}`
+                : `${interactiveCardClassName} surface-card-interactive group flex h-full flex-col overflow-hidden rounded-2xl text-left ${styles.hoverBorder} ${styles.focus}`
             }
           >
             <div className={`relative overflow-hidden ${imageWrapperClassName}`}>
               <Image
                 src={item.image}
                 alt={item.alt ?? item.title}
-                className={`motion-reduce-transform ${imageClassName}`}
+                className={`motion-reduce-transform transition duration-200 ease-out ${normalizedImageClassName}`}
                 preload={index === 0}
                 sizes={imageSizes}
               />
               {/* Subtle zoom badge so gallery items read as zoomable without hovering. */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 group-hover:border-[rgb(var(--accent)/0.65)] group-hover:bg-elevated group-hover:text-[rgb(var(--accent-strong))]"
+                className="pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:border-[rgb(var(--accent)/0.65)] group-hover:bg-elevated group-hover:text-[rgb(var(--accent-strong))]"
               >
                 <ZoomIcon className="h-4 w-4" />
               </span>

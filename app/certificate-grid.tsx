@@ -25,7 +25,7 @@ type CertificateGridProps = {
   certificates: Certificate[];
 };
 
-const cardClass = "surface-card-interactive group relative overflow-hidden rounded-2xl";
+const cardClass = "surface-card-interactive motion-reduce-transform group relative overflow-hidden rounded-2xl";
 
 function Tags({ tags }: { tags: string[] }) {
   return (
@@ -59,12 +59,12 @@ function Sheet({
           src={certificate.image}
           alt={`${certificate.title} 證書`}
           sizes={sizes}
-          className="h-auto max-h-full w-auto max-w-full rounded-md bg-white p-0.5 shadow-[0_14px_32px_rgba(0,0,0,0.48)] ring-1 ring-white/20 transition duration-200 motion-safe:group-hover:scale-[1.02]"
+          className="motion-reduce-transform h-auto max-h-full w-auto max-w-full rounded-md bg-white p-0.5 shadow-[0_14px_32px_rgba(0,0,0,0.48)] ring-1 ring-white/20 transition duration-200 ease-out motion-safe:group-hover:scale-[1.02]"
         />
       </div>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 group-hover:border-[rgb(var(--accent)/0.6)] group-hover:text-[rgb(var(--accent-strong))]"
+        className="pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:border-[rgb(var(--accent)/0.6)] group-hover:text-[rgb(var(--accent-strong))]"
       >
         <ZoomIcon className="h-4 w-4" />
       </span>
@@ -133,10 +133,12 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
               <p className="font-mono text-xs font-semibold uppercase tracking-wide text-ink-muted">
                 {certificate.issuer}
               </p>
-              <h4 className="mt-1.5 text-base font-semibold leading-6 text-ink md:text-lg">{certificate.title}</h4>
+              <h4 className="mt-1.5 text-base font-semibold leading-6 tracking-tight text-ink md:text-lg">
+                {certificate.title}
+              </h4>
 
               <div className="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 rounded-xl border border-line-subtle bg-cell px-3.5 py-2.5">
-                <span className="stat-value text-2xl font-black leading-none tabular-nums text-ink md:text-3xl">
+                <span className="stat-value text-2xl font-semibold leading-none tracking-tight tabular-nums text-ink md:text-3xl">
                   {certificate.metric.value}
                 </span>
                 <span className="text-sm leading-5 text-ink-secondary">{certificate.metric.label}</span>

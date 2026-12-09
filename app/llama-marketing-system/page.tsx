@@ -182,22 +182,22 @@ export default function LlamaMarketingSystemPage() {
         />
 
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
             <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
             <span>Case study · Graduation research</span>
           </p>
           <Link
             href="#awards"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-3 py-1 text-sm font-bold text-amber-200 transition-colors duration-150 hover:border-amber-300/65 hover:bg-amber-300/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-3 py-1 text-sm font-semibold text-amber-200 transition-colors duration-150 hover:border-amber-300/65 hover:bg-amber-300/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
           >
             ★ CIIE 2025 最佳論文 · 5 項獎項
           </Link>
         </div>
 
-        <h1 className="mt-4 text-3xl font-black leading-tight text-ink md:text-5xl lg:text-[3.4rem]">
+        <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl lg:text-[3.4rem]">
           LLaMA 3 個人化產品行銷文案生成系統
         </h1>
-        <p className="mt-5 max-w-3xl text-base leading-8 text-ink-secondary md:text-lg">
+        <p className="mt-5 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
           解析消費者評論中的偏好，結合語意與情感特徵，以 QLoRA 微調 LLaMA 3 8B，為不同消費者生成更貼近需求的產品行銷文案。
         </p>
 
@@ -224,24 +224,24 @@ export default function LlamaMarketingSystemPage() {
         <div className="mt-8 grid gap-4 md:grid-cols-3" data-reveal-group>
           {problems.map((problem) => (
             <article key={problem.title} className="surface-card p-5 md:p-6">
-              <p className="font-mono text-xs font-bold tracking-[0.14em] text-[rgb(var(--accent))]">
+              <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[rgb(var(--accent))]">
                 {problem.index}
               </p>
-              <h3 className="mt-2 text-lg font-bold text-ink">{problem.title}</h3>
-              <p className="mt-2 text-[15px] leading-7 text-ink-secondary">{problem.text}</p>
+              <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">{problem.title}</h3>
+              <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">{problem.text}</p>
             </article>
           ))}
         </div>
 
         <div
           data-reveal
-          className="surface-panel mt-5 grid gap-5 rounded-2xl border-amber-300/25 bg-[linear-gradient(120deg,rgb(251_191_36/0.07),transparent_60%)] p-5 md:p-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center"
+          className="surface-panel mt-5 grid gap-5 rounded-2xl p-5 md:p-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-7">
-            <p className="stat-value shrink-0 text-4xl font-black text-amber-300 md:text-5xl">
+            <p className="stat-value shrink-0 text-4xl font-semibold tracking-tight text-ink md:text-5xl">
               約 30%
             </p>
-            <p className="text-[15px] leading-7 text-ink">
+            <p className="text-[15px] leading-[1.75] text-ink">
               的消費者會因文案中的產品資訊不足、或與自身需求相關性低，而降低購買意圖。
               <span className="mt-1 block text-sm text-ink-muted">
                 資料來源：Amsl 等人（2023），引自論文第一章
@@ -253,22 +253,22 @@ export default function LlamaMarketingSystemPage() {
               label="購買意圖受影響比例"
               valueText="約 30%"
               percent={30}
-              accent="amber"
+              accent="muted"
               secondaryText="因資訊不足或需求相關性低"
             />
           </div>
         </div>
 
-        <h3 className="mt-10 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-ink-muted">
+        <h3 className="mt-10 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink-muted">
           Research goals
         </h3>
         <ol className="mt-4 grid gap-4 md:grid-cols-3" data-reveal-group>
           {goals.map(([title, text], index) => (
             <li key={title} className="surface-card p-5">
-              <span className="inline-flex h-6 items-center rounded-md border border-[rgb(var(--accent)/0.35)] bg-[rgb(var(--accent)/0.08)] px-2 font-mono text-xs font-bold text-emerald-200">
+              <span className="inline-flex h-6 items-center rounded-md border border-[rgb(var(--accent)/0.35)] bg-[rgb(var(--accent)/0.08)] px-2 font-mono text-xs font-semibold text-emerald-200">
                 0{index + 1}
               </span>
-              <p className="mt-3 font-bold text-ink">{title}</p>
+              <p className="mt-3 font-semibold tracking-tight text-ink">{title}</p>
               <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{text}</p>
             </li>
           ))}
@@ -300,15 +300,15 @@ export default function LlamaMarketingSystemPage() {
               key={module.title}
               className="surface-card flex flex-col p-5 md:p-6"
             >
-              <p className="font-mono text-xs font-bold tracking-[0.14em] text-[rgb(var(--accent))]">
+              <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[rgb(var(--accent))]">
                 MODULE {module.index}
               </p>
-              <h3 className="mt-2 text-xl font-bold text-ink">{module.title}</h3>
+              <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{module.title}</h3>
               <p className="mt-2 text-sm leading-6 text-ink-secondary">{module.summary}</p>
               <ol className="mt-5 grid gap-3 border-t border-line-subtle pt-4">
                 {module.steps.map((step, index) => (
                   <li key={step} className="flex gap-3 text-sm leading-6 text-ink">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.38)] bg-[rgb(var(--accent)/0.08)] font-mono text-xs font-bold text-emerald-200">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.38)] bg-[rgb(var(--accent)/0.08)] font-mono text-xs font-semibold text-emerald-200">
                       {index + 1}
                     </span>
                     <span>{step}</span>
@@ -329,7 +329,7 @@ export default function LlamaMarketingSystemPage() {
           className="surface-panel mt-8 rounded-2xl border-[rgb(var(--accent)/0.25)] bg-[linear-gradient(120deg,rgb(var(--accent)/0.06),transparent_60%)] p-5 md:p-6"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h3 className="text-lg font-bold text-ink">生成品質：與已發表的基準比較</h3>
+            <h3 className="text-lg font-semibold tracking-tight text-ink">生成品質：與已發表的基準比較</h3>
             <p className="text-sm leading-6 text-ink-muted">
               CIIE 2025 研討會論文版 · 基準為 Guo 等人（2022）
             </p>
@@ -361,7 +361,7 @@ export default function LlamaMarketingSystemPage() {
           </p>
         </div>
 
-        <h3 className="mt-10 font-mono text-sm font-semibold uppercase tracking-[0.18em] text-ink-muted">
+        <h3 className="mt-10 font-mono text-sm font-medium uppercase tracking-[0.16em] text-ink-muted">
           論文終版（2025.12）的三個實驗
         </h3>
         <ExperimentTabs
@@ -377,16 +377,16 @@ export default function LlamaMarketingSystemPage() {
         <div className="mt-8 grid gap-4 md:grid-cols-2" data-reveal-group>
           <article className="surface-card p-5 md:p-6">
             <div className="border-l-2 border-[rgb(var(--accent)/0.6)] pl-4">
-              <h3 className="font-bold text-ink">研究規劃與團隊協作</h3>
-              <p className="mt-2 text-[15px] leading-7 text-ink-secondary">
+              <h3 className="font-semibold tracking-tight text-ink">研究規劃與團隊協作</h3>
+              <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">
                 {projectLeadership.description}
               </p>
             </div>
           </article>
           <article className="surface-card p-5 md:p-6">
-            <div className="border-l-2 border-amber-300/60 pl-4">
-              <h3 className="font-bold text-ink">模型訓練卡關時</h3>
-              <p className="mt-2 text-[15px] leading-7 text-ink-secondary">
+            <div className="border-l-2 border-line-strong pl-4">
+              <h3 className="font-semibold tracking-tight text-ink">模型訓練卡關時</h3>
+              <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">
                 {projectLeadership.training}
               </p>
             </div>
@@ -409,12 +409,12 @@ export default function LlamaMarketingSystemPage() {
               >
                 <div className="flex items-center gap-3">
                   <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black ${tone.medal}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${tone.medal}`}
                     aria-hidden="true"
                   >
                     {award.medal}
                   </span>
-                  <span className={`text-base font-black ${tone.rank}`}>{award.rank}</span>
+                  <span className={`text-base font-bold ${tone.rank}`}>{award.rank}</span>
                 </div>
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold leading-6 text-ink">{award.name}</p>

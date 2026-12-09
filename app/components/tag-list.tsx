@@ -17,7 +17,7 @@ export default function TagList({
 
   const accentClass =
     variant === "accent"
-      ? " border-[var(--accent-border)] bg-[var(--accent-soft)] text-[rgb(var(--accent-strong))]"
+      ? " border-[rgb(var(--accent)/0.28)] bg-[rgb(var(--accent)/0.1)] text-[rgb(var(--accent-strong))]"
       : "";
 
   return (

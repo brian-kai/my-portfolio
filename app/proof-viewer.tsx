@@ -427,7 +427,7 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
               ref={closeButtonRef}
               type="button"
               onClick={onClose}
-              className="btn btn-primary btn-icon h-9 w-9 min-h-9 rounded-lg"
+              className="btn btn-secondary btn-icon h-9 w-9 min-h-9 rounded-lg"
               aria-label="關閉"
               title="關閉（Esc）"
             >

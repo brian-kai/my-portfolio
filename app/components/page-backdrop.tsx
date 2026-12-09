@@ -17,13 +17,13 @@ export default function PageBackdrop({ theme = "emerald" }: PageBackdropProps) {
       <div
         className={
           isAmber
-            ? "absolute inset-0 bg-[radial-gradient(ellipse_75%_42%_at_50%_-8%,rgb(245_196_81/0.09),transparent_70%),radial-gradient(ellipse_48%_32%_at_18%_0%,rgb(253_224_128/0.045),transparent_68%)]"
-            : "absolute inset-0 bg-[radial-gradient(ellipse_75%_42%_at_50%_-8%,rgb(52_211_153/0.09),transparent_70%),radial-gradient(ellipse_48%_32%_at_18%_0%,rgb(110_231_183/0.045),transparent_68%)]"
+            ? "absolute inset-0 bg-[radial-gradient(ellipse_75%_42%_at_50%_-8%,rgb(245_196_81/0.06),transparent_70%),radial-gradient(ellipse_48%_32%_at_18%_0%,rgb(253_224_128/0.028),transparent_68%)]"
+            : "absolute inset-0 bg-[radial-gradient(ellipse_75%_42%_at_50%_-8%,rgb(52_211_153/0.055),transparent_70%),radial-gradient(ellipse_48%_32%_at_18%_0%,rgb(110_231_183/0.025),transparent_68%)]"
         }
       />
       <div
         className={`absolute inset-x-0 top-16 h-px bg-gradient-to-r from-transparent to-transparent ${
-          isAmber ? "via-[#f5c451]/30" : "via-[#34d399]/30"
+          isAmber ? "via-[#f5c451]/20" : "via-[#34d399]/20"
         }`}
       />
     </div>

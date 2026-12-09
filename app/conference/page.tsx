@@ -129,14 +129,14 @@ export default function ConferencePage() {
               { label: "Awards & Proof" },
             ]}
           />
-          <p className="mt-5 inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+          <p className="mt-5 inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
             <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
             <span>Awards &amp; proof</span>
           </p>
-          <h1 className="mt-4 text-3xl font-black leading-tight tracking-[-0.025em] text-ink md:text-5xl">
+          <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">
             一份研究，五項肯定
           </h1>
-          <p className="mt-4 max-w-3xl text-base leading-8 text-ink-secondary md:text-lg">
+          <p className="mt-4 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
             「基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式」在 2025–2026 年間獲得的獎項與發表證明。
           </p>
         </div>
@@ -145,7 +145,7 @@ export default function ConferencePage() {
           <div className="flex flex-col gap-4">
             <StatStrip items={stats} columns={3} />
             <div className="surface-panel rounded-2xl p-5 md:p-6">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[rgb(var(--accent))]">
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
                 Case study &amp; poster
               </p>
               <p className="mt-2 text-sm leading-7 text-ink-secondary">
@@ -169,7 +169,7 @@ export default function ConferencePage() {
 
           <div className="surface-panel hero-panel overflow-hidden rounded-2xl">
             <div className="flex items-center justify-between border-b border-line-subtle px-4 py-3 sm:px-5">
-              <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+              <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                 Quick jump · Awards index
               </span>
               <span className="font-mono text-xs text-[rgb(var(--accent))] tabular-nums">2025–2026</span>
@@ -184,13 +184,13 @@ export default function ConferencePage() {
                       className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-surface-hover/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[rgb(var(--accent))] sm:gap-4 sm:px-5"
                     >
                       <span
-                        className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-black ${tone.medal}`}
+                        className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold ${tone.medal}`}
                         aria-hidden="true"
                       >
                         {award.medal}
                       </span>
                       <span className="min-w-0">
-                        <span className={`block text-sm font-black ${tone.rank}`}>{award.rank}</span>
+                        <span className={`block text-sm font-semibold ${tone.rank}`}>{award.rank}</span>
                         <span className="block text-sm leading-6 text-ink">{award.name}</span>
                       </span>
                       <span className="flex items-center gap-2 font-mono text-xs text-ink-muted tabular-nums">
@@ -222,17 +222,17 @@ export default function ConferencePage() {
                 <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-[2px] ${toneTopAccent[award.tone]}`} />
                 <header className="flex flex-wrap items-start gap-x-4 gap-y-3">
                   <span
-                    className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-black ${tone.medal}`}
+                    className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${tone.medal}`}
                     aria-hidden="true"
                   >
                     {award.medal}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className={`text-base font-black ${tone.rank}`}>{award.rank}</p>
-                    <h3 className="mt-0.5 text-lg font-bold leading-7 text-ink md:text-xl">{award.name}</h3>
+                    <p className={`text-base font-semibold tracking-tight ${tone.rank}`}>{award.rank}</p>
+                    <h3 className="mt-0.5 text-lg font-semibold leading-7 tracking-tight text-ink md:text-xl">{award.name}</h3>
                     <p className="mt-0.5 text-sm text-ink-muted">{award.category}</p>
                   </div>
-                  <p className="tag-chip ml-14 font-mono font-semibold text-ink-secondary tabular-nums sm:ml-0">
+                  <p className="tag-chip ml-14 font-mono font-medium text-ink-secondary tabular-nums sm:ml-0">
                     {award.level} · {award.year}
                   </p>
                 </header>
@@ -247,7 +247,7 @@ export default function ConferencePage() {
                     actionLabel="放大查看"
                     cardClassName="surface-card-interactive group flex h-full flex-col overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)]"
                     gridClassName={`mt-5 grid gap-4 ${item.proofs.length > 1 ? "sm:grid-cols-2" : "sm:max-w-md"}`}
-                    imageClassName="h-full w-full rounded-lg object-contain transition duration-300 group-hover:scale-[1.02]"
+                    imageClassName="h-full w-full rounded-lg object-contain transition duration-200 ease-out group-hover:scale-[1.02]"
                     imageSizes="(min-width: 640px) 50vw, 100vw"
                     imageWrapperClassName="flex h-[300px] w-full items-center justify-center bg-cell p-3 md:h-[360px] md:p-4"
                     showTitle
@@ -272,12 +272,12 @@ export default function ConferencePage() {
             items={presentationPhotos}
             actionLabel="放大照片"
             gridClassName="mt-8 grid gap-6 md:grid-cols-2"
-            imageClassName="aspect-[4/3] w-full object-cover object-center transition duration-300 group-hover:scale-[1.02]"
+            imageClassName="aspect-[4/3] w-full object-cover object-center transition duration-200 ease-out group-hover:scale-[1.02]"
             imageSizes="(min-width: 768px) 50vw, 100vw"
             imageWrapperClassName="w-full bg-cell"
             showDescription
             showTitle
-            titleClassName="text-base font-bold text-ink md:text-lg"
+            titleClassName="text-base font-semibold tracking-tight text-ink md:text-lg"
             variant="emerald"
           />
         </div>

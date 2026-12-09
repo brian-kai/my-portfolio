@@ -131,9 +131,9 @@ export default function MobileMenu({
                     href={item.href}
                     aria-current={isActive ? "true" : undefined}
                     onClick={(event) => goToSection(event, item.href)}
-                    className={`pressable-subtle flex items-center justify-between rounded-lg px-3.5 py-2.5 text-base font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))] ${
+                    className={`pressable-subtle flex items-center justify-between rounded-lg px-3.5 py-2.5 text-base font-medium transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))] ${
                       isActive
-                        ? "bg-[rgb(var(--accent)/0.12)] text-ink ring-1 ring-inset ring-[rgb(var(--accent)/0.38)]"
+                        ? "bg-[rgb(var(--accent)/0.1)] text-ink ring-1 ring-inset ring-[rgb(var(--accent)/0.28)]"
                         : "text-ink-secondary hover:bg-surface-hover hover:text-ink"
                     }`}
                   >

@@ -34,9 +34,9 @@ export default function FilterChips<Item, Kind extends string>({
               type="button"
               aria-pressed={isActive}
               onClick={() => onSelect(option.id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] ${
                 isActive
-                  ? "bg-[var(--accent-soft)] text-[rgb(var(--accent-strong))] shadow-[inset_0_0_0_1px_var(--accent-border)]"
+                  ? "bg-[rgb(var(--accent)/0.1)] text-ink shadow-[inset_0_0_0_1px_rgb(var(--accent)/0.28)]"
                   : "text-ink-secondary hover:bg-white/[0.05] hover:text-ink"
               }`}
             >

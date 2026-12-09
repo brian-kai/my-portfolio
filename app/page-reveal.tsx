@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import CardSpotlight from "./components/card-spotlight";
 
 /** Progressive enhancement: above-the-fold content never animates from opacity 0 (preserves LCP). */
 export default function PageReveal() {
@@ -106,5 +107,5 @@ export default function PageReveal() {
     };
   }, []);
 
-  return null;
+  return <CardSpotlight />;
 }

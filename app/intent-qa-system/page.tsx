@@ -135,13 +135,13 @@ export default function IntentQaSystemPage() {
         />
 
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
             <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
             <span>Case study · NLP research</span>
           </p>
           <a
             href="#award"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-3 py-1 text-sm font-bold text-amber-200 transition-colors duration-150 hover:border-amber-300/65 hover:bg-amber-300/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-3 py-1 text-sm font-semibold text-amber-200 transition-colors duration-150 hover:border-amber-300/65 hover:bg-amber-300/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
           >
             ★ CIIE 2026 {paper.award}
           </a>
@@ -150,7 +150,7 @@ export default function IntentQaSystemPage() {
           </span>
         </div>
 
-        <h1 className="mt-4 text-3xl font-black leading-tight text-ink md:text-5xl lg:text-[3.4rem]">
+        <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl lg:text-[3.4rem]">
           知識蒸餾 × 意圖辨識問答系統
         </h1>
 
@@ -163,7 +163,7 @@ export default function IntentQaSystemPage() {
           </p>
         </div>
 
-        <p className="mt-5 max-w-3xl text-base leading-8 text-ink-secondary md:text-lg">
+        <p className="mt-5 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
           先辨識使用者問題的意圖，再生成回答。意圖辨識以知識蒸餾把大型模型壓成輕量的 BiLSTM，答案生成則微調 Gemma 4-E4B。
         </p>
 
@@ -181,15 +181,15 @@ export default function IntentQaSystemPage() {
               key={module.title}
               className="surface-card flex flex-col p-5 md:p-6"
             >
-              <p className="font-mono text-xs font-bold tracking-[0.14em] text-[rgb(var(--accent))]">
+              <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[rgb(var(--accent))]">
                 MODULE {module.index}
               </p>
-              <h3 className="mt-2 text-xl font-bold text-ink">{module.title}</h3>
+              <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{module.title}</h3>
               <p className="mt-2 text-sm leading-6 text-ink-secondary">{module.summary}</p>
               <ol className="mt-5 grid gap-3 border-t border-line-subtle pt-4">
                 {module.steps.map((step, index) => (
                   <li key={step} className="flex gap-3 text-sm leading-6 text-ink">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.38)] bg-[rgb(var(--accent)/0.08)] font-mono text-xs font-bold text-emerald-200">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.38)] bg-[rgb(var(--accent)/0.08)] font-mono text-xs font-semibold text-emerald-200">
                       {index + 1}
                     </span>
                     <span>{step}</span>
@@ -213,7 +213,7 @@ export default function IntentQaSystemPage() {
           data-reveal-group
         >
           <figure className="surface-panel rounded-2xl p-5 md:p-6">
-            <figcaption className="text-lg font-bold text-ink">意圖分類 Accuracy</figcaption>
+            <figcaption className="text-lg font-semibold tracking-tight text-ink">意圖分類 Accuracy</figcaption>
             <ul className="mt-5 grid gap-4">
               <li className="surface-inset p-4">
                 <BarMetric
@@ -239,10 +239,10 @@ export default function IntentQaSystemPage() {
           </figure>
 
           <div className="surface-panel flex flex-col justify-center rounded-2xl border-amber-300/30 bg-[linear-gradient(150deg,rgb(251_191_36/0.09),rgb(255_255_255/0.02)_60%)] p-5 md:p-6">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-amber-200">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-amber-200">
               Accuracy gain
             </p>
-            <p className="stat-value mt-2 text-5xl font-black text-amber-300">+{gain}</p>
+            <p className="stat-value mt-2 text-5xl font-semibold tracking-tight text-amber-300">+{gain}</p>
             <p className="mt-2 text-sm leading-6 text-ink">個百分點（88.13% → 92.76%）</p>
           </div>
         </div>
@@ -266,7 +266,7 @@ export default function IntentQaSystemPage() {
             ]}
             actionLabel="放大查看"
             gridClassName="grid"
-            imageClassName="h-auto max-h-full w-auto max-w-full rounded-lg bg-white object-contain shadow-[var(--shadow-card)] transition duration-300 group-hover:scale-[1.02]"
+            imageClassName="h-auto max-h-full w-auto max-w-full rounded-lg bg-white object-contain shadow-[var(--shadow-card)] transition duration-200 ease-out group-hover:scale-[1.02]"
             imageSizes="(min-width: 1024px) 40vw, 100vw"
             imageWrapperClassName="flex h-[320px] items-center justify-center border-b border-line-subtle bg-cell p-4 md:h-[400px]"
             showTitle
@@ -277,14 +277,14 @@ export default function IntentQaSystemPage() {
           <div className="surface-panel min-w-0 rounded-2xl p-5 md:p-6">
             <div className="flex items-center gap-4">
               <span
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-300 text-sm font-black text-ink-inverse"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-300 text-sm font-bold text-ink-inverse"
                 aria-hidden="true"
               >
                 ★
               </span>
               <div className="min-w-0">
-                <p className="text-lg font-black text-amber-300">{paper.award}</p>
-                <h3 className="text-lg font-bold leading-7 text-ink md:text-xl">
+                <p className="text-lg font-semibold tracking-tight text-amber-300">{paper.award}</p>
+                <h3 className="text-lg font-semibold leading-7 tracking-tight text-ink md:text-xl">
                   {paper.conference}
                 </h3>
               </div>
@@ -311,7 +311,7 @@ export default function IntentQaSystemPage() {
                   {paper.authors.map((author, index) => (
                     <span key={author}>
                       {index > 0 ? "、" : ""}
-                      <span className={author === paper.me ? "font-bold text-ink" : undefined}>
+                      <span className={author === paper.me ? "font-semibold text-ink" : undefined}>
                         {author}
                       </span>
                     </span>
@@ -354,8 +354,8 @@ export default function IntentQaSystemPage() {
 
         <div className="surface-panel mt-6 rounded-2xl p-5 md:p-6" data-reveal>
           <div className="max-w-[42em] border-l-2 border-[rgb(var(--accent)/0.5)] pl-4">
-            <p className="font-bold text-ink">持續進行中</p>
-            <p className="mt-2 text-[15px] leading-7 text-ink-secondary">
+            <p className="font-semibold text-ink">持續進行中</p>
+            <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">
               專案自 2025.09 開始、仍在進行中。目前已完成意圖辨識的蒸餾、Gemma 4-E4B 的微調，以及比較生成答案的評估流程；論文已於 CIIE 2026 經大會評選為最佳論文。
             </p>
           </div>

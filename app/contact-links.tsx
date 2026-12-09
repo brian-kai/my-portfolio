@@ -55,10 +55,10 @@ function RowBody({ icon, label, value, primary, arrowFromSm, arrow }: RowContent
   return (
     <>
       <span
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ease-out ${
           primary
-            ? "border-[rgb(var(--accent)/0.5)] bg-[rgb(var(--accent))] text-[var(--accent-fg)]"
-            : "border-line-default bg-elevated text-[rgb(var(--accent-strong))]"
+            ? "border-line-strong bg-elevated text-ink"
+            : "border-line-default bg-elevated text-ink-secondary group-hover:text-ink"
         }`}
       >
         {icon}
@@ -94,7 +94,7 @@ function Row({ href, download, ...content }: RowContent & {
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
       className={`${rowClass} min-w-0 flex-1 ${
-        content.primary ? "border-[var(--accent-border)] bg-[var(--accent-soft)]" : ""
+        content.primary ? "border-line-default" : ""
       }`}
     >
       <RowBody {...content} arrow={download ? "down" : external ? "external" : "right"} />
@@ -174,7 +174,7 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
           <button
             type="button"
             onClick={() => setEmail(`${emailUser}@${emailDomain}`)}
-            className={`${rowClass} min-w-0 flex-1 border-[var(--accent-border)] bg-[var(--accent-soft)] text-left`}
+            className={`${rowClass} min-w-0 flex-1 border-line-default text-left`}
             aria-label="顯示 Email 地址"
           >
             <RowBody icon={icons.email} label="Email" value={maskedEmail} primary arrowFromSm arrow="right" />
@@ -184,8 +184,9 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
             stays on one line from 360px. From sm up it is a button beside the row. */}
         <button
           type="button"
+          data-no-spotlight
           onClick={copyEmail}
-          className={`surface-card-interactive absolute right-1.5 top-1.5 inline-flex min-h-6 shrink-0 items-center justify-center rounded-md border px-2 text-sm font-bold after:absolute after:-inset-1.5 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] max-sm:bg-elevated/95 sm:static sm:min-h-16 sm:min-w-[5.25rem] sm:rounded-xl sm:px-4 sm:after:hidden ${
+          className={`surface-card-interactive absolute right-1.5 top-1.5 inline-flex min-h-6 shrink-0 items-center justify-center rounded-md border px-2 text-sm font-semibold after:absolute after:-inset-1.5 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] max-sm:bg-elevated/95 sm:relative sm:right-auto sm:top-auto sm:min-h-16 sm:min-w-[5.25rem] sm:rounded-xl sm:px-4 sm:after:hidden ${
             copyState === "copied"
               ? "border-emerald-400/55 bg-emerald-400/12 text-emerald-200"
               : copyState === "error"

@@ -10,8 +10,8 @@ import MoreOnMobile from "./more-on-mobile";
 export const experienceKinds = {
   Work: {
     label: "Work",
-    badge: "border-amber-400/30 bg-amber-400/10 text-amber-200",
-    dot: "bg-amber-300",
+    badge: "border-line-default bg-white/[0.045] text-ink",
+    dot: "bg-zinc-300",
   },
   Research: {
     label: "Research",
@@ -105,7 +105,7 @@ function ExperienceItem({
             >
               {kind.label}
             </span>
-            <h4 className="text-lg font-bold leading-7 text-ink md:text-xl">{experience.title}</h4>
+            <h4 className="text-lg font-semibold leading-7 tracking-tight text-ink md:text-xl">{experience.title}</h4>
           </div>
           <p className="mt-1.5 text-sm leading-6 text-ink-muted">{experience.org}</p>
           <p className="mt-3 max-w-[44em] text-[15px] leading-7 text-ink-secondary">{experience.description}</p>

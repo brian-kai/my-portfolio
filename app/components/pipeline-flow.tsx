@@ -58,11 +58,11 @@ export default function PipelineFlow({ label, steps, className }: PipelineFlowPr
               }`}
             >
               {step.index ? (
-                <span className="mb-1 font-mono text-xs font-bold tracking-[0.14em] text-[rgb(var(--accent))]">
+                <span className="mb-1 font-mono text-xs font-semibold tracking-[0.14em] text-[rgb(var(--accent))]">
                   {step.index}
                 </span>
               ) : null}
-              <p className="font-bold leading-snug text-ink">{step.title}</p>
+              <p className="font-semibold leading-snug tracking-tight text-ink">{step.title}</p>
               <p
                 className={`mt-1 text-sm leading-6 ${
                   step.accent ? "text-ink" : "text-ink-secondary"
