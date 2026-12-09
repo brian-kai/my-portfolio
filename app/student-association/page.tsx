@@ -96,11 +96,11 @@ export default function StudentAssociationPage() {
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
           <div className="hero-intro min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
+              <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
                 <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
                 <span>Student Association · Leadership</span>
               </p>
-              <span className="rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 py-0.5 font-mono text-xs font-semibold tracking-[0.06em] text-amber-200">
+              <span className="rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 py-0.5 font-mono text-xs font-medium tracking-[0.16em] text-amber-200">
                 2024–2025
               </span>
             </div>

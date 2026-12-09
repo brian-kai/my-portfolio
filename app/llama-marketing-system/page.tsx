@@ -188,7 +188,7 @@ export default function LlamaMarketingSystemPage() {
           </p>
           <Link
             href="#awards"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-3 py-1 text-sm font-semibold text-amber-200 transition-colors duration-150 hover:border-amber-300/65 hover:bg-amber-300/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-3 py-1 text-sm font-semibold text-amber-200 transition-colors duration-150 ease-out hover:border-amber-300/65 hover:bg-amber-300/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
           >
             ★ CIIE 2025 最佳論文 · 5 項獎項
           </Link>
@@ -224,7 +224,7 @@ export default function LlamaMarketingSystemPage() {
         <div className="mt-8 grid gap-4 md:grid-cols-3" data-reveal-group>
           {problems.map((problem) => (
             <article key={problem.title} className="surface-card p-5 md:p-6">
-              <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[rgb(var(--accent))]">
+              <p className="font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent))]">
                 {problem.index}
               </p>
               <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">{problem.title}</h3>
@@ -235,6 +235,7 @@ export default function LlamaMarketingSystemPage() {
 
         <div
           data-reveal
+          data-spotlight
           className="surface-panel mt-5 grid gap-5 rounded-2xl p-5 md:p-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-7">
@@ -259,13 +260,13 @@ export default function LlamaMarketingSystemPage() {
           </div>
         </div>
 
-        <h3 className="mt-10 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink-muted">
+        <h3 className="mt-10 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
           Research goals
         </h3>
         <ol className="mt-4 grid gap-4 md:grid-cols-3" data-reveal-group>
           {goals.map(([title, text], index) => (
             <li key={title} className="surface-card p-5">
-              <span className="inline-flex h-6 items-center rounded-md border border-[rgb(var(--accent)/0.35)] bg-[rgb(var(--accent)/0.08)] px-2 font-mono text-xs font-semibold text-emerald-200">
+              <span className="inline-flex h-6 items-center rounded-md border border-[rgb(var(--accent)/0.22)] bg-[rgb(var(--accent)/0.035)] px-2 font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent))]">
                 0{index + 1}
               </span>
               <p className="mt-3 font-semibold tracking-tight text-ink">{title}</p>
@@ -284,7 +285,7 @@ export default function LlamaMarketingSystemPage() {
               src={systemDiagram}
               alt="LLaMA 3 個人化產品行銷文案生成系統架構圖"
               sizes="(min-width: 1152px) 1104px, 100vw"
-              surface="paper"
+              surface="dark"
               roundedClassName="rounded-xl"
               className="h-auto w-full"
             />
@@ -300,7 +301,7 @@ export default function LlamaMarketingSystemPage() {
               key={module.title}
               className="surface-card flex flex-col p-5 md:p-6"
             >
-              <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[rgb(var(--accent))]">
+              <p className="font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent))]">
                 MODULE {module.index}
               </p>
               <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{module.title}</h3>
@@ -308,7 +309,7 @@ export default function LlamaMarketingSystemPage() {
               <ol className="mt-5 grid gap-3 border-t border-line-subtle pt-4">
                 {module.steps.map((step, index) => (
                   <li key={step} className="flex gap-3 text-sm leading-6 text-ink">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.38)] bg-[rgb(var(--accent)/0.08)] font-mono text-xs font-semibold text-emerald-200">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.24)] bg-[rgb(var(--accent)/0.045)] font-mono text-xs font-medium text-[rgb(var(--accent))]">
                       {index + 1}
                     </span>
                     <span>{step}</span>
@@ -326,7 +327,8 @@ export default function LlamaMarketingSystemPage() {
 
         <div
           data-reveal
-          className="surface-panel mt-8 rounded-2xl border-[rgb(var(--accent)/0.25)] bg-[linear-gradient(120deg,rgb(var(--accent)/0.06),transparent_60%)] p-5 md:p-6"
+          data-spotlight
+          className="surface-panel mt-8 rounded-2xl border-[rgb(var(--accent)/0.22)] bg-[linear-gradient(120deg,rgb(var(--accent)/0.045),transparent_60%)] p-5 md:p-6"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
             <h3 className="text-lg font-semibold tracking-tight text-ink">生成品質：與已發表的基準比較</h3>
@@ -405,7 +407,7 @@ export default function LlamaMarketingSystemPage() {
             return (
               <li
                 key={award.name}
-                className={`grid gap-2 p-4 transition-colors duration-150 hover:bg-surface-hover/70 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:px-6 ${tone.row}`}
+                className={`grid gap-2 p-4 transition-colors duration-150 ease-out hover:bg-surface-hover/70 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:px-6 ${tone.row}`}
               >
                 <div className="flex items-center gap-3">
                   <span

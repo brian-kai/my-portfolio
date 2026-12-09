@@ -114,7 +114,7 @@ export default function DatabaseDesignTutoringPage() {
 
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
           <div className="hero-intro min-w-0">
-            <p className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
+            <p className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
               <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
               <span>Teaching Assistant</span>
               <span className="font-sans text-sm font-medium normal-case tracking-normal text-ink-secondary">
@@ -163,7 +163,7 @@ export default function DatabaseDesignTutoringPage() {
               <div className="flex items-center justify-between gap-3">
                 <span className="stat-value font-mono text-sm font-medium text-ink-secondary">{step.date}</span>
                 <span
-                  className={`rounded-lg border px-2.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] ${
+                  className={`rounded-lg border px-2.5 py-0.5 font-mono text-xs font-medium uppercase tracking-[0.16em] ${
                     index === 0
                       ? "border-amber-300/40 bg-amber-300/[0.1] text-amber-200"
                       : "border-[rgb(var(--accent)/0.38)] bg-[rgb(var(--accent)/0.08)] text-emerald-200"

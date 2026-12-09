@@ -19,7 +19,7 @@ const destinations = [
 export default function NotFound() {
   return (
     <StatusPage>
-      <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
+      <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
         Error 404
       </p>
       <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">
@@ -46,7 +46,7 @@ export default function NotFound() {
               className="surface-card-interactive pressable motion-reduce-transform group flex h-full items-center justify-between gap-4 rounded-xl px-5 py-4"
             >
               <span className="min-w-0">
-                <span className="block font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-muted">
+                <span className="block font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                   0{index + 1}
                 </span>
                 <span className="mt-1 block text-base font-semibold tracking-tight text-ink">{destination.label}</span>

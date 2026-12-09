@@ -12,8 +12,8 @@ type BarMetricProps = {
 };
 
 const barColors: Record<BarAccent, string> = {
-  emerald: "bg-emerald-400",
-  amber: "bg-amber-400",
+  emerald: "bg-emerald-400/90",
+  amber: "bg-amber-400/90",
   muted: "bg-zinc-400",
 };
 
@@ -24,8 +24,8 @@ const valueColors: Record<BarAccent, string> = {
 };
 
 const deltaPillStyles: Record<BarAccent, string> = {
-  emerald: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
-  amber: "border-amber-400/30 bg-amber-400/10 text-amber-300",
+  emerald: "border-emerald-400/26 bg-emerald-400/10 text-emerald-300",
+  amber: "border-amber-400/26 bg-amber-400/10 text-amber-300",
   muted: "border-line-default bg-white/[0.05] text-ink-secondary",
 };
 
@@ -57,7 +57,7 @@ export default function BarMetric({
         <div className="flex items-baseline gap-2">
           {deltaText ? (
             <span
-              className={`rounded-md border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${deltaPillStyles[accent]}`}
+              className={`rounded-md border px-2 py-0.5 font-mono text-xs font-medium tabular-nums ${deltaPillStyles[accent]}`}
             >
               {deltaText}
             </span>

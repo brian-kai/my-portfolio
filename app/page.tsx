@@ -276,7 +276,7 @@ function ProjectSteps({ steps }: { steps: string[][] }) {
     <dl className="mt-6 grid gap-4">
       {steps.map(([label, value]) => (
         <div key={label} className="border-l-2 border-[rgb(var(--accent)/0.38)] pl-4">
-          <dt className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+          <dt className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
             {label}
           </dt>
           <dd className="mt-1 text-[15px] leading-7 text-ink">{value}</dd>
@@ -396,8 +396,8 @@ export default function Home() {
 
         <div className={`relative ${container} grid min-h-[82dvh] items-center gap-10 px-5 py-12 sm:px-6 md:px-8 md:py-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(24rem,0.9fr)] xl:grid-cols-[minmax(0,1.1fr)_minmax(28rem,0.9fr)] xl:gap-14`}>
           <div className="hero-intro max-w-3xl">
-            <p className="mb-4 text-base text-ink-secondary md:text-lg">
-              Hi, I&apos;m <span className="font-semibold text-ink">Kevin Huang</span>{" "}
+            <p className="mb-4 text-base text-ink-muted md:text-lg">
+              Hi, I&apos;m <span className="font-medium text-ink">Kevin Huang</span>{" "}
               <span aria-hidden="true">👋</span>
             </p>
 
@@ -448,6 +448,7 @@ export default function Home() {
           <div className="mt-10 grid gap-8">
             <article
               data-reveal
+              data-spotlight
               className="surface-panel grid items-center gap-8 rounded-2xl p-5 sm:p-6 md:p-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-10"
             >
               <figure className="min-w-0">
@@ -456,7 +457,7 @@ export default function Home() {
                     src={llamaSystemDiagram}
                     alt="LLaMA 3 個人化產品行銷文案生成系統架構圖"
                     sizes="(min-width: 1024px) 640px, 100vw"
-                    surface="paper"
+                    surface="dark"
                     roundedClassName="rounded-xl"
                     className="h-auto w-full"
                   />
@@ -526,6 +527,7 @@ export default function Home() {
 
             <article
               data-reveal
+              data-spotlight
               className="surface-panel grid items-center gap-8 rounded-2xl p-5 sm:p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-10"
             >
               <div className="min-w-0">
@@ -561,16 +563,14 @@ export default function Home() {
                 </dl>
 
                 <figure className="min-w-0">
-                  <div className="overflow-hidden rounded-xl border border-line-subtle bg-cell shadow-[var(--shadow-card)]">
-                    <LightboxImage
-                      src={workflowOverview}
-                      alt="HReasy n8n AI 內容生成、審核、發布與成效回饋全景圖"
-                      sizes="(min-width: 1024px) 640px, 100vw"
-                      surface="dark"
-                      roundedClassName="rounded-xl"
-                      className="h-auto w-full"
-                    />
-                  </div>
+                  <LightboxImage
+                    src={workflowOverview}
+                    alt="HReasy n8n AI 內容生成、審核、發布與成效回饋全景圖"
+                    sizes="(min-width: 1024px) 640px, 100vw"
+                    surface="diagram"
+                    roundedClassName="rounded-xl"
+                    className="h-auto w-full"
+                  />
                   <figcaption className="mt-2.5 text-sm text-ink-muted">
                     完整流程全景圖：51 個 n8n 工作流程與 4 平台自動發布回饋（點圖可放大）
                   </figcaption>
@@ -592,7 +592,7 @@ export default function Home() {
           className="mb-10"
         />
 
-        <h3 className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink-muted">
+        <h3 className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
           Education
         </h3>
         <ul data-reveal-group className="mb-12 grid gap-4 md:grid-cols-2">
@@ -612,7 +612,7 @@ export default function Home() {
           ))}
         </ul>
 
-        <h3 id="student-association" className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink-muted">
+        <h3 id="student-association" className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
           Honors &amp; leadership
         </h3>
         <ul data-reveal-group className="grid gap-4 md:grid-cols-3">
@@ -642,12 +642,13 @@ export default function Home() {
                 {item.href ? (
                   <Link
                     href={item.href}
+                    data-tone={item.featured ? "amber" : undefined}
                     className={`${cardClass} pressable motion-reduce-transform group`}
                   >
                     {body}
                   </Link>
                 ) : (
-                  <div className={cardClass}>{body}</div>
+                  <div data-tone={item.featured ? "amber" : undefined} className={cardClass}>{body}</div>
                 )}
               </li>
             );
@@ -658,7 +659,7 @@ export default function Home() {
 
         <div id="certificates" className="mt-14">
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-            <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink-muted">
+            <h3 className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
               Certificates
             </h3>
             <p className="text-sm leading-6 text-ink-secondary">點擊卡片可檢視完整證書。</p>
@@ -701,7 +702,7 @@ export default function Home() {
             </figure>
 
             <div className="surface-inset mt-3 px-4 py-3 text-sm leading-6">
-              <p className="font-semibold text-emerald-300">逢甲大學 4+1 碩士班</p>
+              <p className="font-medium text-ink">逢甲大學 4+1 碩士班</p>
               <p className="mt-0.5 font-mono text-ink-muted">NLP · LLM · Automation · Taichung, Taiwan</p>
             </div>
           </div>
@@ -721,7 +722,7 @@ export default function Home() {
         </div>
 
         <div className="mt-12 border-t border-line-subtle pt-10">
-          <p className="mb-5 font-mono text-xs font-medium uppercase tracking-[0.18em] text-ink-muted">
+          <p className="mb-5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
             Beyond the code
           </p>
           <div data-reveal-group className="grid gap-4 md:grid-cols-3">
@@ -761,7 +762,7 @@ export default function Home() {
               <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
               <span>Contact</span>
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-ink md:text-4xl">Let&apos;s Connect</h2>
+            <h2 className="heading-gradient mt-3 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">Let&apos;s Connect</h2>
             <p className="mt-5 max-w-xl text-base leading-[1.8] text-ink-secondary md:text-lg">
               我正在尋找 AI Engineer / AI Product Associate 相關職位，也歡迎專題合作與研究交流。如果你對我的作品、研究或技術背景有興趣，歡迎與我聯繫。
             </p>

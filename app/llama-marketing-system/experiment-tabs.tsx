@@ -107,7 +107,7 @@ function HumanExperimentCard({
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-right font-mono text-sm text-ink-muted">滿分 1.00</p>
+        <p className="mt-3 text-right font-mono text-sm font-medium text-ink-muted">滿分 1.00</p>
       </figure>
       <p className="mt-4 border-l-2 border-[var(--accent-border)] pl-3.5 text-sm leading-6 text-ink">
         {experiment.finding}
@@ -178,9 +178,9 @@ export default function ExperimentTabs({
               aria-controls="experiment-tabpanel"
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
-              className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] ${
+              className={`rounded-lg px-3.5 py-2 text-sm font-medium transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] ${
                 isSelected
-                  ? "bg-[var(--accent-soft)] text-[rgb(var(--accent-strong))] shadow-[inset_0_0_0_1px_var(--accent-border)]"
+                  ? "bg-[rgb(var(--accent)/0.1)] text-ink shadow-[inset_0_0_0_1px_rgb(var(--accent)/0.26)]"
                   : "text-ink-secondary hover:bg-white/[0.05] hover:text-ink"
               }`}
             >
@@ -195,7 +195,7 @@ export default function ExperimentTabs({
         role="tabpanel"
         tabIndex={0}
         aria-labelledby={`experiment-tab-${activeTab}`}
-        className="mt-4 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.65)]"
+        className="mt-4 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)]"
       >
         {isAll ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

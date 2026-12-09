@@ -32,7 +32,7 @@ export default function Error({ error, reset, unstable_retry }: ErrorProps) {
   return (
     <StatusPage>
       <div className="rounded-2xl border border-line-subtle bg-surface p-6 shadow-[var(--shadow-panel)] sm:p-8 md:p-10">
-        <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
+        <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
           Unexpected Error
         </p>
         <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">
@@ -45,7 +45,7 @@ export default function Error({ error, reset, unstable_retry }: ErrorProps) {
         <AlertBanner tone="error" title="無法完成這次請求" className="mt-6">
           <p>此錯誤僅影響目前的頁面片段，您可以重新嘗試載入或返回首頁繼續瀏覽。</p>
           {error.digest ? (
-            <p className="mt-1 font-mono text-xs text-ink-muted">Digest: {error.digest}</p>
+            <p className="mt-1 font-mono text-xs font-medium text-ink-muted">Digest: {error.digest}</p>
           ) : null}
         </AlertBanner>
 

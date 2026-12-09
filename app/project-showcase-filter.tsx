@@ -94,11 +94,11 @@ export default function ProjectShowcaseFilter({ items }: ProjectShowcaseFilterPr
             const text = (
               <>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+                  <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                     {project.eyebrow}
                   </span>
                   {project.award ? (
-                    <span className="inline-flex items-center rounded-md border border-amber-400/35 bg-amber-400/10 px-2.5 py-0.5 text-sm font-semibold text-amber-200">
+                    <span className="inline-flex items-center rounded-md border border-amber-300/35 bg-amber-300/10 px-2.5 py-0.5 text-sm font-semibold text-amber-200">
                       ★ {project.award}
                     </span>
                   ) : null}
@@ -137,9 +137,10 @@ export default function ProjectShowcaseFilter({ items }: ProjectShowcaseFilterPr
               <SmartLink
                 key={project.title}
                 href={project.link.href}
+                data-tone={project.featured ? "amber" : undefined}
                 className={`surface-card-interactive pressable motion-reduce-transform group h-full rounded-2xl p-5 md:p-6 ${
                   project.featured
-                    ? `grid items-center gap-6 border-amber-400/30 bg-[linear-gradient(155deg,rgba(251,191,36,0.08),rgba(18,18,21,0.96)_58%)] hover:border-amber-300/50 md:grid-cols-[minmax(0,1fr)_21rem] md:gap-8 ${spanClass}`
+                    ? `grid items-center gap-6 border-amber-400/30 bg-[linear-gradient(155deg,rgba(251,191,36,0.08),rgba(18,18,21,0.96)_58%)] md:grid-cols-[minmax(0,1fr)_21rem] md:gap-8 ${spanClass}`
                     : `flex flex-col ${spanClass}`
                 }`}
               >

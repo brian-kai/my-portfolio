@@ -130,11 +130,11 @@ export default function HonorStudentPage() {
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-14">
           <div className="hero-intro min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
+              <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
                 <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
-                <span>Honors & Recognition</span>
+                <span>Honors &amp; Recognition</span>
               </p>
-              <span className="rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 py-0.5 font-mono text-xs font-semibold tracking-[0.06em] text-amber-200">
+              <span className="rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 py-0.5 font-mono text-xs font-medium tracking-[0.16em] text-amber-200">
                 2026.06
               </span>
             </div>
@@ -253,7 +253,7 @@ export default function HonorStudentPage() {
             <h3 className="mt-3 text-2xl font-semibold tracking-tight text-ink [text-wrap:balance] md:text-3xl">
               {honorSharing.title}
             </h3>
-            <p className="mt-2 font-mono text-sm text-ink-muted">{honorSharing.meta}</p>
+            <p className="mt-2 font-mono text-sm font-medium text-ink-muted">{honorSharing.meta}</p>
             <p className="mt-5 text-base leading-[1.8] text-ink-secondary [text-wrap:pretty]">{honorSharing.description}</p>
             <TagList items={sharingTopics} variant="accent" className="mt-6" />
             <div className="mt-8 lg:mt-auto lg:pt-8">

@@ -40,9 +40,9 @@ export default function PipelineFlow({ label, steps, className }: PipelineFlowPr
   }
 
   return (
-    <div className={`surface-panel p-5 md:p-6${className ? ` ${className}` : ""}`}>
+    <div data-spotlight className={`surface-panel p-5 md:p-6${className ? ` ${className}` : ""}`}>
       {label ? (
-        <p className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+        <p className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
           {label}
         </p>
       ) : null}
@@ -53,12 +53,12 @@ export default function PipelineFlow({ label, steps, className }: PipelineFlowPr
             <div
               className={`surface-inset flex flex-1 flex-col justify-center px-4 py-3.5${
                 step.accent
-                  ? " border-[var(--accent-border)] bg-[var(--accent-soft)]"
+                  ? " border-[rgb(var(--accent)/0.24)] bg-[rgb(var(--accent)/0.045)]"
                   : ""
               }`}
             >
               {step.index ? (
-                <span className="mb-1 font-mono text-xs font-semibold tracking-[0.14em] text-[rgb(var(--accent))]">
+                <span className="mb-1 font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent))]">
                   {step.index}
                 </span>
               ) : null}

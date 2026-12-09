@@ -22,7 +22,7 @@ export default function SiteBrand({ subtitleClassName = "hidden sm:block" }: Sit
       />
       <span className="min-w-0 leading-tight">
         <span className="block truncate text-base font-semibold tracking-tight text-ink">Kevin Huang</span>
-        <span className={`font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))] ${subtitleClassName}`}>
+        <span className={`font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)] ${subtitleClassName}`}>
           NLP / LLM AI Engineer
         </span>
       </span>

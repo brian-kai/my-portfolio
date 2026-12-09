@@ -119,13 +119,13 @@ export default function IcccmPage() {
               { label: "ICCCM 2026" },
             ]}
           />
-          <p className="mt-5 inline-flex items-center rounded-lg border border-[rgb(var(--accent)/0.3)] bg-[rgb(var(--accent)/0.08)] px-3 py-1.5 font-mono text-xs font-medium tracking-[0.08em] text-emerald-200">
+          <p className="mt-5 inline-flex items-center rounded-lg border border-[rgb(var(--accent)/0.3)] bg-[rgb(var(--accent)/0.08)] px-3 py-1.5 font-mono text-xs font-medium tracking-[0.16em] text-emerald-200">
             Accepted for Presentation · ICCCM 2026
           </p>
           <h1 className="heading-gradient mt-5 max-w-5xl text-3xl font-semibold leading-[1.14] tracking-tight md:text-5xl">
             {paper.title}
           </h1>
-          <p className="mt-3 text-lg font-medium text-emerald-200">{paper.titleZh}</p>
+          <p className="mt-3 text-lg font-medium text-ink-secondary">{paper.titleZh}</p>
         </div>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-stretch">
@@ -166,7 +166,7 @@ export default function IcccmPage() {
         <ol data-reveal-group className="mt-8 grid gap-4 md:grid-cols-3">
           {approach.map((step) => (
             <li key={step.title} className="surface-card flex flex-col p-5 md:p-6">
-              <p className="w-fit rounded-md border border-[rgb(var(--accent)/0.28)] bg-[rgb(var(--accent)/0.08)] px-2 py-0.5 font-mono text-xs font-semibold text-emerald-200 tabular-nums">
+              <p className="w-fit rounded-md border border-[rgb(var(--accent)/0.28)] bg-[rgb(var(--accent)/0.08)] px-2 py-0.5 font-mono text-xs font-medium tracking-[0.16em] text-emerald-200 tabular-nums">
                 STEP {step.index}
               </p>
               <h3 className="mt-3 text-xl font-semibold tracking-tight text-ink">{step.title}</h3>
@@ -189,7 +189,9 @@ export default function IcccmPage() {
             <article key={experiment.title} className="surface-panel flex flex-col rounded-2xl p-5 md:p-6">
               <div className="flex items-baseline justify-between gap-3 border-b border-line-subtle pb-3">
                 <h3 className="text-lg font-semibold tracking-tight text-ink">{experiment.title}</h3>
-                <span className="font-mono text-xs font-medium text-ink-muted tabular-nums">{experiment.code}</span>
+                <span className="font-mono text-xs font-medium tracking-[0.16em] text-ink-muted tabular-nums">
+                  {experiment.code}
+                </span>
               </div>
               <div className="mt-5 grid gap-4">
                 {experiment.metrics.map((metric) =>

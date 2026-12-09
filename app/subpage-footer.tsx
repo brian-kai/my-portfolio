@@ -62,11 +62,11 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
   return (
     <>
       <section aria-labelledby="keep-exploring" className="section-divider pt-12 md:pt-16">
-        <p className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+        <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
           <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
           <span>Keep exploring</span>
         </p>
-        <h2 id="keep-exploring" className="mt-3 text-2xl font-semibold tracking-tight text-ink md:text-3xl">
+        <h2 id="keep-exploring" className="heading-gradient mt-3 text-2xl font-semibold leading-tight tracking-tight md:text-3xl">
           接著看
         </h2>
 
@@ -79,7 +79,7 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
                   href={page.href}
                   className="surface-card-interactive pressable motion-reduce-transform group flex h-full flex-col p-5 md:p-6"
                 >
-                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
+                  <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
                     {page.kind}
                   </span>
                   <span className="mt-2.5 text-lg font-semibold leading-snug tracking-tight text-ink md:text-xl">{page.title}</span>
@@ -95,7 +95,7 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
 
         <div className="surface-panel mt-5 flex flex-col gap-5 rounded-2xl p-5 md:flex-row md:items-center md:justify-between md:p-6">
           <div className="min-w-0">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[rgb(var(--accent))]">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
               Next step
             </p>
             <p className="mt-1.5 text-[15px] leading-7 text-ink">

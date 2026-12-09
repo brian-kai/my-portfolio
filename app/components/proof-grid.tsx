@@ -14,7 +14,7 @@ export default function ProofGrid({ items }: { items: HeroProofItem[] }) {
   return (
     <aside aria-labelledby="selected-proof" className="hero-panel surface-panel overflow-hidden rounded-2xl">
       <div className="flex items-center justify-between gap-3 border-b border-line-subtle bg-white/[0.02] px-5 py-3.5">
-        <h2 id="selected-proof" className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+        <h2 id="selected-proof" className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
           Selected proof
         </h2>
         <span className="text-sm font-medium text-ink-muted">點擊看證據</span>
@@ -24,9 +24,10 @@ export default function ProofGrid({ items }: { items: HeroProofItem[] }) {
           <li key={proof.label} className="bg-cell">
             <Link
               href={proof.href}
+              data-tone={proof.highlight ? "amber" : undefined}
               className="proof-cell group flex h-full flex-col p-3.5 min-[360px]:p-4 sm:p-5 md:p-6 lg:p-5 xl:p-6"
             >
-              <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+              <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                 {proof.label}
               </span>
               {/* Sized so "Best Paper" stays on one line in the narrower lg column and 320px cells. */}
