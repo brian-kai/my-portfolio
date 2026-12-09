@@ -129,7 +129,7 @@ export default function ConferencePage() {
               { label: "Awards & Proof" },
             ]}
           />
-          <p className="mt-5 inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
+          <p className="mt-5 inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
             <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
             <span>Awards &amp; proof</span>
           </p>
@@ -145,7 +145,7 @@ export default function ConferencePage() {
           <div className="flex flex-col gap-4">
             <StatStrip items={stats} columns={3} />
             <div className="surface-panel rounded-2xl p-5 md:p-6">
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
                 Case study &amp; poster
               </p>
               <p className="mt-2 text-sm leading-7 text-ink-secondary">
@@ -172,7 +172,9 @@ export default function ConferencePage() {
               <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                 Quick jump · Awards index
               </span>
-              <span className="font-mono text-xs text-[rgb(var(--accent))] tabular-nums">2025–2026</span>
+              <span className="font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent)/0.92)] tabular-nums">
+                2025–2026
+              </span>
             </div>
             <ol className="divide-y divide-line-subtle">
               {llamaAwards.map((award) => {
@@ -193,7 +195,7 @@ export default function ConferencePage() {
                         <span className={`block text-sm font-semibold ${tone.rank}`}>{award.rank}</span>
                         <span className="block text-sm leading-6 text-ink">{award.name}</span>
                       </span>
-                      <span className="flex items-center gap-2 font-mono text-xs text-ink-muted tabular-nums">
+                      <span className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.16em] text-ink-muted tabular-nums">
                         {award.year}
                         <Arrow kind="down" className="arrow-accent" />
                       </span>

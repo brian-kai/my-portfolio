@@ -106,7 +106,7 @@ export default function MobileMenu({
             className="drawer-panel absolute bottom-3 left-3 top-3 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col overflow-y-auto rounded-2xl border border-line-default bg-surface/95 p-5 shadow-[var(--shadow-modal)] backdrop-blur-xl"
           >
             <div className="flex items-center justify-between gap-4 border-b border-line-subtle pb-4">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
                 {title}
               </p>
               <button
@@ -133,7 +133,7 @@ export default function MobileMenu({
                     onClick={(event) => goToSection(event, item.href)}
                     className={`pressable-subtle flex items-center justify-between rounded-lg px-3.5 py-2.5 text-base font-medium transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))] ${
                       isActive
-                        ? "bg-[rgb(var(--accent)/0.1)] text-ink ring-1 ring-inset ring-[rgb(var(--accent)/0.28)]"
+                        ? "bg-[rgb(var(--accent)/0.1)] text-ink ring-1 ring-inset ring-[rgb(var(--accent)/0.26)]"
                         : "text-ink-secondary hover:bg-surface-hover hover:text-ink"
                     }`}
                   >

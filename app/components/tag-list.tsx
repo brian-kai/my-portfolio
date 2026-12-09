@@ -17,13 +17,13 @@ export default function TagList({
 
   const accentClass =
     variant === "accent"
-      ? " border-[rgb(var(--accent)/0.28)] bg-[rgb(var(--accent)/0.1)] text-[rgb(var(--accent-strong))]"
+      ? " border-[rgb(var(--accent)/0.26)] bg-[rgb(var(--accent)/0.1)] text-[rgb(var(--accent-strong))]"
       : "";
 
   return (
     <div className={className}>
       {label ? (
-        <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+        <p className="mb-3 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
           {label}
         </p>
       ) : null}

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 const CARD_SELECTOR =
-  ".surface-card:not([data-no-spotlight]), .surface-card-interactive:not([data-no-spotlight]), .proof-cell";
+  ".surface-card:not([data-no-spotlight]), .surface-card-interactive:not([data-no-spotlight]), .surface-panel[data-spotlight]:not([data-no-spotlight]), .proof-cell";
 
 export default function CardSpotlight() {
   useEffect(() => {

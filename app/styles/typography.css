@@ -1,14 +1,14 @@
 :root {
   /* Text Contrast Hierarchy (WCAG 2.2 AA verified >= 4.5:1) */
   --text-primary: #f4f4f5;
-  --text-secondary: #a8a8b3;
-  --text-muted: #8e8e9a;
+  --text-secondary: #a8a8b4;
+  --text-muted: #8f8f9c;
   --text-inverse: #09090b;
-  --heading-gradient: linear-gradient(180deg, #ffffff 0%, #f4f4f5 55%, #b8b8c2 100%);
+  --heading-gradient: linear-gradient(180deg, #ffffff 0%, #f4f4f5 46%, rgb(255 255 255 / 0.72) 100%);
 }
 
 .theme-amber {
-  --heading-gradient: linear-gradient(180deg, #fffdf7 0%, #f5f2eb 55%, #c2bab0 100%);
+  --heading-gradient: linear-gradient(180deg, #fffdf7 0%, #f5f2eb 46%, rgb(255 247 230 / 0.74) 100%);
 }
 
 body {

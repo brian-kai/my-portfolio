@@ -53,6 +53,26 @@
   --spotlight-color: rgb(255 244 214 / 0.055);
 }
 
+[data-tone="amber"] {
+  --specular-top: linear-gradient(
+    90deg,
+    transparent 4%,
+    rgb(251 191 36 / 0.2) 28%,
+    rgb(253 230 138 / 0.42) 50%,
+    rgb(251 191 36 / 0.2) 72%,
+    transparent 96%
+  );
+  --specular-top-hover: linear-gradient(
+    90deg,
+    transparent 4%,
+    rgb(251 191 36 / 0.28) 28%,
+    rgb(253 230 138 / 0.56) 50%,
+    rgb(251 191 36 / 0.28) 72%,
+    transparent 96%
+  );
+  --spotlight-color: rgb(251 191 36 / 0.065);
+}
+
 @layer components {
   /* Precision dark card surfaces; in @layer components so Tailwind utilities compose cleanly. */
   .surface-card,
@@ -104,6 +124,18 @@
     box-shadow: var(--shadow-panel);
   }
 
+  .surface-panel[data-spotlight]:not([data-no-spotlight]) {
+    transition:
+      border-color 180ms var(--ease-out),
+      background-color 180ms var(--ease-out),
+      box-shadow 180ms var(--ease-out);
+  }
+
+  .surface-panel[data-spotlight]:not([data-no-spotlight]):hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-card-hover);
+  }
+
   .proof-cell {
     position: relative;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.075);
@@ -142,6 +174,7 @@
 
   .surface-card:not([data-no-spotlight]):hover::before,
   .surface-card-interactive:not([data-no-spotlight]):hover::before,
+  .surface-panel[data-spotlight]:not([data-no-spotlight]):hover::before,
   .proof-cell:hover::before {
     background: var(--specular-top-hover);
     opacity: 1;
@@ -150,6 +183,7 @@
   /* Subtle cursor-tracking radial spotlight (skipped on [data-no-spotlight] controls). */
   .surface-card:not([data-no-spotlight])::after,
   .surface-card-interactive:not([data-no-spotlight])::after,
+  .surface-panel[data-spotlight]:not([data-no-spotlight])::after,
   .proof-cell::after {
     content: "";
     position: absolute;
@@ -165,12 +199,92 @@
     transition: opacity var(--duration-base) var(--ease-out);
   }
 
+  .surface-panel[data-spotlight]:not([data-no-spotlight])::after {
+    background: radial-gradient(
+      320px circle at var(--spotlight-x, 50%) var(--spotlight-y, 0%),
+      var(--spotlight-color),
+      transparent 72%
+    );
+  }
+
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .surface-card:not([data-no-spotlight])[data-spotlight-active="true"]::after,
     .surface-card-interactive:not([data-no-spotlight])[data-spotlight-active="true"]::after,
+    .surface-panel[data-spotlight]:not([data-no-spotlight])[data-spotlight-active="true"]::after,
     .proof-cell[data-spotlight-active="true"]::after {
       opacity: 1;
     }
+  }
+
+  /* Dark-mode framing for bright technical diagrams: keeps labels crisp while taming white glare. */
+  .media-diagram-frame {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-card);
+    background-color: #0b0b0e;
+    padding: 0.5rem;
+    box-shadow:
+      inset 0 1px 0 var(--surface-highlight),
+      0 12px 32px -12px rgb(0 0 0 / 0.65);
+    transition:
+      border-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .media-diagram-frame::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 1;
+    height: 1px;
+    pointer-events: none;
+    background: var(--specular-top);
+    opacity: 0.9;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .media-diagram-frame:hover,
+  .group:hover .media-diagram-frame {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .media-diagram-frame:hover::before,
+  .group:hover .media-diagram-frame::before {
+    background: var(--specular-top-hover);
+    opacity: 1;
+  }
+
+  .media-diagram-viewport {
+    position: relative;
+    overflow: hidden;
+    border-radius: calc(var(--radius-card) - 0.375rem);
+    background-color: #141418;
+  }
+
+  .media-diagram-img {
+    filter: brightness(0.84) contrast(1.06) saturate(0.92);
+    transition:
+      filter var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .media-diagram-frame:hover .media-diagram-img,
+  .group:hover .media-diagram-img {
+    filter: brightness(0.92) contrast(1.04) saturate(0.97);
+  }
+
+  .media-diagram-vignette {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 1px rgb(9 9 11 / 0.45),
+      inset 0 0 24px rgb(9 9 11 / 0.16);
   }
 
   .surface-inset {
@@ -218,10 +332,24 @@
       transform: none;
     }
 
+    .media-diagram-img,
+    .group:hover .media-diagram-img {
+      transform: none;
+    }
+
     .surface-card:not([data-no-spotlight])[data-spotlight-active="true"]::after,
     .surface-card-interactive:not([data-no-spotlight])[data-spotlight-active="true"]::after,
+    .surface-panel[data-spotlight]:not([data-no-spotlight])[data-spotlight-active="true"]::after,
     .proof-cell[data-spotlight-active="true"]::after {
       opacity: 0;
     }
+  }
+}
+
+@layer utilities {
+  .surface-card[data-tone="amber"]:hover,
+  .surface-card-interactive[data-tone="amber"]:hover,
+  .surface-panel[data-spotlight][data-tone="amber"]:hover {
+    border-color: rgb(251 191 36 / 0.45);
   }
 }

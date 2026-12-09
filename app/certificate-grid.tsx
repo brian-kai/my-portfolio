@@ -51,7 +51,7 @@ function Sheet({
 }) {
   return (
     <div
-      className={`pointer-events-none relative bg-[radial-gradient(circle_at_30%_20%,rgb(var(--accent)/0.11),transparent_58%),linear-gradient(180deg,rgba(255,255,255,0.02),rgba(9,9,11,0.5))] ${className}`}
+      className={`pointer-events-none relative bg-[radial-gradient(circle_at_30%_20%,rgb(var(--accent)/0.065),transparent_58%),linear-gradient(180deg,rgba(255,255,255,0.02),rgba(9,9,11,0.5))] ${className}`}
     >
       {/* Absolute box gives the image a definite area to fit into, whatever the card height. */}
       <div className="absolute inset-3 flex items-center justify-center md:inset-4">
@@ -130,7 +130,7 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
             />
 
             <div className="flex min-w-0 flex-1 flex-col p-4 md:p-5">
-              <p className="font-mono text-xs font-semibold uppercase tracking-wide text-ink-muted">
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                 {certificate.issuer}
               </p>
               <h4 className="mt-1.5 text-base font-semibold leading-6 tracking-tight text-ink md:text-lg">
@@ -144,7 +144,7 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
                 <span className="text-sm leading-5 text-ink-secondary">{certificate.metric.label}</span>
               </div>
 
-              <p className="mt-3 font-mono text-xs leading-5 tabular-nums text-ink-muted">
+              <p className="mt-3 font-mono text-xs font-medium leading-5 tabular-nums text-ink-muted">
                 {certificate.issued}
                 {certificate.expires ? ` – ${certificate.expires}` : ""}
                 {certificate.credentialId ? (

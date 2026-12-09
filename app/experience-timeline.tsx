@@ -93,7 +93,7 @@ function ExperienceItem({
         aria-hidden="true"
       />
 
-      <p className="font-mono text-sm font-semibold tabular-nums text-ink-secondary md:pt-4 md:text-right">
+      <p className="font-mono text-sm font-medium tabular-nums text-ink-secondary md:pt-4 md:text-right">
         {experience.period}
       </p>
 
@@ -101,7 +101,7 @@ function ExperienceItem({
         <div className="surface-card rounded-xl p-4 md:p-5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span
-              className={`rounded-md border px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] ${kind.badge}`}
+              className={`rounded-md border px-2 py-0.5 font-mono text-xs font-medium uppercase tracking-[0.16em] ${kind.badge}`}
             >
               {kind.label}
             </span>

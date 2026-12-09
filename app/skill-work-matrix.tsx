@@ -56,11 +56,11 @@ export default function SkillWorkMatrix() {
     <div>
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
             <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.65)]" aria-hidden="true" />
             <span>Skills in use</span>
           </p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-ink md:text-3xl">Skills &amp; Tools</h2>
+          <h2 className="heading-gradient mt-3 text-2xl font-semibold leading-tight tracking-tight md:text-3xl">Skills &amp; Tools</h2>
           {/* Two lines are reserved on phones, so selecting a skill never pushes the chips down. */}
           <p aria-live="polite" className="mt-3 min-h-12 max-w-2xl text-sm leading-7 text-ink-secondary md:min-h-0 md:text-[15px]">
             {pinned ? (
@@ -100,14 +100,15 @@ export default function SkillWorkMatrix() {
           return (
             <article
               key={category.key}
+              data-spotlight
               className={`surface-panel flex h-full flex-col rounded-2xl p-5 transition duration-200 ease-out md:p-6 ${
                 activeHere
-                  ? "border-[rgb(var(--accent)/0.45)] bg-[linear-gradient(180deg,rgb(var(--accent)/0.08),var(--bg-surface)_55%)]"
+                  ? "border-[rgb(var(--accent)/0.42)] bg-[linear-gradient(180deg,rgb(var(--accent)/0.055),var(--bg-surface)_55%)]"
                   : ""
               }`}
             >
               <div className="flex min-h-7 items-center justify-between gap-2">
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                   {category.key}
                 </p>
                 {activeHere && matchedWorksCount > 0 ? (
@@ -121,7 +122,7 @@ export default function SkillWorkMatrix() {
 
               {category.groups.map((group) => (
                 <div key={group.label} className="mt-5">
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+                  <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                     {group.label}
                   </p>
                   <div className="mt-2.5 flex flex-wrap gap-2">
@@ -137,7 +138,7 @@ export default function SkillWorkMatrix() {
                           onPointerLeave={(event) => event.pointerType === "mouse" && setHovered(null)}
                           className={`rounded-lg border px-2.5 py-1.5 text-sm font-semibold transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] ${
                             isActive
-                              ? "border-[rgb(var(--accent)/0.75)] bg-[rgb(var(--accent)/0.18)] text-ink shadow-[0_0_0_1px_rgb(var(--accent)/0.25)]"
+                              ? "border-[rgb(var(--accent)/0.55)] bg-[rgb(var(--accent)/0.12)] text-ink shadow-[0_0_0_1px_rgb(var(--accent)/0.18)]"
                               : "border-line-subtle bg-elevated text-ink-secondary hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-ink"
                           }`}
                         >
@@ -150,7 +151,7 @@ export default function SkillWorkMatrix() {
               ))}
 
               <div className="mt-6 border-t border-line-subtle pt-2 lg:pt-4">
-                <p className="hidden font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted lg:block">
+                <p className="hidden font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted lg:block">
                   Used in
                 </p>
                 <button
@@ -175,7 +176,7 @@ export default function SkillWorkMatrix() {
                       <li key={work.title} className="border-b border-dashed border-line-subtle last:border-b-0">
                         <SmartLink
                           href={work.href}
-                          className={`flex items-baseline justify-between gap-3 py-2.5 text-sm leading-6 transition-colors duration-150 ease-out hover:text-[rgb(var(--accent-strong))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))] ${
+                          className={`flex items-baseline justify-between gap-3 rounded-md py-2.5 text-sm leading-6 transition-colors duration-150 ease-out hover:text-[rgb(var(--accent-strong))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))] ${
                             matched
                               ? "rounded-r-lg border-l-2 border-[rgb(var(--accent)/0.8)] bg-[var(--accent-soft)] pl-2.5 pr-2 text-ink"
                               : dimmed

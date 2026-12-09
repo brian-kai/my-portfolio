@@ -65,10 +65,10 @@ export function ZoomIcon({ className }: { className: string }) {
 }
 
 const toolButtonClass =
-  "btn btn-secondary btn-icon h-9 w-9 min-h-9 rounded-lg border-transparent bg-transparent text-ink-secondary shadow-none hover:border-line-default hover:bg-surface-hover hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed";
+  "btn btn-ghost btn-icon h-9 w-9 min-h-9 rounded-lg border-transparent bg-transparent text-ink-secondary shadow-none hover:border-line-default hover:bg-surface-hover hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed";
 
 const kbdClass =
-  "inline-flex items-center justify-center rounded border border-line-default bg-elevated px-1.5 py-0.5 font-mono text-xs font-semibold text-ink shadow-[inset_0_-1px_0_rgb(255_255_255/0.06)]";
+  "inline-flex items-center justify-center rounded border border-line-default bg-elevated px-1.5 py-0.5 font-mono text-xs font-medium text-ink shadow-[inset_0_-1px_0_rgb(255_255_255/0.06)]";
 
 /** Full-screen image viewer, mounted while open. */
 export default function ProofViewer({ currentIndex, items, onClose, onIndexChange }: ProofViewerProps) {
@@ -336,16 +336,16 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-subtle bg-subtle/85 px-3 py-2.5 sm:px-5 sm:py-3">
           <div className="min-w-0 flex-1 basis-48">
             <div className="flex items-center gap-2">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
                 Proof viewer
               </p>
               {pageLabel ? (
-                <span className="inline-flex items-center rounded-md border border-line-subtle bg-elevated px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-ink-secondary">
+                <span className="inline-flex items-center rounded-md border border-line-subtle bg-elevated px-2 py-0.5 font-mono text-xs font-medium tabular-nums text-ink-secondary">
                   {pageLabel}
                 </span>
               ) : null}
             </div>
-            <h2 className="mt-0.5 truncate text-sm font-bold text-ink sm:text-base md:text-lg">
+            <h2 className="mt-0.5 truncate text-sm font-semibold tracking-tight text-ink sm:text-base md:text-lg">
               {activeItem.title}
             </h2>
           </div>
@@ -386,7 +386,7 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
               <Icon name="zoomOut" />
             </button>
             <span
-              className="inline-flex h-9 min-w-[3.5rem] items-center justify-center rounded-lg border border-line-subtle bg-surface px-2.5 font-mono text-xs font-semibold tabular-nums text-ink"
+              className="inline-flex h-9 min-w-[3.5rem] items-center justify-center rounded-lg border border-line-subtle bg-surface px-2.5 font-mono text-xs font-medium tabular-nums text-ink"
               aria-label={`目前縮放比例 ${Math.round(activeZoom * 100)}%`}
             >
               {Math.round(activeZoom * 100)}%

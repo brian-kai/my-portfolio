@@ -30,10 +30,12 @@ const variantClasses = {
   emerald: {
     focus: "focus-visible:outline-[rgb(var(--accent))]",
     hoverBorder: "hover:border-line-strong",
+    zoomHover: "group-hover:border-[rgb(var(--accent)/0.65)] group-hover:text-[rgb(var(--accent-strong))]",
   },
   amber: {
     focus: "focus-visible:outline-amber-300",
-    hoverBorder: "hover:border-amber-300/40",
+    hoverBorder: "hover:border-amber-300/45",
+    zoomHover: "group-hover:border-amber-300/65 group-hover:text-amber-200",
   },
 };
 
@@ -70,6 +72,7 @@ export default function ImageLightboxGallery({
             type="button"
             onClick={() => setSelectedIndex(index)}
             aria-label={showTitle || showDescription || actionLabel ? undefined : `放大檢視：${item.title}`}
+            data-tone={variant === "amber" ? "amber" : undefined}
             className={
               cardClassName
                 ? `${interactiveCardClassName} ${cardClassName}`
@@ -87,7 +90,7 @@ export default function ImageLightboxGallery({
               {/* Subtle zoom badge so gallery items read as zoomable without hovering. */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:border-[rgb(var(--accent)/0.65)] group-hover:bg-elevated group-hover:text-[rgb(var(--accent-strong))]"
+                className={`pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:bg-elevated ${styles.zoomHover}`}
               >
                 <ZoomIcon className="h-4 w-4" />
               </span>

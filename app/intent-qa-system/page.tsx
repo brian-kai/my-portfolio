@@ -135,7 +135,7 @@ export default function IntentQaSystemPage() {
         />
 
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
+          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
             <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
             <span>Case study · NLP research</span>
           </p>
@@ -145,7 +145,7 @@ export default function IntentQaSystemPage() {
           >
             ★ CIIE 2026 {paper.award}
           </a>
-          <span className="inline-flex items-center rounded-lg border border-line-default bg-elevated px-3 py-1 font-mono text-sm font-semibold text-ink">
+          <span className="inline-flex items-center rounded-lg border border-line-default bg-elevated px-3 py-1 font-mono text-sm font-medium text-ink">
             進行中 · 2025.09–
           </span>
         </div>
@@ -181,7 +181,7 @@ export default function IntentQaSystemPage() {
               key={module.title}
               className="surface-card flex flex-col p-5 md:p-6"
             >
-              <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[rgb(var(--accent))]">
+              <p className="font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
                 MODULE {module.index}
               </p>
               <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{module.title}</h3>
@@ -189,7 +189,7 @@ export default function IntentQaSystemPage() {
               <ol className="mt-5 grid gap-3 border-t border-line-subtle pt-4">
                 {module.steps.map((step, index) => (
                   <li key={step} className="flex gap-3 text-sm leading-6 text-ink">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.38)] bg-[rgb(var(--accent)/0.08)] font-mono text-xs font-semibold text-emerald-200">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.38)] bg-[rgb(var(--accent)/0.08)] font-mono text-xs font-medium text-emerald-200">
                       {index + 1}
                     </span>
                     <span>{step}</span>
@@ -238,12 +238,12 @@ export default function IntentQaSystemPage() {
             </p>
           </figure>
 
-          <div className="surface-panel flex flex-col justify-center rounded-2xl border-amber-300/30 bg-[linear-gradient(150deg,rgb(251_191_36/0.09),rgb(255_255_255/0.02)_60%)] p-5 md:p-6">
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-amber-200">
+          <div className="surface-panel flex flex-col justify-center rounded-2xl p-5 md:p-6">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
               Accuracy gain
             </p>
-            <p className="stat-value mt-2 text-5xl font-semibold tracking-tight text-amber-300">+{gain}</p>
-            <p className="mt-2 text-sm leading-6 text-ink">個百分點（88.13% → 92.76%）</p>
+            <p className="stat-value heading-gradient mt-2 text-5xl font-semibold tracking-tight">+{gain}</p>
+            <p className="mt-2 text-sm leading-6 text-ink-secondary">個百分點（88.13% → 92.76%）</p>
           </div>
         </div>
       </section>
@@ -293,7 +293,7 @@ export default function IntentQaSystemPage() {
             {/* Each dt/dd pair sits in one direct child of the dl, which is all a dl may contain. */}
             <dl className="mt-6 grid gap-5 border-t border-line-subtle pt-6 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <dt className="font-mono text-sm font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                <dt className="font-mono text-sm font-medium uppercase tracking-[0.16em] text-ink-muted">
                   論文題目
                 </dt>
                 <dd className="mt-1 text-base font-semibold leading-7 text-ink">
@@ -304,7 +304,7 @@ export default function IntentQaSystemPage() {
                 </dd>
               </div>
               <div className="sm:col-span-2">
-                <dt className="font-mono text-sm font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                <dt className="font-mono text-sm font-medium uppercase tracking-[0.16em] text-ink-muted">
                   作者
                 </dt>
                 <dd className="mt-1 text-base leading-7 text-ink-secondary">
@@ -319,16 +319,16 @@ export default function IntentQaSystemPage() {
                 </dd>
               </div>
               <div>
-                <dt className="font-mono text-sm font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                <dt className="font-mono text-sm font-medium uppercase tracking-[0.16em] text-ink-muted">
                   頒發單位
                 </dt>
                 <dd className="mt-1 text-base leading-7 text-ink-secondary">{paper.issuer}</dd>
               </div>
               <div>
-                <dt className="font-mono text-sm font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                <dt className="font-mono text-sm font-medium uppercase tracking-[0.16em] text-ink-muted">
                   頒發日期
                 </dt>
-                <dd className="stat-value mt-1 font-mono text-base leading-7 text-ink-secondary">
+                <dd className="stat-value mt-1 font-mono text-base font-medium leading-7 text-ink-secondary">
                   {paper.date}
                 </dd>
               </div>
