@@ -66,7 +66,7 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
           <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
           <span>Keep exploring</span>
         </p>
-        <h2 id="keep-exploring" className="mt-3 text-2xl font-bold tracking-[-0.02em] text-ink md:text-3xl">
+        <h2 id="keep-exploring" className="mt-3 text-2xl font-semibold tracking-tight text-ink md:text-3xl">
           接著看
         </h2>
 
@@ -82,7 +82,7 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
                   <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
                     {page.kind}
                   </span>
-                  <span className="mt-2.5 text-lg font-bold leading-snug text-ink md:text-xl">{page.title}</span>
+                  <span className="mt-2.5 text-lg font-semibold leading-snug tracking-tight text-ink md:text-xl">{page.title}</span>
                   <span className="mt-2 text-sm leading-6 text-ink-secondary">{page.note}</span>
                   <span className="link-arrow mt-auto pt-5">
                     查看 <Arrow />

@@ -32,13 +32,13 @@ export default function Error({ error, reset, unstable_retry }: ErrorProps) {
   return (
     <StatusPage>
       <div className="rounded-2xl border border-line-subtle bg-surface p-6 shadow-[var(--shadow-panel)] sm:p-8 md:p-10">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+        <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
           Unexpected Error
         </p>
-        <h1 className="mt-4 text-3xl font-bold leading-tight tracking-[-0.025em] text-ink md:text-5xl">
+        <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">
           頁面載入時發生錯誤
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-ink-secondary md:text-lg">
+        <p className="mt-4 max-w-2xl text-base leading-[1.8] text-ink-secondary md:text-lg">
           系統暫時遇到非預期的狀況，無法順利顯示這個頁面。請重新嘗試載入，或先回到首頁繼續瀏覽其他作品與經歷。
         </p>
 

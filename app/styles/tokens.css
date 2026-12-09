@@ -1,0 +1,252 @@
+:root {
+  /* Surface Hierarchy (Pure Obsidian / Graphite Neutral) */
+  --bg-canvas: #09090b;
+  --bg-subtle: #0e0e11;
+  --bg-surface: #121215;
+  --bg-surface-hover: #17171b;
+  --bg-elevated: #18181c;
+  --bg-cell: #101013;
+  --bg-nav: rgb(9 9 11 / 0.84);
+  --bg-overlay: rgb(5 5 7 / 0.82);
+
+  /* Accent (Restrained Precision Emerald) & Distinction Gold */
+  --accent: 52 211 153;          /* #34d399 */
+  --accent-strong: 110 231 183;  /* #6ee7b7 */
+  --accent-fg: #09090b;
+  --accent-soft: rgb(var(--accent) / 0.11);
+  --accent-border: rgb(var(--accent) / 0.34);
+  --gold: 251 191 36;            /* #fbbf24 */
+  --gold-text: #fcd34d;
+
+  /* 1px Hairline Border Hierarchy */
+  --border-subtle: rgb(255 255 255 / 0.08);
+  --border-default: rgb(255 255 255 / 0.12);
+  --border-strong: rgb(255 255 255 / 0.22);
+
+  /* Semantic Status Colors */
+  --status-success: 52 211 153;
+  --status-success-text: #6ee7b7;
+  --status-warning: 251 191 36;
+  --status-warning-text: #fde68a;
+  --status-error: 248 113 113;
+  --status-error-text: #fca5a5;
+  --status-info: 56 189 248;
+  --status-info-text: #7dd3fc;
+
+  /* Radii (4px / 8px base) */
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-card: 0.875rem;
+  --radius-panel: 1rem;
+  --radius-pill: 9999px;
+
+  /* Z-index layers */
+  --z-nav: 50;
+  --z-menu: 70;
+  --z-modal: 100;
+  --z-toast: 120;
+
+  /* Legacy aliases */
+  --bg-page: var(--bg-canvas);
+  --bg-panel: var(--bg-surface);
+  --surface-border: var(--border-subtle);
+}
+
+.theme-amber {
+  --bg-canvas: #0b0a09;
+  --bg-subtle: #100e0c;
+  --bg-surface: #15120f;
+  --bg-surface-hover: #1b1713;
+  --bg-elevated: #1c1814;
+  --bg-cell: #12100d;
+  --bg-nav: rgb(11 10 9 / 0.86);
+  --accent: 245 196 81;          /* #f5c451 */
+  --accent-strong: 253 224 128;  /* #fde080 */
+  --accent-fg: #0b0a09;
+  --accent-soft: rgb(var(--accent) / 0.11);
+  --accent-border: rgb(var(--accent) / 0.34);
+  --border-subtle: rgb(255 244 214 / 0.09);
+  --border-default: rgb(255 244 214 / 0.14);
+  --border-strong: rgb(255 244 214 / 0.24);
+  --bg-page: var(--bg-canvas);
+  --bg-panel: var(--bg-surface);
+  --surface-border: var(--border-subtle);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), var(--font-noto-sans-tc), "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), var(--font-noto-sans-tc), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-canvas: var(--bg-canvas);
+  --color-subtle: var(--bg-subtle);
+  --color-surface: var(--bg-surface);
+  --color-surface-hover: var(--bg-surface-hover);
+  --color-elevated: var(--bg-elevated);
+  --color-cell: var(--bg-cell);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-ink-inverse: var(--text-inverse);
+  --color-line-subtle: var(--border-subtle);
+  --color-line-default: var(--border-default);
+  --color-line-strong: var(--border-strong);
+}
+
+/* The only anchor offset on the site: clears the fixed nav for hash links, scrollIntoView()
+   and keyboard focus alike. Targets must not add their own scroll-margin on top of it. */
+html {
+  scroll-padding-top: 5rem;
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+}
+
+::selection {
+  background: rgb(var(--accent) / 0.24);
+  color: var(--text-primary);
+}
+
+/* In-page nav moves focus to the section it scrolls to (see scroll-to-section.ts);
+   the section itself is not interactive, so it gets no ring. */
+section[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* Tailwind v4's preflight leaves <button> with the default arrow cursor; every button here is an
+   action, so it gets the same hand as a link. Utilities (cursor-zoom-in) still override it. */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-color: rgb(255 255 255 / 0.16);
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(255 255 255 / 0.28);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(255 255 255 / 0.055) 50%,
+      transparent 100%
+    );
+    transform: translateX(-100%);
+    animation: skeleton-sweep 1.8s var(--ease-out) infinite;
+  }
+
+  /* Slide only, never fade: text that starts at opacity 0 is not painted until the
+     animation runs, which delayed the largest contentful paint by ~0.8s. */
+  .hero-intro > *, .hero-panel {
+    animation: hero-enter 550ms var(--ease-out) backwards;
+  }
+  .hero-intro > :nth-child(2) { animation-delay: 70ms; }
+  .hero-intro > :nth-child(3) { animation-delay: 140ms; }
+  .hero-intro > :nth-child(4) { animation-delay: 210ms; }
+  .hero-intro > :nth-child(5) { animation-delay: 280ms; }
+  .hero-panel { animation-delay: 180ms; }
+  .hero-intro > :focus-within, .hero-panel:focus-within { animation: none; }
+  .drawer-panel { animation: drawer-enter 180ms var(--ease-out); }
+}
+
+@keyframes skeleton-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes drawer-enter {
+  from { translate: -1.5rem 0; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+
+@keyframes hero-enter {
+  from { translate: 0 14px; }
+  to { translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer utilities {
+  .z-nav {
+    z-index: var(--z-nav);
+  }
+
+  .z-menu {
+    z-index: var(--z-menu);
+  }
+
+  .z-modal {
+    z-index: var(--z-modal);
+  }
+
+  .z-toast {
+    z-index: var(--z-toast);
+  }
+
+  .pressable {
+    transform-origin: center;
+  }
+
+  .pressable:active {
+    transform: translateY(1px) scale(0.99);
+  }
+
+  .pressable-subtle {
+    transform-origin: center;
+  }
+
+  .pressable-subtle:active {
+    transform: translateY(1px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .motion-reduce-transform,
+    .motion-reduce-transform:hover,
+    .motion-reduce-transform:active,
+    .motion-reduce-transform:focus,
+    .motion-reduce-transform:focus-visible {
+      transform: none !important;
+    }
+  }
+}

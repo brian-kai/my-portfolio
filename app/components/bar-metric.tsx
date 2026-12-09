@@ -62,7 +62,7 @@ export default function BarMetric({
               {deltaText}
             </span>
           ) : null}
-          <span className={`stat-value text-lg font-extrabold tabular-nums ${valueColors[accent]}`}>
+          <span className={`stat-value text-lg font-semibold tracking-tight tabular-nums ${valueColors[accent]}`}>
             {valueText}
           </span>
         </div>
@@ -71,14 +71,14 @@ export default function BarMetric({
       <div className="mt-2 grid gap-1.5" aria-hidden="true">
         <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06] ring-1 ring-inset ring-white/[0.06]">
           <div
-            className={`h-full rounded-full transition-[width] duration-300 ease-out ${barColors[accent]}`}
+            className={`h-full rounded-full transition-[width] duration-200 ease-out ${barColors[accent]}`}
             style={{ width: `${primaryWidth}%` }}
           />
         </div>
         {secondaryWidth !== undefined ? (
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.05]">
             <div
-              className="h-full rounded-full bg-zinc-500/80 transition-[width] duration-300 ease-out"
+              className="h-full rounded-full bg-zinc-500/80 transition-[width] duration-200 ease-out"
               style={{ width: `${secondaryWidth}%` }}
             />
           </div>

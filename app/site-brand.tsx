@@ -21,8 +21,8 @@ export default function SiteBrand({ subtitleClassName = "hidden sm:block" }: Sit
         className="motion-reduce-transform h-8 w-8 shrink-0 rounded-lg ring-1 ring-line-default transition duration-200 group-hover:scale-105 group-hover:ring-[rgb(var(--accent)/0.45)]"
       />
       <span className="min-w-0 leading-tight">
-        <span className="block truncate text-base font-bold tracking-tight text-ink">Kevin Huang</span>
-        <span className={`font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[rgb(var(--accent))] ${subtitleClassName}`}>
+        <span className="block truncate text-base font-semibold tracking-tight text-ink">Kevin Huang</span>
+        <span className={`font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))] ${subtitleClassName}`}>
           NLP / LLM AI Engineer
         </span>
       </span>

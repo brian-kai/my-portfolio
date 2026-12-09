@@ -130,25 +130,25 @@ export default function HonorStudentPage() {
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-14">
           <div className="hero-intro min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <p className="inline-flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--accent))]">
+              <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
                 <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
                 <span>Honors & Recognition</span>
               </p>
-              <span className="rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 py-0.5 font-mono text-xs font-bold tracking-[0.06em] text-amber-200">
+              <span className="rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 py-0.5 font-mono text-xs font-semibold tracking-[0.06em] text-amber-200">
                 2026.06
               </span>
             </div>
-            <h1 className="mt-4 text-3xl font-black leading-tight tracking-[-0.025em] text-ink min-[360px]:text-4xl md:text-6xl">
+            <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight min-[360px]:text-4xl md:text-6xl">
               校級榮譽學生
             </h1>
             <p className="mt-3 text-lg font-semibold text-amber-200 md:text-xl">逢甲大學 115 級「榮譽學生」</p>
 
             <blockquote className="surface-inset mt-8 border-l-2 border-l-amber-300/60 px-5 py-4 md:px-6 md:py-5">
-              <p className="text-base leading-8 text-ink md:text-lg md:leading-9">
+              <p className="text-base leading-[1.8] text-ink md:text-lg md:leading-[1.85]">
                 「於學術成就、跨域學習、國際參與、專業實習及公共服務與領導等
-                <span className="font-bold text-amber-200">五大評選面向</span>
+                <span className="font-semibold text-amber-200">五大評選面向</span>
                 中，取得
-                <span className="font-bold text-amber-200">兩項以上之卓越成果</span>
+                <span className="font-semibold text-amber-200">兩項以上之卓越成果</span>
                 ，經本校評選，特授予 115 級『榮譽學生』殊榮。」
               </p>
               <footer className="mt-2 text-sm text-ink-muted">— 逢甲大學榮譽學生證書</footer>
@@ -173,7 +173,7 @@ export default function HonorStudentPage() {
               className="aspect-[4/5] h-auto w-full object-cover object-[50%_15%]"
             />
             <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[var(--bg-canvas)] via-[rgb(11_10_9/0.72)] to-transparent px-5 pb-4 pt-14">
-              <span className="block text-lg font-bold text-ink">黃凱浚 Kai-Chun Huang</span>
+              <span className="block text-lg font-semibold tracking-tight text-ink">黃凱浚 Kai-Chun Huang</span>
               <span className="text-sm font-semibold text-amber-200">
                 工業工程與系統管理學系
               </span>
@@ -196,10 +196,10 @@ export default function HonorStudentPage() {
               className="surface-card flex flex-col p-5 md:p-6 md:last:col-span-2 xl:col-span-2 xl:[&:nth-child(n+4)]:col-span-3"
             >
               <div className="flex items-baseline gap-3.5 border-b border-line-subtle pb-4">
-                <span className="stat-value font-mono text-2xl font-black text-amber-300">{criterion.key}</span>
+                <span className="stat-value font-mono text-2xl font-semibold tracking-tight text-amber-300">{criterion.key}</span>
                 <div>
-                  <h3 className="text-xl font-bold text-ink">{criterion.title}</h3>
-                  <p className="mt-0.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+                  <h3 className="text-xl font-semibold tracking-tight text-ink">{criterion.title}</h3>
+                  <p className="mt-0.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                     {criterion.en}
                   </p>
                 </div>
@@ -237,7 +237,7 @@ export default function HonorStudentPage() {
               alt="黃凱浚在榮譽學生經驗分享會上，向學弟妹介紹榮譽學生五大領域"
               surface="dark"
               roundedClassName="rounded-xl"
-              className="aspect-[4/3] h-auto w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+              className="aspect-[4/3] h-auto w-full object-cover transition duration-200 ease-out group-hover:scale-[1.02]"
               sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, calc(100vw - 80px)"
             />
             <figcaption className="mt-3 px-1 text-sm leading-6 text-ink-secondary">
@@ -246,15 +246,15 @@ export default function HonorStudentPage() {
           </figure>
 
           <div className="flex min-w-0 flex-col p-6 md:p-8">
-            <p className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.16em] text-amber-200">
+            <p className="inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.16em] text-amber-200">
               <span className="h-px w-3.5 shrink-0 bg-amber-300/70" aria-hidden="true" />
               <span>{honorSharing.badge}</span>
             </p>
-            <h3 className="mt-3 text-2xl font-bold text-ink [text-wrap:balance] md:text-3xl">
+            <h3 className="mt-3 text-2xl font-semibold tracking-tight text-ink [text-wrap:balance] md:text-3xl">
               {honorSharing.title}
             </h3>
             <p className="mt-2 font-mono text-sm text-ink-muted">{honorSharing.meta}</p>
-            <p className="mt-5 text-base leading-8 text-ink-secondary [text-wrap:pretty]">{honorSharing.description}</p>
+            <p className="mt-5 text-base leading-[1.8] text-ink-secondary [text-wrap:pretty]">{honorSharing.description}</p>
             <TagList items={sharingTopics} variant="accent" className="mt-6" />
             <div className="mt-8 lg:mt-auto lg:pt-8">
               <StatStrip
@@ -289,11 +289,11 @@ export default function HonorStudentPage() {
             items={photos}
             actionLabel="放大照片"
             gridClassName="grid gap-6 sm:grid-cols-2"
-            imageClassName="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.02]"
+            imageClassName="h-full w-full object-cover object-top transition duration-200 ease-out group-hover:scale-[1.02]"
             imageSizes="(min-width: 1280px) 340px, (min-width: 640px) 50vw, 100vw"
             imageWrapperClassName="h-[360px] w-full overflow-hidden border-b border-line-subtle bg-cell md:h-[420px]"
             showTitle
-            titleClassName="text-lg font-semibold text-ink md:text-xl"
+            titleClassName="text-lg font-semibold tracking-tight text-ink md:text-xl"
             variant="amber"
           />
         </div>

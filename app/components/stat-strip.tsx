@@ -36,14 +36,14 @@ export default function StatStrip({ items, columns, className }: StatStripProps)
           key={item.label}
           className="flex flex-col justify-center bg-cell px-5 py-4 md:px-6 md:py-5"
         >
-          <dt className="order-last mt-1.5 text-sm leading-5 text-ink-secondary">
+          <dt className="order-last mt-1.5 text-sm leading-6 text-ink-secondary">
             <span>{item.label}</span>
             {item.note ? (
-              <span className="mt-0.5 block text-sm leading-5 text-ink-muted">{item.note}</span>
+              <span className="mt-0.5 block text-sm leading-6 text-ink-muted">{item.note}</span>
             ) : null}
           </dt>
           <dd
-            className={`stat-value text-2xl font-black tracking-tight tabular-nums sm:text-3xl md:text-4xl ${
+            className={`stat-value text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl md:text-4xl ${
               item.highlight ? "text-[var(--gold-text)]" : "text-ink"
             }`}
           >

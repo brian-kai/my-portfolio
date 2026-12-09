@@ -98,14 +98,14 @@ export default function ProjectShowcaseFilter({ items }: ProjectShowcaseFilterPr
                     {project.eyebrow}
                   </span>
                   {project.award ? (
-                    <span className="inline-flex items-center rounded-md border border-amber-400/35 bg-amber-400/10 px-2.5 py-0.5 text-sm font-bold text-amber-200">
+                    <span className="inline-flex items-center rounded-md border border-amber-400/35 bg-amber-400/10 px-2.5 py-0.5 text-sm font-semibold text-amber-200">
                       ★ {project.award}
                     </span>
                   ) : null}
                 </div>
 
                 <h4
-                  className={`mt-3 font-bold leading-snug text-ink ${
+                  className={`mt-3 font-semibold leading-snug tracking-tight text-ink ${
                     project.featured ? "text-xl md:text-2xl" : "text-lg"
                   }`}
                 >
@@ -147,7 +147,7 @@ export default function ProjectShowcaseFilter({ items }: ProjectShowcaseFilterPr
 
                 {project.stat ? (
                   <div className="rounded-xl border border-amber-400/20 bg-cell p-4 md:p-5">
-                    <p className="stat-value text-4xl font-black tracking-tight tabular-nums text-[var(--gold-text)] md:text-5xl">
+                    <p className="stat-value text-4xl font-semibold tracking-tight tabular-nums text-[var(--gold-text)] md:text-5xl">
                       {project.stat.value}
                     </p>
                     <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{project.stat.label}</p>

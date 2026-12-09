@@ -49,7 +49,7 @@ function MetricGrid({
         <div key={label} className="flex flex-col bg-cell px-4 py-3.5">
           <dt className="order-last mt-1 text-sm leading-5 text-ink-muted">{label}</dt>
           <dd
-            className={`stat-value font-extrabold text-ink ${
+            className={`stat-value font-semibold tracking-tight text-ink ${
               value.length > 7 ? "text-lg md:text-xl" : "text-xl md:text-2xl"
             }`}
           >
@@ -70,7 +70,7 @@ function MetricExperimentCard({
 }) {
   return (
     <article className="surface-card flex flex-col rounded-2xl p-5 md:p-6">
-      <h4 className="text-lg font-bold text-ink">{experiment.title}</h4>
+      <h4 className="text-lg font-semibold tracking-tight text-ink">{experiment.title}</h4>
       <p className="mt-2 text-sm leading-6 text-ink-secondary">{experiment.setup}</p>
       <div className="mt-5">
         <MetricGrid metrics={experiment.metrics} expanded={expanded} />
@@ -91,7 +91,7 @@ function HumanExperimentCard({
 }) {
   return (
     <article className="surface-card flex flex-col rounded-2xl p-5 md:p-6">
-      <h4 className="text-lg font-bold text-ink">{experiment.title}</h4>
+      <h4 className="text-lg font-semibold tracking-tight text-ink">{experiment.title}</h4>
       <p className="mt-2 text-sm leading-6 text-ink-secondary">{experiment.setup}</p>
       <figure className="mt-5">
         <figcaption className="sr-only">人工評估各指標分數（滿分 1.0）</figcaption>
@@ -178,7 +178,7 @@ export default function ExperimentTabs({
               aria-controls="experiment-tabpanel"
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
-              className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] ${
+              className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] ${
                 isSelected
                   ? "bg-[var(--accent-soft)] text-[rgb(var(--accent-strong))] shadow-[inset_0_0_0_1px_var(--accent-border)]"
                   : "text-ink-secondary hover:bg-white/[0.05] hover:text-ink"

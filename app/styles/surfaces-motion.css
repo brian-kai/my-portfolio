@@ -1,0 +1,227 @@
+:root {
+  /* Specular Highlight, Spotlight & Elevation Shadows */
+  --surface-highlight: rgb(255 255 255 / 0.08);
+  --surface-highlight-strong: rgb(255 255 255 / 0.14);
+  --specular-top: linear-gradient(
+    90deg,
+    transparent 4%,
+    rgb(255 255 255 / 0.14) 28%,
+    rgb(255 255 255 / 0.24) 50%,
+    rgb(255 255 255 / 0.14) 72%,
+    transparent 96%
+  );
+  --specular-top-hover: linear-gradient(
+    90deg,
+    transparent 4%,
+    rgb(255 255 255 / 0.22) 28%,
+    rgb(255 255 255 / 0.34) 50%,
+    rgb(255 255 255 / 0.22) 72%,
+    transparent 96%
+  );
+  --spotlight-color: rgb(255 255 255 / 0.055);
+  --shadow-card: inset 0 1px 0 var(--surface-highlight), 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.5);
+  --shadow-card-hover: inset 0 1px 0 var(--surface-highlight-strong), 0 2px 6px rgb(0 0 0 / 0.45), 0 18px 40px -12px rgb(0 0 0 / 0.62);
+  --shadow-panel: inset 0 1px 0 var(--surface-highlight), 0 20px 50px -16px rgb(0 0 0 / 0.6);
+  --shadow-modal: inset 0 1px 0 var(--surface-highlight), 0 32px 84px -16px rgb(0 0 0 / 0.78);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 180ms;
+  --duration-slow: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.theme-amber {
+  --surface-highlight: rgb(255 244 214 / 0.085);
+  --surface-highlight-strong: rgb(255 244 214 / 0.15);
+  --specular-top: linear-gradient(
+    90deg,
+    transparent 4%,
+    rgb(255 244 214 / 0.16) 28%,
+    rgb(255 244 214 / 0.26) 50%,
+    rgb(255 244 214 / 0.16) 72%,
+    transparent 96%
+  );
+  --specular-top-hover: linear-gradient(
+    90deg,
+    transparent 4%,
+    rgb(255 244 214 / 0.24) 28%,
+    rgb(255 244 214 / 0.36) 50%,
+    rgb(255 244 214 / 0.24) 72%,
+    transparent 96%
+  );
+  --spotlight-color: rgb(255 244 214 / 0.055);
+}
+
+@layer components {
+  /* Precision dark card surfaces; in @layer components so Tailwind utilities compose cleanly. */
+  .surface-card,
+  .surface-card-interactive {
+    position: relative;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .surface-card {
+    transition:
+      border-color 180ms var(--ease-out),
+      background-color 180ms var(--ease-out),
+      box-shadow 180ms var(--ease-out);
+  }
+
+  .surface-card:hover {
+    border-color: var(--border-default);
+  }
+
+  .surface-card-interactive {
+    transition:
+      transform 180ms var(--ease-out),
+      border-color 180ms var(--ease-out),
+      background-color 180ms var(--ease-out),
+      box-shadow 180ms var(--ease-out);
+  }
+
+  .surface-card-interactive:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+    background-color: var(--bg-surface-hover);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .surface-card-interactive:focus-visible,
+  .surface-card-interactive:has(> button:focus-visible) {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+
+  .surface-panel {
+    position: relative;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-panel);
+    background-color: var(--bg-surface);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .proof-cell {
+    position: relative;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.075);
+    transition:
+      background-color 180ms var(--ease-out),
+      box-shadow 180ms var(--ease-out);
+  }
+
+  .proof-cell:hover {
+    background-color: var(--bg-surface-hover);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.13);
+  }
+
+  .proof-cell:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px rgb(var(--accent) / 0.85);
+  }
+
+  /* 1px top specular highlight; fades to transparent at edges so rounded corners stay crisp. */
+  .surface-card:not([data-no-spotlight])::before,
+  .surface-card-interactive:not([data-no-spotlight])::before,
+  .surface-panel::before,
+  .proof-cell::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 1;
+    height: 1px;
+    pointer-events: none;
+    background: var(--specular-top);
+    opacity: 0.9;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .surface-card:not([data-no-spotlight]):hover::before,
+  .surface-card-interactive:not([data-no-spotlight]):hover::before,
+  .proof-cell:hover::before {
+    background: var(--specular-top-hover);
+    opacity: 1;
+  }
+
+  /* Subtle cursor-tracking radial spotlight (skipped on [data-no-spotlight] controls). */
+  .surface-card:not([data-no-spotlight])::after,
+  .surface-card-interactive:not([data-no-spotlight])::after,
+  .proof-cell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      260px circle at var(--spotlight-x, 50%) var(--spotlight-y, 0%),
+      var(--spotlight-color),
+      transparent 72%
+    );
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .surface-card:not([data-no-spotlight])[data-spotlight-active="true"]::after,
+    .surface-card-interactive:not([data-no-spotlight])[data-spotlight-active="true"]::after,
+    .proof-cell[data-spotlight-active="true"]::after {
+      opacity: 1;
+    }
+  }
+
+  .surface-inset {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-subtle);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+  }
+
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: rgb(255 255 255 / 0.035);
+    padding: 0.25rem 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-elevated);
+    padding: 0.25rem 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .section-divider {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .surface-card-interactive:hover,
+    .surface-card-interactive:active {
+      transform: none;
+    }
+
+    .surface-card:not([data-no-spotlight])[data-spotlight-active="true"]::after,
+    .surface-card-interactive:not([data-no-spotlight])[data-spotlight-active="true"]::after,
+    .proof-cell[data-spotlight-active="true"]::after {
+      opacity: 0;
+    }
+  }
+}
