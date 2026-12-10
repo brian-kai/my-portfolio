@@ -345,7 +345,8 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
                 </span>
               ) : null}
             </div>
-            <h2 className="mt-0.5 truncate text-sm font-semibold tracking-tight text-ink sm:text-base md:text-lg">
+            {/* Up to two lines (balanced by the global heading rule, which `truncate` could not override), then an ellipsis. */}
+            <h2 className="mt-0.5 line-clamp-2 text-sm font-semibold tracking-tight text-ink sm:text-base md:text-lg">
               {activeItem.title}
             </h2>
           </div>
