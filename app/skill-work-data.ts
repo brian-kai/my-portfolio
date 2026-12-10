@@ -12,6 +12,13 @@ export type SkillCategory = {
   works: Work[];
 };
 
+/**
+ * Selected when the page loads, so the link between a skill and the works that use it is visible
+ * before anyone clicks. It matches the "NLP / LLM AI Engineer" headline; it must be a listed skill
+ * that highlights at least one work (tests/properties/content.property.test.ts).
+ */
+export const defaultSkill = "LLaMA 3";
+
 // Every skill maps to at least one work in the same category, and every work's skills are listed
 // in that category (tests/properties/content.property.test.ts).
 export const categories: SkillCategory[] = [

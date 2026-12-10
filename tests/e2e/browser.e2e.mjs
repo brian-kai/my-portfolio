@@ -542,7 +542,8 @@ test("image viewer: traps focus, closes on Esc back to its button, and on a phon
 });
 
 // ---------------------------------------------------------------------------------------------
-// Home specifics: contact email on one line (#13), skill chips stay put on a phone (#14).
+// Home specifics: contact email on one line (#13), skill chips stay put on a phone (#14), the skill
+// selected on load (server-rendered, no scrolling, not cleared by the Esc that closes a dialog).
 // ---------------------------------------------------------------------------------------------
 
 test("the contact email stays on one line at every width from 360px", async () => {
@@ -574,7 +575,14 @@ test("on a phone, tapping a skill keeps the chip in place and brings every match
   const chips = page.locator("#skills button[aria-pressed]");
   const count = await chips.count();
   assert.ok(count > 10, `found ${count} skill chips`);
-  const picks = fc.sample(fc.integer({ min: 0, max: count - 1 }), { numRuns: 6 });
+  // A skill is selected on load, with its card's list open. The first pick is the first chip of
+  // the last card, tapped while that list is still open above it: closing it would pull the chip
+  // up. Its second tap clears the selection, so every random pick starts from none.
+  const lastCardChip = await chips.evaluateAll((elements) => {
+    const cards = elements.map((element) => element.closest("article"));
+    return cards.indexOf(cards[cards.length - 1]);
+  });
+  const picks = [lastCardChip, ...fc.sample(fc.integer({ min: 0, max: count - 1 }), { numRuns: 6 })];
   for (const index of new Set(picks)) {
     const chip = chips.nth(index);
     await chip.scrollIntoViewIfNeeded();
@@ -600,6 +608,134 @@ test("on a phone, tapping a skill keeps the chip in place and brings every match
     await settle(page);
   }
   await context.close();
+  assert.deepEqual(failures, []);
+});
+
+/** The pressed skill chips, the skills helper text and the "N 件相關" count on the pressed chip's card. */
+function skillSelection(page) {
+  return page.evaluate(() => {
+    const chips = Array.from(document.querySelectorAll('#skills button[aria-pressed="true"]'));
+    const card = chips[0]?.closest("article");
+    return {
+      pressed: chips.map((chip) => chip.textContent.trim()),
+      helper: document.querySelector("#skills [aria-live]")?.textContent.replace(/\s+/g, " ").trim() ?? "",
+      badge: card?.textContent.match(/(\d+) 件相關/)?.[1] ?? null,
+    };
+  });
+}
+
+test("a skill is selected in the server-rendered page, its works counted, and loading never scrolls the page", async () => {
+  const failures = [];
+  // Without JavaScript the page is the server's HTML: the selection must already be in it (no flash).
+  const noScript = await browser.newContext({ viewport: PHONE, javaScriptEnabled: false, extraHTTPHeaders: { "x-forwarded-for": nextClientIp() } });
+  const html = await noScript.newPage();
+  await html.goto(`${server.baseUrl}/`, { waitUntil: "load" });
+  const served = await skillSelection(html);
+  if (served.pressed.length !== 1) failures.push(`server HTML: ${served.pressed.length} skills pressed, expected 1`);
+  const count = served.helper.match(/已選取 (.+?)，標出 (\d+) 件相關作品/);
+  if (!count || count[1] !== served.pressed[0] || Number(count[2]) < 1) failures.push(`server HTML: helper "${served.helper}" does not name the pressed skill and its works`);
+  else if (served.badge !== count[2]) failures.push(`server HTML: its card counts ${served.badge} works, the helper ${count[2]}`);
+  // The email row is a button until the address is assembled in the browser; mailto: leaves the page, so ↗ from the start.
+  const maskedArrow = await html.locator('#contact button[aria-label="顯示 Email 地址"] svg[data-kind]').getAttribute("data-kind");
+  if (maskedArrow !== "external") failures.push(`server HTML: the email row's arrow is "${maskedArrow}", expected "external"`);
+  await noScript.close();
+
+  // On a phone, with motion allowed: the selection made on load must not scroll to its works.
+  const { page, context } = await open("/", PHONE, { reducedMotion: "no-preference" });
+  await page.waitForTimeout(800);
+  const scrollY = await page.evaluate(() => window.scrollY);
+  if (scrollY !== 0) failures.push(`the page scrolled to ${scrollY}px on load`);
+  const hydrated = await skillSelection(page);
+  if (hydrated.pressed.join() !== served.pressed.join()) failures.push(`after hydration "${hydrated.pressed}" is pressed, the server sent "${served.pressed}"`);
+  const emailArrow = await page.locator('#contact a[href^="mailto:"] svg[data-kind]').getAttribute("data-kind");
+  if (emailArrow !== "external") failures.push(`the email link's arrow is "${emailArrow}", expected "external"`);
+  await context.close();
+  assert.deepEqual(failures, []);
+});
+
+test("Esc that closes the menu drawer or an image viewer leaves the selected skill alone; Esc on its own clears it", async () => {
+  const failures = [];
+  const pressed = async (page) => (await skillSelection(page)).pressed.join();
+
+  // The skill's Esc listener is added on load, before the dialog's: the dialog's preventDefault()
+  // comes too late for it, so it has to notice the open dialog itself.
+  const phone = await open("/", PHONE);
+  const selected = await pressed(phone.page);
+  assert.ok(selected, "no skill is selected on load");
+  await phone.page.locator('button[aria-label="開啟導覽選單"]').click();
+  const drawer = phone.page.locator('[role="dialog"]');
+  await drawer.waitFor();
+  await phone.page.keyboard.press("Escape");
+  await drawer.waitFor({ state: "detached" });
+  const afterDrawer = await pressed(phone.page);
+  if (afterDrawer !== selected) failures.push(`closing the drawer with Esc changed the selected skill from "${selected}" to "${afterDrawer}"`);
+  await phone.context.close();
+
+  const desktop = await open("/", DESKTOP);
+  const trigger = desktop.page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="檢視"]').first();
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const viewer = desktop.page.locator('[role="dialog"]').first();
+  await viewer.waitFor();
+  await desktop.page.keyboard.press("Escape");
+  await viewer.waitFor({ state: "detached" });
+  const afterViewer = await pressed(desktop.page);
+  if (afterViewer !== selected) failures.push(`closing the image viewer with Esc changed the selected skill from "${selected}" to "${afterViewer}"`);
+  await desktop.page.keyboard.press("Escape");
+  const cleared = await desktop.page
+    .waitForFunction(() => !document.querySelector('#skills button[aria-pressed="true"]'), null, { timeout: 2000 })
+    .then(() => true, () => false);
+  if (!cleared) failures.push(`Esc with no dialog open left "${await pressed(desktop.page)}" selected`);
+  await desktop.context.close();
+  assert.deepEqual(failures, []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Back-to-top vs the footer: at the end of the page it is always shown, in the bottom-right corner.
+// ---------------------------------------------------------------------------------------------
+
+test("at the end of the homepage, back-to-top keeps at least 24px clear of every footer link and line of text", async () => {
+  const failures = [];
+  for (const viewport of [DESKTOP, { width: 1280, height: 900 }, { width: 1024, height: 900 }, { width: 768, height: 1024 }, PHONE, { width: 375, height: 812 }, { width: 320, height: 700 }]) {
+    const { page, context } = await open("/", viewport);
+    for (let step = 0; step < 2; step += 1) {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await settle(page);
+    }
+    const shown = await page
+      .waitForFunction(() => document.querySelector('a[aria-label="回到頁面頂端"]')?.getAttribute("aria-hidden") === "false", null, { timeout: 2000 })
+      .then(() => true, () => false);
+    if (!shown) {
+      failures.push(`@${viewport.width}px back-to-top is hidden at the end of the page`);
+      await context.close();
+      continue;
+    }
+    const closest = await page.evaluate(() => {
+      const button = document.querySelector('a[aria-label="回到頁面頂端"]').getBoundingClientRect();
+      const footer = document.querySelector("footer");
+      const boxes = [];
+      const walker = document.createTreeWalker(footer, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) boxes.push({ what: `"${node.textContent.trim().slice(0, 24)}"`, rect });
+      }
+      for (const element of footer.querySelectorAll("a, img")) {
+        boxes.push({ what: `<${element.tagName.toLowerCase()}> "${(element.textContent || element.getAttribute("alt") || "").trim().slice(0, 24)}"`, rect: element.getBoundingClientRect() });
+      }
+      let found = null;
+      for (const { what, rect } of boxes) {
+        if (rect.width === 0 || rect.height === 0) continue;
+        // How far apart the two boxes are along the axis that separates them most (negative: they overlap).
+        const gap = Math.max(rect.left - button.right, button.left - rect.right, rect.top - button.bottom, button.top - rect.bottom);
+        if (!found || gap < found.gap) found = { what, gap };
+      }
+      return found;
+    });
+    if (closest && closest.gap < 24) failures.push(`@${viewport.width}px back-to-top is ${closest.gap.toFixed(1)}px from ${closest.what}`);
+    await context.close();
+  }
   assert.deepEqual(failures, []);
 });
 
