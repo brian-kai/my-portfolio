@@ -739,6 +739,91 @@ test("at the end of the homepage, back-to-top keeps at least 24px clear of every
   assert.deepEqual(failures, []);
 });
 
+// ---------------------------------------------------------------------------------------------
+// Links into another page's section: every page streams in behind the loading skeleton, so a
+// #hash target is not there when Next.js (after a click) or the browser (on a full load) first
+// looks for it; ScrollToHash lands the page once its content is in.
+// ---------------------------------------------------------------------------------------------
+
+test("a link to a section of another page lands on that section, whether followed or opened directly", async () => {
+  const failures = [];
+  // Where the target is now: null until it is revealed (streamed content waits in a hidden container).
+  const spot = (page, id) =>
+    page.evaluate((targetId) => {
+      const target = document.getElementById(targetId);
+      if (!target || target.getClientRects().length === 0) return null;
+      const top = target.getBoundingClientRect().top;
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      return { top, padding, landed: atBottom || Math.abs(top - padding) <= 2 };
+    }, id);
+  // The page must land on the target within a few seconds (after hydration at the latest) and stay there.
+  const check = async (where, page, id) => {
+    const landed = await page
+      .waitForFunction(
+        (targetId) => {
+          const target = document.getElementById(targetId);
+          if (!target || target.getClientRects().length === 0) return false;
+          const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+          const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+          return atBottom || Math.abs(target.getBoundingClientRect().top - padding) <= 2;
+        },
+        id,
+        { timeout: 5000 },
+      )
+      .then(() => true, () => false);
+    await settle(page);
+    await page.waitForTimeout(500);
+    const now = await spot(page, id);
+    if (!now) failures.push(`${where}: the target is missing or hidden`);
+    else if (!landed || !now.landed) failures.push(`${where}: ${landed ? "moved away to" : "lands at"} ${Math.round(now.top)}px, expected ${now.padding}px`);
+  };
+
+  // Followed: the way back from a detail page, its 聯絡我 button, and a homepage link into a detail page.
+  for (const [from, href, viewport] of [
+    ["/marketing-automation", "/#projects", DESKTOP],
+    ["/student-association", "/#student-association", DESKTOP],
+    ["/database-design-tutoring", "/#experience", PHONE],
+    ["/marketing-automation", "/#contact", PHONE],
+    ["/", "/conference#first-place", DESKTOP],
+  ]) {
+    const { page, context } = await open(from, viewport);
+    const [pathname, id] = href.split("#");
+    const link = page.locator(`a[href="${href}"]:visible`).first();
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    await page.waitForURL((url) => url.pathname === pathname && url.hash === `#${id}`);
+    await check(`${from} → ${href} @${viewport.width}px`, page, id);
+    await context.close();
+  }
+
+  // Opened directly: a shared link or a new tab.
+  for (const href of ["/#projects", "/#student-association", "/conference#first-place", "/llama-marketing-system#role"]) {
+    const { page, context } = await open(href, DESKTOP, { waitUntil: "load" });
+    await check(`${href} opened directly`, page, href.split("#")[1]);
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("Back after reading down the homepage returns to the same place, not to a section", async () => {
+  const { page, context } = await open("/", DESKTOP);
+  const link = page.locator('#experience a[href="/database-design-tutoring"]').first();
+  await link.scrollIntoViewIfNeeded();
+  await settle(page);
+  const before = await page.evaluate(() => window.scrollY);
+  await link.click();
+  await page.waitForURL((url) => url.pathname === "/database-design-tutoring");
+  await settle(page);
+  await page.goBack();
+  await page.waitForURL((url) => url.pathname === "/");
+  await page.waitForFunction(() => document.getElementById("experience") !== null);
+  await settle(page);
+  const after = await page.evaluate(() => window.scrollY);
+  assert.ok(Math.abs(after - before) <= 2, `Back restored ${after}px, expected ${before}px`);
+  await context.close();
+});
+
 test("a reader skimming every page, and coming back to some, is never refused by the rate limiter", async () => {
   // One reader, one IP: every page in a few seconds each, with the prefetches and images it brings.
   const { page, context } = await open("/", PHONE, { waitUntil: "load" });

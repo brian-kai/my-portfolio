@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import ActiveSectionNav from "./active-section-nav";
 import PageBackdrop from "./components/page-backdrop";
+import ScrollToHash from "./components/scroll-to-hash";
 import MobileMenu from "./mobile-menu";
 import PageReveal from "./page-reveal";
 import ScrollProgress from "./scroll-progress";
@@ -80,6 +81,7 @@ export default function SubpageFrame({
         {children}
         <SubpageFooter next={next} />
       </div>
+      <ScrollToHash />
     </main>
   );
 }

@@ -11,6 +11,7 @@ import CertificatesSection from "./certificates-section";
 import DateRange from "./components/date-range";
 import PageBackdrop from "./components/page-backdrop";
 import ProofGrid, { type HeroProofItem } from "./components/proof-grid";
+import ScrollToHash from "./components/scroll-to-hash";
 import SectionHeader from "./components/section-header";
 import StatusBadge from "./components/status-badge";
 import ContactLinks from "./contact-links";
@@ -482,6 +483,7 @@ export default function Home() {
       </section>
 
       <BackToTop />
+      <ScrollToHash />
 
       <SiteFooter items={navItems} />
     </main>
