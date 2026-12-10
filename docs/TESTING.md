@@ -57,8 +57,15 @@ browser, never against one hand-picked example.
 | Figures drifting between pages and the diagram (cb9edfd, 9646ff2, 12e6826) | every metric value on any page or diagram is one of the recorded results; every relative gain is the rounded ratio of the figures it compares; every percentage-point gain is a difference of two figures on the page (content) |
 | Claims contradicting the source documents (a12b194, cb9edfd) | ICCCM is never called a publication; Google Data Analytics is never credited with R; the society is spelled 台灣作業研究學會 (content and data) |
 | Removed pages, files and anchors (12e6826, 26edd7f, #15) | every link on every page reaches a page or file, and every `#fragment` names an element on it (content and data) |
-| Timeline order and dates (26edd7f, 24b1b87) | newest first, filter counts equal to the entries, every date a real month, every range running forwards (content and data) |
+| Timeline order and dates (26edd7f, 24b1b87, #23) | newest first, filter counts equal to the entries and 全部 = 工作與研究 + 教學與分享, every date a real month, every range running forwards (content and data) |
 | Skill matrix (9d7a472, cb9edfd) | every listed skill highlights a work, every work's skills are listed, keys and ids are unique (data) |
+| Skill selected on load (#23) | the default skill is in the server-rendered page, loading never scrolls the page, and the Esc that closes a drawer or viewer keeps it (browser); `defaultSkill` is listed on one card and highlights a work (data) |
+| Links into another page's section landing at the top (#23) | a link to another page's section lands on it, followed or opened directly, and Back after reading down returns to the same place (browser) |
+| Back-to-top crowding the end of a page (#23) | at the end of the homepage it keeps 24px from every footer link and line of text, and at the end of a detail page from the Next step panel and its links, 320–1440px (browser) |
+| Zoom badge covering diagram labels (#23) | the LLaMA diagram's zoom badge covers none of its SVG text from 375px to 1440px, on both pages that show it (browser) |
+| A bright panorama unreadable on a dark card (#23) | the n8n card shows four stages on a dark card with no picture, and its viewer zooms to a source at least 1920px wide (browser) |
+| Certificate rows out of line, personal details on a card (#23) | metric boxes, dates, tags and links start at the same height in each row (768–1440px); the TOEIC card loads only its score-panel thumbnail, the full report only in the viewer (browser) |
+| Hero figures wrapping (#23) | every Selected Proof figure, e.g. 30 → 2 分鐘, stays on one line from 320px to 1440px (browser) |
 
 ## Do the properties catch the old bugs?
 
@@ -76,3 +83,6 @@ Each historical bug was put back into the code and the suites were run against i
   They found 166 text runs below the size floor, doubled anchor offsets, a wrapping contact
   address, chips shifting on tap and an invalid `dl`, all regressions of #13 and #14. All of
   them are fixed.
+- **#23:** with `ScrollToHash` disabled, the test for links into another page's section fails
+  on five of its nine cases: every way back to a homepage section and the detail pages'
+  聯絡我 land on the top of the homepage.
