@@ -690,6 +690,55 @@ test("Esc that closes the menu drawer or an image viewer leaves the selected ski
   assert.deepEqual(failures, []);
 });
 
+// ---------------------------------------------------------------------------------------------
+// Back-to-top vs the footer: at the end of the page it is always shown, in the bottom-right corner.
+// ---------------------------------------------------------------------------------------------
+
+test("at the end of the homepage, back-to-top keeps at least 24px clear of every footer link and line of text", async () => {
+  const failures = [];
+  for (const viewport of [DESKTOP, { width: 1280, height: 900 }, { width: 1024, height: 900 }, { width: 768, height: 1024 }, PHONE, { width: 375, height: 812 }, { width: 320, height: 700 }]) {
+    const { page, context } = await open("/", viewport);
+    for (let step = 0; step < 2; step += 1) {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await settle(page);
+    }
+    const shown = await page
+      .waitForFunction(() => document.querySelector('a[aria-label="回到頁面頂端"]')?.getAttribute("aria-hidden") === "false", null, { timeout: 2000 })
+      .then(() => true, () => false);
+    if (!shown) {
+      failures.push(`@${viewport.width}px back-to-top is hidden at the end of the page`);
+      await context.close();
+      continue;
+    }
+    const closest = await page.evaluate(() => {
+      const button = document.querySelector('a[aria-label="回到頁面頂端"]').getBoundingClientRect();
+      const footer = document.querySelector("footer");
+      const boxes = [];
+      const walker = document.createTreeWalker(footer, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) boxes.push({ what: `"${node.textContent.trim().slice(0, 24)}"`, rect });
+      }
+      for (const element of footer.querySelectorAll("a, img")) {
+        boxes.push({ what: `<${element.tagName.toLowerCase()}> "${(element.textContent || element.getAttribute("alt") || "").trim().slice(0, 24)}"`, rect: element.getBoundingClientRect() });
+      }
+      let found = null;
+      for (const { what, rect } of boxes) {
+        if (rect.width === 0 || rect.height === 0) continue;
+        // How far apart the two boxes are along the axis that separates them most (negative: they overlap).
+        const gap = Math.max(rect.left - button.right, button.left - rect.right, rect.top - button.bottom, button.top - rect.bottom);
+        if (!found || gap < found.gap) found = { what, gap };
+      }
+      return found;
+    });
+    if (closest && closest.gap < 24) failures.push(`@${viewport.width}px back-to-top is ${closest.gap.toFixed(1)}px from ${closest.what}`);
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
 test("a reader skimming every page, and coming back to some, is never refused by the rate limiter", async () => {
   // One reader, one IP: every page in a few seconds each, with the prefetches and images it brings.
   const { page, context } = await open("/", PHONE, { waitUntil: "load" });

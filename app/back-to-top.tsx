@@ -7,6 +7,10 @@ import { nextBackToTop } from "../lib/ui";
  * Appears only while the reader scrolls back up (or has reached the end of the page).
  * While reading downwards it stays out of the way, so it never sits on top of the text
  * and buttons at the right edge of the content column.
+ *
+ * 16px from the corner and 44px on phones, 24px and 48px from md. At the end of the page it is
+ * always shown, so the homepage footer's bottom padding (app/site-footer.tsx) is that offset and
+ * size plus 24px of clearance: change them together.
  */
 export default function BackToTop() {
   const [visible, setVisible] = useState(false);
@@ -55,7 +59,7 @@ export default function BackToTop() {
       title="回到頂端"
       aria-hidden={!visible}
       tabIndex={visible ? undefined : -1}
-      className={`pressable motion-reduce-transform z-nav fixed bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full border border-line-default bg-elevated/92 text-ink shadow-[var(--shadow-panel)] backdrop-blur-md transition duration-150 ease-out hover:-translate-y-0.5 hover:border-[rgb(var(--accent)/0.45)] hover:bg-surface-hover hover:text-[rgb(var(--accent-strong))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] md:bottom-6 md:right-6 md:h-12 md:w-12 ${
+      className={`pressable motion-reduce-transform z-nav fixed bottom-4 right-4 flex h-11 w-11 items-center justify-center rounded-full border border-line-default bg-elevated/92 text-ink shadow-[var(--shadow-panel)] backdrop-blur-md transition duration-150 ease-out hover:-translate-y-0.5 hover:border-[rgb(var(--accent)/0.45)] hover:bg-surface-hover hover:text-[rgb(var(--accent-strong))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] md:bottom-6 md:right-6 md:h-12 md:w-12 ${
         visible ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"
       }`}
     >
