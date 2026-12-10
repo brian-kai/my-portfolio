@@ -4,6 +4,8 @@ import aiatclCertificate from "./image/AIATCL.jpg";
 import aiCertificate from "./image/ai-certificate.png";
 import googleCertificate from "./image/google-certificate.png";
 import toeicCertificate from "./image/toeic-score-report.png";
+// The score panel only: the full report also carries the photo, name, birth date and ID numbers.
+import toeicThumbnail from "./image/toeic-score-report-thumb.webp";
 
 const certificates: Certificate[] = [
   {
@@ -19,12 +21,15 @@ const certificates: Certificate[] = [
     title: "AIA Talent Certification in AI Literacy",
     issuer: "Taiwan AI Academy",
     image: aiatclCertificate,
+    // Portrait: the card keeps the title, logo and recipient.
+    thumbnailPosition: "50% 23%",
     href: "/file/AIATCL.pdf",
     issued: "Apr 18, 2026",
     expires: "Apr 18, 2028",
+    validity: "Valid 2 years",
     credentialId: "CL2504-D017",
     metric: { value: "95", label: "AIATCL exam score" },
-    tags: ["AI Literacy", "AIATCL", "Valid 2 years"],
+    tags: ["AI Literacy", "AIATCL"],
   },
   {
     title: "Google Data Analytics",
@@ -38,7 +43,9 @@ const certificates: Certificate[] = [
   {
     title: "TOEIC Listening & Reading",
     issuer: "ETS TOEIC",
+    // The viewer and the PDF still show the full report, by design; only the card is cropped.
     image: toeicCertificate,
+    thumbnail: toeicThumbnail,
     href: "/file/toeic-score-report.pdf",
     issued: "Apr 26, 2026",
     metric: { value: "845", label: "L465 · R380" },
