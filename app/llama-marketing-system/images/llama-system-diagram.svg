@@ -42,8 +42,8 @@
   <rect width="1200" height="640" fill="url(#grid)"/>
   <circle class="pulse" cx="850" cy="320" r="230" fill="url(#coreGlow)"/>
 
-  <text x="40" y="66" class="mono eyebrow">SYSTEM ARCHITECTURE</text>
-  <text x="1160" y="66" text-anchor="end" font-size="17" font-weight="700" fill="#fcd34d">★ CIIE 2025 最佳論文獎</text>
+  <!-- Title row: the award follows the title, so the top-right corner stays free for the page's zoom badge. -->
+  <text x="40" y="66"><tspan class="mono eyebrow">SYSTEM ARCHITECTURE</tspan><tspan dx="18" font-size="17" fill="#94a3b8">·</tspan><tspan dx="18" font-size="17" font-weight="700" fill="#fcd34d">★ CIIE 2025 最佳論文獎</tspan></text>
 
   <!-- Data sources -->
   <text x="40" y="170" class="mono eyebrow" fill-opacity="0.9">DATA</text>
