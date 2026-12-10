@@ -739,6 +739,42 @@ test("at the end of the homepage, back-to-top keeps at least 24px clear of every
   assert.deepEqual(failures, []);
 });
 
+test("at the end of a detail page, back-to-top keeps at least 24px clear of the closing panel and its links", async () => {
+  const failures = [];
+  // Every detail page shares this frame; /honor-student uses its wide column.
+  for (const path of ["/marketing-automation", "/honor-student"]) {
+    for (const viewport of [DESKTOP, { width: 1280, height: 900 }, { width: 1024, height: 900 }, { width: 768, height: 1024 }, PHONE, { width: 375, height: 812 }, { width: 320, height: 700 }]) {
+      const { page, context } = await open(path, viewport);
+      for (let step = 0; step < 2; step += 1) {
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await settle(page);
+      }
+      const shown = await page
+        .waitForFunction(() => document.querySelector('a[aria-label="回到頁面頂端"]')?.getAttribute("aria-hidden") === "false", null, { timeout: 2000 })
+        .then(() => true, () => false);
+      if (!shown) {
+        failures.push(`${path} @${viewport.width}px: back-to-top is hidden at the end of the page`);
+        await context.close();
+        continue;
+      }
+      const closest = await page.evaluate(() => {
+        const button = document.querySelector('a[aria-label="回到頁面頂端"]').getBoundingClientRect();
+        const section = document.querySelector('section[aria-labelledby="keep-exploring"]');
+        const gap = (rect) => Math.max(rect.left - button.right, button.left - rect.right, rect.top - button.bottom, button.top - rect.bottom);
+        const boxes = Array.from(section.querySelectorAll(".surface-panel, a"), (element) => ({
+          what: element.matches("a") ? `<a> "${element.textContent.trim().slice(0, 16)}"` : "the Next step panel",
+          gap: gap(element.getBoundingClientRect()),
+        }));
+        return boxes.sort((a, b) => a.gap - b.gap)[0];
+      });
+      // 24px, less up to 1px lost to rounding: the page's scroll range is whole pixels, its layout is not.
+      if (closest.gap < 23) failures.push(`${path} @${viewport.width}px: back-to-top is ${closest.gap.toFixed(1)}px from ${closest.what}`);
+      await context.close();
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
 // ---------------------------------------------------------------------------------------------
 // Links into another page's section: every page streams in behind the loading skeleton, so a
 // #hash target is not there when Next.js (after a click) or the browser (on a full load) first
