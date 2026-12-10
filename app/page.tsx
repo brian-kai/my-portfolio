@@ -8,6 +8,7 @@ import { contactEmailDomain, contactEmailUser, githubUrl, linkedinUrl, pageMetad
 import ActiveSectionNav from "./active-section-nav";
 import BackToTop from "./back-to-top";
 import CertificatesSection from "./certificates-section";
+import DateRange from "./components/date-range";
 import PageBackdrop from "./components/page-backdrop";
 import ProofGrid, { type HeroProofItem } from "./components/proof-grid";
 import SectionHeader from "./components/section-header";
@@ -44,6 +45,7 @@ const experiences: ExperienceItemData[] = [
     description: workflowInternship.description,
     href: workflowInternship.href,
     action: workflowInternship.action,
+    featured: true,
   },
   {
     period: honorSharing.meta.split("｜")[1],
@@ -84,7 +86,7 @@ const experiences: ExperienceItemData[] = [
     title: "系學會活動組長",
     org: "逢甲大學工業工程與系統管理學系系學會｜113 學年度",
     description:
-      "擔任抽直屬、聖誕傳情副召與文化季攤販長，負責活動企劃、表單與流程設計、攤位規劃及人員排班，並協辦運動週、耶誕晚會與工工之夜等系上活動，獲頒系學會服務獎狀。",
+      "擔任抽直屬、聖誕傳情副召與文化季攤販長，負責活動企劃、表單與流程設計、攤位規劃及人員排班，並協辦運動週、耶誕晚會與工工之夜等系上活動。",
     href: "/student-association",
     action: "看社團紀錄",
   },
@@ -97,7 +99,17 @@ const experiences: ExperienceItemData[] = [
   },
 ];
 
-const recognitions = [
+// Awards only; leadership roles live in the timeline. The service award carries the
+// #student-association anchor that the /student-association page links back to.
+const recognitions: {
+  kind: string;
+  title: string;
+  detail: string;
+  date: string;
+  href?: string;
+  featured: boolean;
+  id?: string;
+}[] = [
   {
     kind: "Honor Student",
     title: "校級榮譽學生",
@@ -113,16 +125,16 @@ const recognitions = [
       .map((honor) => `${honor.title.replace(" 課程優異表現", "")}（${honor.date}）`)
       .join("、")}｜${courseHonors[0].issuer}`,
     date: "2024–2025",
-    href: undefined as string | undefined,
     featured: false,
   },
   {
-    kind: "Leadership",
-    title: "系學會活動組長",
-    detail: "工業工程與系統管理學系系學會：活動規劃、流程安排與現場執行",
+    kind: "Service Award",
+    title: "系學會服務獎狀",
+    detail: "系學會正式核發，肯定擔任活動組長期間在活動規劃、團隊協作與現場執行上的貢獻",
     date: "2024–2025",
-    href: "/student-association",
+    href: "/student-association#award",
     featured: false,
+    id: "student-association",
   },
 ];
 
@@ -153,7 +165,7 @@ const heroProof: HeroProofItem[] = [
   },
   {
     label: "Automation",
-    value: "30→2 分",
+    value: "30 → 2 分鐘",
     detail: "n8n 自動化後每篇內容處理時間",
     href: "/marketing-automation",
     action: "看案例",
@@ -168,30 +180,38 @@ const aboutIntro = {
   ],
 };
 
-const beyondCode = [
+// How I work: a principle per point, backed only by facts stated elsewhere on the site (the
+// roles themselves are in Projects and Experience). Each card links to the page that shows them.
+const workingTraits = [
   {
-    title: "帶團隊",
+    title: "合作風格",
     points: [
-      ["畢業專題組長", "規劃研究方向與進度，安排分工，每週彙整兩次進度報告"],
-      ["系學會活動組長", "擔任抽直屬、聖誕傳情副召與文化季攤販長，負責流程與人員協調"],
+      // academic-experiences.ts (projectLeadership), shown on /llama-marketing-system#role
+      ["讓進度隨時看得見", "帶領畢業專題時，每週彙整兩次進度報告給指導教授，並安排組員分工。"],
+      // /marketing-automation#handover
+      ["做到別人接得下去", "實習時撰寫交接文件，整理憑證到期日、token 更新方式與待辦事項，讓同事能接手維運。"],
     ],
-    link: { label: "看經歷", href: "#experience" },
+    link: { label: "看專題分工", href: "/llama-marketing-system#role" },
   },
   {
-    title: "教別人",
+    title: "工程思維",
     points: [
-      ["資料庫設計、決策與數據分析助教", "協助 SQL 與 R 的作業討論與學生問題釐清"],
-      ["補習班理化助教", "把複雜概念轉化為容易理解的內容"],
+      // aboutIntro, and the five stages on /marketing-automation#system
+      ["從流程與系統看問題", "把 AI 行銷內容拆成派工、生成、審核、發布與成效回饋五個階段，再以 n8n 串成工作流程。"],
+      // /marketing-automation#feedback
+      ["改動要有數據支持", "每週分析 GA4 漏斗；通過 Fisher 檢定（BH 校正）且經人工核准的建議，才帶入下一輪生成。"],
     ],
-    link: { label: "看助教經歷", href: "/database-design-tutoring" },
+    link: { label: "看數據回饋流程", href: "/marketing-automation#feedback" },
   },
   {
-    title: "分享與表達",
+    title: "跨領域溝通",
     points: [
-      ["榮譽學生經驗分享會受邀講者", "向約 100 位大一新生分享課程規劃、競賽經驗與研究入門"],
-      ["研討會發表", "於 CIIE 2025 口頭發表畢業專題研究成果"],
+      // /database-design-tutoring
+      ["把複雜概念拆成好懂的步驟", "擔任資料庫設計助教，從題目條件拆解到 SQL 語法，帶學生理解查詢邏輯。"],
+      // /conference#presentation (CIIE 2025)
+      ["讓不同領域的人聽懂 AI 研究", "在中國工業工程學會年會口頭發表 LLaMA 3 行銷文案研究，並現場答詢。"],
     ],
-    link: { label: "看分享會", href: "/honor-student#sharing-session" },
+    link: { label: "看發表現場", href: "/conference#presentation" },
   },
 ];
 
@@ -224,7 +244,11 @@ export default function Home() {
           aria-hidden="true"
         />
 
-        <div className={`relative ${container} grid min-h-[82dvh] items-center gap-10 px-5 py-12 sm:px-6 md:px-8 md:py-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(24rem,0.9fr)] xl:grid-cols-[minmax(0,1.1fr)_minmax(28rem,0.9fr)] xl:gap-14`}>
+        {/* Fixed paddings rather than a viewport-height minimum, so the proof panel is followed by
+            the Projects header after the same ~130px on every desktop screen (~100px on phones).
+            #projects still starts far below the reading line (lib/ui.ts), so on the hero no
+            section is highlighted. */}
+        <div className={`relative ${container} grid items-center gap-10 px-5 pb-10 pt-12 sm:px-6 md:px-8 md:pb-14 md:pt-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(24rem,0.9fr)] lg:pt-32 xl:grid-cols-[minmax(0,1.1fr)_minmax(28rem,0.9fr)] xl:gap-14`}>
           <div className="hero-intro max-w-3xl">
             <p className="mb-4 text-base text-ink-muted md:text-lg">
               Hi, I&apos;m <span className="font-medium text-ink">Kevin Huang</span>{" "}
@@ -243,21 +267,13 @@ export default function Home() {
 
             <StatusBadge text="Open to AI Engineer / AI Product Associate" className="mt-6" />
 
-            {/* Phones get the two main actions side by side (Contact stays in the menu),
-                which keeps the proof panel below within the first screen. */}
+            {/* Two actions, side by side from 360px, so the top of the proof panel stays within the
+                first screen on phones. The résumé is in the nav, Contact and the footer. */}
             <div className="mt-8 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center">
               <a href="#projects" className="btn btn-primary btn-lg px-3 sm:px-6">
                 看作品
               </a>
-              <a
-                href={resumeHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-secondary btn-lg px-3 sm:px-6"
-              >
-                履歷 <Arrow kind="external" />
-              </a>
-              <a href="#contact" className="btn btn-ghost btn-lg hidden sm:inline-flex">
+              <a href="#contact" className="btn btn-secondary btn-lg px-3 sm:px-6">
                 聯絡我 <Arrow />
               </a>
             </div>
@@ -268,12 +284,12 @@ export default function Home() {
       </section>
 
       <div className="border-y border-line-subtle bg-subtle">
-        <section id="projects" className={`relative ${container} px-5 py-16 sm:px-6 md:px-8 md:py-24`}>
+        <section id="projects" className={`relative ${container} px-5 pb-16 pt-12 sm:px-6 md:px-8 md:pb-24 md:pt-16`}>
           <ProjectsShowcase />
         </section>
       </div>
 
-      <section id="experience" className={`relative ${container} px-5 py-16 sm:px-6 md:px-8 md:py-20`}>
+      <section id="experience" className={`relative ${container} px-5 pb-10 pt-16 sm:px-6 md:px-8 md:pb-12 md:pt-20`}>
         <SectionHeader
           eyebrow="Education · Work · Certificates"
           title="Experience"
@@ -291,7 +307,9 @@ export default function Home() {
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-ink-secondary">{item.school}</span>
-                <span className="font-mono text-sm font-medium tabular-nums text-ink-muted">{item.period}</span>
+                <span className="font-mono text-sm font-medium tabular-nums text-ink-muted">
+                  <DateRange value={item.period} />
+                </span>
               </div>
               <p className="mt-3 text-lg font-semibold leading-snug tracking-tight text-ink">{item.degree}</p>
               <p className="mt-1.5 text-sm font-medium text-ink">{item.detail}</p>
@@ -300,8 +318,8 @@ export default function Home() {
           ))}
         </ul>
 
-        <h3 id="student-association" className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-          Honors &amp; leadership
+        <h3 className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
+          Honors &amp; awards
         </h3>
         <ul data-reveal-group className="grid gap-4 md:grid-cols-3">
           {recognitions.map((item) => {
@@ -311,7 +329,9 @@ export default function Home() {
                   <span className={`font-mono text-xs font-medium uppercase tracking-[0.16em] ${item.featured ? "text-amber-300" : "text-ink-muted"}`}>
                     {item.kind}
                   </span>
-                  <span className="font-mono text-xs font-medium tabular-nums text-ink-muted">{item.date}</span>
+                  <span className="font-mono text-xs font-medium tabular-nums text-ink-muted">
+                    <DateRange value={item.date} />
+                  </span>
                 </div>
                 <p className="mt-3 text-lg font-semibold leading-snug tracking-tight text-ink">{item.title}</p>
                 <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{item.detail}</p>
@@ -326,7 +346,7 @@ export default function Home() {
                 : ""
             }`;
             return (
-              <li key={item.title}>
+              <li key={item.title} id={item.id}>
                 {item.href ? (
                   <Link
                     href={item.href}
@@ -351,7 +371,7 @@ export default function Home() {
       </section>
 
       <div className="border-y border-line-subtle bg-subtle">
-        <section id="skills" data-reveal className={`relative ${container} px-5 py-16 sm:px-6 md:px-8 md:py-20`}>
+        <section id="skills" data-reveal className={`relative ${container} px-5 pb-16 pt-12 sm:px-6 md:px-8 md:pb-20 md:pt-14`}>
           <SkillWorkMatrix />
         </section>
       </div>
@@ -405,22 +425,22 @@ export default function Home() {
 
         <div className="mt-12 border-t border-line-subtle pt-10">
           <p className="mb-5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-            Beyond the code
+            How I work
           </p>
           <div data-reveal-group className="grid gap-4 md:grid-cols-3">
-            {beyondCode.map((card) => (
+            {workingTraits.map((card) => (
               <article
                 key={card.title}
                 className="surface-card flex h-full flex-col p-5 md:p-6"
               >
                 <h3 className="text-lg font-semibold tracking-tight text-ink">{card.title}</h3>
                 <ul className="mt-4 grid gap-3">
-                  {card.points.map(([role, detail]) => (
-                    <li key={role} className="flex gap-3 text-sm leading-6 text-ink-secondary">
+                  {card.points.map(([principle, support]) => (
+                    <li key={principle} className="flex gap-3 text-sm leading-6 text-ink-secondary">
                       <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[rgb(var(--accent))]" aria-hidden="true" />
                       <span>
-                        <span className="font-semibold text-ink">{role}</span>
-                        <span className="block">{detail}</span>
+                        <span className="font-semibold text-ink">{principle}</span>
+                        <span className="block">{support}</span>
                       </span>
                     </li>
                   ))}

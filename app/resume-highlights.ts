@@ -50,7 +50,7 @@ export const cieAward = {
 };
 
 export const automationMetrics = [
-  { value: "30→2", label: "分鐘 / 篇內容" },
+  { value: "30 → 2", label: "分鐘 / 篇內容" },
   { value: "97.1%", label: "工作流程執行成功率" },
   { value: "51", label: "n8n 工作流程" },
   { value: "128", label: "篇已發布內容" },
