@@ -1,36 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import Arrow, { arrowFor } from "./arrow-icon";
+import { container } from "./home-layout";
 import { courseHonors, education, honorSharing, workflowInternship } from "./resume-highlights";
-import { llamaAwards, medalTones } from "./llama-awards";
 import { contactEmailDomain, contactEmailUser, githubUrl, linkedinUrl, pageMetadata, resumeHref, siteDescription, siteTitle } from "./site-config";
 
 import ActiveSectionNav from "./active-section-nav";
 import BackToTop from "./back-to-top";
-import CertificateGrid, { type Certificate } from "./certificate-grid";
+import CertificatesSection from "./certificates-section";
 import PageBackdrop from "./components/page-backdrop";
 import ProofGrid, { type HeroProofItem } from "./components/proof-grid";
 import SectionHeader from "./components/section-header";
 import StatusBadge from "./components/status-badge";
-import TagList from "./components/tag-list";
 import ContactLinks from "./contact-links";
 import ExperienceTimeline, { type ExperienceItemData } from "./experience-timeline";
-import LightboxImage from "./lightbox-image";
 import MobileMenu from "./mobile-menu";
 import PageReveal from "./page-reveal";
-import ProjectShowcaseFilter, { type MoreProject, type MoreProjectPaper } from "./project-showcase-filter";
+import ProjectsShowcase from "./projects-showcase";
 import ScrollProgress from "./scroll-progress";
 import SiteBrand from "./site-brand";
+import SiteFooter from "./site-footer";
 import SkillWorkMatrix from "./skill-work-matrix";
-import SmartLink from "./smart-link";
 
-import llamaSystemDiagram from "./llama-marketing-system/images/llama-system-diagram.svg";
-import workflowOverview from "./marketing-automation/images/hreasy-n8n-workflow-overview.webp";
-import aiatclCertificate from "./image/AIATCL.jpg";
 import aboutPortrait from "./image/honor-student-portrait.jpg";
-import aiCertificate from "./image/ai-certificate.png";
-import googleCertificate from "./image/google-certificate.png";
-import toeicCertificate from "./image/toeic-score-report.png";
 
 export const metadata = pageMetadata("/", siteTitle, siteDescription);
 
@@ -40,47 +32,6 @@ const navItems = [
   { label: "Skills", href: "#skills" },
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
-];
-
-const certificates: Certificate[] = [
-  {
-    title: "Microsoft AI & ML Engineering",
-    issuer: "Coursera / Microsoft",
-    image: aiCertificate,
-    verifyHref: "https://coursera.org/verify/professional-cert/4U9PB4UL4IW4",
-    issued: "Apr 2, 2026",
-    metric: { value: "5", label: "courses" },
-    tags: ["Machine Learning", "Azure", "AI Agents"],
-  },
-  {
-    title: "AIA Talent Certification in AI Literacy",
-    issuer: "Taiwan AI Academy",
-    image: aiatclCertificate,
-    href: "/file/AIATCL.pdf",
-    issued: "Apr 18, 2026",
-    expires: "Apr 18, 2028",
-    credentialId: "CL2504-D017",
-    metric: { value: "95", label: "AIATCL exam score" },
-    tags: ["AI Literacy", "AIATCL", "Valid 2 years"],
-  },
-  {
-    title: "Google Data Analytics",
-    issuer: "Coursera / Google",
-    image: googleCertificate,
-    verifyHref: "https://coursera.org/verify/professional-cert/R3Y99VZP1AB4",
-    issued: "Mar 5, 2026",
-    metric: { value: "9", label: "courses" },
-    tags: ["Data Analytics", "SQL", "Python"],
-  },
-  {
-    title: "TOEIC Listening & Reading",
-    issuer: "ETS TOEIC",
-    image: toeicCertificate,
-    href: "/file/toeic-score-report.pdf",
-    issued: "Apr 26, 2026",
-    metric: { value: "845", label: "L465 · R380" },
-    tags: ["English", "Listening", "Reading"],
-  },
 ];
 
 // Newest first; the internship leads the two entries that ended in 2026.09.
@@ -174,127 +125,6 @@ const recognitions = [
     featured: false,
   },
 ];
-
-const llamaShowcase = {
-  eyebrow: "Case Study · Research",
-  award: "CIIE 2025 最佳論文獎",
-  title: "LLaMA 3 個人化行銷文案系統",
-  role: "專題組長｜規劃研究進度與組員分工，每週彙整兩次進度報告。",
-  paper: {
-    venue: "CIIE 2025 · 口頭發表",
-    title: "基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式",
-  },
-  steps: [
-    ["Problem", "制式化的產品描述，難以貼近不同消費者的偏好。"],
-    ["Method", "以 QLoRA 於 78K 筆行銷文本微調 LLaMA 3 8B，結合 TextRank、情感分析與分群建立偏好特徵。"],
-    ["Outcome", "BLEU-4 14.44、METEOR 23.62，分別比已發表的基準高 27% 與 64%；人工評估流暢性 0.89、相關性 0.80。"],
-  ],
-  tags: ["LLaMA 3", "QLoRA", "TextRank", "K-Means", "HDBSCAN"],
-  primary: { label: "看案例研究", href: "/llama-marketing-system" },
-  secondary: { label: "研究海報", href: "/file/graduation-project-poster.pdf" },
-};
-
-const automationShowcase = {
-  eyebrow: "Automation",
-  company: "ZOUSTEC",
-  role: `${workflowInternship.title} · ${workflowInternship.meta.split("｜")[1]}`,
-  title: "AI 行銷內容自動化",
-  steps: [
-    ["Problem", "人工製作與發布內容耗時，且影像模型產出的輪播圖常有文字與版面錯誤。"],
-    ["Method", "n8n 自動化流程、GA4 漏斗分析、Fisher 精確檢定與 Benjamini–Hochberg 校正、HTML 輪播圖模板。"],
-    ["Outcome", "串接 AI 生成、AI 審核與 4 個發布平台，發布 128 篇，並以 GA4 數據回饋持續改善。"],
-  ],
-  metrics: [
-    ["30→2", "分鐘 / 篇"],
-    ["97.1%", "執行成功率"],
-    ["51", "n8n 工作流程"],
-    ["22,761", "Threads 30 天瀏覽"],
-  ],
-  tags: ["n8n", "GA4", "Statistical Testing", "Workflow Automation"],
-  primary: { label: "看案例研究", href: "/marketing-automation" },
-};
-
-// Research projects carry their paper here, so the papers need no section of their own.
-const moreProjects: MoreProject[] = [
-  {
-    eyebrow: "NLP · Research",
-    category: "research",
-    award: "CIIE 2026 最佳論文獎",
-    featured: true,
-    title: "知識蒸餾 × 意圖辨識問答系統",
-    summary: "以 73,828 句的 soft label 將微調後的 GPT-OSS-20B 蒸餾為輕量 BiLSTM 進行意圖分類，並以 69,476 組 QA 微調 Gemma 4-E4B。",
-    highlight: "Accuracy 88.13% → 92.76%",
-    stat: { value: "92.76%", label: "意圖分類 Accuracy（蒸餾前 88.13%）" },
-    comparison: {
-      label: "意圖分類準確率",
-      valueText: "92.76%",
-      percent: 92.76,
-      secondaryPercent: 88.13,
-      secondaryText: "蒸餾前基準 88.13%",
-      deltaText: "+4.63 pp",
-    },
-    paper: { venue: "CIIE 2026", title: "應用知識蒸餾與使用者意圖識別技術之智慧問答模式系統" },
-    link: { label: "看案例研究", href: "/intent-qa-system" },
-  },
-  {
-    eyebrow: "NLP · Research",
-    category: "research",
-    title: "LSTM 作文評分與評語生成",
-    summary: "以分類模型與 TF-IDF 特徵為英文作文客觀評分，並結合 ELMo、Bi-LSTM 與 LSTM 生成評語。",
-    highlight: "F1 0.79 · SCC 0.790 · PCC 0.749",
-    paper: {
-      venue: "ICCCM 2026 · 東京 · 獲接受發表",
-      title: "An Objective Essay Scoring and Commentary Generation System with LSTM Model",
-    },
-    link: { label: "看研究細節", href: "/icccm" },
-  },
-  {
-    eyebrow: "Live Demo",
-    category: "tools",
-    title: "4G SEO Entity Analysis Tool",
-    summary: "串接 SERP API 擷取實體並比較關鍵詞，輸出結構化洞察到 Google Sheets。",
-    highlight: "SERP API → Google Sheets",
-    link: { label: "開啟線上 Demo", href: "https://seo-entity-tool-3lm5u8i6p-kevins-projects-7a74b0ff.vercel.app" },
-  },
-  {
-    eyebrow: "Data Analysis · Poster",
-    category: "tools",
-    title: "用電趨勢分析",
-    summary: "整理 2020–2023 年每日用電資料，以 Python 進行趨勢分析、異常檢測與模型訓練。",
-    highlight: "Python · Visualization",
-    link: { label: "看海報", href: "/file/electricity-usage-trend-analysis-poster.pdf" },
-  },
-];
-
-const projectButtonClass = "btn btn-secondary w-full sm:w-auto";
-
-/** Shared page width: the nav and every section use it, so their left edges line up. */
-const container = "mx-auto max-w-[82rem]";
-
-function ProjectSteps({ steps }: { steps: string[][] }) {
-  return (
-    <dl className="mt-6 grid gap-4">
-      {steps.map(([label, value]) => (
-        <div key={label} className="border-l-2 border-[rgb(var(--accent)/0.38)] pl-4">
-          <dt className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-            {label}
-          </dt>
-          <dd className="mt-1 text-[15px] leading-7 text-ink">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-/** The paper a project produced: venue and status first, then the paper's own title. */
-function PaperLine({ paper, className = "" }: { paper: MoreProjectPaper; className?: string }) {
-  return (
-    <p className={`max-w-[42em] border-l-2 border-line-default pl-3 text-sm leading-6 text-ink-secondary ${className}`}>
-      <span className="font-semibold text-ink">論文｜{paper.venue}</span>
-      <span className="block">{paper.title}</span>
-    </p>
-  );
-}
 
 const heroProof: HeroProofItem[] = [
   {
@@ -439,149 +269,7 @@ export default function Home() {
 
       <div className="border-y border-line-subtle bg-subtle">
         <section id="projects" className={`relative ${container} px-5 py-16 sm:px-6 md:px-8 md:py-24`}>
-          <SectionHeader
-            eyebrow="Selected work"
-            title="Projects"
-            description="主力專案以系統架構與量化成果呈現完整脈絡，其他研究與作品整理在下方，論文資訊直接寫在各專案上。"
-          />
-
-          <div className="mt-10 grid gap-8">
-            <article
-              data-reveal
-              data-spotlight
-              className="surface-panel grid items-center gap-8 rounded-2xl p-5 sm:p-6 md:p-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-10"
-            >
-              <figure className="min-w-0">
-                <div className="overflow-hidden rounded-xl border border-line-subtle bg-cell shadow-[var(--shadow-card)]">
-                  <LightboxImage
-                    src={llamaSystemDiagram}
-                    alt="LLaMA 3 個人化產品行銷文案生成系統架構圖"
-                    sizes="(min-width: 1024px) 640px, 100vw"
-                    surface="dark"
-                    roundedClassName="rounded-xl"
-                    className="h-auto w-full"
-                  />
-                </div>
-                <figcaption className="mt-3 text-sm text-ink-muted">
-                  系統架構：資料 → 偏好分析 → LLaMA 3 → 評估（點圖可放大）
-                </figcaption>
-              </figure>
-
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                    {llamaShowcase.eyebrow}
-                  </span>
-                  <span className="inline-flex items-center rounded-md border border-amber-300/35 bg-amber-300/10 px-2.5 py-0.5 text-sm font-semibold text-amber-200">
-                    ★ {llamaShowcase.award}
-                  </span>
-                </div>
-                <h3 className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-ink md:text-3xl">{llamaShowcase.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-ink-secondary">{llamaShowcase.role}</p>
-                <PaperLine paper={llamaShowcase.paper} className="mt-4" />
-                <ProjectSteps steps={llamaShowcase.steps} />
-                <TagList items={llamaShowcase.tags} className="mt-6" />
-                <div className="mt-6 border-t border-line-subtle pt-5">
-                  <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                    One research · Five awards
-                  </p>
-                  <ul className="mt-3 flex flex-wrap gap-2">
-                    {llamaAwards.map((award) => {
-                      const tone = medalTones[award.tone];
-                      return (
-                        <li
-                          key={award.name}
-                          className="inline-flex items-center gap-2 rounded-lg border border-line-subtle bg-elevated/80 py-1 pl-1.5 pr-2.5 text-sm text-ink"
-                        >
-                          <span
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${tone.medal}`}
-                            aria-hidden="true"
-                          >
-                            {award.medal}
-                          </span>
-                          <span className={`font-semibold ${tone.rank}`}>{award.rank}</span>
-                          <span>{award.short}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <Link href="/conference" className="link-arrow mt-3">
-                    看 5 項獎項證明 <Arrow />
-                  </Link>
-                </div>
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-                  <Link href={llamaShowcase.primary.href} className={projectButtonClass}>
-                    {llamaShowcase.primary.label} <Arrow />
-                  </Link>
-                  <a
-                    href={llamaShowcase.secondary.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-arrow self-center sm:self-auto"
-                  >
-                    {llamaShowcase.secondary.label} <Arrow kind="external" />
-                  </a>
-                </div>
-              </div>
-            </article>
-
-            <article
-              data-reveal
-              data-spotlight
-              className="surface-panel grid items-center gap-8 rounded-2xl p-5 sm:p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-10"
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <span className="inline-flex items-center rounded-lg border border-line-default bg-elevated px-2.5 py-1 font-mono text-sm font-medium text-ink-secondary">
-                    實習 @ {automationShowcase.company}
-                  </span>
-                  <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                    {automationShowcase.eyebrow}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-tight text-ink md:text-3xl">{automationShowcase.title}</h3>
-                <p className="mt-2 text-sm font-medium text-ink-secondary">{automationShowcase.role}</p>
-                <ProjectSteps steps={automationShowcase.steps} />
-                <TagList items={automationShowcase.tags} className="mt-6" />
-                <div className="mt-7">
-                  <Link href={automationShowcase.primary.href} className={projectButtonClass}>
-                    {automationShowcase.primary.label} <Arrow />
-                  </Link>
-                </div>
-              </div>
-
-              <div className="min-w-0 space-y-5">
-                <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line-subtle bg-white/[0.08]">
-                  {automationShowcase.metrics.map(([value, label]) => (
-                    <div key={label} className="flex flex-col justify-center bg-cell p-4 sm:px-5 sm:py-4 md:px-6 md:py-5">
-                      <dt className="order-last mt-1.5 text-sm leading-6 text-ink-secondary">{label}</dt>
-                      <dd className="stat-value text-2xl font-semibold tracking-tight tabular-nums text-ink sm:text-3xl md:text-4xl">
-                        {value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <figure className="min-w-0">
-                  <LightboxImage
-                    src={workflowOverview}
-                    alt="HReasy n8n AI 內容生成、審核、發布與成效回饋全景圖"
-                    sizes="(min-width: 1024px) 640px, 100vw"
-                    surface="diagram"
-                    roundedClassName="rounded-xl"
-                    className="h-auto w-full"
-                  />
-                  <figcaption className="mt-2.5 text-sm text-ink-muted">
-                    完整流程全景圖：51 個 n8n 工作流程與 4 平台自動發布回饋（點圖可放大）
-                  </figcaption>
-                </figure>
-              </div>
-            </article>
-          </div>
-
-          <div className="mt-12 border-t border-line-subtle pt-10">
-            <ProjectShowcaseFilter items={moreProjects} />
-          </div>
+          <ProjectsShowcase />
         </section>
       </div>
 
@@ -658,13 +346,7 @@ export default function Home() {
         <ExperienceTimeline items={experiences} />
 
         <div id="certificates" className="mt-14">
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-            <h3 className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-              Certificates
-            </h3>
-            <p className="text-sm leading-6 text-ink-secondary">點擊卡片可檢視完整證書。</p>
-          </div>
-          <CertificateGrid certificates={certificates} />
+          <CertificatesSection />
         </div>
       </section>
 
@@ -781,38 +463,7 @@ export default function Home() {
 
       <BackToTop />
 
-      <footer className="relative border-t border-line-subtle bg-canvas">
-        <div className={`${container} flex flex-col gap-6 px-5 py-10 text-sm text-ink-muted sm:px-6 md:px-8 lg:flex-row lg:items-center lg:justify-between`}>
-          <div>
-            <SiteBrand subtitleClassName="hidden sm:block" />
-            <p className="mt-3 text-xs text-ink-muted">© 2026 Kevin Huang | Kai-Chun Huang. All rights reserved.</p>
-          </div>
-          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="rounded-sm py-1 text-ink-muted transition-colors duration-150 hover:text-[rgb(var(--accent))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]"
-              >
-                {item.label}
-              </a>
-            ))}
-            <span className="hidden h-3.5 w-px bg-line-default sm:inline-block" aria-hidden="true" />
-            <SmartLink
-              href={githubUrl}
-              className="inline-flex items-center gap-1 rounded-sm py-1 text-ink-secondary transition-colors duration-150 hover:text-[rgb(var(--accent))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]"
-            >
-              GitHub <Arrow kind="external" />
-            </SmartLink>
-            <SmartLink
-              href={resumeHref}
-              className="inline-flex items-center gap-1 rounded-sm py-1 text-ink-secondary transition-colors duration-150 hover:text-[rgb(var(--accent))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]"
-            >
-              Resume <Arrow kind="external" />
-            </SmartLink>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter items={navItems} />
     </main>
   );
 }
