@@ -284,13 +284,15 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Section rhythm: every section below the hero has py-12 / md:py-16, so each boundary is 96px
+          (128px from md) whether or not a band edge splits it; only Contact keeps a deeper bottom above the footer. */}
       <div className="border-y border-line-subtle bg-subtle">
-        <section id="projects" className={`relative ${container} px-5 pb-16 pt-12 sm:px-6 md:px-8 md:pb-24 md:pt-16`}>
+        <section id="projects" className={`relative ${container} px-5 py-12 sm:px-6 md:px-8 md:py-16`}>
           <ProjectsShowcase />
         </section>
       </div>
 
-      <section id="experience" className={`relative ${container} px-5 pb-10 pt-16 sm:px-6 md:px-8 md:pb-12 md:pt-20`}>
+      <section id="experience" className={`relative ${container} px-5 py-12 sm:px-6 md:px-8 md:py-16`}>
         <SectionHeader
           eyebrow="Education · Work · Certificates"
           title="Experience"
@@ -372,12 +374,12 @@ export default function Home() {
       </section>
 
       <div className="border-y border-line-subtle bg-subtle">
-        <section id="skills" data-reveal className={`relative ${container} px-5 pb-16 pt-12 sm:px-6 md:px-8 md:pb-20 md:pt-14`}>
+        <section id="skills" data-reveal className={`relative ${container} px-5 py-12 sm:px-6 md:px-8 md:py-16`}>
           <SkillWorkMatrix />
         </section>
       </div>
 
-      <section id="about" className={`relative ${container} px-5 py-16 sm:px-6 md:px-8 md:py-20`}>
+      <section id="about" className={`relative ${container} px-5 py-12 sm:px-6 md:px-8 md:py-16`}>
         <SectionHeader
           eyebrow="Background"
           title="About Me"
@@ -455,7 +457,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="contact" className={`relative ${container} px-5 py-16 sm:px-6 md:px-8 md:py-24`}>
+      <section id="contact" className={`relative ${container} px-5 pb-16 pt-12 sm:px-6 md:px-8 md:pb-24 md:pt-16`}>
         <div
           data-reveal
           className="surface-panel grid grid-cols-[minmax(0,1fr)] items-center gap-10 rounded-2xl bg-[linear-gradient(135deg,rgb(var(--accent)/0.055),var(--bg-surface)_55%)] p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-14"
