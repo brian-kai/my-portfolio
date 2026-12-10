@@ -860,6 +860,140 @@ test("Back after reading down the homepage returns to the same place, not to a s
   await context.close();
 });
 
+// ---------------------------------------------------------------------------------------------
+// Projects and certificates: the diagram's zoom badge, the n8n stage preview, the certificate
+// rows and the TOEIC card's thumbnail; the hero's figures on one line.
+// ---------------------------------------------------------------------------------------------
+
+test("the LLaMA diagram's zoom badge covers none of its text, from 375px to 1440px wide", async () => {
+  const failures = [];
+  for (const path of ["/", "/llama-marketing-system"]) {
+    for (const width of [1440, 1280, 1024, 768, 390, 375]) {
+      const { page, context } = await open(path, { width, height: 900 });
+      const figure = await page.evaluate(() => {
+        const image = document.querySelector('main img[src*="llama-system-diagram"]');
+        const badge = image?.closest("button")?.querySelector('span[aria-hidden="true"]:has(> svg)');
+        if (!image || !badge) return null;
+        const i = image.getBoundingClientRect();
+        const b = badge.getBoundingClientRect();
+        return { src: image.currentSrc || image.src, width: i.width, badge: [b.left - i.left, b.top - i.top, b.width, b.height] };
+      });
+      assert.ok(figure, `${path} @${width}px: diagram and its zoom badge found`);
+      // The diagram's own document, to measure each label in viewBox units.
+      const svg = await context.newPage();
+      await svg.goto(figure.src);
+      const covered = await svg.evaluate(({ width: shownWidth, badge }) => {
+        const viewBox = document.documentElement.viewBox.baseVal;
+        const scale = viewBox.width / shownWidth;
+        const [x, y, w, h] = [viewBox.x + badge[0] * scale, viewBox.y + badge[1] * scale, badge[2] * scale, badge[3] * scale];
+        return Array.from(document.querySelectorAll("text"))
+          .filter((text) => {
+            const box = text.getBBox();
+            return box.x < x + w && x < box.x + box.width && box.y < y + h && y < box.y + box.height;
+          })
+          .map((text) => text.textContent.trim());
+      }, figure);
+      if (covered.length > 0) failures.push(`${path} @${width}px: the badge covers ${covered.join(" | ")}`);
+      await context.close();
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("the n8n card shows its stages on the dark card, and opens the full panorama, sharp when zoomed", async () => {
+  for (const viewport of [DESKTOP, PHONE]) {
+    const { page, context } = await open("/", viewport);
+    const button = page.locator('#projects button[aria-label*="n8n"]');
+    assert.equal(await button.count(), 1, "one zoom button over the stage preview");
+    const preview = await button.evaluate((element) => {
+      const card = element.parentElement;
+      const [r, g, b] = getComputedStyle(card).backgroundColor.match(/\d+(\.\d+)?/g).map(Number);
+      return { stages: card.querySelectorAll("ol > li").length, images: card.querySelectorAll("img").length, brightest: Math.max(r, g, b) };
+    });
+    assert.deepEqual({ stages: preview.stages, images: preview.images }, { stages: 4, images: 0 }, "four stages, no picture on the card");
+    assert.ok(preview.brightest < 64, `the preview's background is dark (rgb max ${preview.brightest})`);
+
+    await button.scrollIntoViewIfNeeded();
+    await button.click();
+    await page.locator('[role="dialog"]').first().waitFor();
+    for (let step = 0; step < 4; step += 1) await page.keyboard.press("+");
+    // The optimizer's width for the source the browser picked, once it has loaded.
+    const width = await page
+      .waitForFunction(() => {
+        const image = document.querySelector('[role="dialog"] img');
+        const source = image && image.complete ? decodeURIComponent(image.currentSrc) : "";
+        const width = Number(/[?&]w=(\d+)/.exec(source)?.[1] ?? 0);
+        return /hreasy-n8n-workflow-overview/.test(source) && width >= 1920 ? width : false;
+      }, null, { timeout: 10_000 })
+      .then((handle) => handle.jsonValue(), () => 0);
+    assert.ok(width >= 1920, `@${viewport.width}px the zoomed panorama is drawn from a source at least 1920px wide (the original is 2000px)`);
+    await page.keyboard.press("Escape");
+    await context.close();
+  }
+});
+
+test("certificate cards: in each row the metric boxes, dates, tags and links start at the same height", async () => {
+  const failures = [];
+  for (const width of [1440, 1024, 768]) {
+    const { page, context } = await open("/", { width, height: 900 });
+    const rows = await page.evaluate(() => {
+      const byRow = new Map();
+      for (const card of Array.from(document.querySelectorAll("#certificates h4"), (title) => title.closest("li"))) {
+        const body = card.querySelector(":scope > div:last-child");
+        const tops = Array.from(body.children, (part) => part.getBoundingClientRect().top);
+        const key = Math.round(card.getBoundingClientRect().top);
+        byRow.set(key, [...(byRow.get(key) ?? []), tops]);
+      }
+      return [...byRow.values()];
+    });
+    assert.ok(rows.flat().length === 4, `@${width}px: four certificate cards`);
+    rows.forEach((row, rowIndex) =>
+      row[0].forEach((_, part) => {
+        const tops = row.map((card) => card[part]);
+        const spread = Math.max(...tops) - Math.min(...tops);
+        if (spread > 1) failures.push(`@${width}px, row ${rowIndex + 1}, part ${part + 1}: ${spread.toFixed(1)}px apart`);
+      }),
+    );
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("certificates: the TOEIC card loads only its score-panel thumbnail; the viewer then shows the full report", async () => {
+  const { page, context, requests } = await open("/", DESKTOP);
+  const fullReport = () => requests.filter((url) => /toeic-score-report\.[^/]*png/.test(decodeURIComponent(url)));
+  await page.locator("#certificates").scrollIntoViewIfNeeded();
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll("#certificates img")).every((image) => image.complete && image.naturalWidth > 0),
+  );
+  assert.ok(requests.some((url) => decodeURIComponent(url).includes("toeic-score-report-thumb")), "the card shows the thumbnail");
+  assert.deepEqual(fullReport(), [], "the full report (photo, name, birth date) is not requested before the viewer opens");
+  await page.locator('main button[aria-label="檢視證書：TOEIC Listening & Reading"]').click();
+  await page.waitForFunction(() => document.querySelector('[role="dialog"] img')?.complete === true);
+  assert.ok(fullReport().length > 0, "the viewer shows the full report");
+  await context.close();
+});
+
+test("the hero's proof figures (e.g. 30 → 2 分鐘) stay on one line at every width from 320px", async () => {
+  const failures = [];
+  for (const width of [320, 360, 375, 768, 1024, 1280, 1440]) {
+    const { page, context } = await open("/", { width, height: 800 });
+    const wrapped = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('aside[aria-labelledby="selected-proof"] .stat-value'))
+        .map((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const lines = new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top)));
+          return { text: element.textContent.trim(), lines: lines.size };
+        })
+        .filter(({ lines }) => lines > 1),
+    );
+    for (const { text, lines } of wrapped) failures.push(`@${width}px "${text}" takes ${lines} lines`);
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
 test("a reader skimming every page, and coming back to some, is never refused by the rate limiter", async () => {
   // One reader, one IP: every page in a few seconds each, with the prefetches and images it brings.
   const { page, context } = await open("/", PHONE, { waitUntil: "load" });
