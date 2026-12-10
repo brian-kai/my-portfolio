@@ -17,7 +17,7 @@ export default function ProofGrid({ items }: { items: HeroProofItem[] }) {
         <h2 id="selected-proof" className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
           Selected proof
         </h2>
-        <span className="text-sm font-medium text-ink-muted">點擊看證據</span>
+        <span className="text-sm font-medium text-ink-secondary">點擊看證據</span>
       </div>
       <ul className="grid grid-cols-2 gap-px bg-white/[0.08]">
         {items.map((proof) => (
