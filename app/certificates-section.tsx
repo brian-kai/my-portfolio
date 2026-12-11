@@ -3,8 +3,10 @@ import CertificateGrid, { type Certificate } from "./certificate-grid";
 import aiatclCertificate from "./image/AIATCL.jpg";
 import aiCertificate from "./image/ai-certificate.png";
 import googleCertificate from "./image/google-certificate.png";
-import toeicCertificate from "./image/toeic-score-report.png";
-// The score panel only: the full report also carries the photo, name, birth date and ID numbers.
+// The whole report with the photo, date of birth, registration number and QR codes covered in the
+// paper's colour; the name stays, as it is public on the site. The PDF is the same redacted page.
+import toeicCertificate from "./image/toeic-score-report-redacted.webp";
+// The score panel only, for the card.
 import toeicThumbnail from "./image/toeic-score-report-thumb.webp";
 
 const certificates: Certificate[] = [
@@ -43,7 +45,7 @@ const certificates: Certificate[] = [
   {
     title: "TOEIC Listening & Reading",
     issuer: "ETS TOEIC",
-    // The viewer and the PDF still show the full report, by design; only the card is cropped.
+    // The viewer and the PDF show the redacted report; the card shows its score panel.
     image: toeicCertificate,
     thumbnail: toeicThumbnail,
     href: "/file/toeic-score-report.pdf",

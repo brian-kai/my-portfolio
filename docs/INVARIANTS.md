@@ -55,6 +55,7 @@ refer to `tests/` (see [TESTING.md](TESTING.md)).
 | C2 | The sitemap lists every page exactly once; every page is reachable from the homepage | Properties (data and rendered) |
 | C3 | Figures, derived gains, claims, links, anchors, the timeline and the skill matrix stay consistent | Phase 1 properties (see TESTING.md); exhaustive over the finite data |
 | C4 | No page's HTML contains an email address | Content property; the address is assembled only in the browser |
+| C5 | The TOEIC report shows no photo, date of birth, registration number or QR code, on its card, in the viewer or in its PDF | **Refuted, fixed.** #23 cropped only the card: the viewer and the PDF showed the whole report, and the full image's URL was in the homepage's payload, so it could be fetched without opening the viewer. Both now use one redacted page, with those four covered in the paper's colour (the name stays: the site shows it anyway), and the original image is gone from the repository. Browser tests: *certificates: the TOEIC card loads only its score-panel thumbnail; the viewer shows the redacted report…*, *certificates: the TOEIC report in the viewer and the file its 開啟原檔 opens have…covered* |
 
 ## Known limits (documented, not changed)
 
@@ -75,9 +76,9 @@ refer to `tests/` (see [TESTING.md](TESTING.md)).
   section rather than the top: Chrome scrolls to the fragment when the saved position is the top.
   This happens with the section nav alone (it writes `#id` into the URL) and does not involve
   `ScrollToHash`.
-- Privacy: the TOEIC card shows only the score panel, but its viewer and PDF show the whole
-  report, including the photo, name and date of birth, as proof. Redacting those is the
-  author's call.
+- Privacy: the unredacted TOEIC report, image and PDF, is still in this public repository's git
+  history (C5 removed it only from the current files). Purging it needs a history rewrite and a
+  force-push, which is the author's call.
 - Content: the LLaMA case study quotes 78,113 training records but a split of 62,490 training
   and 15,622 test records, which sums to 78,112. The source thesis is not in the repository, so
   the figures are unchanged and flagged for the author.
