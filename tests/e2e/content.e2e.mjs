@@ -239,7 +239,9 @@ test("the experience timeline is newest first and its filter counts match its en
     const [year, monthNumber] = value.split(".").map(Number);
     return year * 12 + monthNumber;
   };
-  const entries = Array.from(text.matchAll(/(\d{4}\.\d{2})(?:–(\d{4}\.\d{2}))? (Work|Research|Teaching|Speaking|Club) /g), ([, start, end, kind]) => ({
+  // A period renders as "2025.09 – 2026.01" (<DateRange> sets the en dash in its own element); the
+  // featured entry has a "Featured" label before its kind badge.
+  const entries = Array.from(text.matchAll(/(\d{4}\.\d{2})(?:\s*–\s*(\d{4}\.\d{2}))? (?:Featured )?(Work|Research|Teaching|Speaking|Club) /g), ([, start, end, kind]) => ({
     start: month(start),
     end: month(end ?? start),
     kind,
@@ -251,14 +253,17 @@ test("the experience timeline is newest first and its filter counts match its en
     assert.ok(newer.start >= older.start || newer.end === older.end, `entry ${index} starts after the entry above it`);
   }
 
-  const counts = /全部 (\d+) 工作實習 (\d+) 研究 (\d+) 教學 (\d+) 演講分享 (\d+) 社團 (\d+)/.exec(text);
+  // Two groups (app/experience-timeline.tsx): 工作與研究 = Work + Research; 教學與分享 = Teaching +
+  // Speaking + Club. Every kind is in exactly one group, so 全部 is the sum of the two.
+  const counts = /全部 (\d+) 工作與研究 (\d+) 教學與分享 (\d+)/.exec(text);
   assert.ok(counts, "the filter tabs were found");
-  const [all, work, research, teaching, speaking, club] = counts.slice(1).map(Number);
-  const count = (kind) => entries.filter((entry) => entry.kind === kind).length;
+  const [all, workResearch, teachingSharing] = counts.slice(1).map(Number);
+  const count = (...kinds) => entries.filter((entry) => kinds.includes(entry.kind)).length;
   assert.deepEqual(
-    { all, work, research, teaching, speaking, club },
-    { all: entries.length, work: count("Work"), research: count("Research"), teaching: count("Teaching"), speaking: count("Speaking"), club: count("Club") },
+    { all, workResearch, teachingSharing },
+    { all: entries.length, workResearch: count("Work", "Research"), teachingSharing: count("Teaching", "Speaking", "Club") },
   );
+  assert.equal(all, workResearch + teachingSharing, "全部 is not the sum of 工作與研究 and 教學與分享");
 });
 
 // ---------------------------------------------------------------------------------------------

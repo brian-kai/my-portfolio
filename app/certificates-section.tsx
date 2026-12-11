@@ -1,0 +1,69 @@
+import CertificateGrid, { type Certificate } from "./certificate-grid";
+
+import aiatclCertificate from "./image/AIATCL.jpg";
+import aiCertificate from "./image/ai-certificate.png";
+import googleCertificate from "./image/google-certificate.png";
+import toeicCertificate from "./image/toeic-score-report.png";
+// The score panel only: the full report also carries the photo, name, birth date and ID numbers.
+import toeicThumbnail from "./image/toeic-score-report-thumb.webp";
+
+const certificates: Certificate[] = [
+  {
+    title: "Microsoft AI & ML Engineering",
+    issuer: "Coursera / Microsoft",
+    image: aiCertificate,
+    verifyHref: "https://coursera.org/verify/professional-cert/4U9PB4UL4IW4",
+    issued: "Apr 2, 2026",
+    metric: { value: "5", label: "courses" },
+    tags: ["Machine Learning", "Azure", "AI Agents"],
+  },
+  {
+    title: "AIA Talent Certification in AI Literacy",
+    issuer: "Taiwan AI Academy",
+    image: aiatclCertificate,
+    // Portrait: the card keeps the title, logo and recipient.
+    thumbnailPosition: "50% 23%",
+    href: "/file/AIATCL.pdf",
+    issued: "Apr 18, 2026",
+    expires: "Apr 18, 2028",
+    validity: "Valid 2 years",
+    credentialId: "CL2504-D017",
+    metric: { value: "95", label: "AIATCL exam score" },
+    tags: ["AI Literacy", "AIATCL"],
+  },
+  {
+    title: "Google Data Analytics",
+    issuer: "Coursera / Google",
+    image: googleCertificate,
+    verifyHref: "https://coursera.org/verify/professional-cert/R3Y99VZP1AB4",
+    issued: "Mar 5, 2026",
+    metric: { value: "9", label: "courses" },
+    tags: ["Data Analytics", "SQL", "Python"],
+  },
+  {
+    title: "TOEIC Listening & Reading",
+    issuer: "ETS TOEIC",
+    // The viewer and the PDF still show the full report, by design; only the card is cropped.
+    image: toeicCertificate,
+    thumbnail: toeicThumbnail,
+    href: "/file/toeic-score-report.pdf",
+    issued: "Apr 26, 2026",
+    metric: { value: "845", label: "L465 · R380" },
+    tags: ["English", "Listening", "Reading"],
+  },
+];
+
+/** The Certificates block of the homepage's Experience section; its anchor and spacing stay in app/page.tsx. */
+export default function CertificatesSection() {
+  return (
+    <>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+        <h3 className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
+          Certificates
+        </h3>
+        <p className="text-sm leading-6 text-ink-secondary">點擊卡片可檢視完整證書。</p>
+      </div>
+      <CertificateGrid certificates={certificates} />
+    </>
+  );
+}

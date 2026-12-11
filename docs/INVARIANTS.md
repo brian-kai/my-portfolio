@@ -44,6 +44,8 @@ refer to `tests/` (see [TESTING.md](TESTING.md)).
 | N8 | The open drawer locks page scroll and traps focus; closing it releases the lock and returns focus | Proved: the lock is set in an effect whose cleanup, which runs on close and on unmount, restores it. Browser test for the focus trap |
 | N9 | Filters show a stable subsequence of the list, their counts equal what they show, and "recent" plus "earlier" is the filtered list | Proved: `filter` keeps relative order; `slice(0, 4) ++ slice(4)` is the identity. Content test checks the rendered counts |
 | N10 | At most one copy-feedback timer is pending, and none outlives the component | Proved: the timer is cleared before a new one is set and in the unmount cleanup |
+| N11 | A link to another page's section lands on that section, without overriding a position the browser or the reader already reached | **Refuted, fixed (#23).** Every page streams in behind `app/loading.tsx`. After a client-side navigation Next.js looked for the id while only the skeleton was on screen, scrolled to the top and dropped the hash; on a full load the browser could meet the id inside the hidden streamed markup and give up. Every detail page's way back (`/#projects`, `/#experience`, `/#student-association`) and its 聯絡我 (`/#contact`) landed on the top of the homepage. `ScrollToHash` now lands the page once its content is in, only while it is still at the top and never after a `popstate`. Browser tests: *a link to a section of another page lands on that section…*, *Back after reading down the homepage returns to the same place…* |
+| N12 | At the end of a page the back-to-top button stays at least 24px from content | **Refuted, fixed (#23).** On detail pages it overlapped the closing panel by 8px at 768–1280px and sat 4px from it on phones; on the homepage it was 12px from the footer links on phones. Both now end with `pb-21` / `md:pb-24`. Browser tests: *at the end of the homepage…*, *at the end of a detail page…* |
 
 ## Content and metadata
 
@@ -66,6 +68,16 @@ refer to `tests/` (see [TESTING.md](TESTING.md)).
   (120 a minute). It is still bounded.
 - With 10,000 clients tracked at once, the oldest is forgotten and starts a fresh window. This
   fails open by design, so spoofed IPs cannot lock out real visitors.
+- Opened directly, a link to a section (e.g. `/#projects`) can show the top of the page for about
+  half a second before moving to the section: React reveals the streamed content after the
+  browser's own fragment scroll has given up, so `ScrollToHash` moves the page after hydration.
+- Back to an entry whose URL names a section, left at the very top of the page, returns to that
+  section rather than the top: Chrome scrolls to the fragment when the saved position is the top.
+  This happens with the section nav alone (it writes `#id` into the URL) and does not involve
+  `ScrollToHash`.
+- Privacy: the TOEIC card shows only the score panel, but its viewer and PDF show the whole
+  report, including the photo, name and date of birth, as proof. Redacting those is the
+  author's call.
 - Content: the LLaMA case study quotes 78,113 training records but a split of 62,490 training
   and 15,622 test records, which sums to 78,112. The source thesis is not in the repository, so
   the figures are unchanged and flagged for the author.

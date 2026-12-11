@@ -1,0 +1,139 @@
+import Arrow from "./arrow-icon";
+import BarMetric from "./components/bar-metric";
+import { isExternalHref } from "../lib/ui";
+import SmartLink from "./smart-link";
+
+export type MoreProjectPaper = {
+  venue: string;
+  title: string;
+};
+
+export type MoreProject = {
+  eyebrow: string;
+  title: string;
+  summary: string;
+  highlight: string;
+  /** Shown beside the eyebrow in the amber used for awards across the site. */
+  award?: string;
+  paper?: MoreProjectPaper;
+  /** Spans the full row and gets the award tint. */
+  featured?: boolean;
+  /** Headline number shown beside a featured card's text. */
+  stat?: { value: string; label: string };
+  /** Optional visual progress comparison bar (e.g. distillation gain). */
+  comparison?: {
+    label: string;
+    valueText: string;
+    percent: number;
+    secondaryPercent?: number;
+    secondaryText?: string;
+    deltaText?: string;
+  };
+  link: { label: string; href: string };
+};
+
+type MoreProjectsProps = {
+  heading: string;
+  items: MoreProject[];
+};
+
+/** Which grid columns a card takes: the featured one spans the row; a paper card gets a full row of its own on sm. */
+function spanClass(project: MoreProject) {
+  if (project.featured) return "sm:col-span-2 lg:col-span-3";
+  if (project.paper) return "sm:col-span-2 lg:col-span-1";
+  return "";
+}
+
+/**
+ * The research and projects below the two main cards. There are only a few, so they are listed
+ * without a filter: the featured card across the row, the rest three to a row on lg.
+ */
+export default function MoreProjects({ heading, items }: MoreProjectsProps) {
+  return (
+    <div>
+      <h3 className="mb-6 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">{heading}</h3>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((project) => {
+          const external = isExternalHref(project.link.href);
+
+          const text = (
+            <>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
+                  {project.eyebrow}
+                </span>
+                {project.award ? (
+                  <span className="inline-flex items-center rounded-md border border-amber-300/35 bg-amber-300/10 px-2.5 py-0.5 text-sm font-semibold text-amber-200">
+                    ★ {project.award}
+                  </span>
+                ) : null}
+              </div>
+
+              <h4
+                className={`mt-3 font-semibold leading-snug tracking-tight text-ink ${
+                  project.featured ? "text-xl md:text-2xl" : "text-lg"
+                }`}
+              >
+                {project.title}
+              </h4>
+
+              <p className="mt-2 max-w-[44em] text-sm leading-6 text-ink-secondary">{project.summary}</p>
+
+              {project.paper ? (
+                <p className="mt-4 max-w-[42em] border-l-2 border-line-default pl-3 text-sm leading-6 text-ink-muted">
+                  <span className="font-semibold text-ink">論文｜{project.paper.venue}</span>
+                  <span className="block">{project.paper.title}</span>
+                </p>
+              ) : null}
+
+              {!project.stat ? (
+                <p className="mt-4 font-mono text-sm font-semibold tabular-nums text-ink">{project.highlight}</p>
+              ) : null}
+
+              <span className="link-arrow mt-auto pt-5">
+                {project.link.label} <Arrow kind={external ? "external" : "right"} />
+              </span>
+            </>
+          );
+
+          return (
+            <SmartLink
+              key={project.title}
+              href={project.link.href}
+              data-tone={project.featured ? "amber" : undefined}
+              className={`surface-card-interactive pressable motion-reduce-transform group h-full rounded-2xl p-5 md:p-6 ${
+                project.featured
+                  ? "grid items-center gap-6 border-amber-400/30 bg-[linear-gradient(155deg,rgba(251,191,36,0.08),rgba(18,18,21,0.96)_58%)] md:grid-cols-[minmax(0,1fr)_21rem] md:gap-8"
+                  : "flex flex-col"
+              } ${spanClass(project)}`}
+            >
+              {project.featured ? <div className="flex h-full min-w-0 flex-col">{text}</div> : text}
+
+              {project.stat ? (
+                <div className="rounded-xl border border-amber-400/20 bg-cell p-4 md:p-5">
+                  <p className="stat-value text-4xl font-semibold tracking-tight tabular-nums text-[var(--gold-text)] md:text-5xl">
+                    {project.stat.value}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{project.stat.label}</p>
+                  {project.comparison ? (
+                    <BarMetric
+                      label={project.comparison.label}
+                      valueText={project.comparison.valueText}
+                      percent={project.comparison.percent}
+                      secondaryPercent={project.comparison.secondaryPercent}
+                      secondaryText={project.comparison.secondaryText}
+                      deltaText={project.comparison.deltaText}
+                      accent="amber"
+                      className="mt-4 border-t border-line-subtle pt-3.5"
+                    />
+                  ) : null}
+                </div>
+              ) : null}
+            </SmartLink>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

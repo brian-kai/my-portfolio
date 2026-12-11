@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Arrow, { arrowFor } from "./arrow-icon";
+import DateRange from "./components/date-range";
 import { EmptyState } from "./components/ui-feedback";
 import FilterChips from "./filter-chips";
 import MoreOnMobile from "./more-on-mobile";
@@ -38,6 +39,7 @@ export const experienceKinds = {
 export type ExperienceKind = keyof typeof experienceKinds;
 
 export type ExperienceItemData = {
+  /** "YYYY.MM" or "YYYY.MM–YYYY.MM" (en dash), shown with <DateRange>. */
   period: string;
   kind: ExperienceKind;
   title: string;
@@ -45,18 +47,35 @@ export type ExperienceItemData = {
   description: string;
   href?: string;
   action?: string;
+  /** The entry that carries the most weight: an emerald hairline, a soft tint and a "Featured" label. */
+  featured?: boolean;
 };
 
-type FilterValue = "all" | ExperienceKind;
+/**
+ * The filters show two groups instead of the five kinds; each entry keeps its own kind badge.
+ * Every kind belongs to exactly one group, so 全部 = 工作與研究 + 教學與分享:
+ * - 工作與研究: Work, Research
+ * - 教學與分享: Teaching, Speaking, and Club (the campus-facing roles)
+ */
+const experienceGroups = {
+  Work: "work-research",
+  Research: "work-research",
+  Teaching: "teaching-sharing",
+  Speaking: "teaching-sharing",
+  Club: "teaching-sharing",
+} as const satisfies Record<ExperienceKind, string>;
+
+type ExperienceGroup = (typeof experienceGroups)[ExperienceKind];
+
+type FilterValue = "all" | ExperienceGroup;
 
 const filterOptions: { id: FilterValue; label: string }[] = [
   { id: "all", label: "全部" },
-  { id: "Work", label: "工作實習" },
-  { id: "Research", label: "研究" },
-  { id: "Teaching", label: "教學" },
-  { id: "Speaking", label: "演講分享" },
-  { id: "Club", label: "社團" },
+  { id: "work-research", label: "工作與研究" },
+  { id: "teaching-sharing", label: "教學與分享" },
 ];
+
+const groupOf = (item: ExperienceItemData): ExperienceGroup => experienceGroups[item.kind];
 
 function ExperienceItem({
   experience,
@@ -94,11 +113,23 @@ function ExperienceItem({
       />
 
       <p className="font-mono text-sm font-medium tabular-nums text-ink-secondary md:pt-4 md:text-right">
-        {experience.period}
+        <DateRange value={experience.period} />
       </p>
 
       <div className="min-w-0 md:pl-4">
-        <div className="surface-card rounded-xl p-4 md:p-5">
+        <div
+          className={`surface-card rounded-xl p-4 md:p-5 ${
+            experience.featured
+              ? "border-[rgb(var(--accent)/0.32)] bg-[linear-gradient(150deg,rgb(var(--accent)/0.07),var(--bg-surface)_55%)]"
+              : ""
+          }`}
+        >
+          {experience.featured ? (
+            <p className="mb-3 flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
+              <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
+              Featured
+            </p>
+          ) : null}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span
               className={`rounded-md border px-2 py-0.5 font-mono text-xs font-medium uppercase tracking-[0.16em] ${kind.badge}`}
@@ -121,9 +152,9 @@ function ExperienceItem({
 }
 
 export default function ExperienceTimeline({ items }: { items: ExperienceItemData[] }) {
-  const [selectedKind, setSelectedKind] = useState<FilterValue>("all");
+  const [selectedGroup, setSelectedGroup] = useState<FilterValue>("all");
 
-  const filtered = selectedKind === "all" ? items : items.filter((item) => item.kind === selectedKind);
+  const filtered = selectedGroup === "all" ? items : items.filter((item) => groupOf(item) === selectedGroup);
 
   const recentItems = filtered.slice(0, 4);
   const earlierItems = filtered.slice(4);
@@ -131,23 +162,23 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
   return (
     <div className="mt-12">
       <FilterChips
-        heading="Work, research, teaching & club"
-        label="篩選工作、研究、教學與社團經歷"
+        heading="Work & activities"
+        label="篩選經歷：工作與研究、教學與分享"
         options={filterOptions}
-        selected={selectedKind}
-        onSelect={setSelectedKind}
+        selected={selectedGroup}
+        onSelect={setSelectedGroup}
         items={items}
-        kindOf={(item) => item.kind}
+        kindOf={groupOf}
       />
 
       {filtered.length === 0 ? (
         <EmptyState
           title="目前沒有符合條件的經歷"
           description="可以切換其他篩選分類，或重設回全部經歷。"
-          actionLabel={selectedKind !== "all" ? "顯示全部" : undefined}
-          onAction={selectedKind !== "all" ? () => setSelectedKind("all") : undefined}
+          actionLabel={selectedGroup !== "all" ? "顯示全部" : undefined}
+          onAction={selectedGroup !== "all" ? () => setSelectedGroup("all") : undefined}
         />
-      ) : selectedKind === "all" ? (
+      ) : selectedGroup === "all" ? (
         <>
           <ol className="relative">
             {recentItems.map((experience, index) => (

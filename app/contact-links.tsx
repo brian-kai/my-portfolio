@@ -87,6 +87,8 @@ function Row({ href, download, ...content }: RowContent & {
   }
 
   const external = href.startsWith("http");
+  // ↗ for anything that leaves the page: other sites, and mailto:, which opens the mail app.
+  const leaves = external || href.startsWith("mailto:");
   return (
     <a
       href={href}
@@ -97,7 +99,7 @@ function Row({ href, download, ...content }: RowContent & {
         content.primary ? "border-line-default" : ""
       }`}
     >
-      <RowBody {...content} arrow={download ? "down" : external ? "external" : "right"} />
+      <RowBody {...content} arrow={download ? "down" : leaves ? "external" : "right"} />
     </a>
   );
 }
@@ -171,13 +173,14 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
         {email && safeEmailHref ? (
           <Row icon={icons.email} label="Email" value={email} href={safeEmailHref} primary arrowFromSm />
         ) : (
+          // Until the address is assembled in the browser: the same row, with the same ↗ arrow.
           <button
             type="button"
             onClick={() => setEmail(`${emailUser}@${emailDomain}`)}
             className={`${rowClass} min-w-0 flex-1 border-line-default text-left`}
             aria-label="顯示 Email 地址"
           >
-            <RowBody icon={icons.email} label="Email" value={maskedEmail} primary arrowFromSm arrow="right" />
+            <RowBody icon={icons.email} label="Email" value={maskedEmail} primary arrowFromSm arrow="external" />
           </button>
         )}
         {/* Phones: a small chip in the row's corner, so the address keeps the full width and

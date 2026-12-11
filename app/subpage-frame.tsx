@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import ActiveSectionNav from "./active-section-nav";
 import PageBackdrop from "./components/page-backdrop";
+import ScrollToHash from "./components/scroll-to-hash";
 import MobileMenu from "./mobile-menu";
 import PageReveal from "./page-reveal";
 import ScrollProgress from "./scroll-progress";
@@ -76,10 +77,13 @@ export default function SubpageFrame({
       {/* Where the "skip to content" link in the root layout lands. */}
       <span id="content" tabIndex={-1} />
 
-      <div className={`relative z-10 mx-auto ${width} px-5 pb-16 pt-28 sm:px-6 md:pt-32`}>
+      {/* The bottom padding keeps the back-to-top button (fixed, bottom-right) 24px clear of the
+          closing panel once the page is scrolled to its end. */}
+      <div className={`relative z-10 mx-auto ${width} px-5 pb-21 pt-28 sm:px-6 md:pb-24 md:pt-32`}>
         {children}
         <SubpageFooter next={next} />
       </div>
+      <ScrollToHash />
     </main>
   );
 }

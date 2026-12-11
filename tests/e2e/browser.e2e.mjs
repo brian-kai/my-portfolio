@@ -542,7 +542,8 @@ test("image viewer: traps focus, closes on Esc back to its button, and on a phon
 });
 
 // ---------------------------------------------------------------------------------------------
-// Home specifics: contact email on one line (#13), skill chips stay put on a phone (#14).
+// Home specifics: contact email on one line (#13), skill chips stay put on a phone (#14), the skill
+// selected on load (server-rendered, no scrolling, not cleared by the Esc that closes a dialog).
 // ---------------------------------------------------------------------------------------------
 
 test("the contact email stays on one line at every width from 360px", async () => {
@@ -574,7 +575,14 @@ test("on a phone, tapping a skill keeps the chip in place and brings every match
   const chips = page.locator("#skills button[aria-pressed]");
   const count = await chips.count();
   assert.ok(count > 10, `found ${count} skill chips`);
-  const picks = fc.sample(fc.integer({ min: 0, max: count - 1 }), { numRuns: 6 });
+  // A skill is selected on load, with its card's list open. The first pick is the first chip of
+  // the last card, tapped while that list is still open above it: closing it would pull the chip
+  // up. Its second tap clears the selection, so every random pick starts from none.
+  const lastCardChip = await chips.evaluateAll((elements) => {
+    const cards = elements.map((element) => element.closest("article"));
+    return cards.indexOf(cards[cards.length - 1]);
+  });
+  const picks = [lastCardChip, ...fc.sample(fc.integer({ min: 0, max: count - 1 }), { numRuns: 6 })];
   for (const index of new Set(picks)) {
     const chip = chips.nth(index);
     await chip.scrollIntoViewIfNeeded();
@@ -600,6 +608,389 @@ test("on a phone, tapping a skill keeps the chip in place and brings every match
     await settle(page);
   }
   await context.close();
+  assert.deepEqual(failures, []);
+});
+
+/** The pressed skill chips, the skills helper text and the "N 件相關" count on the pressed chip's card. */
+function skillSelection(page) {
+  return page.evaluate(() => {
+    const chips = Array.from(document.querySelectorAll('#skills button[aria-pressed="true"]'));
+    const card = chips[0]?.closest("article");
+    return {
+      pressed: chips.map((chip) => chip.textContent.trim()),
+      helper: document.querySelector("#skills [aria-live]")?.textContent.replace(/\s+/g, " ").trim() ?? "",
+      badge: card?.textContent.match(/(\d+) 件相關/)?.[1] ?? null,
+    };
+  });
+}
+
+test("a skill is selected in the server-rendered page, its works counted, and loading never scrolls the page", async () => {
+  const failures = [];
+  // Without JavaScript the page is the server's HTML: the selection must already be in it (no flash).
+  const noScript = await browser.newContext({ viewport: PHONE, javaScriptEnabled: false, extraHTTPHeaders: { "x-forwarded-for": nextClientIp() } });
+  const html = await noScript.newPage();
+  await html.goto(`${server.baseUrl}/`, { waitUntil: "load" });
+  const served = await skillSelection(html);
+  if (served.pressed.length !== 1) failures.push(`server HTML: ${served.pressed.length} skills pressed, expected 1`);
+  const count = served.helper.match(/已選取 (.+?)，標出 (\d+) 件相關作品/);
+  if (!count || count[1] !== served.pressed[0] || Number(count[2]) < 1) failures.push(`server HTML: helper "${served.helper}" does not name the pressed skill and its works`);
+  else if (served.badge !== count[2]) failures.push(`server HTML: its card counts ${served.badge} works, the helper ${count[2]}`);
+  // The email row is a button until the address is assembled in the browser; mailto: leaves the page, so ↗ from the start.
+  const maskedArrow = await html.locator('#contact button[aria-label="顯示 Email 地址"] svg[data-kind]').getAttribute("data-kind");
+  if (maskedArrow !== "external") failures.push(`server HTML: the email row's arrow is "${maskedArrow}", expected "external"`);
+  await noScript.close();
+
+  // On a phone, with motion allowed: the selection made on load must not scroll to its works.
+  const { page, context } = await open("/", PHONE, { reducedMotion: "no-preference" });
+  await page.waitForTimeout(800);
+  const scrollY = await page.evaluate(() => window.scrollY);
+  if (scrollY !== 0) failures.push(`the page scrolled to ${scrollY}px on load`);
+  const hydrated = await skillSelection(page);
+  if (hydrated.pressed.join() !== served.pressed.join()) failures.push(`after hydration "${hydrated.pressed}" is pressed, the server sent "${served.pressed}"`);
+  const emailArrow = await page.locator('#contact a[href^="mailto:"] svg[data-kind]').getAttribute("data-kind");
+  if (emailArrow !== "external") failures.push(`the email link's arrow is "${emailArrow}", expected "external"`);
+  await context.close();
+  assert.deepEqual(failures, []);
+});
+
+test("Esc that closes the menu drawer or an image viewer leaves the selected skill alone; Esc on its own clears it", async () => {
+  const failures = [];
+  const pressed = async (page) => (await skillSelection(page)).pressed.join();
+
+  // The skill's Esc listener is added on load, before the dialog's: the dialog's preventDefault()
+  // comes too late for it, so it has to notice the open dialog itself.
+  const phone = await open("/", PHONE);
+  const selected = await pressed(phone.page);
+  assert.ok(selected, "no skill is selected on load");
+  await phone.page.locator('button[aria-label="開啟導覽選單"]').click();
+  const drawer = phone.page.locator('[role="dialog"]');
+  await drawer.waitFor();
+  await phone.page.keyboard.press("Escape");
+  await drawer.waitFor({ state: "detached" });
+  const afterDrawer = await pressed(phone.page);
+  if (afterDrawer !== selected) failures.push(`closing the drawer with Esc changed the selected skill from "${selected}" to "${afterDrawer}"`);
+  await phone.context.close();
+
+  const desktop = await open("/", DESKTOP);
+  const trigger = desktop.page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="檢視"]').first();
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const viewer = desktop.page.locator('[role="dialog"]').first();
+  await viewer.waitFor();
+  await desktop.page.keyboard.press("Escape");
+  await viewer.waitFor({ state: "detached" });
+  const afterViewer = await pressed(desktop.page);
+  if (afterViewer !== selected) failures.push(`closing the image viewer with Esc changed the selected skill from "${selected}" to "${afterViewer}"`);
+  await desktop.page.keyboard.press("Escape");
+  const cleared = await desktop.page
+    .waitForFunction(() => !document.querySelector('#skills button[aria-pressed="true"]'), null, { timeout: 2000 })
+    .then(() => true, () => false);
+  if (!cleared) failures.push(`Esc with no dialog open left "${await pressed(desktop.page)}" selected`);
+  await desktop.context.close();
+  assert.deepEqual(failures, []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Back-to-top vs the footer: at the end of the page it is always shown, in the bottom-right corner.
+// ---------------------------------------------------------------------------------------------
+
+test("at the end of the homepage, back-to-top keeps at least 24px clear of every footer link and line of text", async () => {
+  const failures = [];
+  for (const viewport of [DESKTOP, { width: 1280, height: 900 }, { width: 1024, height: 900 }, { width: 768, height: 1024 }, PHONE, { width: 375, height: 812 }, { width: 320, height: 700 }]) {
+    const { page, context } = await open("/", viewport);
+    for (let step = 0; step < 2; step += 1) {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await settle(page);
+    }
+    const shown = await page
+      .waitForFunction(() => document.querySelector('a[aria-label="回到頁面頂端"]')?.getAttribute("aria-hidden") === "false", null, { timeout: 2000 })
+      .then(() => true, () => false);
+    if (!shown) {
+      failures.push(`@${viewport.width}px back-to-top is hidden at the end of the page`);
+      await context.close();
+      continue;
+    }
+    const closest = await page.evaluate(() => {
+      const button = document.querySelector('a[aria-label="回到頁面頂端"]').getBoundingClientRect();
+      const footer = document.querySelector("footer");
+      const boxes = [];
+      const walker = document.createTreeWalker(footer, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) boxes.push({ what: `"${node.textContent.trim().slice(0, 24)}"`, rect });
+      }
+      for (const element of footer.querySelectorAll("a, img")) {
+        boxes.push({ what: `<${element.tagName.toLowerCase()}> "${(element.textContent || element.getAttribute("alt") || "").trim().slice(0, 24)}"`, rect: element.getBoundingClientRect() });
+      }
+      let found = null;
+      for (const { what, rect } of boxes) {
+        if (rect.width === 0 || rect.height === 0) continue;
+        // How far apart the two boxes are along the axis that separates them most (negative: they overlap).
+        const gap = Math.max(rect.left - button.right, button.left - rect.right, rect.top - button.bottom, button.top - rect.bottom);
+        if (!found || gap < found.gap) found = { what, gap };
+      }
+      return found;
+    });
+    if (closest && closest.gap < 24) failures.push(`@${viewport.width}px back-to-top is ${closest.gap.toFixed(1)}px from ${closest.what}`);
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("at the end of a detail page, back-to-top keeps at least 24px clear of the closing panel and its links", async () => {
+  const failures = [];
+  // Every detail page shares this frame; /honor-student uses its wide column.
+  for (const path of ["/marketing-automation", "/honor-student"]) {
+    for (const viewport of [DESKTOP, { width: 1280, height: 900 }, { width: 1024, height: 900 }, { width: 768, height: 1024 }, PHONE, { width: 375, height: 812 }, { width: 320, height: 700 }]) {
+      const { page, context } = await open(path, viewport);
+      for (let step = 0; step < 2; step += 1) {
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await settle(page);
+      }
+      const shown = await page
+        .waitForFunction(() => document.querySelector('a[aria-label="回到頁面頂端"]')?.getAttribute("aria-hidden") === "false", null, { timeout: 2000 })
+        .then(() => true, () => false);
+      if (!shown) {
+        failures.push(`${path} @${viewport.width}px: back-to-top is hidden at the end of the page`);
+        await context.close();
+        continue;
+      }
+      const closest = await page.evaluate(() => {
+        const button = document.querySelector('a[aria-label="回到頁面頂端"]').getBoundingClientRect();
+        const section = document.querySelector('section[aria-labelledby="keep-exploring"]');
+        const gap = (rect) => Math.max(rect.left - button.right, button.left - rect.right, rect.top - button.bottom, button.top - rect.bottom);
+        const boxes = Array.from(section.querySelectorAll(".surface-panel, a"), (element) => ({
+          what: element.matches("a") ? `<a> "${element.textContent.trim().slice(0, 16)}"` : "the Next step panel",
+          gap: gap(element.getBoundingClientRect()),
+        }));
+        return boxes.sort((a, b) => a.gap - b.gap)[0];
+      });
+      // 24px, less up to 1px lost to rounding: the page's scroll range is whole pixels, its layout is not.
+      if (closest.gap < 23) failures.push(`${path} @${viewport.width}px: back-to-top is ${closest.gap.toFixed(1)}px from ${closest.what}`);
+      await context.close();
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Links into another page's section: every page streams in behind the loading skeleton, so a
+// #hash target is not there when Next.js (after a click) or the browser (on a full load) first
+// looks for it; ScrollToHash lands the page once its content is in.
+// ---------------------------------------------------------------------------------------------
+
+test("a link to a section of another page lands on that section, whether followed or opened directly", async () => {
+  const failures = [];
+  // Where the target is now: null until it is revealed (streamed content waits in a hidden container).
+  const spot = (page, id) =>
+    page.evaluate((targetId) => {
+      const target = document.getElementById(targetId);
+      if (!target || target.getClientRects().length === 0) return null;
+      const top = target.getBoundingClientRect().top;
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      return { top, padding, landed: atBottom || Math.abs(top - padding) <= 2 };
+    }, id);
+  // The page must land on the target within a few seconds (after hydration at the latest) and stay there.
+  const check = async (where, page, id) => {
+    const landed = await page
+      .waitForFunction(
+        (targetId) => {
+          const target = document.getElementById(targetId);
+          if (!target || target.getClientRects().length === 0) return false;
+          const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+          const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+          return atBottom || Math.abs(target.getBoundingClientRect().top - padding) <= 2;
+        },
+        id,
+        { timeout: 5000 },
+      )
+      .then(() => true, () => false);
+    await settle(page);
+    await page.waitForTimeout(500);
+    const now = await spot(page, id);
+    if (!now) failures.push(`${where}: the target is missing or hidden`);
+    else if (!landed || !now.landed) failures.push(`${where}: ${landed ? "moved away to" : "lands at"} ${Math.round(now.top)}px, expected ${now.padding}px`);
+  };
+
+  // Followed: the way back from a detail page, its 聯絡我 button, and a homepage link into a detail page.
+  for (const [from, href, viewport] of [
+    ["/marketing-automation", "/#projects", DESKTOP],
+    ["/student-association", "/#student-association", DESKTOP],
+    ["/database-design-tutoring", "/#experience", PHONE],
+    ["/marketing-automation", "/#contact", PHONE],
+    ["/", "/conference#first-place", DESKTOP],
+  ]) {
+    const { page, context } = await open(from, viewport);
+    const [pathname, id] = href.split("#");
+    const link = page.locator(`a[href="${href}"]:visible`).first();
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    await page.waitForURL((url) => url.pathname === pathname && url.hash === `#${id}`);
+    await check(`${from} → ${href} @${viewport.width}px`, page, id);
+    await context.close();
+  }
+
+  // Opened directly: a shared link or a new tab.
+  for (const href of ["/#projects", "/#student-association", "/conference#first-place", "/llama-marketing-system#role"]) {
+    const { page, context } = await open(href, DESKTOP, { waitUntil: "load" });
+    await check(`${href} opened directly`, page, href.split("#")[1]);
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("Back after reading down the homepage returns to the same place, not to a section", async () => {
+  const { page, context } = await open("/", DESKTOP);
+  const link = page.locator('#experience a[href="/database-design-tutoring"]').first();
+  await link.scrollIntoViewIfNeeded();
+  await settle(page);
+  const before = await page.evaluate(() => window.scrollY);
+  await link.click();
+  await page.waitForURL((url) => url.pathname === "/database-design-tutoring");
+  await settle(page);
+  await page.goBack();
+  await page.waitForURL((url) => url.pathname === "/");
+  await page.waitForFunction(() => document.getElementById("experience") !== null);
+  await settle(page);
+  const after = await page.evaluate(() => window.scrollY);
+  assert.ok(Math.abs(after - before) <= 2, `Back restored ${after}px, expected ${before}px`);
+  await context.close();
+});
+
+// ---------------------------------------------------------------------------------------------
+// Projects and certificates: the diagram's zoom badge, the n8n stage preview, the certificate
+// rows and the TOEIC card's thumbnail; the hero's figures on one line.
+// ---------------------------------------------------------------------------------------------
+
+test("the LLaMA diagram's zoom badge covers none of its text, from 375px to 1440px wide", async () => {
+  const failures = [];
+  for (const path of ["/", "/llama-marketing-system"]) {
+    for (const width of [1440, 1280, 1024, 768, 390, 375]) {
+      const { page, context } = await open(path, { width, height: 900 });
+      const figure = await page.evaluate(() => {
+        const image = document.querySelector('main img[src*="llama-system-diagram"]');
+        const badge = image?.closest("button")?.querySelector('span[aria-hidden="true"]:has(> svg)');
+        if (!image || !badge) return null;
+        const i = image.getBoundingClientRect();
+        const b = badge.getBoundingClientRect();
+        return { src: image.currentSrc || image.src, width: i.width, badge: [b.left - i.left, b.top - i.top, b.width, b.height] };
+      });
+      assert.ok(figure, `${path} @${width}px: diagram and its zoom badge found`);
+      // The diagram's own document, to measure each label in viewBox units.
+      const svg = await context.newPage();
+      await svg.goto(figure.src);
+      const covered = await svg.evaluate(({ width: shownWidth, badge }) => {
+        const viewBox = document.documentElement.viewBox.baseVal;
+        const scale = viewBox.width / shownWidth;
+        const [x, y, w, h] = [viewBox.x + badge[0] * scale, viewBox.y + badge[1] * scale, badge[2] * scale, badge[3] * scale];
+        return Array.from(document.querySelectorAll("text"))
+          .filter((text) => {
+            const box = text.getBBox();
+            return box.x < x + w && x < box.x + box.width && box.y < y + h && y < box.y + box.height;
+          })
+          .map((text) => text.textContent.trim());
+      }, figure);
+      if (covered.length > 0) failures.push(`${path} @${width}px: the badge covers ${covered.join(" | ")}`);
+      await context.close();
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("the n8n card shows its stages on the dark card, and opens the full panorama, sharp when zoomed", async () => {
+  for (const viewport of [DESKTOP, PHONE]) {
+    const { page, context } = await open("/", viewport);
+    const button = page.locator('#projects button[aria-label*="n8n"]');
+    assert.equal(await button.count(), 1, "one zoom button over the stage preview");
+    const preview = await button.evaluate((element) => {
+      const card = element.parentElement;
+      const [r, g, b] = getComputedStyle(card).backgroundColor.match(/\d+(\.\d+)?/g).map(Number);
+      return { stages: card.querySelectorAll("ol > li").length, images: card.querySelectorAll("img").length, brightest: Math.max(r, g, b) };
+    });
+    assert.deepEqual({ stages: preview.stages, images: preview.images }, { stages: 4, images: 0 }, "four stages, no picture on the card");
+    assert.ok(preview.brightest < 64, `the preview's background is dark (rgb max ${preview.brightest})`);
+
+    await button.scrollIntoViewIfNeeded();
+    await button.click();
+    await page.locator('[role="dialog"]').first().waitFor();
+    for (let step = 0; step < 4; step += 1) await page.keyboard.press("+");
+    // The optimizer's width for the source the browser picked, once it has loaded.
+    const width = await page
+      .waitForFunction(() => {
+        const image = document.querySelector('[role="dialog"] img');
+        const source = image && image.complete ? decodeURIComponent(image.currentSrc) : "";
+        const width = Number(/[?&]w=(\d+)/.exec(source)?.[1] ?? 0);
+        return /hreasy-n8n-workflow-overview/.test(source) && width >= 1920 ? width : false;
+      }, null, { timeout: 10_000 })
+      .then((handle) => handle.jsonValue(), () => 0);
+    assert.ok(width >= 1920, `@${viewport.width}px the zoomed panorama is drawn from a source at least 1920px wide (the original is 2000px)`);
+    await page.keyboard.press("Escape");
+    await context.close();
+  }
+});
+
+test("certificate cards: in each row the metric boxes, dates, tags and links start at the same height", async () => {
+  const failures = [];
+  for (const width of [1440, 1024, 768]) {
+    const { page, context } = await open("/", { width, height: 900 });
+    const rows = await page.evaluate(() => {
+      const byRow = new Map();
+      for (const card of Array.from(document.querySelectorAll("#certificates h4"), (title) => title.closest("li"))) {
+        const body = card.querySelector(":scope > div:last-child");
+        const tops = Array.from(body.children, (part) => part.getBoundingClientRect().top);
+        const key = Math.round(card.getBoundingClientRect().top);
+        byRow.set(key, [...(byRow.get(key) ?? []), tops]);
+      }
+      return [...byRow.values()];
+    });
+    assert.ok(rows.flat().length === 4, `@${width}px: four certificate cards`);
+    rows.forEach((row, rowIndex) =>
+      row[0].forEach((_, part) => {
+        const tops = row.map((card) => card[part]);
+        const spread = Math.max(...tops) - Math.min(...tops);
+        if (spread > 1) failures.push(`@${width}px, row ${rowIndex + 1}, part ${part + 1}: ${spread.toFixed(1)}px apart`);
+      }),
+    );
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("certificates: the TOEIC card loads only its score-panel thumbnail; the viewer then shows the full report", async () => {
+  const { page, context, requests } = await open("/", DESKTOP);
+  const fullReport = () => requests.filter((url) => /toeic-score-report\.[^/]*png/.test(decodeURIComponent(url)));
+  await page.locator("#certificates").scrollIntoViewIfNeeded();
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll("#certificates img")).every((image) => image.complete && image.naturalWidth > 0),
+  );
+  assert.ok(requests.some((url) => decodeURIComponent(url).includes("toeic-score-report-thumb")), "the card shows the thumbnail");
+  assert.deepEqual(fullReport(), [], "the full report (photo, name, birth date) is not requested before the viewer opens");
+  await page.locator('main button[aria-label="檢視證書：TOEIC Listening & Reading"]').click();
+  await page.waitForFunction(() => document.querySelector('[role="dialog"] img')?.complete === true);
+  assert.ok(fullReport().length > 0, "the viewer shows the full report");
+  await context.close();
+});
+
+test("the hero's proof figures (e.g. 30 → 2 分鐘) stay on one line at every width from 320px", async () => {
+  const failures = [];
+  for (const width of [320, 360, 375, 768, 1024, 1280, 1440]) {
+    const { page, context } = await open("/", { width, height: 800 });
+    const wrapped = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('aside[aria-labelledby="selected-proof"] .stat-value'))
+        .map((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const lines = new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top)));
+          return { text: element.textContent.trim(), lines: lines.size };
+        })
+        .filter(({ lines }) => lines > 1),
+    );
+    for (const { text, lines } of wrapped) failures.push(`@${width}px "${text}" takes ${lines} lines`);
+    await context.close();
+  }
   assert.deepEqual(failures, []);
 });
 

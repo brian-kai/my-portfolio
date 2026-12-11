@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { access } from "node:fs/promises";
 import test from "node:test";
 import sitemap from "../../app/sitemap";
-import { categories } from "../../app/skill-work-data";
+import { categories, defaultSkill } from "../../app/skill-work-data";
 import { automationMetrics, cieAward, courseHonors, education, honorSharing, workflowInternship } from "../../app/resume-highlights";
 import { isSafeHref } from "../../lib/security";
 import { pageRoutes } from "../site-surface";
@@ -34,6 +34,13 @@ test("every skill in the matrix is used by at least one work of its card, and ev
       for (const skill of work.skills) assert.ok(listed.includes(skill), `${category.key}: ${work.title} uses ${skill}, which the card does not list`);
     }
   }
+});
+
+test("the skill selected on load is a listed skill and highlights at least one work of its card", () => {
+  const holding = categories.filter((category) => category.groups.some((group) => group.skills.includes(defaultSkill)));
+  assert.equal(holding.length, 1, `${defaultSkill} is listed on ${holding.length} cards, not exactly one`);
+  const matched = holding[0].works.filter((work) => work.skills.includes(defaultSkill));
+  assert.ok(matched.length > 0, `${defaultSkill} is selected on load but highlights no work`);
 });
 
 test("skills, work titles and list ids are unique, so React keys and DOM ids never collide", () => {
