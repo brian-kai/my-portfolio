@@ -64,7 +64,8 @@ browser, never against one hand-picked example.
 | Back-to-top crowding the end of a page (#23) | at the end of the homepage it keeps 24px from every footer link and line of text, and at the end of a detail page from the Next step panel and its links, 320–1440px (browser) |
 | Zoom badge covering diagram labels (#23) | the LLaMA diagram's zoom badge covers none of its SVG text from 375px to 1440px, on both pages that show it (browser) |
 | A bright panorama unreadable on a dark card (#23) | the n8n card shows four stages on a dark card with no picture, and its viewer zooms to a source at least 1920px wide (browser) |
-| Certificate rows out of line, personal details on a card (#23) | metric boxes, dates, tags and links start at the same height in each row (768–1440px); the TOEIC card loads only its score-panel thumbnail, the full report only in the viewer (browser) |
+| Certificate rows out of line, personal details on a card (#23) | metric boxes, dates, tags and links start at the same height in each row (768–1440px); the TOEIC card loads only its score-panel thumbnail (browser) |
+| Personal details in the TOEIC viewer and PDF | the viewer shows the redacted report, and the full one is never requested or named in the page; in the viewer's image and in the file its 開啟原檔 opens (the PDF), the photo, birth date, registration number and QR codes are each one flat colour (browser) |
 | Hero figures wrapping (#23) | every Selected Proof figure, e.g. 30 → 2 分鐘, stays on one line from 320px to 1440px (browser) |
 
 ## Do the properties catch the old bugs?

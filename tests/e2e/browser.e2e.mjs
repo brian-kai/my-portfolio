@@ -862,7 +862,7 @@ test("Back after reading down the homepage returns to the same place, not to a s
 
 // ---------------------------------------------------------------------------------------------
 // Projects and certificates: the diagram's zoom badge, the n8n stage preview, the certificate
-// rows and the TOEIC card's thumbnail; the hero's figures on one line.
+// rows, the TOEIC card's thumbnail and its redacted report; the hero's figures on one line.
 // ---------------------------------------------------------------------------------------------
 
 test("the LLaMA diagram's zoom badge covers none of its text, from 375px to 1440px wide", async () => {
@@ -959,18 +959,84 @@ test("certificate cards: in each row the metric boxes, dates, tags and links sta
   assert.deepEqual(failures, []);
 });
 
-test("certificates: the TOEIC card loads only its score-panel thumbnail; the viewer then shows the full report", async () => {
+test("certificates: the TOEIC card loads only its score-panel thumbnail; the viewer shows the redacted report, never the full one", async () => {
   const { page, context, requests } = await open("/", DESKTOP);
-  const fullReport = () => requests.filter((url) => /toeic-score-report\.[^/]*png/.test(decodeURIComponent(url)));
+  const requested = (pattern) => requests.filter((url) => pattern.test(decodeURIComponent(url)));
+  // The unredacted report (photo, birth date, registration number, QR codes) as an image of any
+  // format and hash; the -thumb and -redacted copies have a hyphen where it has a dot.
+  const fullReport = /toeic-score-report\.(?:[\w-]+\.)?(?:png|jpe?g|webp|avif)\b/;
   await page.locator("#certificates").scrollIntoViewIfNeeded();
   await page.waitForFunction(() =>
     Array.from(document.querySelectorAll("#certificates img")).every((image) => image.complete && image.naturalWidth > 0),
   );
-  assert.ok(requests.some((url) => decodeURIComponent(url).includes("toeic-score-report-thumb")), "the card shows the thumbnail");
-  assert.deepEqual(fullReport(), [], "the full report (photo, name, birth date) is not requested before the viewer opens");
+  assert.ok(requested(/toeic-score-report-thumb/).length > 0, "the card shows the thumbnail");
+  assert.deepEqual(requested(/toeic-score-report-redacted/), [], "the whole report is not requested before the viewer opens");
   await page.locator('main button[aria-label="檢視證書：TOEIC Listening & Reading"]').click();
   await page.waitForFunction(() => document.querySelector('[role="dialog"] img')?.complete === true);
-  assert.ok(fullReport().length > 0, "the viewer shows the full report");
+  const shown = await page.locator('[role="dialog"] img').evaluate((image) => decodeURIComponent(image.currentSrc));
+  assert.match(shown, /toeic-score-report-redacted/, "the viewer shows the redacted report");
+  assert.deepEqual(requested(fullReport), [], "the full report is never requested");
+  assert.doesNotMatch(await page.content(), fullReport, "the page does not name the full report, so it cannot be fetched by URL");
+  await context.close();
+});
+
+test("certificates: the TOEIC report in the viewer and the file its 開啟原檔 opens have the photo, birth date, registration number and QR codes covered", async () => {
+  // The covered areas, in pixels of the 1654 × 2339 scan (A4 at 200 dpi); each is one block of the paper's colour.
+  const covered = {
+    photo: [113, 170, 406, 686],
+    "date of birth": [419, 327, 600, 368],
+    "registration number": [419, 461, 581, 502],
+    "verification QR code": [135, 788, 310, 962],
+    "Android app QR code": [1275, 815, 1400, 940],
+    "iOS app QR code": [1436, 815, 1561, 940],
+  };
+  const { page, context } = await open("/", DESKTOP);
+  await page.locator('main button[aria-label="檢視證書：TOEIC Listening & Reading"]').click();
+  await page.waitForFunction(() => document.querySelector('[role="dialog"] img')?.complete === true);
+  const measured = await page.evaluate(async (areas) => {
+    /** The image's size and, 4px in from each area's edges, the spread of luminance there: 0 is one flat colour. */
+    async function spreads(blob) {
+      const bitmap = await createImageBitmap(blob);
+      const context2d = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d");
+      context2d.drawImage(bitmap, 0, 0);
+      const spread = ([x0, y0, x1, y1]) => {
+        const { data } = context2d.getImageData(x0 + 4, y0 + 4, x1 - x0 - 8, y1 - y0 - 8);
+        let min = 255;
+        let max = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const luminance = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          min = Math.min(min, luminance);
+          max = Math.max(max, luminance);
+        }
+        return Math.round(max - min);
+      };
+      return { size: `${bitmap.width}×${bitmap.height}`, spreads: Object.entries(areas).map(([name, box]) => [name, spread(box)]) };
+    }
+    /** What 開啟原檔 opens; a PDF is one scanned page, whose only image is a JPEG stream (SOI marker to `endstream`). */
+    async function original(href) {
+      const blob = await (await fetch(href)).blob();
+      if (blob.type !== "application/pdf") return blob;
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const text = new TextDecoder("latin1").decode(bytes);
+      const start = text.indexOf("\u00ff\u00d8\u00ff"); // FF D8 FF, the JPEG start-of-image marker
+      if (start < 0) throw new Error(`${href} has no JPEG page image`);
+      return new Blob([bytes.subarray(start, text.indexOf("endstream", start))], { type: "image/jpeg" });
+    }
+    const dialog = document.querySelector('[role="dialog"]');
+    // The viewer's image at full size: the file the optimizer resizes, named in its `url` parameter.
+    const source = new URL(dialog.querySelector("img").currentSrc).searchParams.get("url");
+    const href = dialog.querySelector('a[aria-label="在新分頁開啟原檔"]').getAttribute("href");
+    return [
+      [source, await spreads(await (await fetch(source)).blob())],
+      [href, await spreads(await original(href))],
+    ];
+  }, covered);
+  const failures = [];
+  for (const [file, { size, spreads }] of measured) {
+    if (size !== "1654×2339") failures.push(`${file}: ${size}, not the 1654×2339 scan the areas are measured on`);
+    for (const [name, spread] of spreads) if (spread > 8) failures.push(`${file}: the ${name} is not covered (luminance spread ${spread})`);
+  }
+  assert.deepEqual(failures, []);
   await context.close();
 });
 
