@@ -99,6 +99,31 @@ function smallTextIn(page, scopeSelector = "body") {
   }, scopeSelector);
 }
 
+/**
+ * How the open viewer's image and its frame (the image's padding and border) sit in the stage:
+ * how far the frame reaches past the stage's content box, and whether the stage scrolls.
+ */
+function viewerFit(page) {
+  return page.evaluate(() => {
+    const image = document.querySelector('[role="dialog"] img');
+    const stage = image?.closest("[class*='overflow-auto']");
+    if (!image || !stage) return null;
+    const style = getComputedStyle(stage);
+    const box = stage.getBoundingClientRect();
+    const left = box.left + stage.clientLeft + parseFloat(style.paddingLeft);
+    const top = box.top + stage.clientTop + parseFloat(style.paddingTop);
+    const right = box.left + stage.clientLeft + stage.clientWidth - parseFloat(style.paddingRight);
+    const bottom = box.top + stage.clientTop + stage.clientHeight - parseFloat(style.paddingBottom);
+    const frame = image.getBoundingClientRect();
+    const frameStyle = getComputedStyle(image);
+    return {
+      overflow: Math.max(left - frame.left, frame.right - right, top - frame.top, frame.bottom - bottom),
+      scrolls: stage.scrollWidth > stage.clientWidth + 1 || stage.scrollHeight > stage.clientHeight + 1,
+      inset: parseFloat(frameStyle.paddingTop) + parseFloat(frameStyle.borderTopWidth),
+    };
+  });
+}
+
 // ---------------------------------------------------------------------------------------------
 // Text size (#13: nothing below 12px; #14: Chinese text at least 14px), including overlays.
 // ---------------------------------------------------------------------------------------------
@@ -506,22 +531,35 @@ test("image viewer: traps focus, closes on Esc back to its button, and on a phon
         const stage = image?.closest("[class*='overflow-auto']");
         if (!image || !stage) return null;
         const style = getComputedStyle(stage);
+        const frame = getComputedStyle(image);
         return {
           ratio: image.naturalWidth / image.naturalHeight,
+          // The image with its frame (its padding and border).
           imageHeight: image.getBoundingClientRect().height,
+          inset: parseFloat(frame.paddingTop) + parseFloat(frame.borderTopWidth),
           // The room for the image is the stage's content box (inside its padding).
           stageWidth: stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
           stageHeight: stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom),
         };
       });
-      if (geometry && geometry.ratio > geometry.stageWidth / geometry.stageHeight) {
+      // The picture itself has the stage less its frame on each side.
+      const room = geometry && { width: geometry.stageWidth - 2 * geometry.inset, height: geometry.stageHeight - 2 * geometry.inset };
+      if (geometry && geometry.ratio > room.width / room.height) {
         checkedWide += 1;
-        const fit = Math.min(geometry.stageWidth, Math.floor(geometry.stageHeight * geometry.ratio));
-        const expected = Math.min(geometry.stageHeight, (3 * fit) / geometry.ratio);
+        const fit = Math.min(room.width, Math.floor(room.height * geometry.ratio));
+        const expected = Math.min(geometry.stageHeight, (3 * fit) / geometry.ratio + 2 * geometry.inset);
         if (geometry.imageHeight < expected - 2) {
           failures.push(`${path} viewer ${index}: wide image opens ${Math.round(geometry.imageHeight)}px tall, expected ~${Math.round(expected)}px`);
         }
       }
+      // 符合畫面 (0) shows the whole image, its frame included, without scrolling.
+      await page.keyboard.press("0");
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const fitted = await viewerFit(page);
+      if (fitted && (fitted.overflow > 1 || fitted.scrolls)) {
+        failures.push(`${path} viewer ${index}: at fit the framed image reaches ${fitted.overflow.toFixed(1)}px past the stage${fitted.scrolls ? " and the stage scrolls" : ""}`);
+      }
+      if (fitted && !(fitted.inset > 0)) failures.push(`${path} viewer ${index}: the image has no frame`);
       for (let step = 0; step < 12; step += 1) {
         await page.keyboard.press("Tab");
         const inside = await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')));
@@ -927,31 +965,45 @@ test("the n8n card shows its stages on the dark card, and opens the full panoram
       }, null, { timeout: 10_000 })
       .then((handle) => handle.jsonValue(), () => 0);
     assert.ok(width >= 1920, `@${viewport.width}px the zoomed panorama is drawn from a source at least 1920px wide (the original is 2000px)`);
+    // Back at fit the whole panorama shows in its frame, which keeps the white page off the dark dialog.
+    await page.keyboard.press("0");
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const fitted = await viewerFit(page);
+    assert.ok(fitted && fitted.inset > 0, `@${viewport.width}px the panorama sits in a frame`);
+    assert.ok(fitted.overflow <= 1 && !fitted.scrolls, `@${viewport.width}px at fit the framed panorama reaches ${fitted.overflow.toFixed(1)}px past the stage`);
     await page.keyboard.press("Escape");
     await context.close();
   }
 });
 
-test("certificate cards: in each row the metric boxes, dates, tags and links start at the same height", async () => {
+test("certificate cards: in each row the metric boxes, dates, tags and links start and end at the same height", async () => {
   const failures = [];
-  for (const width of [1440, 1024, 768]) {
+  const parts = ["title", "metric box", "dates", "tags", "links"];
+  // 1280px is the narrowest width with all four cards in one row (xl), where titles and tags wrap most.
+  for (const width of [1440, 1280, 1024, 768]) {
     const { page, context } = await open("/", { width, height: 900 });
     const rows = await page.evaluate(() => {
       const byRow = new Map();
       for (const card of Array.from(document.querySelectorAll("#certificates h4"), (title) => title.closest("li"))) {
         const body = card.querySelector(":scope > div:last-child");
-        const tops = Array.from(body.children, (part) => part.getBoundingClientRect().top);
+        const edges = Array.from(body.children, (part) => {
+          const box = part.getBoundingClientRect();
+          return { top: box.top, bottom: box.bottom };
+        });
         const key = Math.round(card.getBoundingClientRect().top);
-        byRow.set(key, [...(byRow.get(key) ?? []), tops]);
+        byRow.set(key, [...(byRow.get(key) ?? []), edges]);
       }
       return [...byRow.values()];
     });
     assert.ok(rows.flat().length === 4, `@${width}px: four certificate cards`);
+    assert.ok(rows.every((row) => row.length > 1), `@${width}px: the cards share rows`);
     rows.forEach((row, rowIndex) =>
       row[0].forEach((_, part) => {
-        const tops = row.map((card) => card[part]);
-        const spread = Math.max(...tops) - Math.min(...tops);
-        if (spread > 1) failures.push(`@${width}px, row ${rowIndex + 1}, part ${part + 1}: ${spread.toFixed(1)}px apart`);
+        for (const edge of ["top", "bottom"]) {
+          const values = row.map((card) => card[part][edge]);
+          const spread = Math.max(...values) - Math.min(...values);
+          if (spread > 1) failures.push(`@${width}px, row ${rowIndex + 1}, ${parts[part] ?? `part ${part + 1}`} ${edge}s: ${spread.toFixed(1)}px apart`);
+        }
       }),
     );
     await context.close();

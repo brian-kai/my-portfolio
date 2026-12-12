@@ -277,13 +277,20 @@ const stageArb = fc.record({ width: fc.integer({ min: 200, max: 2400 }), height:
 const ratioArb = fc
   .record({ width: fc.integer({ min: 50, max: 6000 }), height: fc.integer({ min: 50, max: 6000 }) })
   .map(({ width, height }) => width / height);
+/** The frame around the picture: padding and border on each side (px); 0 is a bare image. */
+const insetArb = fc.integer({ min: 0, max: 24 });
 
-test("at fit the whole image is visible, and the viewer never opens smaller than fit", () => {
+test("at fit the whole image is visible, frame included, and the viewer never opens smaller than fit", () => {
   fc.assert(
-    fc.property(stageArb, ratioArb, (stage, ratio) => {
-      const fit = fitWidth(stage, ratio);
-      assert.ok(fit <= stage.width && fit / ratio <= stage.height + 1e-9);
-      const opening = openingZoom(stage, ratio);
+    fc.property(stageArb, ratioArb, insetArb, (stage, ratio, inset) => {
+      const fit = fitWidth(stage, ratio, inset);
+      assert.ok(fit > 0, "a stage of 200px or more has room for a picture");
+      assert.ok(fit + 2 * inset <= stage.width && fit / ratio + 2 * inset <= stage.height + 1e-9, "the frame overflows the stage");
+      assert.ok(
+        fit + 1 + 2 * inset > stage.width || (fit + 1) / ratio + 2 * inset > stage.height - 1e-6,
+        "fit is not the widest picture that fits",
+      );
+      const opening = openingZoom(stage, ratio, inset);
       assert.ok(opening >= 1 && opening <= MAX_OPENING_ZOOM);
       if (stage.width >= NARROW_STAGE) assert.equal(opening, 1);
     }),
@@ -291,14 +298,14 @@ test("at fit the whole image is visible, and the viewer never opens smaller than
   );
 });
 
-test("on a phone a wide image opens filling the stage height (up to the opening cap)", () => {
+test("on a phone a wide image opens filling the stage height, frame included (up to the opening cap)", () => {
   fc.assert(
-    fc.property(stageArb, ratioArb, (stage, ratio) => {
-      fc.pre(stage.width < NARROW_STAGE && ratio > stage.width / stage.height);
-      const fit = fitWidth(stage, ratio);
+    fc.property(stageArb, ratioArb, insetArb, (stage, ratio, inset) => {
+      fc.pre(stage.width < NARROW_STAGE && ratio > (stage.width - 2 * inset) / (stage.height - 2 * inset));
+      const fit = fitWidth(stage, ratio, inset);
       fc.pre(fit > 0);
-      const openedHeight = (fit * openingZoom(stage, ratio)) / ratio;
-      const expected = Math.min(stage.height, (fit * MAX_OPENING_ZOOM) / ratio);
+      const openedHeight = (fit * openingZoom(stage, ratio, inset)) / ratio + 2 * inset;
+      const expected = Math.min(stage.height, (fit * MAX_OPENING_ZOOM) / ratio + 2 * inset);
       assert.ok(Math.abs(openedHeight - expected) < 1e-6, `opened ${openedHeight}px tall, expected ${expected}px`);
     }),
     { numRuns: 1000 },
