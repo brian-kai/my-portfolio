@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Arrow, { arrowFor } from "./arrow-icon";
 import DateRange from "./components/date-range";
 import { EmptyState } from "./components/ui-feedback";
@@ -160,10 +160,49 @@ function ExperienceItem({
   );
 }
 
+/**
+ * The view (filter and 展開全部) the reader leaves the timeline in, kept for the rest of the visit.
+ * Back from a page an entry links to mounts the timeline afresh, and without this it would come
+ * back on 全部, folded: the browser restores the scroll position, but the entry the reader
+ * followed would be hidden and another part of the page would sit there. The view is read only
+ * when the timeline mounts after a client-side navigation, in that mount's first render, so the
+ * restored position lands on the same entries; on a page load the first render is hydration and
+ * must match the server's 全部, folded.
+ */
+const VIEW_KEY = "experience-timeline-view";
+let mountedInThisDocument = false;
+
+type TimelineView = { group: FilterValue; expanded: boolean };
+
+function rememberedView(): TimelineView | null {
+  if (!mountedInThisDocument) return null;
+  try {
+    const view: Partial<TimelineView> | null = JSON.parse(window.sessionStorage.getItem(VIEW_KEY) ?? "null");
+    if (view && filterOptions.some((option) => option.id === view.group) && typeof view.expanded === "boolean") {
+      return { group: view.group as FilterValue, expanded: view.expanded };
+    }
+  } catch {
+    // Storage blocked or unreadable: the default view.
+  }
+  return null;
+}
+
 export default function ExperienceTimeline({ items }: { items: ExperienceItemData[] }) {
-  const [selectedGroup, setSelectedGroup] = useState<FilterValue>("all");
-  const [expanded, setExpanded] = useState(false);
+  const [remembered] = useState(rememberedView);
+  const [selectedGroup, setSelectedGroup] = useState<FilterValue>(remembered?.group ?? "all");
+  const [expanded, setExpanded] = useState(remembered?.expanded ?? false);
   const listId = useId();
+
+  // Keep the view for a later mount in this visit (VIEW_KEY). It also runs on the first mount, so a
+  // page load replaces whatever an earlier visit in this tab left.
+  useEffect(() => {
+    mountedInThisDocument = true;
+    try {
+      window.sessionStorage.setItem(VIEW_KEY, JSON.stringify({ group: selectedGroup, expanded } satisfies TimelineView));
+    } catch {
+      // Without storage, Back returns to the default view.
+    }
+  }, [selectedGroup, expanded]);
   const toggleRef = useRef<HTMLButtonElement>(null);
   /** Set by 收合, so the effect below acts on that update only. */
   const collapsedByReader = useRef(false);

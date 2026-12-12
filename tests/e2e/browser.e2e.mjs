@@ -880,22 +880,46 @@ test("a link to a section of another page lands on that section, whether followe
   assert.deepEqual(failures, []);
 });
 
-test("Back after reading down the homepage returns to the same place, not to a section", async () => {
-  const { page, context } = await open("/", DESKTOP);
-  const link = page.locator('#experience a[href="/database-design-tutoring"]').first();
-  await link.scrollIntoViewIfNeeded();
-  await settle(page);
-  const before = await page.evaluate(() => window.scrollY);
-  await link.click();
-  await page.waitForURL((url) => url.pathname === "/database-design-tutoring");
-  await settle(page);
-  await page.goBack();
-  await page.waitForURL((url) => url.pathname === "/");
-  await page.waitForFunction(() => document.getElementById("experience") !== null);
-  await settle(page);
-  const after = await page.evaluate(() => window.scrollY);
-  assert.ok(Math.abs(after - before) <= 2, `Back restored ${after}px, expected ${before}px`);
-  await context.close();
+test("Back after reading down the homepage returns to the same place, not to a section, with the timeline as the reader left it", async () => {
+  const failures = [];
+  // Both links are in entries 全部 folds away: the reader opens them with 展開全部, or with a filter.
+  const cases = [
+    { reveal: "展開全部", href: "/database-design-tutoring" },
+    { reveal: "教學與分享", href: "/student-association" },
+  ];
+  for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+    for (const { reveal, href } of cases) {
+      const { page, context } = await open("/", viewport);
+      const label = `${name}, ${reveal} → ${href}`;
+      await page.locator("#experience button", { hasText: reveal }).first().click();
+      const link = page.locator(`#experience a[href="${href}"]`).first();
+      await link.scrollIntoViewIfNeeded();
+      await settle(page);
+      const before = await page.evaluate(() => window.scrollY);
+      const linkTop = await link.evaluate((element) => element.getBoundingClientRect().top);
+      await link.click();
+      await page.waitForURL((url) => url.pathname === href);
+      await settle(page);
+      await page.goBack();
+      await page.waitForURL((url) => url.pathname === "/");
+      await page.waitForFunction(() => document.getElementById("experience") !== null);
+      await settle(page);
+      const after = await page.evaluate(() => window.scrollY);
+      if (Math.abs(after - before) > 2) failures.push(`${label}: Back restored ${after}px, expected ${before}px`);
+      // The same scroll position must show the same entries: the one followed is where it was.
+      const linkAfter = await link.evaluate((element) => (element.checkVisibility() ? element.getBoundingClientRect().top : null));
+      if (linkAfter === null || Math.abs(linkAfter - linkTop) > 2) {
+        failures.push(`${label}: the entry followed is ${linkAfter === null ? "folded away" : `at ${linkAfter}px, not ${linkTop}px`}`);
+      }
+      // A page load starts again from the server's view: 全部, folded.
+      await page.reload();
+      await settle(page);
+      const shown = await page.evaluate(() => Array.from(document.querySelectorAll("#experience ol > li"), (item) => item.checkVisibility()).filter(Boolean).length);
+      if (shown !== 4) failures.push(`${label}: after a reload ${shown} entries are shown, not 4`);
+      await context.close();
+    }
+  }
+  assert.deepEqual(failures, []);
 });
 
 // ---------------------------------------------------------------------------------------------
