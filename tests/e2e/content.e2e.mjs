@@ -294,6 +294,61 @@ test("the experience timeline is newest first and its filter counts match its en
   assert.equal(all, workResearch + teachingSharing, "全部 is not the sum of 工作與研究 and 教學與分享");
 });
 
+// Under 全部 the timeline opens on its newest entries and keeps the rest behind 展開全部（n 項）.
+// The Skills section links the 國科會 project's works to #experience, and the internship is the
+// featured entry, so both must be among the entries a reader sees without expanding.
+const TIMELINE_SHOWN = 4;
+const TIMELINE_ALWAYS_SHOWN = ["AI 工作流程研究實習生", "國科會研究計畫助理"];
+
+test("under 全部 the timeline shows its four newest entries, the internship and the 國科會 role among them, and keeps the rest in the page behind 展開全部", () => {
+  const { html } = pages.get("/");
+  const experience = html.slice(html.indexOf('id="experience"'), html.indexOf('id="certificates"'));
+  // The timeline is the Experience section's one ordered list; collapsed entries stay in the HTML
+  // with the hidden attribute, so the entries and the filter counts above still describe all of it.
+  const lists = Array.from(experience.matchAll(/<ol\b[\s\S]*?<\/ol>/g), ([list]) => list);
+  assert.equal(lists.length, 1, `the timeline is ${lists.length} lists, not one`);
+  const items = lists[0]
+    .split(/<li\b/)
+    .slice(1)
+    .map((item) => ({ hidden: /^[^>]*\shidden(?:="[^"]*")?[\s>]/.test(item), text: visibleText(`<li${item}`) }));
+  assert.ok(items.length > TIMELINE_SHOWN, `the timeline has only ${items.length} entries`);
+  const shown = items.slice(0, TIMELINE_SHOWN);
+  assert.deepEqual(items.map((item) => item.hidden), items.map((_, index) => index >= TIMELINE_SHOWN), "the shown entries are not the newest four");
+  for (const title of TIMELINE_ALWAYS_SHOWN) {
+    assert.ok(shown.some((item) => item.text.includes(title)), `${title} is not among the entries shown without expanding`);
+  }
+  assert.ok(visibleText(experience).includes(`展開全部（${items.length} 項）`), `no 展開全部（${items.length} 項） toggle`);
+});
+
+// ---------------------------------------------------------------------------------------------
+// The role the site names: one label, AI Engineer, in the hero headline, the header brand of every
+// page, the title, the share card and the structured data. Every icon on the site is an SVG, so no
+// page renders a system emoji (the hero's 👋 was the last one).
+// ---------------------------------------------------------------------------------------------
+
+const ROLE = "AI Engineer";
+
+test("the homepage's headline, title and structured data name the role AI Engineer, and every page's header agrees", () => {
+  const { html } = pages.get("/");
+  const headline = visibleText(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "");
+  assert.equal(headline, ROLE, `the hero headline reads "${headline}"`);
+  const title = decodeEntities(/<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "");
+  assert.ok(title.endsWith(`| ${ROLE}`), `the homepage's title "${title}" does not end with the role`);
+  const person = JSON.parse(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "{}");
+  assert.equal(person.jobTitle, ROLE, `the structured data's jobTitle is "${person.jobTitle}"`);
+  for (const [path, { html: pageHtml, text }] of pages) {
+    assert.doesNotMatch(decodeEntities(pageHtml), /NLP \/ LLM AI Engineer/i, `${path} still names the old role`);
+    assert.ok(text.includes(`Kevin Huang ${ROLE}`), `${path}: the header brand does not name the role beside the name`);
+  }
+});
+
+test("no page renders a system emoji: the site's icons are SVG", () => {
+  for (const [path, { html }] of pages) {
+    const emoji = /\p{Emoji_Presentation}|️/u.exec(html)?.[0];
+    assert.ok(!emoji, `${path} renders the emoji ${emoji}`);
+  }
+});
+
 // ---------------------------------------------------------------------------------------------
 // Share metadata: a link to any page previews and canonicalizes as that page, not the homepage.
 // ---------------------------------------------------------------------------------------------

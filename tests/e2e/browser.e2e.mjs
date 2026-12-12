@@ -880,22 +880,46 @@ test("a link to a section of another page lands on that section, whether followe
   assert.deepEqual(failures, []);
 });
 
-test("Back after reading down the homepage returns to the same place, not to a section", async () => {
-  const { page, context } = await open("/", DESKTOP);
-  const link = page.locator('#experience a[href="/database-design-tutoring"]').first();
-  await link.scrollIntoViewIfNeeded();
-  await settle(page);
-  const before = await page.evaluate(() => window.scrollY);
-  await link.click();
-  await page.waitForURL((url) => url.pathname === "/database-design-tutoring");
-  await settle(page);
-  await page.goBack();
-  await page.waitForURL((url) => url.pathname === "/");
-  await page.waitForFunction(() => document.getElementById("experience") !== null);
-  await settle(page);
-  const after = await page.evaluate(() => window.scrollY);
-  assert.ok(Math.abs(after - before) <= 2, `Back restored ${after}px, expected ${before}px`);
-  await context.close();
+test("Back after reading down the homepage returns to the same place, not to a section, with the timeline as the reader left it", async () => {
+  const failures = [];
+  // Both links are in entries 全部 folds away: the reader opens them with 展開全部, or with a filter.
+  const cases = [
+    { reveal: "展開全部", href: "/database-design-tutoring" },
+    { reveal: "教學與分享", href: "/student-association" },
+  ];
+  for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+    for (const { reveal, href } of cases) {
+      const { page, context } = await open("/", viewport);
+      const label = `${name}, ${reveal} → ${href}`;
+      await page.locator("#experience button", { hasText: reveal }).first().click();
+      const link = page.locator(`#experience a[href="${href}"]`).first();
+      await link.scrollIntoViewIfNeeded();
+      await settle(page);
+      const before = await page.evaluate(() => window.scrollY);
+      const linkTop = await link.evaluate((element) => element.getBoundingClientRect().top);
+      await link.click();
+      await page.waitForURL((url) => url.pathname === href);
+      await settle(page);
+      await page.goBack();
+      await page.waitForURL((url) => url.pathname === "/");
+      await page.waitForFunction(() => document.getElementById("experience") !== null);
+      await settle(page);
+      const after = await page.evaluate(() => window.scrollY);
+      if (Math.abs(after - before) > 2) failures.push(`${label}: Back restored ${after}px, expected ${before}px`);
+      // The same scroll position must show the same entries: the one followed is where it was.
+      const linkAfter = await link.evaluate((element) => (element.checkVisibility() ? element.getBoundingClientRect().top : null));
+      if (linkAfter === null || Math.abs(linkAfter - linkTop) > 2) {
+        failures.push(`${label}: the entry followed is ${linkAfter === null ? "folded away" : `at ${linkAfter}px, not ${linkTop}px`}`);
+      }
+      // A page load starts again from the server's view: 全部, folded.
+      await page.reload();
+      await settle(page);
+      const shown = await page.evaluate(() => Array.from(document.querySelectorAll("#experience ol > li"), (item) => item.checkVisibility()).filter(Boolean).length);
+      if (shown !== 4) failures.push(`${label}: after a reload ${shown} entries are shown, not 4`);
+      await context.close();
+    }
+  }
+  assert.deepEqual(failures, []);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -979,7 +1003,7 @@ test("the n8n card shows its stages on the dark card, and opens the full panoram
 test("certificate cards: in each row the metric boxes, dates, tags and links start and end at the same height", async () => {
   const failures = [];
   const parts = ["title", "metric box", "dates", "tags", "links"];
-  // 1280px is the narrowest width with all four cards in one row (xl), where titles and tags wrap most.
+  // 1280px is the narrowest width with all four cards in one row (xl), where titles wrap most and tags have the least room.
   for (const width of [1440, 1280, 1024, 768]) {
     const { page, context } = await open("/", { width, height: 900 });
     const rows = await page.evaluate(() => {
@@ -1042,6 +1066,237 @@ test("Honors & awards: the three cards end on one line, the middle one with a st
       if (!first.text.startsWith("查看") || !last.text.startsWith("查看")) failures.push(`@${width}px: the side cards end with ${first.text} and ${last.text}`);
       if (!middle.text.includes("佐證")) failures.push(`@${width}px: the middle card ends with ${middle.text}`);
       if (middle.link || middle.cursor === "pointer") failures.push(`@${width}px: the middle card's note is interactive`);
+    }
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+/** How many lines the text inside each element takes (text nodes only, so an inline icon is no line). */
+function textLines(page, selector) {
+  return page.evaluate((selector) =>
+    Array.from(document.querySelectorAll(selector), (element) => {
+      const tops = new Set();
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) if (rect.width > 0) tops.add(Math.round(rect.top));
+      }
+      return { text: element.textContent.replace(/\s+/g, " ").trim(), lines: tops.size };
+    }),
+  selector);
+}
+
+test("the hero's AI Engineer headline and both of its actions keep to one line at every width from 320px", async () => {
+  const failures = [];
+  for (const width of [320, 360, 375, 390, 768, 1024, 1280, 1440]) {
+    const { page, context } = await open("/", { width, height: 800 });
+    const runs = await textLines(page, "h1, .hero-intro a.btn");
+    if (runs.length !== 3) failures.push(`@${width}px: ${runs.length} headline and action runs, not 3`);
+    for (const { text, lines } of runs) if (lines !== 1) failures.push(`@${width}px "${text}" takes ${lines} lines`);
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+/** The timeline's entries as shown: visible titles, the 展開全部 / 收合 toggle, and the rail's extent. */
+function timelineState(page) {
+  return page.evaluate(() => {
+    const list = document.querySelector("#experience ol");
+    const items = Array.from(list?.children ?? []);
+    const visible = items.filter((item) => item.checkVisibility());
+    const toggle = list?.id ? document.querySelector(`#experience button[aria-controls="${CSS.escape(list.id)}"]`) : null;
+    const shownToggle = toggle?.checkVisibility() ? toggle : null;
+    const box = shownToggle?.getBoundingClientRect();
+    // Each entry draws its dot (11px) and the rail segments (1px) that join it to its neighbours.
+    const marks = visible.flatMap((item) => Array.from(item.querySelectorAll(":scope > span[aria-hidden='true']"), (mark) => mark.getBoundingClientRect()));
+    const dots = marks.filter((mark) => mark.width > 4);
+    const rails = marks.filter((mark) => mark.width <= 2 && mark.height > 0);
+    return {
+      lists: document.querySelectorAll("#experience ol").length,
+      total: items.length,
+      titles: visible.map((item) => item.querySelector("h4")?.textContent.trim()),
+      toggle: shownToggle
+        ? {
+            text: shownToggle.textContent.replace(/\s+/g, " ").trim(),
+            expanded: shownToggle.getAttribute("aria-expanded"),
+            inView: box.top >= 0 && box.bottom <= window.innerHeight,
+          }
+        : null,
+      railPastEnds: dots.length > 0 && rails.some((rail) => rail.top < dots[0].top - 1 || rail.bottom > dots[dots.length - 1].bottom + 1),
+    };
+  });
+}
+
+test("Work & activities: 全部 shows the four newest entries until 展開全部 opens the rest, and a group filter shows its whole group", async () => {
+  const failures = [];
+  for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+    const { page, context, problems } = await open("/", viewport);
+    const fail = (message) => failures.push(`${name}: ${message}`);
+    const chip = (label) => page.locator('[role="group"][aria-label^="篩選經歷"] button', { hasText: label });
+    const expect = (state, step, count, toggle) => {
+      if (state.titles.length !== count) fail(`${step}: ${state.titles.length} entries shown, not ${count}`);
+      if (state.railPastEnds) fail(`${step}: the rail runs past the first or last dot shown`);
+      if (toggle === null ? state.toggle !== null : state.toggle?.text !== toggle) fail(`${step}: toggle ${JSON.stringify(state.toggle)}, expected ${toggle}`);
+    };
+
+    const initial = await timelineState(page);
+    if (initial.lists !== 1) fail(`the timeline is ${initial.lists} lists`);
+    expect(initial, "on load", 4, `展開全部（${initial.total} 項）`);
+    for (const title of ["AI 工作流程研究實習生", "國科會研究計畫助理"]) if (!initial.titles.includes(title)) fail(`${title} is not shown on load`);
+    if (initial.toggle?.expanded !== "false") fail(`on load aria-expanded is ${initial.toggle?.expanded}`);
+
+    const toggle = page.locator("#experience button[aria-controls]", { hasText: /展開全部|收合/ });
+    await toggle.click();
+    const opened = await timelineState(page);
+    expect(opened, "expanded", initial.total, "收合");
+    if (opened.toggle?.expanded !== "true") fail(`expanded, aria-expanded is ${opened.toggle?.expanded}`);
+
+    await toggle.click();
+    await settle(page);
+    const closed = await timelineState(page);
+    expect(closed, "collapsed again", 4, `展開全部（${initial.total} 項）`);
+    if (!closed.toggle?.inView) fail("collapsed again, the toggle is out of view");
+
+    for (const label of ["工作與研究", "教學與分享"]) {
+      const count = Number((await chip(label).textContent()).match(/\d+/)?.[0]);
+      await chip(label).click();
+      expect(await timelineState(page), label, count, null);
+    }
+    // While a group is chosen there is no toggle; 全部 brings it back, collapsed.
+    await chip("全部").click();
+    expect(await timelineState(page), "全部 again", 4, `展開全部（${initial.total} 項）`);
+    failures.push(...problems.map((problem) => `${name}: ${problem}`));
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+/** Each certificate card's sheet: brightness and saturation along the path from its image to the card, and the filter's transition. */
+function certificateSheets(page) {
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll("#certificates h4"), (title) => {
+      const card = title.closest("li");
+      let brightness = 1;
+      let saturation = 1;
+      const durations = [];
+      for (let element = card.querySelector("img"); element && element !== card; element = element.parentElement) {
+        const style = getComputedStyle(element);
+        if (style.filter === "none") continue;
+        for (const [, kind, value, percent] of style.filter.matchAll(/(brightness|saturate)\(([\d.]+)(%?)\)/g)) {
+          const amount = Number(value) / (percent ? 100 : 1);
+          if (kind === "brightness") brightness *= amount;
+          else saturation *= amount;
+        }
+        const properties = style.transitionProperty.split(",").map((property) => property.trim());
+        const times = style.transitionDuration.split(",").map((time) => parseFloat(time) * (time.trim().endsWith("ms") ? 1 : 1000));
+        const index = properties.findIndex((property) => property === "filter" || property === "all");
+        durations.push(index === -1 ? 0 : times[index % times.length]);
+      }
+      return { title: title.textContent.trim(), brightness, saturation, durations };
+    }),
+  );
+}
+
+test("certificate sheets: dimmed at rest, in their own colours on hover and on keyboard focus, and undimmed in the viewer", async () => {
+  const failures = [];
+  const { page, context, problems } = await open("/", DESKTOP, { reducedMotion: "no-preference" });
+  const original = (sheet) => sheet.brightness > 0.999 && sheet.saturation > 0.999;
+  const rest = await certificateSheets(page);
+  for (const sheet of rest) {
+    if (sheet.brightness > 0.95) failures.push(`at rest "${sheet.title}" has brightness ${sheet.brightness}`);
+    if (!sheet.durations.length || sheet.durations.some((time) => time < 150 || time > 200)) failures.push(`"${sheet.title}" changes its filter over ${sheet.durations}ms, not 150–200ms`);
+  }
+
+  const cards = page.locator("#certificates li:has(h4)");
+  for (let index = 0; index < rest.length; index += 1) {
+    await cards.nth(index).hover();
+    await page.waitForTimeout(350);
+    const hovered = (await certificateSheets(page))[index];
+    if (!original(hovered)) failures.push(`hovered, "${hovered.title}" still has brightness ${hovered.brightness}, saturation ${hovered.saturation}`);
+  }
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(350);
+  if ((await certificateSheets(page)).some(original)) failures.push("a sheet stays undimmed once the pointer has left");
+
+  // Keyboard: Tab off the first card's button (to its 驗證 link) and Shift+Tab back onto it.
+  const buttons = page.locator('#certificates button[aria-label^="檢視證書"]');
+  await buttons.first().focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  const focusVisible = await buttons.first().evaluate((button) => document.activeElement === button && button.matches(":focus-visible"));
+  if (!focusVisible) failures.push("Shift+Tab did not move keyboard focus onto the first certificate");
+  await page.waitForTimeout(350);
+  const focused = (await certificateSheets(page))[0];
+  if (!original(focused)) failures.push(`keyboard-focused, "${focused.title}" still has brightness ${focused.brightness}`);
+
+  await buttons.first().click();
+  const viewer = await page.locator('[role="dialog"] img').first().evaluate((image) => {
+    const filters = [];
+    for (let element = image; element && !element.matches('[role="dialog"]'); element = element.parentElement) {
+      if (getComputedStyle(element).filter !== "none") filters.push(getComputedStyle(element).filter);
+    }
+    return filters;
+  });
+  if (viewer.length) failures.push(`the viewer's image is filtered: ${viewer.join(", ")}`);
+  await page.keyboard.press("Escape");
+  failures.push(...problems);
+  await context.close();
+  assert.deepEqual(failures, []);
+});
+
+test("certificate tags stay on one line in every card, from 640px to 1920px", async () => {
+  const failures = [];
+  // 1280px: four cards in a row, the narrowest tag rows; 640px: two in a row, the narrowest of those.
+  for (const width of [640, 768, 1024, 1279, 1280, 1440, 1920]) {
+    const { page, context } = await open("/", { width, height: 900 });
+    const cards = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("#certificates h4"), (title) => {
+        const tops = new Set(Array.from(title.closest("li").querySelectorAll(".tag-chip"), (chip) => Math.round(chip.getBoundingClientRect().top)));
+        return { title: title.textContent.trim(), lines: tops.size };
+      }),
+    );
+    if (cards.length !== 4) failures.push(`@${width}px: ${cards.length} certificate cards`);
+    for (const { title, lines } of cards) if (lines !== 1) failures.push(`@${width}px "${title}": tags on ${lines} lines`);
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("More research & projects: each card below the featured one has a ruled note, and the cards of a row end within a line of each other", async () => {
+  const failures = [];
+  // One line of the notes' text (text-sm, leading-6).
+  const LINE = 24;
+  // lg: three cards to a row (1024px up); sm: two (640px up).
+  for (const width of [1920, 1440, 1280, 1024, 768, 640]) {
+    const { page, context } = await open("/", { width, height: 900 });
+    const cards = await page.evaluate(() => {
+      const heading = Array.from(document.querySelectorAll("h3")).find((h3) => /more\s+research/i.test(h3.textContent ?? ""));
+      return Array.from(heading?.nextElementSibling?.children ?? [], (card) => {
+        // Every card ends with its link, pushed to the card's foot: the room above it is what the card lacks.
+        const link = card.querySelector(".link-arrow");
+        const above = link?.previousElementSibling;
+        return {
+          title: card.querySelector("h4")?.textContent.trim(),
+          featured: card.dataset.tone === "amber",
+          notes: Array.from(card.querySelectorAll("p")).filter((p) => getComputedStyle(p).borderLeftWidth === "2px").length,
+          row: Math.round(card.getBoundingClientRect().top),
+          room: link && above ? link.getBoundingClientRect().top - above.getBoundingClientRect().bottom : NaN,
+        };
+      });
+    });
+    const rest = cards.filter((card) => !card.featured);
+    if (rest.length !== 3) failures.push(`@${width}px: ${rest.length} cards below the featured one, not 3`);
+    for (const card of rest) if (card.notes !== 1) failures.push(`@${width}px "${card.title}": ${card.notes} ruled notes, not 1`);
+    const rows = new Map();
+    for (const card of rest) rows.set(card.row, [...(rows.get(card.row) ?? []), card]);
+    for (const row of rows.values()) {
+      if (row.length < 2) continue;
+      const rooms = row.map((card) => card.room);
+      const spread = Math.max(...rooms) - Math.min(...rooms);
+      if (!(spread <= LINE + 0.5)) failures.push(`@${width}px: ${row.map((card) => `"${card.title}" ${card.room.toFixed(1)}px`).join(", ")} of empty room above the links`);
     }
     await context.close();
   }
