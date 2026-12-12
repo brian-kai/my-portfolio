@@ -1011,6 +1011,43 @@ test("certificate cards: in each row the metric boxes, dates, tags and links sta
   assert.deepEqual(failures, []);
 });
 
+test("Honors & awards: the three cards end on one line, the middle one with a static note in place of 查看", async () => {
+  const failures = [];
+  for (const width of [1440, 1280, 1024, 768]) {
+    const { page, context } = await open("/", { width, height: 900 });
+    const cards = await page.evaluate(() => {
+      const heading = Array.from(document.querySelectorAll("h3")).find((h3) => /honors\s*&\s*awards/i.test(h3.textContent ?? ""));
+      return Array.from(heading?.nextElementSibling?.children ?? [], (item) => {
+        const card = item.firstElementChild;
+        const last = card.lastElementChild;
+        const box = last.getBoundingClientRect();
+        return {
+          text: last.textContent.trim(),
+          top: box.top,
+          bottom: box.bottom,
+          link: Boolean(last.closest("a, button")),
+          cursor: getComputedStyle(last).cursor,
+        };
+      });
+    });
+    if (cards.length !== 3) {
+      failures.push(`@${width}px: ${cards.length} cards, not 3`);
+    } else {
+      for (const edge of ["top", "bottom"]) {
+        const values = cards.map((card) => card[edge]);
+        const spread = Math.max(...values) - Math.min(...values);
+        if (spread > 1) failures.push(`@${width}px: the cards' last lines have ${edge}s ${spread.toFixed(1)}px apart`);
+      }
+      const [first, middle, last] = cards;
+      if (!first.text.startsWith("查看") || !last.text.startsWith("查看")) failures.push(`@${width}px: the side cards end with ${first.text} and ${last.text}`);
+      if (!middle.text.includes("佐證")) failures.push(`@${width}px: the middle card ends with ${middle.text}`);
+      if (middle.link || middle.cursor === "pointer") failures.push(`@${width}px: the middle card's note is interactive`);
+    }
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
 test("certificates: the TOEIC card loads only its score-panel thumbnail; the viewer shows the redacted report, never the full one", async () => {
   const { page, context, requests } = await open("/", DESKTOP);
   const requested = (pattern) => requests.filter((url) => pattern.test(decodeURIComponent(url)));
