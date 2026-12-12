@@ -38,7 +38,7 @@ const personJsonLd = {
   name: "Kai-Chun Huang",
   alternateName: "Kevin Huang",
   url: siteUrl,
-  jobTitle: "NLP / LLM AI Engineer",
+  jobTitle: "AI Engineer",
   description: siteDescription,
   sameAs: [githubUrl, linkedinUrl].filter(Boolean),
   knowsAbout: [

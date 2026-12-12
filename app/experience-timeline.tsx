@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import Arrow, { arrowFor } from "./arrow-icon";
 import DateRange from "./components/date-range";
 import { EmptyState } from "./components/ui-feedback";
 import FilterChips from "./filter-chips";
-import MoreOnMobile from "./more-on-mobile";
 
 export const experienceKinds = {
   Work: {
@@ -77,23 +76,33 @@ const filterOptions: { id: FilterValue; label: string }[] = [
 
 const groupOf = (item: ExperienceItemData): ExperienceGroup => experienceGroups[item.kind];
 
+/**
+ * Entries 全部 shows before the reader expands it. The list is newest first, and the first four
+ * include the featured internship (AI 工作流程研究實習生) and 國科會研究計畫助理, which must stay
+ * visible by default: the Skills section links that project's work to #experience.
+ */
+const COLLAPSED_COUNT = 4;
+
+/** An entry's columns (the date, then from md the card); the toggle uses them to line up with the cards. */
+const rowColumns = "grid gap-2.5 pl-7 md:grid-cols-[9.5rem_minmax(0,1fr)] md:gap-8 md:pl-0";
+
 function ExperienceItem({
   experience,
   first = false,
   last = false,
+  hidden = false,
 }: {
   experience: ExperienceItemData;
   first?: boolean;
+  /** Ends the visible list: no rail segment below its dot and no gap after it. */
   last?: boolean;
+  /** Folded away: still in the HTML, but out of layout, the accessibility tree and the tab order. */
+  hidden?: boolean;
 }) {
   const kind = experienceKinds[experience.kind];
 
   return (
-    <li
-      className={`relative grid gap-2.5 pl-7 md:grid-cols-[9.5rem_minmax(0,1fr)] md:gap-8 md:pl-0 ${
-        last ? "" : "pb-6 md:pb-7"
-      }`}
-    >
+    <li hidden={hidden} className={`relative ${rowColumns} ${last ? "" : "pb-6 md:pb-7"}`}>
       {/* Rail segments connect dot-to-dot cleanly without dangling past the first or last node. */}
       {!first ? (
         <span
@@ -153,11 +162,44 @@ function ExperienceItem({
 
 export default function ExperienceTimeline({ items }: { items: ExperienceItemData[] }) {
   const [selectedGroup, setSelectedGroup] = useState<FilterValue>("all");
+  const [expanded, setExpanded] = useState(false);
+  const listId = useId();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  /** Set by 收合, so the effect below acts on that update only. */
+  const collapsedByReader = useRef(false);
 
   const filtered = selectedGroup === "all" ? items : items.filter((item) => groupOf(item) === selectedGroup);
 
-  const recentItems = filtered.slice(0, 4);
-  const earlierItems = filtered.slice(4);
+  // Only 全部 folds; each group is short enough to show whole. Folded entries are rendered with
+  // `hidden` rather than left out, so every entry is in the server-rendered HTML.
+  const collapsible = selectedGroup === "all" && filtered.length > COLLAPSED_COUNT;
+  const shownCount = collapsible && !expanded ? COLLAPSED_COUNT : filtered.length;
+
+  // A new filter starts folded.
+  const selectGroup = (group: FilterValue) => {
+    if (group === selectedGroup) return;
+    setSelectedGroup(group);
+    setExpanded(false);
+  };
+
+  const toggle = () => {
+    collapsedByReader.current = expanded;
+    setExpanded(!expanded);
+  };
+
+  // 收合 takes the entries above the button out of the page, which can carry the button off screen
+  // or under the fixed nav. Bring it back before the frame is painted, without smooth scrolling,
+  // so the reader stays at the button they pressed (which keeps focus).
+  useLayoutEffect(() => {
+    if (!collapsedByReader.current) return;
+    collapsedByReader.current = false;
+    const button = toggleRef.current;
+    if (!button) return;
+    const { top, bottom } = button.getBoundingClientRect();
+    // The nav's clearance: the scroll-padding-top that scrollIntoView() honours too.
+    const navClearance = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    if (top < navClearance || bottom > window.innerHeight) button.scrollIntoView({ block: "nearest" });
+  }, [expanded]);
 
   return (
     <div className="mt-12">
@@ -166,7 +208,7 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
         label="篩選經歷：工作與研究、教學與分享"
         options={filterOptions}
         selected={selectedGroup}
-        onSelect={setSelectedGroup}
+        onSelect={selectGroup}
         items={items}
         kindOf={groupOf}
       />
@@ -176,49 +218,42 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
           title="目前沒有符合條件的經歷"
           description="可以切換其他篩選分類，或重設回全部經歷。"
           actionLabel={selectedGroup !== "all" ? "顯示全部" : undefined}
-          onAction={selectedGroup !== "all" ? () => setSelectedGroup("all") : undefined}
+          onAction={selectedGroup !== "all" ? () => selectGroup("all") : undefined}
         />
-      ) : selectedGroup === "all" ? (
+      ) : (
         <>
-          <ol className="relative">
-            {recentItems.map((experience, index) => (
+          <ol id={listId} className="relative">
+            {filtered.map((experience, index) => (
               <ExperienceItem
                 key={experience.title}
                 experience={experience}
                 first={index === 0}
-                last={earlierItems.length === 0 && index === recentItems.length - 1}
+                last={index === shownCount - 1}
+                hidden={index >= shownCount}
               />
             ))}
           </ol>
 
-          {earlierItems.length > 0 ? (
-            <MoreOnMobile
-              moreLabel={`顯示較早的 ${earlierItems.length} 項經歷`}
-              lessLabel="收合較早的經歷"
-            >
-              <ol className="relative">
-                {earlierItems.map((experience, index) => (
-                  <ExperienceItem
-                    key={experience.title}
-                    experience={experience}
-                    last={index === earlierItems.length - 1}
-                  />
-                ))}
-              </ol>
-            </MoreOnMobile>
+          {collapsible ? (
+            // In the cards' column (as wide as the cards on phones, its own width from md), so it
+            // reads as the end of the timeline, not a page-wide bar.
+            <div className={`${rowColumns} mt-6 md:mt-7`}>
+              <div className="md:col-start-2 md:pl-4">
+                <button
+                  ref={toggleRef}
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={listId}
+                  onClick={toggle}
+                  className="btn btn-secondary w-full rounded-xl md:w-auto"
+                >
+                  {expanded ? "收合" : `展開全部（${filtered.length} 項）`}
+                  <Arrow kind="down" className={`transition-transform duration-150 ease-out ${expanded ? "rotate-180" : ""}`} />
+                </button>
+              </div>
+            </div>
           ) : null}
         </>
-      ) : (
-        <ol className="relative">
-          {filtered.map((experience, index) => (
-            <ExperienceItem
-              key={experience.title}
-              experience={experience}
-              first={index === 0}
-              last={index === filtered.length - 1}
-            />
-          ))}
-        </ol>
       )}
     </div>
   );

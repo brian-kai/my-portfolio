@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 
 export const siteUrl = "https://my-portfolio-three-sooty-77.vercel.app";
 export const siteName = "Kevin Huang | Kai-Chun Huang";
-export const siteTitle = `${siteName} | NLP / LLM AI Engineer`;
+export const siteTitle = `${siteName} | AI Engineer`;
 /** Appended to every subpage title. */
 export const titleSuffix = " | Kevin Huang";
 export const siteDescription =
-  "Kai-Chun Huang's portfolio: LLM fine-tuning, NLP research, and AI workflow automation projects.";
+  "Portfolio of Kai-Chun (Kevin) Huang, AI Engineer: LLM fine-tuning, NLP research, and AI workflow automation projects.";
 export const resumeHref = "/file/Huang_Kai-Chun_Resume.pdf";
 export const contactEmailUser = "kevin80609";
 export const contactEmailDomain = "gmail.com";

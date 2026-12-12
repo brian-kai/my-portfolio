@@ -255,18 +255,19 @@ export default function Home() {
         <div className={`relative ${container} grid items-center gap-10 px-5 pb-10 pt-12 sm:px-6 md:px-8 md:pb-14 md:pt-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(24rem,0.9fr)] lg:pt-32 xl:grid-cols-[minmax(0,1.1fr)_minmax(28rem,0.9fr)] xl:gap-14`}>
           <div className="hero-intro max-w-3xl">
             <p className="mb-4 text-base text-ink-muted md:text-lg">
-              Hi, I&apos;m <span className="font-medium text-ink">Kevin Huang</span>{" "}
-              <span aria-hidden="true">👋</span>
+              Hi, I&apos;m <span className="font-medium text-ink">Kevin Huang</span>
             </p>
 
+            {/* White like every heading: emerald is for small cues, and a coloured headline would
+                compete with the amber award figures. The gradient is on an inline span, whose
+                background covers the font's full height, so the tight leading cannot clip the g. */}
             <h1 className="text-[2.45rem] font-semibold leading-[1.06] tracking-tight text-ink min-[360px]:text-[2.6rem] sm:text-5xl md:text-6xl xl:text-[4.25rem]">
-              <span className="heading-gradient block">NLP / LLM</span>
-              <span className="block text-[rgb(var(--accent))]">AI Engineer</span>
+              <span className="heading-gradient">AI Engineer</span>
             </h1>
 
+            {/* One source line: a line break in JSX renders as a space, here after the full-width colon. */}
             <p className="mt-6 max-w-2xl text-base leading-[1.8] text-ink-secondary md:text-lg">
-              逢甲大學工業工程碩士生（4+1 學碩一貫，預計 2027.07 畢業），結合 LLM 應用與 AI 工作流程自動化：
-              從模型微調與評估，到實際上線運作的自動化系統。
+              逢甲大學工業工程碩士生（4+1 學碩一貫，預計 2027.07 畢業），結合 LLM 應用與 AI 工作流程自動化：從模型微調與評估，到實際上線運作的自動化系統。
             </p>
 
             <StatusBadge text="Open to AI Engineer / AI Product Associate" className="mt-6" />
@@ -275,10 +276,10 @@ export default function Home() {
                 first screen on phones. The résumé is in the nav, Contact and the footer. */}
             <div className="mt-8 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center">
               <a href="#projects" className="btn btn-primary btn-lg px-3 sm:px-6">
-                看作品
+                瀏覽精選專案
               </a>
               <a href="#contact" className="btn btn-secondary btn-lg px-3 sm:px-6">
-                聯絡我 <Arrow />
+                與我聯繫 <Arrow />
               </a>
             </div>
           </div>
@@ -407,7 +408,7 @@ export default function Home() {
               <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[var(--bg-canvas)] via-[rgb(9_9_11/0.72)] to-transparent px-5 pb-4 pt-16">
                 <span className="block text-lg font-semibold tracking-tight text-ink">Kevin Huang | 黃凱浚</span>
                 <span className="mt-1 block font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-secondary">
-                  NLP / LLM AI Engineer
+                  AI Engineer
                 </span>
               </figcaption>
             </figure>
