@@ -1003,7 +1003,7 @@ test("the n8n card shows its stages on the dark card, and opens the full panoram
 test("certificate cards: in each row the metric boxes, dates, tags and links start and end at the same height", async () => {
   const failures = [];
   const parts = ["title", "metric box", "dates", "tags", "links"];
-  // 1280px is the narrowest width with all four cards in one row (xl), where titles and tags wrap most.
+  // 1280px is the narrowest width with all four cards in one row (xl), where titles wrap most and tags have the least room.
   for (const width of [1440, 1280, 1024, 768]) {
     const { page, context } = await open("/", { width, height: 900 });
     const rows = await page.evaluate(() => {
@@ -1260,6 +1260,44 @@ test("certificate tags stay on one line in every card, from 640px to 1920px", as
     );
     if (cards.length !== 4) failures.push(`@${width}px: ${cards.length} certificate cards`);
     for (const { title, lines } of cards) if (lines !== 1) failures.push(`@${width}px "${title}": tags on ${lines} lines`);
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("More research & projects: each card below the featured one has a ruled note, and the cards of a row end within a line of each other", async () => {
+  const failures = [];
+  // One line of the notes' text (text-sm, leading-6).
+  const LINE = 24;
+  // lg: three cards to a row (1024px up); sm: two (640px up).
+  for (const width of [1920, 1440, 1280, 1024, 768, 640]) {
+    const { page, context } = await open("/", { width, height: 900 });
+    const cards = await page.evaluate(() => {
+      const heading = Array.from(document.querySelectorAll("h3")).find((h3) => /more\s+research/i.test(h3.textContent ?? ""));
+      return Array.from(heading?.nextElementSibling?.children ?? [], (card) => {
+        // Every card ends with its link, pushed to the card's foot: the room above it is what the card lacks.
+        const link = card.querySelector(".link-arrow");
+        const above = link?.previousElementSibling;
+        return {
+          title: card.querySelector("h4")?.textContent.trim(),
+          featured: card.dataset.tone === "amber",
+          notes: Array.from(card.querySelectorAll("p")).filter((p) => getComputedStyle(p).borderLeftWidth === "2px").length,
+          row: Math.round(card.getBoundingClientRect().top),
+          room: link && above ? link.getBoundingClientRect().top - above.getBoundingClientRect().bottom : NaN,
+        };
+      });
+    });
+    const rest = cards.filter((card) => !card.featured);
+    if (rest.length !== 3) failures.push(`@${width}px: ${rest.length} cards below the featured one, not 3`);
+    for (const card of rest) if (card.notes !== 1) failures.push(`@${width}px "${card.title}": ${card.notes} ruled notes, not 1`);
+    const rows = new Map();
+    for (const card of rest) rows.set(card.row, [...(rows.get(card.row) ?? []), card]);
+    for (const row of rows.values()) {
+      if (row.length < 2) continue;
+      const rooms = row.map((card) => card.room);
+      const spread = Math.max(...rooms) - Math.min(...rooms);
+      if (!(spread <= LINE + 0.5)) failures.push(`@${width}px: ${row.map((card) => `"${card.title}" ${card.room.toFixed(1)}px`).join(", ")} of empty room above the links`);
+    }
     await context.close();
   }
   assert.deepEqual(failures, []);

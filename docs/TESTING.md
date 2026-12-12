@@ -64,11 +64,17 @@ browser, never against one hand-picked example.
 | Back-to-top crowding the end of a page (#23) | at the end of the homepage it keeps 24px from every footer link and line of text, and at the end of a detail page from the Next step panel and its links, 320–1440px (browser) |
 | Zoom badge covering diagram labels (#23) | the LLaMA diagram's zoom badge covers none of its SVG text from 375px to 1440px, on both pages that show it (browser) |
 | A bright panorama unreadable on a dark card (#23) | the n8n card shows four stages on a dark card with no picture, and its viewer zooms to a source at least 1920px wide; at fit the whole panorama shows in its frame, which keeps the white page off the dark dialog (browser) |
-| Certificate rows out of line, personal details on a card (#23) | metric boxes, dates, tags and links start and end at the same height in each row (768–1440px, 1280px included, where four cards share a row and titles and tags wrap most); the TOEIC card loads only its score-panel thumbnail (browser) |
+| Certificate rows out of line, personal details on a card (#23) | metric boxes, dates, tags and links start and end at the same height in each row (768–1440px, 1280px included, where four cards share a row, titles wrap most and tags have the least room); the TOEIC card loads only its score-panel thumbnail (browser) |
 | Personal details in the TOEIC viewer and PDF | the viewer shows the redacted report, and the full one is never requested or named in the page; in the viewer's image and in the file its 開啟原檔 opens (the PDF), the photo, birth date, registration number and QR codes are each one flat colour (browser) |
 | An n8n workflow count disagreeing with its panorama | every n8n workflow count on any page, in its text, meta description, share cards, alt or aria text, is the panorama's 52, and at least one page states it (content) |
 | An uneven Honors row | the three Honors & awards cards end on one line from 768px to 1440px, the course-honors card with a static note in place of 查看 that is no link (browser) |
 | Hero figures wrapping (#23) | every Selected Proof figure, e.g. 30 → 2 分鐘, stays on one line from 320px to 1440px (browser) |
+| A hero headline or action that wraps, a role named two ways | the AI Engineer headline and both hero actions keep to one line from 320px to 1440px (browser); the homepage's headline, title and JSON-LD `jobTitle` say AI Engineer, every page's header agrees, no page says NLP / LLM AI Engineer, and no page renders a system emoji (content) |
+| A long Work & activities list | under 全部 the four newest entries show, the internship and the 國科會 role among them, and the rest stay in the page, hidden behind 展開全部（7 項）(content); 展開全部 and 收合 open and fold the one list, 收合 keeps its button in view, and a group filter shows its whole group, at phone and desktop size (browser) |
+| Back to a folded timeline | Back after following a link in an entry past the first four, opened by 展開全部 or by 教學與分享, returns to the same place with that entry in view; a reload shows the default four (browser) |
+| Certificate sheets glaring on the dark page | at rest every sheet is dimmed (brightness at most 0.95); hovering its card, or focusing its button with the keyboard, restores its own colours, over 150–200ms; the viewer's image is never filtered (browser) |
+| Certificate tags on two lines | every card's tags stay on one line from 640px to 1920px (browser) |
+| An uneven More research & projects row | every card below the featured one has one ruled note, and the cards sharing a row end within one line (24px) of each other above their links, 640px to 1920px (browser) |
 
 ## Do the properties catch the old bugs?
 
