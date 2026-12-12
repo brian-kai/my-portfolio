@@ -8,6 +8,13 @@ export type MoreProjectPaper = {
   title: string;
 };
 
+/** A project's core output or technical scope, for cards without a paper: shown as "label｜title", then `detail`. */
+export type MoreProjectScope = {
+  label: string;
+  title: string;
+  detail: string;
+};
+
 export type MoreProject = {
   eyebrow: string;
   title: string;
@@ -16,6 +23,8 @@ export type MoreProject = {
   /** Shown beside the eyebrow in the amber used for awards across the site. */
   award?: string;
   paper?: MoreProjectPaper;
+  /** Rendered like `paper`, but takes no extra columns. */
+  scope?: MoreProjectScope;
   /** Spans the full row and gets the award tint. */
   featured?: boolean;
   /** Headline number shown beside a featured card's text. */
@@ -44,9 +53,21 @@ function spanClass(project: MoreProject) {
   return "";
 }
 
+/** A left-ruled note under the summary: a bold `lead` line, then `detail` in the muted tone. */
+function NoteBox({ lead, detail }: { lead: string; detail: string }) {
+  return (
+    <p className="mt-4 max-w-[42em] border-l-2 border-line-default pl-3 text-sm leading-6 text-ink-muted">
+      <span className="font-semibold text-ink">{lead}</span>
+      <span className="block">{detail}</span>
+    </p>
+  );
+}
+
 /**
  * The research and projects below the two main cards. There are only a few, so they are listed
- * without a filter: the featured card across the row, the rest three to a row on lg.
+ * without a filter: the featured card across the row, the rest three to a row on lg. A card without
+ * a paper gets a `scope` note in its place, so the three cards of the lg row end about level above
+ * their links.
  */
 export default function MoreProjects({ heading, items }: MoreProjectsProps) {
   return (
@@ -80,11 +101,10 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
 
               <p className="mt-2 max-w-[44em] text-sm leading-6 text-ink-secondary">{project.summary}</p>
 
-              {project.paper ? (
-                <p className="mt-4 max-w-[42em] border-l-2 border-line-default pl-3 text-sm leading-6 text-ink-muted">
-                  <span className="font-semibold text-ink">論文｜{project.paper.venue}</span>
-                  <span className="block">{project.paper.title}</span>
-                </p>
+              {project.paper ? <NoteBox lead={`論文｜${project.paper.venue}`} detail={project.paper.title} /> : null}
+
+              {project.scope ? (
+                <NoteBox lead={`${project.scope.label}｜${project.scope.title}`} detail={project.scope.detail} />
               ) : null}
 
               {!project.stat ? (

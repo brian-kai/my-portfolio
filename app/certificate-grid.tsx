@@ -54,6 +54,11 @@ function Tags({ tags }: { tags: string[] }) {
  * The certificate as a sheet of paper. Every card gets the same 22:17 sheet, the shape of the
  * landscape certificates, which therefore show whole; a portrait one is cropped to it (its
  * `thumbnail`, or `thumbnailPosition`), and the viewer still opens the whole certificate.
+ *
+ * At rest the white paper, frame included, is dimmed and slightly desaturated under an inner shadow,
+ * so it sits in the dark card instead of glaring; hovering the card or focusing its button with the
+ * keyboard (the same state as the card's focus outline) restores the original colours. Touch screens
+ * keep the dimmed sheet; the viewer always shows the image as it is.
  */
 function Sheet({
   certificate,
@@ -71,13 +76,19 @@ function Sheet({
       {/* Absolute box gives the sheet a definite area to fit into, whatever the card height:
           the sheet takes the box's width on phones (a column) and its height from sm (a band). */}
       <div className="absolute inset-3 flex items-center justify-center md:inset-4">
-        <div className="motion-reduce-transform aspect-[22/17] w-full overflow-hidden rounded-md bg-white p-0.5 shadow-[0_14px_32px_rgba(0,0,0,0.48)] ring-1 ring-white/20 transition duration-200 ease-out motion-safe:group-hover:scale-[1.02] sm:h-full sm:w-auto">
+        {/* `transition` covers filter as well as the hover scale. */}
+        <div className="motion-reduce-transform relative aspect-[22/17] w-full overflow-hidden rounded-md bg-white p-0.5 shadow-[0_14px_32px_rgba(0,0,0,0.48)] ring-1 ring-white/20 brightness-78 saturate-85 transition duration-200 ease-out group-hover:filter-none group-has-[button:focus-visible]:filter-none motion-safe:group-hover:scale-[1.02] sm:h-full sm:w-auto">
           <Image
             src={certificate.thumbnail ?? certificate.image}
             alt={`${certificate.title} 證書`}
             sizes={sizes}
             className="h-full w-full rounded-[0.3125rem] object-cover"
             style={certificate.thumbnailPosition ? { objectPosition: certificate.thumbnailPosition } : undefined}
+          />
+          {/* Inner hairline and soft vignette: the sheet looks set into the card. */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.24),inset_0_1px_2px_rgb(0_0_0/0.2),inset_0_0_20px_rgb(0_0_0/0.12)] transition-opacity duration-200 ease-out group-hover:opacity-0 group-has-[button:focus-visible]:opacity-0"
           />
         </div>
       </div>

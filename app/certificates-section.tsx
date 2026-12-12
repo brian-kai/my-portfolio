@@ -13,6 +13,8 @@ import toeicCertificate from "./image/toeic-score-report-redacted.webp";
 // The score panel only, for the card.
 import toeicThumbnail from "./image/toeic-score-report-thumb.webp";
 
+// From sm up each card's tags stay on one line, even in the narrowest layouts (four cards at 1280px,
+// two at 640px, ~250px for the tags): keep a card's tags short rather than shrinking the chips.
 const certificates: Certificate[] = [
   {
     title: "Microsoft AI & ML Engineering",
@@ -21,7 +23,7 @@ const certificates: Certificate[] = [
     verifyHref: "https://coursera.org/verify/professional-cert/4U9PB4UL4IW4",
     issued: "Apr 2, 2026",
     metric: { value: "5", label: "courses" },
-    tags: ["Machine Learning", "Azure", "AI Agents"],
+    tags: ["ML", "Azure", "AI Agents"],
   },
   {
     title: "AIA Talent Certification in AI Literacy",
@@ -44,7 +46,8 @@ const certificates: Certificate[] = [
     verifyHref: "https://coursera.org/verify/professional-cert/R3Y99VZP1AB4",
     issued: "Mar 5, 2026",
     metric: { value: "9", label: "courses" },
-    tags: ["Data Analytics", "SQL", "Python"],
+    // The tools app/honor-student/page.tsx credits this certificate with, in its order.
+    tags: ["SQL", "Tableau", "Python"],
   },
   {
     title: "TOEIC Listening & Reading",
