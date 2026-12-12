@@ -96,6 +96,12 @@ const moreProjects: MoreProject[] = [
     eyebrow: "Live Demo",
     title: "4G SEO Entity Analysis Tool",
     summary: "串接 SERP API 擷取實體並比較關鍵詞，輸出結構化洞察到 Google Sheets。",
+    // Stack as in app/skill-work-data.ts (SERP API, Google Sheets, Node.js, Vercel).
+    scope: {
+      label: "產出",
+      title: "線上 Demo · Google Sheets",
+      detail: "以 Node.js 開發、部署於 Vercel 的網頁工具，實體分析的資料取自 SERP API 回傳的搜尋結果",
+    },
     highlight: "SERP API → Google Sheets",
     link: { label: "開啟線上 Demo", href: "https://seo-entity-tool-3lm5u8i6p-kevins-projects-7a74b0ff.vercel.app" },
   },
@@ -103,6 +109,13 @@ const moreProjects: MoreProject[] = [
     eyebrow: "Data Analysis · Poster",
     title: "用電趨勢分析",
     summary: "整理 2020–2023 年每日用電資料，以 Python 進行趨勢分析、異常檢測與模型訓練。",
+    // From the poster: daily kWh of sites A, C, E, G and I; a next-day forecast per site, more accurate
+    // for A and C; anomalies located with box plots and Z-scores. LSTM as in app/page.tsx and app/honor-student.
+    scope: {
+      label: "範圍",
+      title: "5 個廠域 · 每日用電（kWh）",
+      detail: "LSTM 依各廠域歷史用電預測次日用電，A、C 廠域準確度較高；異常點以箱型圖與 Z 分數定位",
+    },
     highlight: "Python · Visualization",
     link: { label: "看海報", href: "/file/electricity-usage-trend-analysis-poster.pdf" },
   },
