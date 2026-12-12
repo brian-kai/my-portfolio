@@ -59,7 +59,7 @@ export default function OgImage() {
               lineHeight: 1.08,
             }}
           >
-            NLP / LLM AI Engineer
+            AI Engineer
           </div>
           <div
             style={{
