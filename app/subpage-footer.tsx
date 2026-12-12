@@ -15,7 +15,7 @@ const pages = {
     href: "/marketing-automation",
     kind: "Case study · Internship",
     title: "AI 行銷內容自動化",
-    note: "51 個 n8n 工作流程、LLM 品質檢查與成效回饋",
+    note: "52 個 n8n 工作流程、LLM 品質檢查與成效回饋",
   },
   intentQa: {
     href: "/intent-qa-system",
