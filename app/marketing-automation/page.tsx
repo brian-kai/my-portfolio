@@ -113,7 +113,7 @@ const automationNavItems = [
   { label: "Handover", href: "#handover" },
 ];
 
-export const metadata = pageMetadata("/marketing-automation", "AI 行銷內容自動化", "ZOUSTEC AI 工作流程研究實習：以 51 個 n8n 工作流程串接 AI 生成、LLM 品質檢查與 4 個發布平台，每篇內容由 30 分鐘縮短為 2 分鐘、執行成功率 97.1%，並以 GA4 與統計檢定回饋改善。");
+export const metadata = pageMetadata("/marketing-automation", "AI 行銷內容自動化", "ZOUSTEC AI 工作流程研究實習：以 52 個 n8n 工作流程串接 AI 生成、LLM 品質檢查與 4 個發布平台，每篇內容由 30 分鐘縮短為 2 分鐘、執行成功率 97.1%，並以 GA4 與統計檢定回饋改善。");
 
 function FlowArrow() {
   return (
@@ -185,7 +185,7 @@ export default function MarketingAutomationPage() {
       <section id="system" className="section-divider py-12 md:py-16">
         <SectionHeader
           eyebrow="02 · System"
-          title="51 個 n8n 工作流程，串成一個循環"
+          title="52 個 n8n 工作流程，串成一個循環"
           description="從派工、生成、審核到發布，最後再把成效數據帶回下一輪生成。"
         />
 
