@@ -1,4 +1,5 @@
-// Source: Huang_Kai-Chun_Resume.pdf (public/file), pages 1–2.
+// Source: Huang_Kai-Chun_Resume.pdf (public/file), pages 1–2. The n8n workflow count is the exception:
+// it follows the panorama on /marketing-automation (52 active at the 2026-09-27 review), not the résumé's 51.
 // Figures are the outcomes recorded in the resume, not live service counters.
 export const education = [
   {
@@ -22,7 +23,7 @@ export const workflowInternship = {
   meta: "ZOUSTEC TECHNOLOGIES CO., LTD.｜2026.07–2026.09",
   badge: "AI Workflow Research Intern",
   description:
-    "建置並部署 51 個 n8n 工作流程，串接 AI 生成、LLM 品質檢查與 4 個發布平台；每篇內容處理時間由 30 分鐘縮短為 2 分鐘，執行成功率達 97.1%，累計發布 128 篇內容。結合 GA4 漏斗分析、統計檢定與人工核准，持續改善行銷自動化流程。",
+    "建置並部署 52 個 n8n 工作流程，串接 AI 生成、LLM 品質檢查與 4 個發布平台；每篇內容處理時間由 30 分鐘縮短為 2 分鐘，執行成功率達 97.1%，累計發布 128 篇內容。結合 GA4 漏斗分析、統計檢定與人工核准，持續改善行銷自動化流程。",
   href: "/marketing-automation",
   action: "看案例研究",
 };
@@ -52,6 +53,6 @@ export const cieAward = {
 export const automationMetrics = [
   { value: "30 → 2", label: "分鐘 / 篇內容" },
   { value: "97.1%", label: "工作流程執行成功率" },
-  { value: "51", label: "n8n 工作流程" },
+  { value: "52", label: "n8n 工作流程" },
   { value: "128", label: "篇已發布內容" },
 ];

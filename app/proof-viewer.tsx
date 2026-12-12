@@ -92,8 +92,11 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
     didDrag: boolean;
   } | null>(null);
   const suppressNextClickRef = useRef(false);
-  /** Room available to the image inside the stage, measured so zoom can be relative to "fit". */
-  const [stage, setStage] = useState<{ width: number; height: number } | null>(null);
+  /**
+   * Room available to the image inside the stage, measured so zoom can be relative to "fit", and
+   * the image's frame (its padding and border on each side), which takes some of that room.
+   */
+  const [stage, setStage] = useState<{ width: number; height: number; inset: number } | null>(null);
   /** null = the opening zoom for the current image. */
   const [zoom, setZoom] = useState<number | null>(null);
   const [panned, setPanned] = useState(false);
@@ -109,14 +112,16 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
   const pageLabel = hasMultipleItems ? `${currentIndex + 1} / ${items.length}` : null;
 
   const ratio = activeItem ? activeItem.image.width / activeItem.image.height : 1;
-  const fitWidth = stage ? fitWidthFor(stage, ratio) : null;
+  const fitWidth = stage ? fitWidthFor(stage, ratio, stage.inset) : null;
   // Fitting a wide diagram to a phone's width leaves it smaller than it was on the page,
   // so on narrow screens it opens filling the height and pans sideways instead.
-  const openingZoom = stage ? openingZoomFor(stage, ratio) : 1;
+  const openingZoom = stage ? openingZoomFor(stage, ratio, stage.inset) : 1;
   const activeZoom = zoom ?? openingZoom;
   const activelyDragging = isDragging && activeZoom > 1;
+  /** The picture's own width; its frame adds `stage.inset` on each side. */
   const imageWidth = fitWidth ? Math.round(fitWidth * activeZoom) : null;
-  const overflowsSideways = Boolean(stage && imageWidth && imageWidth > stage.width + 1);
+  const frameWidth = stage && imageWidth ? imageWidth + 2 * stage.inset : null;
+  const overflowsSideways = Boolean(stage && frameWidth && frameWidth > stage.width + 1);
 
   useEffect(() => {
     currentIndexRef.current = currentIndex;
@@ -194,8 +199,13 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
       const style = window.getComputedStyle(element);
       const width = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const height = element.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      // The frame is the image's own padding and border, the same on every side and for every image.
+      const frame = imageRef.current ? window.getComputedStyle(imageRef.current) : null;
+      const inset = frame ? parseFloat(frame.paddingLeft) + parseFloat(frame.borderLeftWidth) : 0;
       setStage((current) =>
-        current && current.width === width && current.height === height ? current : { width, height },
+        current && current.width === width && current.height === height && current.inset === inset
+          ? current
+          : { width, height, inset },
       );
     });
     observer.observe(element);
@@ -487,7 +497,11 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
                 }
                 toggleZoom();
               }}
-              className={`m-auto block h-auto max-w-none select-none ${
+              // A frame, so a bright image does not sit straight on the near-black dialog: a mat of a
+              // quarter white over the dialog (a step between its darkness and white paper, in either
+              // theme), rounded, with a hairline border. Its padding and border lie inside the width
+              // set here, so the fit maths count them (stage.inset).
+              className={`m-auto block h-auto max-w-none select-none rounded-lg border border-line-default bg-white/25 p-2 ${
                 activeZoom > 1
                   ? activelyDragging
                     ? "cursor-grabbing"
@@ -495,7 +509,7 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
                   : "cursor-zoom-in"
               }`}
               // Until the stage is measured, plain CSS keeps the image inside it.
-              style={imageWidth ? { width: imageWidth } : { width: "auto", maxWidth: "100%", maxHeight: "100%" }}
+              style={frameWidth ? { width: frameWidth } : { width: "auto", maxWidth: "100%", maxHeight: "100%" }}
               sizes={imageWidth ? `${imageWidth}px` : "100vw"}
             />
           </div>

@@ -84,19 +84,23 @@ export const MAX_OPENING_ZOOM = 3;
 /** Stages narrower than this (px) count as phones. */
 export const NARROW_STAGE = 640;
 
-/** Width (px) at which an image of this aspect ratio is fully visible in the stage. */
-export function fitWidth(stage: { width: number; height: number }, ratio: number): number {
-  return Math.min(stage.width, Math.floor(stage.height * ratio));
+/**
+ * Width (px) of the picture at which an image of this aspect ratio is fully visible in the stage,
+ * together with its frame: `inset` px of padding and border on every side.
+ */
+export function fitWidth(stage: { width: number; height: number }, ratio: number, inset = 0): number {
+  return Math.max(0, Math.min(stage.width - 2 * inset, Math.floor((stage.height - 2 * inset) * ratio)));
 }
 
 /**
- * Zoom (relative to fit) the viewer opens at: on a phone a wide image fills the stage height and
- * pans sideways instead of opening smaller than it was on the page; elsewhere it opens at fit.
+ * Zoom (relative to fit) the viewer opens at: on a phone a wide image fills the stage height (its
+ * frame included) and pans sideways instead of opening smaller than it was on the page; elsewhere
+ * it opens at fit.
  */
-export function openingZoom(stage: { width: number; height: number }, ratio: number): number {
-  const fit = fitWidth(stage, ratio);
+export function openingZoom(stage: { width: number; height: number }, ratio: number, inset = 0): number {
+  const fit = fitWidth(stage, ratio, inset);
   if (!fit || stage.width >= NARROW_STAGE) return 1;
-  return Math.min(Math.max((stage.height * ratio) / fit, 1), MAX_OPENING_ZOOM);
+  return Math.min(Math.max(((stage.height - 2 * inset) * ratio) / fit, 1), MAX_OPENING_ZOOM);
 }
 
 export function clampZoom(zoom: number): number {

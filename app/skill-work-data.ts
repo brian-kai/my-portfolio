@@ -110,7 +110,7 @@ export const categories: SkillCategory[] = [
     ],
     works: [
       {
-        title: "AI 行銷內容自動化（51 個 n8n 流程）",
+        title: "AI 行銷內容自動化（52 個 n8n 流程）",
         href: "/marketing-automation",
         skills: ["n8n"],
       },

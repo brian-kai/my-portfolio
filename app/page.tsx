@@ -108,6 +108,8 @@ const recognitions: {
   detail: string;
   date: string;
   href?: string;
+  /** For an award with no page: a static line where the linked cards show 查看. */
+  note?: string;
   featured: boolean;
   id?: string;
 }[] = [
@@ -126,6 +128,7 @@ const recognitions: {
       .map((honor) => `${honor.title.replace(" 課程優異表現", "")}（${honor.date}）`)
       .join("、")}｜${courseHonors[0].issuer}`,
     date: "2024–2025",
+    note: "成績單／修課紀錄佐證",
     featured: false,
   },
   {
@@ -340,6 +343,9 @@ export default function Home() {
                 <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{item.detail}</p>
                 {item.href ? (
                   <span className="link-arrow mt-auto pt-4">查看 <Arrow /></span>
+                ) : item.note ? (
+                  // The line box of .link-arrow (14px on the body's 1.65 line height), so the three cards end on one line.
+                  <p className="mt-auto pt-4 text-sm leading-[1.65] text-ink-muted">{item.note}</p>
                 ) : null}
               </>
             );

@@ -43,7 +43,7 @@ browser, never against one hand-picked example.
 | Arrow wrapping onto its own line (303f2e0) | the last two characters travel with the arrow and the cut never splits a character (grapheme-safe) |
 | Section highlighted on the hero (11c07f9, #13) | none above the first section, the section under the reading line, the last one at the end, never moving backwards while scrolling down (model and browser) |
 | Back-to-top covering content (f78fe91, #14) | never on the first screen, shown when scrolling up (also in many small steps) or at the end, hidden while reading down, stable under jitter |
-| Phone image viewer (#13, #14) | fit shows the whole image; on phones wide images open filling the height; zoom stays within [1, 6]; focus is trapped and returns on Esc (browser) |
+| Phone image viewer (#13, #14) | fit shows the whole image and its frame without scrolling; on phones wide images open filling the height, frame included; zoom stays within [1, 6]; focus is trapped and returns on Esc (browser and properties) |
 | Text too small (#13, #14) | no rendered text below 12px, no Chinese text below 14px, on any page, drawer or viewer (browser) |
 | Missing pointer cursor (#14) | no enabled control shows the plain arrow cursor (browser) |
 | Nav wrapping, sideways scroll (21054be, #13) | at any width from 320px: no horizontal overflow, exactly one nav, the inline nav on one line (browser) |
@@ -63,9 +63,11 @@ browser, never against one hand-picked example.
 | Links into another page's section landing at the top (#23) | a link to another page's section lands on it, followed or opened directly, and Back after reading down returns to the same place (browser) |
 | Back-to-top crowding the end of a page (#23) | at the end of the homepage it keeps 24px from every footer link and line of text, and at the end of a detail page from the Next step panel and its links, 320–1440px (browser) |
 | Zoom badge covering diagram labels (#23) | the LLaMA diagram's zoom badge covers none of its SVG text from 375px to 1440px, on both pages that show it (browser) |
-| A bright panorama unreadable on a dark card (#23) | the n8n card shows four stages on a dark card with no picture, and its viewer zooms to a source at least 1920px wide (browser) |
-| Certificate rows out of line, personal details on a card (#23) | metric boxes, dates, tags and links start at the same height in each row (768–1440px); the TOEIC card loads only its score-panel thumbnail (browser) |
+| A bright panorama unreadable on a dark card (#23) | the n8n card shows four stages on a dark card with no picture, and its viewer zooms to a source at least 1920px wide; at fit the whole panorama shows in its frame, which keeps the white page off the dark dialog (browser) |
+| Certificate rows out of line, personal details on a card (#23) | metric boxes, dates, tags and links start and end at the same height in each row (768–1440px, 1280px included, where four cards share a row and titles and tags wrap most); the TOEIC card loads only its score-panel thumbnail (browser) |
 | Personal details in the TOEIC viewer and PDF | the viewer shows the redacted report, and the full one is never requested or named in the page; in the viewer's image and in the file its 開啟原檔 opens (the PDF), the photo, birth date, registration number and QR codes are each one flat colour (browser) |
+| An n8n workflow count disagreeing with its panorama | every n8n workflow count on any page, in its text, meta description, share cards, alt or aria text, is the panorama's 52, and at least one page states it (content) |
+| An uneven Honors row | the three Honors & awards cards end on one line from 768px to 1440px, the course-honors card with a static note in place of 查看 that is no link (browser) |
 | Hero figures wrapping (#23) | every Selected Proof figure, e.g. 30 → 2 分鐘, stays on one line from 320px to 1440px (browser) |
 
 ## Do the properties catch the old bugs?

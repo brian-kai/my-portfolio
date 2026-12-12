@@ -53,7 +53,7 @@ const automationShowcase = {
   metrics: [
     ["30 → 2", "分鐘 / 篇"],
     ["97.1%", "執行成功率"],
-    ["51", "n8n 工作流程"],
+    ["52", "n8n 工作流程"],
     ["22,761", "Threads 30 天瀏覽"],
   ],
   tags: ["n8n", "GA4", "Statistical Testing", "Workflow Automation"],

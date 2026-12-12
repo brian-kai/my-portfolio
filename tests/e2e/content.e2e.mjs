@@ -196,6 +196,34 @@ test("every percentage-point gain is the difference of two accuracies stated on 
 });
 
 // ---------------------------------------------------------------------------------------------
+// The n8n workflow count follows the panorama on /marketing-automation, whose header reads
+// "2026-09-27 檢視 | 88 個未封存流程 · 52 啟用 · 36 停用". The résumé PDF predates that review and
+// still says 51, so its figure must not come back.
+// ---------------------------------------------------------------------------------------------
+
+const N8N_WORKFLOWS = "52";
+
+/** "52 個 n8n 工作流程", "（52 個 n8n 流程）", and a stat pair: its label (<dt>) comes before its value
+ *  (<dd>) in the HTML, so the text reads "n8n 工作流程 52". Whole numbers are captured: "1,052" is not 52. */
+const N8N_COUNT = /(\d+(?:[.,]\d+)*)\s*個\s*n8n\s*(?:工作)?流程|n8n\s*(?:工作)?流程\s*(\d+(?:[.,]\d+)*)/g;
+
+test("every n8n workflow count on any page, in text, description or alt text, is the panorama's 52", () => {
+  const stating = new Set();
+  for (const [path, { html, text }] of pages) {
+    // The description and share cards (<meta content>), alt and aria text are not in the visible text.
+    const attributes = Array.from(html.matchAll(/\s(?:content|alt|aria-label|title)="([^"]*)"/g), ([, value]) => decodeEntities(value));
+    for (const source of [text, ...attributes]) {
+      for (const [statement, count, pairCount] of source.matchAll(N8N_COUNT)) {
+        const stated = count ?? pairCount;
+        assert.equal(stated, N8N_WORKFLOWS, `${path}: "${statement}" says ${stated} n8n workflows; the panorama shows ${N8N_WORKFLOWS} active`);
+        stating.add(path);
+      }
+    }
+  }
+  assert.ok(stating.size >= 1, "no page states the n8n workflow count");
+});
+
+// ---------------------------------------------------------------------------------------------
 // Claims checked against the source documents (a12b194).
 // ---------------------------------------------------------------------------------------------
 

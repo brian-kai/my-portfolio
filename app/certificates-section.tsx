@@ -1,6 +1,10 @@
 import CertificateGrid, { type Certificate } from "./certificate-grid";
 
 import aiatclCertificate from "./image/AIATCL.jpg";
+// The portrait page cropped to 22:17 from its title to its recognition line, with equal room above
+// and below: the QR code and the score the crop edges would slice are covered in the paper's
+// colour, and the sides are widened with the page's own background.
+import aiatclThumbnail from "./image/AIATCL-thumb.webp";
 import aiCertificate from "./image/ai-certificate.png";
 import googleCertificate from "./image/google-certificate.png";
 // The whole report with the photo, date of birth, registration number and QR codes covered in the
@@ -22,9 +26,9 @@ const certificates: Certificate[] = [
   {
     title: "AIA Talent Certification in AI Literacy",
     issuer: "Taiwan AI Academy",
+    // The viewer and the PDF show the whole certificate; the card shows its title, logo and recipient.
     image: aiatclCertificate,
-    // Portrait: the card keeps the title, logo and recipient.
-    thumbnailPosition: "50% 23%",
+    thumbnail: aiatclThumbnail,
     href: "/file/AIATCL.pdf",
     issued: "Apr 18, 2026",
     expires: "Apr 18, 2028",
