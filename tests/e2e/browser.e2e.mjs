@@ -1161,9 +1161,10 @@ function certificateSheets(page) {
       for (let element = card.querySelector("img"); element && element !== card; element = element.parentElement) {
         const style = getComputedStyle(element);
         if (style.filter === "none") continue;
-        for (const [, kind, value] of style.filter.matchAll(/(brightness|saturate)\(([\d.]+)\)/g)) {
-          if (kind === "brightness") brightness *= Number(value);
-          else saturation *= Number(value);
+        for (const [, kind, value, percent] of style.filter.matchAll(/(brightness|saturate)\(([\d.]+)(%?)\)/g)) {
+          const amount = Number(value) / (percent ? 100 : 1);
+          if (kind === "brightness") brightness *= amount;
+          else saturation *= amount;
         }
         const properties = style.transitionProperty.split(",").map((property) => property.trim());
         const times = style.transitionDuration.split(",").map((time) => parseFloat(time) * (time.trim().endsWith("ms") ? 1 : 1000));
