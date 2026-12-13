@@ -1,3 +1,4 @@
+import { essay } from "../project-facts";
 import BarMetric from "../components/bar-metric";
 import SubpageFrame from "../subpage-frame";
 import Breadcrumb from "../components/breadcrumb";
@@ -19,8 +20,8 @@ const paper = {
 };
 
 const headlineStats: StatStripItem[] = [
-  { value: "0.79", label: "文本分類 F1" },
-  { value: "0.790", label: "評分系統 SCC" },
+  { value: essay.f1, label: "文本分類 F1" },
+  { value: essay.scc, label: "評分系統 SCC" },
   { value: "66.7%", label: "評語生成整體一致性" },
 ];
 
@@ -65,15 +66,15 @@ const experiments: ExperimentCard[] = [
     metrics: [
       { kind: "bar", label: "Precision", valueText: "0.80", percent: 80 },
       { kind: "bar", label: "Recall", valueText: "0.80", percent: 80 },
-      { kind: "bar", label: "F1", valueText: "0.79", percent: 79 },
+      { kind: "bar", label: "F1", valueText: essay.f1, percent: Number(essay.f1) * 100 },
     ],
   },
   {
     code: "EXP 02",
     title: "評分系統",
     metrics: [
-      { kind: "bar", label: "PCC（皮爾森相關）", valueText: "0.749", percent: 74.9 },
-      { kind: "bar", label: "SCC（斯皮爾曼相關）", valueText: "0.790", percent: 79 },
+      { kind: "bar", label: "PCC（皮爾森相關）", valueText: essay.pcc, percent: Number(essay.pcc) * 100 },
+      { kind: "bar", label: "SCC（斯皮爾曼相關）", valueText: essay.scc, percent: Number(essay.scc) * 100 },
     ],
   },
   {
@@ -100,7 +101,7 @@ const icccmNavItems = [
   { label: "Proof", href: "#proof" },
 ];
 
-export const metadata = pageMetadata("/icccm", "ICCCM 2026 · LSTM Essay Scoring", "Accepted for presentation at ICCCM 2026 (Tokyo): an LSTM-based objective essay scoring and commentary generation system — F1 0.79, SCC 0.790, 66.7% commentary consistency.");
+export const metadata = pageMetadata("/icccm", "ICCCM 2026 · LSTM Essay Scoring", `Accepted for presentation at ICCCM 2026 (Tokyo): an LSTM-based objective essay scoring and commentary generation system — F1 ${essay.f1}, SCC ${essay.scc}, 66.7% commentary consistency.`);
 
 export default function IcccmPage() {
   return (

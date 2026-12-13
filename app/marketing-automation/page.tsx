@@ -1,9 +1,10 @@
+import { automation } from "../project-facts";
 import BarMetric from "../components/bar-metric";
 import SubpageFrame from "../subpage-frame";
 import Breadcrumb from "../components/breadcrumb";
 import PipelineFlow, { type PipelineStep } from "../components/pipeline-flow";
 import SectionHeader from "../components/section-header";
-import StatStrip, { type StatStripItem } from "../components/stat-strip";
+import StatStrip from "../components/stat-strip";
 import TagList from "../components/tag-list";
 import LightboxImage from "../lightbox-image";
 import { automationMetrics, workflowInternship } from "../resume-highlights";
@@ -12,18 +13,13 @@ import { pageMetadata } from "../site-config";
 
 // Sources: Huang_Kai-Chun_Resume.pdf (experience section) and the n8n workflow overview diagram on this page.
 
-const period = workflowInternship.meta.split("｜")[1];
-
-const heroStats: StatStripItem[] = automationMetrics.map((metric) => ({
-  value: metric.value,
-  label: metric.label,
-}));
+const period = workflowInternship.period;
 
 const problems = [
   {
     index: "01",
     title: "人工製作與發布太耗時",
-    text: "人工製作並發布一篇內容約需 30 分鐘，而且同一份內容要發布到 4 個平台。",
+    text: `人工製作並發布一篇內容約需 ${automation.before} 分鐘，而且同一份內容要發布到 ${automation.platforms} 個平台。`,
   },
   {
     index: "02",
@@ -57,7 +53,7 @@ const stages: PipelineStep[] = [
   {
     index: "04",
     title: "多平台發布",
-    detail: "透過 Meta API（Facebook Pages、Instagram Graph、Threads）將內容發布到 4 個平台，並回寫發布紀錄。",
+    detail: `透過 Meta API（Facebook Pages、Instagram Graph、Threads）將內容發布到 ${automation.platforms} 個平台，並回寫發布紀錄。`,
   },
   {
     index: "05",
@@ -113,7 +109,7 @@ const automationNavItems = [
   { label: "Handover", href: "#handover" },
 ];
 
-export const metadata = pageMetadata("/marketing-automation", "AI 行銷內容自動化", "ZOUSTEC AI 工作流程研究實習：以 52 個 n8n 工作流程串接 AI 生成、LLM 品質檢查與 4 個發布平台，每篇內容由 30 分鐘縮短為 2 分鐘、執行成功率 97.1%，並以 GA4 與統計檢定回饋改善。");
+export const metadata = pageMetadata("/marketing-automation", "AI 行銷內容自動化", `ZOUSTEC AI 工作流程研究實習：以 ${automation.workflows} 個 n8n 工作流程串接 AI 生成、LLM 品質檢查與 ${automation.platforms} 個發布平台，每篇內容由 ${automation.before} 分鐘縮短為 ${automation.after} 分鐘、執行成功率 ${automation.success}%，並以 GA4 與統計檢定回饋改善。`);
 
 function FlowArrow() {
   return (
@@ -160,7 +156,7 @@ export default function MarketingAutomationPage() {
           把內容的生成、審核、發布與成效分析，接成一條會自己把關、也會從數據學習的工作流程，讓團隊不必再重複同樣的人工操作。
         </p>
 
-        <StatStrip items={heroStats} columns={4} className="mt-8" />
+        <StatStrip items={automationMetrics} columns={4} className="mt-8" />
         <p className="mt-3 text-sm leading-6 text-ink-muted">
           數據為實習期間的專案成果紀錄，並非即時服務數字。
         </p>
@@ -185,7 +181,7 @@ export default function MarketingAutomationPage() {
       <section id="system" className="section-divider py-12 md:py-16">
         <SectionHeader
           eyebrow="02 · System"
-          title="52 個 n8n 工作流程，串成一個循環"
+          title={`${automation.workflows} 個 n8n 工作流程，串成一個循環`}
           description="從派工、生成、審核到發布，最後再把成效數據帶回下一輪生成。"
         />
 
@@ -225,7 +221,7 @@ export default function MarketingAutomationPage() {
             </div>
             <FlowArrow />
             <div className="surface-inset flex-1 px-4 py-3.5">
-              <p className="font-semibold text-ink">發布到 4 個平台</p>
+              <p className="font-semibold text-ink">{`發布到 ${automation.platforms} 個平台`}</p>
               <p className="mt-1 text-sm leading-6 text-ink-muted">回寫發布紀錄</p>
             </div>
           </div>
@@ -264,19 +260,19 @@ export default function MarketingAutomationPage() {
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-7">
             <p className="stat-value shrink-0 text-4xl font-semibold tracking-tight text-[rgb(var(--accent))] md:text-5xl">
-              97.1%
+              {`${automation.success}%`}
             </p>
             <p className="text-[15px] leading-[1.75] text-ink">
-              的執行成功率，統計範圍為已發布的 128 篇內容；每篇內容的處理時間由 30 分鐘縮短為 2 分鐘。
+              {`的執行成功率，統計範圍為已發布的 ${automation.posts} 篇內容；每篇內容的處理時間由 ${automation.before} 分鐘縮短為 ${automation.after} 分鐘。`}
             </p>
           </div>
           <div className="surface-inset p-4">
             <BarMetric
               label="執行成功率"
-              valueText="97.1%"
-              percent={97.1}
+              valueText={`${automation.success}%`}
+              percent={automation.success}
               accent="emerald"
-              secondaryText="已發布 128 篇內容 · 30 分鐘 → 2 分鐘"
+              secondaryText={`已發布 ${automation.posts} 篇內容 · ${automation.before} 分鐘 → ${automation.after} 分鐘`}
             />
           </div>
         </div>
@@ -348,7 +344,7 @@ export default function MarketingAutomationPage() {
             <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
               Threads reach
             </p>
-            <p className="stat-value mt-2 text-4xl font-semibold tracking-tight text-ink md:text-5xl">22,761</p>
+            <p className="stat-value mt-2 text-4xl font-semibold tracking-tight text-ink md:text-5xl">{automation.views}</p>
             <p className="mt-2 text-sm leading-6 text-ink-secondary">
               HReasy Threads 帳號 30 天內累積的瀏覽次數
             </p>

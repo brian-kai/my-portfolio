@@ -10,6 +10,7 @@ export const siteDescription =
 export const resumeHref = "/file/Huang_Kai-Chun_Resume.pdf";
 export const contactEmailUser = "kevin80609";
 export const contactEmailDomain = "gmail.com";
+export const seoDemoUrl = "https://seo-entity-tool-3lm5u8i6p-kevins-projects-7a74b0ff.vercel.app";
 export const githubUrl = "https://github.com/brian-kai";
 // Set to the full profile URL (https://www.linkedin.com/in/...) to show LinkedIn in Contact and structured data.
 export const linkedinUrl = "https://www.linkedin.com/in/凱浚-黃-8197523a9";

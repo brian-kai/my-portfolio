@@ -1,16 +1,10 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import { useState } from "react";
 import ProofViewer, { ZoomIcon, type ProofViewerItem } from "./proof-viewer";
 
-type LightboxItem = {
-  title: string;
-  image: StaticImageData;
-  alt?: string;
-  description?: string;
-  originalHref?: string;
-};
+type LightboxItem = ProofViewerItem & { description?: string };
 
 type ImageLightboxGalleryProps = {
   items: LightboxItem[];
@@ -55,14 +49,6 @@ export default function ImageLightboxGallery({
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const styles = variantClasses[variant];
   const interactiveCardClassName = "pressable motion-reduce-transform cursor-zoom-in";
-  const normalizedImageClassName = imageClassName.replace(/\bduration-300\b/g, "duration-200 ease-out");
-  const viewerItems: ProofViewerItem[] = items.map((item) => ({
-    title: item.title,
-    image: item.image,
-    alt: item.alt,
-    originalHref: item.originalHref,
-  }));
-
   return (
     <>
       <div className={gridClassName}>
@@ -83,7 +69,7 @@ export default function ImageLightboxGallery({
               <Image
                 src={item.image}
                 alt={item.alt ?? item.title}
-                className={`motion-reduce-transform transition duration-200 ease-out ${normalizedImageClassName}`}
+                className={`motion-reduce-transform ${imageClassName}`}
                 preload={index === 0}
                 sizes={imageSizes}
               />
@@ -130,7 +116,7 @@ export default function ImageLightboxGallery({
       {selectedIndex !== null ? (
         <ProofViewer
           currentIndex={selectedIndex}
-          items={viewerItems}
+          items={items}
           onClose={() => setSelectedIndex(null)}
           onIndexChange={setSelectedIndex}
         />

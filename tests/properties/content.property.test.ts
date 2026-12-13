@@ -96,8 +96,8 @@ function assertDatesWellFormed(text: string) {
 
 test("every date in the shared résumé data is a real month and every range runs forwards", () => {
   for (const text of [
-    workflowInternship.meta,
-    honorSharing.meta,
+    workflowInternship.period,
+    honorSharing.period,
     cieAward.date,
     ...courseHonors.map((honor) => honor.date),
     ...education.map((item) => item.period),
@@ -105,12 +105,31 @@ test("every date in the shared résumé data is a real month and every range run
     assertDatesWellFormed(text);
   }
   // The internship is shown with its dates on three surfaces; they all read this one string.
-  assert.match(workflowInternship.meta, /｜\d{4}\.\d{2}–\d{4}\.\d{2}$/);
-  assert.match(honorSharing.meta, /｜\d{4}\.\d{2}$/);
+  assert.match(workflowInternship.period, /^\d{4}\.\d{2}–\d{4}\.\d{2}$/);
+  assert.match(honorSharing.period, /^\d{4}\.\d{2}$/);
 });
 
 test("the sitemap lists every page of the site exactly once, and nothing else", async () => {
   const listed = sitemap().map((entry) => new URL(entry.url).pathname);
   assert.equal(new Set(listed).size, listed.length, "a page is listed twice");
   assert.deepEqual([...listed].sort(), await pageRoutes());
+});
+
+test("shared project results agree with the workflow audit, bars, and award evidence", async () => {
+  const { automation, accuracy, essay, generation, human, relativeGain } = await import("../../app/project-facts");
+  const { llamaAwards } = await import("../../app/llama-awards");
+  // Independent evidence from the 2026-09-27 panorama, not a second production constant.
+  assert.equal(automation.workflows, 88 - 36);
+  assert.ok(automation.after > 0 && automation.after < automation.before);
+  assert.ok(automation.success > 0 && automation.success <= 100);
+  assert.ok(accuracy.before > 0 && accuracy.before < accuracy.after && accuracy.after <= 100);
+  for (const score of [...Object.values(essay), ...Object.values(human)]) {
+    assert.ok(Number(score) >= 0 && Number(score) <= 1);
+  }
+  for (const result of Object.values(generation)) {
+    assert.ok(result.base > 0 && result.ours > result.base);
+    const gain = Number.parseFloat(relativeGain(result));
+    assert.ok(Math.abs(result.base * (1 + gain / 100) - result.ours) <= result.base / 200);
+  }
+  assert.equal(new Set(llamaAwards.map(award => award.rank)).size, llamaAwards.length);
 });

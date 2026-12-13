@@ -1,3 +1,4 @@
+import { llamaAwards } from "../llama-awards";
 import Image from "next/image";
 import SubpageFrame from "../subpage-frame";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import StatStrip from "../components/stat-strip";
 import TagList from "../components/tag-list";
 import ImageLightboxGallery from "../image-lightbox-gallery";
 import LightboxImage from "../lightbox-image";
-import { honorSharing } from "../resume-highlights";
+import { honorMonth, honorSharing } from "../resume-highlights";
 import SmartLink from "../smart-link";
 
 import honorStudentCertificate from "../image/honor-student-certificate.png";
@@ -39,7 +40,7 @@ const criteria = [
     title: "學術成就",
     en: "Academic Achievement",
     evidence: [
-      { text: "LLaMA 3 畢業專題：CIIE 2025 最佳論文獎等 5 項獎項", href: "/llama-marketing-system#awards" },
+      { text: `LLaMA 3 畢業專題：CIIE 2025 最佳論文獎等 ${llamaAwards.length} 項獎項`, href: "/llama-marketing-system#awards" },
       { text: "擔任畢業專題組長，規劃研究進度與分工" },
       { text: "資料庫設計、決策與數據分析 課程優異表現" },
     ],
@@ -135,7 +136,7 @@ export default function HonorStudentPage() {
                 <span>Honors &amp; Recognition</span>
               </p>
               <span className="rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 py-0.5 font-mono text-xs font-medium tracking-[0.16em] text-amber-200">
-                2026.06
+                {honorMonth}
               </span>
             </div>
             <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight min-[360px]:text-4xl md:text-6xl">
@@ -253,7 +254,7 @@ export default function HonorStudentPage() {
             <h3 className="mt-3 text-2xl font-semibold tracking-tight text-ink [text-wrap:balance] md:text-3xl">
               {honorSharing.title}
             </h3>
-            <p className="mt-2 font-mono text-sm font-medium text-ink-muted">{honorSharing.meta}</p>
+            <p className="mt-2 font-mono text-sm font-medium text-ink-muted">{`逢甲大學｜${honorSharing.period}`}</p>
             <p className="mt-5 text-base leading-[1.8] text-ink-secondary [text-wrap:pretty]">{honorSharing.description}</p>
             <TagList items={sharingTopics} variant="accent" className="mt-6" />
             <div className="mt-8 lg:mt-auto lg:pt-8">

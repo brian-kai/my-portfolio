@@ -107,6 +107,7 @@ function Row({ href, download, ...content }: RowContent & {
 export default function ContactLinks({ emailUser, emailDomain, github, linkedin, resumeHref }: ContactLinksProps) {
   const [email, setEmail] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+  const latestAttempt = useRef(0);
   const copyTimeoutRef = useRef<number | null>(null);
   const { toast } = useToast();
 
@@ -119,6 +120,7 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
 
   useEffect(() => {
     return () => {
+      latestAttempt.current = 0;
       if (copyTimeoutRef.current !== null) {
         window.clearTimeout(copyTimeoutRef.current);
         copyTimeoutRef.current = null;
@@ -145,19 +147,21 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
     if (!email) {
       setEmail(assembled);
     }
-    if (copyTimeoutRef.current !== null) {
-      window.clearTimeout(copyTimeoutRef.current);
-      copyTimeoutRef.current = null;
-    }
+    // An older permission prompt can settle after a retry or navigation.
+    // Leave the previous feedback timer running until a new result arrives.
+    const attempt = ++latestAttempt.current;
+    let copied = false;
     try {
-      if (!navigator.clipboard?.writeText) {
-        throw new Error("Clipboard API unavailable");
-      }
       await navigator.clipboard.writeText(assembled);
+      copied = true;
+    } catch {
+      // Missing or denied Clipboard API. The mailto link remains available.
+    }
+    if (attempt !== latestAttempt.current) return;
+    if (copied) {
       setCopyState("copied");
       toast({ message: "已複製 Email 地址", tone: "success" });
-    } catch {
-      // Clipboard can be unavailable (permissions, insecure context); the mailto link still works.
+    } else {
       setCopyState("error");
       toast({ message: "無法複製，請直接點擊 Email 寄信", tone: "error" });
     }

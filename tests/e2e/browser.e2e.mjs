@@ -6,10 +6,11 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
-import { loadPlaywright, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
+import { chromium } from "playwright";
+import { nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
 
 const PORT = Number(process.env.E2E_BROWSER_PORT ?? 3101);
-const PHONE = { width: 390, height: 844 };
+const PHONE = { width: 375, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 const VIEWPORTS = { phone: PHONE, desktop: DESKTOP };
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
@@ -20,7 +21,7 @@ let paths = [];
 
 before(async () => {
   server = await startServer(PORT);
-  browser = await loadPlaywright().chromium.launch();
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   paths = await sitemapPaths(server.baseUrl);
   assert.ok(paths.length >= 9, `sitemap lists ${paths.length} pages`);
 });
@@ -913,6 +914,7 @@ test("Back after reading down the homepage returns to the same place, not to a s
       }
       // A page load starts again from the server's view: 全部, folded.
       await page.reload();
+      await page.locator("#experience ol").waitFor();
       await settle(page);
       const shown = await page.evaluate(() => Array.from(document.querySelectorAll("#experience ol > li"), (item) => item.checkVisibility()).filter(Boolean).length);
       if (shown !== 4) failures.push(`${label}: after a reload ${shown} entries are shown, not 4`);

@@ -13,7 +13,7 @@ const worksUsing = (skill: string) =>
   categories.reduce((total, category) => total + category.works.filter((work) => work.skills.includes(skill)).length, 0);
 
 /** The selected skill, and whether the reader chose it (false for the one selected on load). */
-type Selection = { skill: string | null; byReader: boolean };
+type Selection = { skill: typeof defaultSkill; byReader: false } | { skill: string | null; byReader: true };
 
 export default function SkillWorkMatrix() {
   // A clicked skill stays selected; hovering with a mouse previews another one. `defaultSkill` is

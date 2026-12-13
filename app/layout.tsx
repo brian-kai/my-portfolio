@@ -1,29 +1,24 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans_TC } from "next/font/google";
+import localFont from "next/font/local";
+import "@fontsource-variable/noto-sans-tc";
 import { headers } from "next/headers";
 import "./globals.css";
 import { safeJsonLdStringify } from "../lib/security";
 import { ToastProvider } from "./components/ui-feedback";
 import { githubUrl, linkedinUrl, siteDescription, siteTitle, siteUrl } from "./site-config";
 
-const geistSans = Geist({
+const geistSans = localFont({
+  src: "../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
   display: "swap",
-});
-
-const notoSansTC = Noto_Sans_TC({
-  variable: "--font-noto-sans-tc",
-  preload: false,
-  display: "swap",
-  adjustFontFallback: false,
-  fallback: ["PingFang TC", "Microsoft JhengHei", "Hiragino Sans", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -60,7 +55,7 @@ export default async function RootLayout({
   return (
     <html
       lang="zh-Hant"
-      className={`${geistSans.variable} ${geistMono.variable} ${notoSansTC.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script

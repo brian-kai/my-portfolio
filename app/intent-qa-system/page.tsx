@@ -1,3 +1,4 @@
+import { accuracy, gain } from "../project-facts";
 import Link from "next/link";
 import SubpageFrame from "../subpage-frame";
 import Arrow from "../arrow-icon";
@@ -31,9 +32,9 @@ const paper = {
 
 // The award is the last tile and the only highlighted one, as on the LLaMA 3 case study.
 const heroStats: StatStripItem[] = [
-  { value: "92.76%", label: "意圖分類 Accuracy（蒸餾後）" },
-  { value: "73,828", label: "句 soft label" },
-  { value: "69,476", label: "組 QA 資料" },
+  { value: `${accuracy.after}%`, label: "意圖分類 Accuracy（蒸餾後）" },
+  { value: accuracy.sentences, label: "句 soft label" },
+  { value: accuracy.pairs, label: "組 QA 資料" },
   { value: "最佳論文", label: "CIIE 2026 年會", highlight: true },
 ];
 
@@ -69,7 +70,7 @@ const modules = [
     summary: "把大型模型的判斷能力，轉移到能快速推論的輕量模型。",
     steps: [
       "微調 GPT-OSS-20B 作為教師模型",
-      "以教師模型為 73,828 個句子產生 soft label",
+      `以教師模型為 ${accuracy.sentences} 個句子產生 soft label`,
       "用 soft label 訓練輕量的 BiLSTM 學生模型",
     ],
     methods: ["GPT-OSS-20B", "BiLSTM", "Knowledge Distillation", "PyTorch"],
@@ -79,7 +80,7 @@ const modules = [
     title: "答案生成：微調 Gemma",
     summary: "整理高品質問答資料，微調模型產生回答。",
     steps: [
-      "清理並格式化 69,476 組 QA 資料",
+      `清理並格式化 ${accuracy.pairs} 組 QA 資料`,
       "以 QLoRA 與 Unsloth 微調 Gemma 4-E4B",
     ],
     methods: ["Gemma 4-E4B", "QLoRA", "Unsloth"],
@@ -92,9 +93,6 @@ const modules = [
     methods: ["BLEU", "ROUGE", "METEOR", "BERTScore"],
   },
 ];
-
-const accuracy = { before: 88.13, after: 92.76 };
-const gain = (accuracy.after - accuracy.before).toFixed(2);
 
 const techStack = [
   "Python",
@@ -115,7 +113,7 @@ const intentNavItems = [
   { label: "Status", href: "#status" },
 ];
 
-export const metadata = pageMetadata("/intent-qa-system", "知識蒸餾 × 意圖辨識問答系統", "以知識蒸餾將微調後的 GPT-OSS-20B 轉移到輕量 BiLSTM，意圖分類準確率由 88.13% 提升至 92.76%；並以 69,476 組 QA 微調 Gemma 4-E4B 生成答案。論文獲 CIIE 2026 最佳論文獎。");
+export const metadata = pageMetadata("/intent-qa-system", "知識蒸餾 × 意圖辨識問答系統", `以知識蒸餾將微調後的 GPT-OSS-20B 轉移到輕量 BiLSTM，意圖分類準確率由 ${accuracy.before}% 提升至 ${accuracy.after}%；並以 ${accuracy.pairs} 組 QA 微調 Gemma 4-E4B 生成答案。論文獲 CIIE 2026 最佳論文獎。`);
 
 export default function IntentQaSystemPage() {
   return (
@@ -234,7 +232,7 @@ export default function IntentQaSystemPage() {
               </li>
             </ul>
             <p className="mt-5 border-l-2 border-[rgb(var(--accent)/0.45)] pl-3.5 text-sm leading-6 text-ink">
-              以微調後的 GPT-OSS-20B 為 73,828 個句子產生 soft label，蒸餾到輕量的 BiLSTM 後，意圖分類準確率由 88.13% 提升至 92.76%。
+              {`以微調後的 GPT-OSS-20B 為 ${accuracy.sentences} 個句子產生 soft label，蒸餾到輕量的 BiLSTM 後，意圖分類準確率由 ${accuracy.before}% 提升至 ${accuracy.after}%。`}
             </p>
           </figure>
 
@@ -243,7 +241,7 @@ export default function IntentQaSystemPage() {
               Accuracy gain
             </p>
             <p className="stat-value heading-gradient mt-2 text-5xl font-semibold tracking-tight">+{gain}</p>
-            <p className="mt-2 text-sm leading-6 text-ink-secondary">個百分點（88.13% → 92.76%）</p>
+            <p className="mt-2 text-sm leading-6 text-ink-secondary">{`個百分點（${accuracy.before}% → ${accuracy.after}%）`}</p>
           </div>
         </div>
       </section>

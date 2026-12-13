@@ -1,0 +1,195 @@
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import fc from "fast-check";
+import { chromium } from "playwright";
+import { nextClientIp, startServer } from "./harness.mjs";
+
+let server, browser;
+before(async () => {
+  server = await startServer(Number(process.env.E2E_INTERACTIONS_PORT ?? 3104));
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+});
+after(async () => {
+  await browser?.close();
+  await server?.stop();
+});
+
+async function home(t, width) {
+  const page = await browser.newPage({
+    viewport: { width, height: width < 768 ? 844 : 900 },
+    extraHTTPHeaders: { "x-forwarded-for": nextClientIp() },
+    reducedMotion: "reduce",
+  });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (msg) => { if (msg.type() === "error") errors.push(msg.text()); });
+  t.after(async () => {
+    await page.close();
+    assert.deepEqual(errors, []);
+  });
+  await page.goto(server.baseUrl, { waitUntil: "networkidle" });
+  return page;
+}
+
+for (const width of [375, 1440]) {
+  test(`independent skill and timeline selections under mixed actions at ${width}px`, async (t) => {
+    const page = await home(t, width);
+    const chips = page.locator("#skills button[aria-pressed]");
+    const groups = page.locator("#experience button[aria-pressed]");
+    const toggle = page.locator("#experience button[aria-expanded]");
+    const count = await chips.count();
+    const sizes = await groups.locator("span:last-child").evaluateAll(nodes => nodes.map(n => Number(n.textContent)));
+    const folded = await page.locator("#experience ol > li:visible").count();
+    const pressed = buttons => buttons.evaluateAll(nodes => nodes.flatMap((n, i) => n.ariaPressed === "true" ? [i] : []));
+    const choose = fc.oneof(
+      fc.integer({ min: 0, max: count - 1 }).map(skill => ({ skill })),
+      fc.integer({ min: 0, max: sizes.length - 1 }).map(group => ({ group })),
+      fc.constantFrom("toggle", "Escape", "reset"),
+    );
+    await fc.assert(fc.asyncProperty(fc.array(choose, { minLength: 8, maxLength: 16 }), async actions => {
+      await page.keyboard.press("Escape");
+      await groups.first().press("Enter");
+      if (await toggle.getAttribute("aria-expanded") === "true") await toggle.press("Enter");
+      let skill = null, group = 0, expanded = false;
+      for (const action of actions) {
+        if (action === "Escape" || action === "reset") {
+          if (action === "Escape") await page.keyboard.press("Escape");
+          else if (skill !== null) await page.locator("#skills button[aria-label^=清除]").press("Enter");
+          skill = null;
+        } else if (action === "toggle") {
+          if (group === 0) {
+            await toggle.press("Enter");
+            expanded = !expanded;
+          }
+        } else if ("group" in action) {
+          if (group !== action.group) expanded = false;
+          group = action.group;
+          await groups.nth(group).press("Enter");
+        } else {
+          await chips.nth(action.skill).press("Enter");
+          skill = skill === action.skill ? null : action.skill;
+        }
+        assert.deepEqual(await pressed(chips), skill === null ? [] : [skill]);
+        assert.deepEqual(await pressed(groups), [group]);
+        assert.equal(await toggle.isVisible(), group === 0);
+        assert.equal(await page.locator("#experience ol > li:visible").count(), group || expanded ? sizes[group] : folded);
+      }
+    }), { numRuns: 5, seed: Number(process.env.FC_SEED ?? 2613) });
+  });
+}
+
+test("zoom limits, drag without click, reset, Escape and reopen", async (t) => {
+  const page = await home(t, 1440);
+  const trigger = page.locator('#projects button[aria-label*="n8n"]');
+  const dialog = page.getByRole("dialog");
+  const stage = dialog.locator('[class*="overflow-auto"]');
+  const zoom = () => dialog.locator('[aria-label^="目前縮放"]').textContent();
+  await trigger.click();
+  await dialog.locator("img").evaluate(img => img.decode());
+  const opening = await zoom();
+  for (let i = 0; i < 8; i++) await page.keyboard.press("=");
+  assert.equal(await zoom(), "600%");
+  // Zoom changes srcset. Wait for the final high-resolution candidate and layout
+  // before testing the drag, otherwise the busy browser can still be resizing.
+  await dialog.locator("img").evaluate(async img => {
+    await img.decode();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  const box = await stage.boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  const left = () => stage.evaluate(el => el.scrollLeft);
+  const before = await left();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 85, y, { steps: 5 });
+  await page.mouse.up();
+  const after = await left();
+  assert.ok(after > before, `drag: ${before} → ${after}`);
+  assert.equal(await zoom(), "600%");
+  await page.keyboard.press("0");
+  assert.equal(await zoom(), "100%");
+  assert.equal(await left(), 0);
+  await page.keyboard.press("=");
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "detached" });
+  assert.equal(await trigger.evaluate(el => el === document.activeElement), true);
+  await trigger.press("Enter");
+  await dialog.locator("img").evaluate(img => img.decode());
+  assert.equal(await zoom(), opening);
+});
+
+test("only the latest clipboard attempt can announce a result, and feedback expires", async t => {
+  const page = await home(t, 375);
+  const button = page.locator("#contact button[aria-live]");
+  const notices = page.getByRole("button", { name: "關閉通知" });
+  const idle = await button.textContent();
+  await page.evaluate(() => {
+    window.writes = [];
+    Object.defineProperty(navigator, "clipboard", { value: {
+      writeText: text => new Promise((resolve, reject) => window.writes.push({ text, resolve, reject })),
+    } });
+  });
+  await button.click();
+  await button.click();
+  await page.evaluate(() => window.writes[1].resolve());
+  await notices.first().waitFor();
+  const success = await button.textContent();
+  assert.notEqual(success, idle);
+  assert.equal(await page.evaluate(() => window.writes[1].text), await page.locator('#contact a[href^="mailto:"]').evaluate(a => a.href.slice(7)));
+  await page.evaluate(() => window.writes[0].reject());
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await button.textContent(), success);
+  assert.equal(await notices.count(), 1);
+  await notices.click();
+  await button.click();
+  await page.evaluate(() => window.writes[2].reject());
+  await notices.first().waitFor();
+  assert.match(await button.textContent(), /失敗/);
+  await button.click(); // A pending permission prompt must not pin an earlier result.
+  await notices.first().waitFor({ state: "detached", timeout: 5000 });
+  assert.equal(await button.textContent(), idle);
+});
+
+test("Back preserves an expanded timeline even without session storage", async t => {
+  const page = await home(t, 1440);
+  await page.evaluate(() => Object.defineProperty(window, "sessionStorage", {
+    get() { throw new DOMException("Blocked", "SecurityError"); },
+  }));
+  const toggle = page.locator("#experience button[aria-expanded]");
+  await toggle.click();
+  const link = page.locator("#experience ol li:visible a").last();
+  const href = await link.getAttribute("href");
+  await link.click();
+  await page.waitForURL(url => url.pathname === href);
+  await page.goBack();
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+});
+
+test("a malformed fragment cannot break hydration", async t => {
+  const page = await home(t, 375);
+  await page.goto(server.baseUrl + "/#%E0%A4", { waitUntil: "networkidle" });
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(await page.locator("#projects").isVisible(), true);
+});
+
+test("keyboard focus is visible and reduced motion disables animated transitions", async t => {
+  const page = await home(t, 1440);
+  await page.keyboard.press("Tab");
+  for (const selector of ["#skills button[aria-pressed]", "#experience button[aria-pressed]", "#contact button[aria-live]"]) {
+    const button = page.locator(selector).first();
+    await button.focus();
+    const visible = await button.evaluate(el => {
+      const css = getComputedStyle(el);
+      return el.matches(":focus-visible") && (css.outlineStyle !== "none" || css.boxShadow !== "none");
+    });
+    assert.ok(visible, selector);
+  }
+  assert.equal(await page.evaluate(() => {
+    const motion = value => value.split(",").some(s => parseFloat(s) > 0.001);
+    return [...document.querySelectorAll("*")].some(el => {
+      const css = getComputedStyle(el);
+      return motion(css.transitionDuration) || motion(css.animationDuration) || css.scrollBehavior === "smooth";
+    });
+  }), false);
+});

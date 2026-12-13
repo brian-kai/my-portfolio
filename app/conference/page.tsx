@@ -1,3 +1,4 @@
+import { generation } from "../project-facts";
 import type { StaticImageData } from "next/image";
 import SubpageFrame from "../subpage-frame";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import Breadcrumb from "../components/breadcrumb";
 import SectionHeader from "../components/section-header";
 import StatStrip, { type StatStripItem } from "../components/stat-strip";
 import ImageLightboxGallery from "../image-lightbox-gallery";
-import { llamaAwards, medalTones, type LlamaAward } from "../llama-awards";
+import { awardTitle, llamaAwards, medalTones, type LlamaAward } from "../llama-awards";
 import presentationPhotoOne from "../image/67C8471D-8089-417B-B3A5-A69F0B04C706.jpg";
 import presentationPhotoTwo from "../image/B1EE1CB0-4CD0-4963-9E2C-D2FFDC5E463C.jpg";
 import graduateProjectAward from "../image/graduate-project-award.png";
@@ -22,7 +23,7 @@ import { pageMetadata } from "../site-config";
 type Proof = { title: string; image: StaticImageData; alt: string; description?: string; originalHref?: string };
 
 // Evidence for each award in llamaAwards, keyed by rank; the anchor ids are linked from the homepage.
-const evidence: Record<string, { id: string; note?: string; proofs: Proof[] }> = {
+const evidence: Record<(typeof llamaAwards)[number]["rank"], { id: string; note?: string; proofs: Proof[] }> = {
   第一名: {
     id: "first-place",
     proofs: [
@@ -41,7 +42,7 @@ const evidence: Record<string, { id: string; note?: string; proofs: Proof[] }> =
   },
   最佳論文: {
     id: "best-paper",
-    note: "研討會論文版本之生成評估：BLEU-3 18.92、BLEU-4 14.44、METEOR 23.62。",
+    note: `研討會論文版本之生成評估：BLEU-3 ${generation.bleu3.ours}、BLEU-4 ${generation.bleu4.ours}、METEOR ${generation.meteor.ours}。`,
     proofs: [
       { title: "最佳論文獎狀", image: bestPaperCertificate, alt: "CIIE 2025 最佳論文獎狀" },
       { title: "論文發表證明", image: presentationCertificate, alt: "CIIE 2025 論文發表證明" },
@@ -92,9 +93,9 @@ const presentationPhotos = [
 ];
 
 const stats: StatStripItem[] = [
-  { value: "5", label: "項獎項", highlight: true },
-  { value: "3", label: "項全國競賽" },
-  { value: "1", label: "篇最佳論文" },
+  { value: String(llamaAwards.length), label: "項獎項", highlight: true },
+  { value: String(llamaAwards.filter(award => award.level === "全國").length), label: "項全國競賽" },
+  { value: String(llamaAwards.filter(award => award.rank === "最佳論文").length), label: "篇最佳論文" },
 ];
 
 const toneTopAccent: Record<LlamaAward["tone"], string> = {
@@ -110,7 +111,7 @@ const conferenceNavItems = [
   { label: "Presentation", href: "#presentation" },
 ];
 
-export const metadata = pageMetadata("/conference", "研究獲獎與發表證明", "LLaMA 3 個人化行銷文案研究的 5 項獎項證明：全國工工專題競賽第一名、CIIE 2025 最佳論文、畢業專題第二名、作業研究專題競賽第三名與工程論文競賽佳作，以及研討會發表照片。");
+export const metadata = pageMetadata("/conference", "研究獲獎與發表證明", `LLaMA 3 個人化行銷文案研究的 ${llamaAwards.length} 項獎項證明：全國工工專題競賽第一名、CIIE 2025 最佳論文、畢業專題第二名、作業研究專題競賽第三名與工程論文競賽佳作，以及研討會發表照片。`);
 
 export default function ConferencePage() {
   return (
@@ -134,7 +135,7 @@ export default function ConferencePage() {
             <span>Awards &amp; proof</span>
           </p>
           <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">
-            一份研究，五項肯定
+            {awardTitle}
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
             「基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式」在 2025–2026 年間獲得的獎項與發表證明。

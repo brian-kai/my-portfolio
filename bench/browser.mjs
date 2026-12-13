@@ -13,7 +13,8 @@
 import { parseArgs } from "node:util";
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { loadPlaywright, nextClientIp, sitemapPaths, startServer } from "../tests/e2e/harness.mjs";
+import { chromium } from "playwright";
+import { nextClientIp, sitemapPaths, startServer } from "../tests/e2e/harness.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -27,7 +28,6 @@ const { values: options } = parseArgs({
 const runs = Number(options.runs);
 // The checkout compared against comes first, so every line and sum reads "against → root".
 const roots = [options.against, options.root].filter(Boolean).map((root) => resolve(root));
-const { chromium } = loadPlaywright();
 const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
 async function load(browser, baseUrl, path) {
@@ -75,7 +75,7 @@ const results = roots.map(() => []);
 let browser;
 try {
   for (const [index, root] of roots.entries()) servers.push(await startServer(Number(options.port) + index, root));
-  browser = await chromium.launch();
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   for (const path of await sitemapPaths(servers.at(-1).baseUrl)) {
     const samples = servers.map(() => []);
     for (let run = 0; run < runs; run++) {

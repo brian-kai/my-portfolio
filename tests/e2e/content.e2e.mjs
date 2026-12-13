@@ -393,3 +393,21 @@ test("every page can be reached from the homepage by following links", () => {
   }
   assert.deepEqual([...pages.keys()].filter((path) => !reached.has(path)), [], "orphan pages");
 });
+
+test("off-site links are complete HTTPS destinations and profile links match JSON-LD", () => {
+  const home = pages.get("/").html;
+  const person = JSON.parse(home.match(/<script[^>]+type="application\/ld\+json"[^>]*>([^<]*)<\/script>/)[1]);
+  const destinations = new Set();
+  for (const [from, { html }] of pages) {
+    for (const [, raw] of html.matchAll(/<a\b[^>]*?\shref="(https?:[^"]*)"/gi)) {
+      const url = new URL(decodeEntities(raw));
+      assert.equal(url.protocol, "https:", from);
+      assert.equal(url.username + url.password, "", from);
+      if (["github.com", "www.linkedin.com", "coursera.org"].includes(url.hostname)) assert.notEqual(url.pathname, "/", `${from}: placeholder ${url}`);
+      assert.doesNotThrow(() => decodeURIComponent(url.pathname));
+      destinations.add(url.href);
+    }
+  }
+  assert.ok(person.sameAs.length > 0);
+  for (const profile of person.sameAs) assert.ok(destinations.has(new URL(profile).href), profile);
+});

@@ -1,3 +1,4 @@
+import { generation, relativeGain, human } from "../project-facts";
 import Link from "next/link";
 import SubpageFrame from "../subpage-frame";
 import Arrow from "../arrow-icon";
@@ -21,9 +22,9 @@ import { pageMetadata } from "../site-config";
 
 const heroStats: StatStripItem[] = [
   { value: "78,113", label: "筆訓練資料" },
-  { value: "23.62", label: "METEOR（基準 14.44）" },
-  { value: "0.89", label: "人工評估流暢性" },
-  { value: "5", label: "項獎項", highlight: true },
+  { value: generation.meteor.ours.toFixed(2), label: `METEOR（基準 ${generation.meteor.base}）` },
+  { value: human.fluency.toFixed(2), label: "人工評估流暢性" },
+  { value: String(llamaAwards.length), label: "項獎項", highlight: true },
 ];
 
 const problems = [
@@ -90,11 +91,7 @@ const modules = [
 ];
 
 // Headline generation result: the same figures the homepage and resume quote.
-const baseline = [
-  { metric: "BLEU-3", ours: 18.92, base: 14.95 },
-  { metric: "BLEU-4", ours: 14.44, base: 11.41 },
-  { metric: "METEOR", ours: 23.62, base: 14.44 },
-];
+const baseline = Object.values(generation);
 const baselineScale = 25;
 
 const experiments: {
@@ -128,10 +125,10 @@ const experiments: {
     title: "實驗三：人工評估生成品質",
     setup: "隨機選取 16 組產品資訊與評論生成文案，以問卷評估，並以 Kappa 係數篩選有效受測者。",
     scores: [
-      ["流暢性", 0.89],
+      ["流暢性", human.fluency],
       ["多樣性", 0.87],
       ["吸引力", 0.85],
-      ["相關性", 0.8],
+      ["相關性", human.relevance],
     ],
     finding: "四項指標皆達 0.80 以上，生成文案在使用者主觀感受與語意呈現上表現良好。",
   },
@@ -162,7 +159,7 @@ const llamaNavItems = [
   { label: "Awards", href: "#awards" },
 ];
 
-export const metadata = pageMetadata("/llama-marketing-system", "LLaMA 3 個人化產品行銷文案生成系統", "結合消費者偏好分析、語意分群與 QLoRA 微調 LLaMA 3 的個人化行銷文案生成研究，獲 CIIE 2025 最佳論文等 5 項獎項。");
+export const metadata = pageMetadata("/llama-marketing-system", "LLaMA 3 個人化產品行銷文案生成系統", `結合消費者偏好分析、語意分群與 QLoRA 微調 LLaMA 3 的個人化行銷文案生成研究，獲 CIIE 2025 最佳論文等 ${llamaAwards.length} 項獎項。`);
 
 export default function LlamaMarketingSystemPage() {
   return (
@@ -190,7 +187,7 @@ export default function LlamaMarketingSystemPage() {
             href="#awards"
             className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-3 py-1 text-sm font-semibold text-amber-200 transition-colors duration-150 ease-out hover:border-amber-300/65 hover:bg-amber-300/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
           >
-            ★ CIIE 2025 最佳論文 · 5 項獎項
+            {`★ CIIE 2025 最佳論文 · ${llamaAwards.length} 項獎項`}
           </Link>
         </div>
 
@@ -345,7 +342,7 @@ export default function LlamaMarketingSystemPage() {
                   percent={(item.ours / baselineScale) * 100}
                   secondaryPercent={(item.base / baselineScale) * 100}
                   secondaryText={`基準 ${item.base.toFixed(2)}`}
-                  deltaText={`+${Math.round((item.ours / item.base - 1) * 100)}%`}
+                  deltaText={`+${relativeGain(item)}`}
                   accent="emerald"
                 />
               </li>
@@ -399,7 +396,7 @@ export default function LlamaMarketingSystemPage() {
       </section>
 
       <section id="awards" className="section-divider py-12 md:py-16">
-        <SectionHeader eyebrow="05 · Awards" title="同一份研究，獲得 5 項肯定" />
+        <SectionHeader eyebrow="05 · Awards" title={`同一份研究，獲得 ${llamaAwards.length} 項肯定`} />
 
         <ol className="surface-panel mt-8 divide-y divide-line-subtle overflow-hidden rounded-2xl" data-reveal>
           {llamaAwards.map((award) => {

@@ -1,8 +1,9 @@
+import { minutes } from "./project-facts";
 import Image from "next/image";
 import Link from "next/link";
 import Arrow, { arrowFor } from "./arrow-icon";
 import { container } from "./home-layout";
-import { courseHonors, education, honorSharing, workflowInternship } from "./resume-highlights";
+import { graduation, honorMonth, courseHonors, education, honorSharing, workflowInternship } from "./resume-highlights";
 import { contactEmailDomain, contactEmailUser, githubUrl, linkedinUrl, pageMetadata, resumeHref, siteDescription, siteTitle } from "./site-config";
 
 import ActiveSectionNav from "./active-section-nav";
@@ -39,7 +40,7 @@ const navItems = [
 // Newest first; the internship leads the two entries that ended in 2026.09.
 const experiences: ExperienceItemData[] = [
   {
-    period: workflowInternship.meta.split("｜")[1],
+    period: workflowInternship.period,
     kind: "Work",
     title: workflowInternship.title,
     org: "ZOUSTEC Technologies Co., Ltd.",
@@ -49,7 +50,7 @@ const experiences: ExperienceItemData[] = [
     featured: true,
   },
   {
-    period: honorSharing.meta.split("｜")[1],
+    period: honorSharing.period,
     kind: "Speaking",
     title: honorSharing.title,
     org: "逢甲大學",
@@ -117,7 +118,7 @@ const recognitions: {
     kind: "Honor Student",
     title: "校級榮譽學生",
     detail: "逢甲大學 2026 屆，學業表現、專題參與與校內發展的綜合肯定",
-    date: "2026.06",
+    date: honorMonth,
     href: "/honor-student",
     featured: true,
   },
@@ -169,7 +170,7 @@ const heroProof: HeroProofItem[] = [
   },
   {
     label: "Automation",
-    value: "30 → 2 分鐘",
+    value: `${minutes} 分鐘`,
     detail: "n8n 自動化後每篇內容處理時間",
     href: "/marketing-automation",
     action: "看案例",
@@ -267,7 +268,7 @@ export default function Home() {
 
             {/* One source line: a line break in JSX renders as a space, here after the full-width colon. */}
             <p className="mt-6 max-w-2xl text-base leading-[1.8] text-ink-secondary md:text-lg">
-              逢甲大學工業工程碩士生（4+1 學碩一貫，預計 2027.07 畢業），結合 LLM 應用與 AI 工作流程自動化：從模型微調與評估，到實際上線運作的自動化系統。
+              {`逢甲大學工業工程碩士生（4+1 學碩一貫，${graduation}），結合 LLM 應用與 AI 工作流程自動化：從模型微調與評估，到實際上線運作的自動化系統。`}
             </p>
 
             <StatusBadge text="Open to AI Engineer / AI Product Associate" className="mt-6" />

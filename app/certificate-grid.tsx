@@ -3,6 +3,7 @@
 import Image, { type StaticImageData } from "next/image";
 import { useState } from "react";
 import Arrow from "./arrow-icon";
+import { TagChips } from "./components/tag-list";
 import DateRange from "./components/date-range";
 import { EmptyState } from "./components/ui-feedback";
 import ProofViewer, { ZoomIcon, type ProofViewerItem } from "./proof-viewer";
@@ -37,18 +38,6 @@ const cardClass = "surface-card-interactive motion-reduce-transform group relati
 
 /** "Apr 18, 2026" with no-break spaces, so a line of dates wraps only between whole dates. */
 const keepTogether = (text: string) => text.replace(/ /g, "\u00a0");
-
-function Tags({ tags }: { tags: string[] }) {
-  return (
-    <ul className="pointer-events-none flex flex-wrap gap-1.5">
-      {tags.map((tag) => (
-        <li key={tag} className="tag-chip">
-          {tag}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 /**
  * The certificate as a sheet of paper. Every card gets the same 22:17 sheet, the shape of the
@@ -198,7 +187,7 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
               <Dates certificate={certificate} />
 
               <div className="mt-3 hidden sm:block">
-                <Tags tags={certificate.tags} />
+                <TagChips items={certificate.tags} compact />
               </div>
 
               <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4">

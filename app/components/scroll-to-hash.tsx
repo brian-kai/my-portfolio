@@ -26,7 +26,13 @@ export default function ScrollToHash() {
     traversed = false;
     if (afterTraversal || window.scrollY > 0) return;
 
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    let id: string;
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      // An incomplete escape in a shared URL is just an unknown fragment.
+      return;
+    }
     const target = id ? document.getElementById(id) : null;
     // Honours the page's scroll-padding-top, like a native #hash jump; no animation on arrival.
     target?.scrollIntoView({ block: "start", behavior: "instant" });
