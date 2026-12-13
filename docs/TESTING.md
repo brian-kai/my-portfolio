@@ -1,6 +1,6 @@
 # Testing
 
-Every bug fixed in this repository's history is now a **property**: a rule checked against
+Historical regressions are covered by **properties** checked against
 generated inputs (fast-check), against every rendered page, or against the site in a real
 browser, never against one hand-picked example.
 
@@ -12,10 +12,10 @@ browser, never against one hand-picked example.
 - **Replay a failure:** fast-check prints a seed when a property fails. Run
   `FC_SEED=<seed> npm test` to reproduce it, or set `FC_NUM_RUNS=10000` for a deeper search
   (the default is 300 cases per property; some properties ask for 1000–3000).
-- **Browser suite:** it needs Playwright with Chromium (`npm i -D playwright && npx playwright
-  install chromium`). Each suite starts its own `next start` on its own port (3099, 3101, 3102,
-  3103; override them with `E2E_PORT`, `E2E_BROWSER_PORT`, `E2E_CONTENT_PORT` and
-  `E2E_HTTP_PORT`). Requests use
+- **Browser suite:** after `npm ci`, run `npx playwright install chromium` or set
+  `CHROMIUM_PATH` to a compatible local Chromium executable. Each suite starts its own `next start` on its own port (3099, 3101, 3102,
+  3103, 3104, 3105; override them with `E2E_PORT`, `E2E_BROWSER_PORT`, `E2E_CONTENT_PORT`,
+  `E2E_HTTP_PORT`, `E2E_INTERACTIONS_PORT` and `E2E_PAGES_PORT`). Requests use
   documentation-range client IPs, one per request, so the proxy's rate limiter never interferes.
 - **Pure logic is kept out of components.** Rules for links, arrows, section highlighting,
   back-to-top and the image viewer live in `lib/ui.ts`; the request filters, CSP and rate
@@ -75,6 +75,9 @@ browser, never against one hand-picked example.
 | Certificate sheets glaring on the dark page | at rest every sheet is dimmed (brightness at most 0.95); hovering its card, or focusing its button with the keyboard, restores its own colours, over 150–200ms; the viewer's image is never filtered (browser) |
 | Certificate tags on two lines | every card's tags stay on one line from 640px to 1920px (browser) |
 | An uneven More research & projects row | every card below the featured one has one ruled note, and the cards sharing a row end within one line (24px) of each other above their links, 640px to 1920px (browser) |
+| Interleaved interactions (#13, #23, #26) | `interactions.e2e.mjs` generates sequences of skill, reset, Esc, group and fold actions and checks both sections against an independent model after every action. A real pointer drag at maximum zoom must pan without toggling zoom. Reset, Escape and reopening recover the original view. |
+| Missing images and hydration errors (#13–16, #23–25) | `pages.e2e.mjs` decodes even below-fold images on every route at 375 and 1440px, checks alternatives including decorative marks, overflow and browser errors. Set `CAPTURE_DIR` outside the checkout for full-page PNGs. |
+| External destination drift (#3, #11, #23) | Rendered off-site links use HTTPS without credentials, profile and verification URLs include a path and JSON-LD profiles appear on the site. These deterministic checks do not depend on third-party uptime. |
 
 ## Do the properties catch the old bugs?
 
@@ -95,3 +98,13 @@ Each historical bug was put back into the code and the suites were run against i
 - **#23:** with `ScrollToHash` disabled, the test for links into another page's section fails
   on five of its nine cases: every way back to a homepage section and the detail pages'
   聯絡我 land on the top of the homepage.
+
+## Local fonts
+
+The build reads the two Geist Latin variable fonts from the locked Fontsource packages and
+preloads the checked-in Traditional Chinese variable subset. There are no font network requests
+during the build. If the character coverage test fails after editing copy, use Python 3 with
+`fonttools==4.61.1` and `brotli==1.2.1`, run `python3 scripts/subset-font.py` and commit both
+the updated WOFF2 and character manifest. The script checks the upstream font digest before
+subsetting. See app/fonts/OFL.txt for the license. Verify any characters outside the upstream
+font's coverage with the system fallbacks.

@@ -2,7 +2,7 @@
 
 import Image, { type StaticImageData } from "next/image";
 import { useState } from "react";
-import ProofViewer, { ZoomIcon } from "./proof-viewer";
+import ProofViewer, { ZoomIcon } from "./viewer";
 
 type LightboxImageProps = {
   alt: string;

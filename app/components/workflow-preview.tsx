@@ -2,7 +2,7 @@
 
 import type { StaticImageData } from "next/image";
 import { useState, type ReactNode } from "react";
-import ProofViewer, { ZoomIcon } from "../proof-viewer";
+import ProofViewer, { ZoomIcon } from "../viewer";
 
 export type WorkflowStage = {
   /** Short stage name, e.g. "AI 生成". */

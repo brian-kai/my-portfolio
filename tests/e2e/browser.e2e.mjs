@@ -524,7 +524,7 @@ test("image viewer: traps focus, closes on Esc back to its button, and on a phon
       await trigger.scrollIntoViewIfNeeded();
       await trigger.click();
       const dialog = page.locator('[role="dialog"]').first();
-      await dialog.waitFor();
+      await dialog.locator("img").waitFor();
       await settle(page);
       await page.waitForTimeout(100);
       const geometry = await page.evaluate(() => {
@@ -980,6 +980,7 @@ test("the n8n card shows its stages on the dark card, and opens the full panoram
     await button.scrollIntoViewIfNeeded();
     await button.click();
     await page.locator('[role="dialog"]').first().waitFor();
+    await page.locator('[role="dialog"] img').waitFor();
     for (let step = 0; step < 4; step += 1) await page.keyboard.press("+");
     // The optimizer's width for the source the browser picked, once it has loaded.
     const width = await page

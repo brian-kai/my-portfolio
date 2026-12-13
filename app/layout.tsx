@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import "@fontsource-variable/noto-sans-tc";
 import { headers } from "next/headers";
 import "./globals.css";
 import { safeJsonLdStringify } from "../lib/security";
@@ -19,6 +18,16 @@ const geistMono = localFont({
   weight: "100 900",
   variable: "--font-geist-mono",
   display: "swap",
+});
+
+// One variable subset covers all current Traditional Chinese copy, including the LCP paragraph.
+const Noto_Sans_TC = localFont({
+  src: "./fonts/NotoSansTC.woff2",
+  weight: "100 900",
+  variable: "--font-noto-sans-tc",
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: ["PingFang TC", "Microsoft JhengHei", "Hiragino Sans", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -55,7 +64,7 @@ export default async function RootLayout({
   return (
     <html
       lang="zh-Hant"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${Noto_Sans_TC.variable} h-full antialiased`}
     >
       <head>
         <script

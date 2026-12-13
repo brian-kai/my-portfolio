@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import ProofViewer, { ZoomIcon, type ProofViewerItem } from "./proof-viewer";
+import ProofViewer, { ZoomIcon, type ProofViewerItem } from "./viewer";
 
 type LightboxItem = ProofViewerItem & { description?: string };
 
@@ -70,7 +70,6 @@ export default function ImageLightboxGallery({
                 src={item.image}
                 alt={item.alt ?? item.title}
                 className={`motion-reduce-transform ${imageClassName}`}
-                preload={index === 0}
                 sizes={imageSizes}
               />
               {/* Subtle zoom badge so gallery items read as zoomable without hovering. */}

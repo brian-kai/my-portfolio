@@ -6,7 +6,7 @@ import Arrow from "./arrow-icon";
 import { TagChips } from "./components/tag-list";
 import DateRange from "./components/date-range";
 import { EmptyState } from "./components/ui-feedback";
-import ProofViewer, { ZoomIcon, type ProofViewerItem } from "./proof-viewer";
+import ProofViewer, { ZoomIcon, type ProofViewerItem } from "./viewer";
 
 export type Certificate = {
   title: string;

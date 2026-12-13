@@ -1,9 +1,88 @@
 # Performance
 
+## Portfolio loading and interaction
+
+Production builds served by Next 16.2.6 on loopback, Node 24.22.3, Linux, Chromium 156.
+The baseline is the pre-optimization commit `bec19f1`. Google Fonts blocked the original
+build in this environment. Both builds use local Geist and Geist Mono. The baseline uses
+the full variable Noto Sans TC Fontsource CSS with unicode ranges. The optimized build
+preloads a subset of the same variable typeface. Both keep per-request CSP nonces and
+server-rendered HTML. The proxy, headers, image quality and original proof files are unchanged.
+
+### Cold desktop navigation
+
+Median of three fresh contexts per route, alternating builds at 1440 × 900. KiB are
+Resource Timing transferSize including estimated headers. Total includes the navigation
+and resources requested by network idle, including fonts, CSS and automatic prefetches.
+Images include the optimized image endpoint and img requests. The benchmark separately
+forces all page images to load after measuring initial transfer. The home page's images
+are 47.7 KiB in both builds after that step. The n8n viewer itself loads on demand.
+
+| Route | Initial JS KiB | Initial image KiB | Total KiB | LCP ms |
+| --- | ---: | ---: | ---: | ---: |
+| `/` | 181.6 → 178.5 | 3.1 → 3.1 | 1382.4 → 548.7 | 732 → 632 |
+| `/conference` | 172.9 → 169.4 | 487.0 → 253.0 | 1752.5 → 762.9 | 648 → 392 |
+| `/database-design-tutoring` | 173.3 → 169.7 | 128.7 → 128.7 | 1383.4 → 628.1 | 720 → 328 |
+| `/honor-student` | 173.2 → 169.7 | 69.4 → 58.2 | 1317.9 → 565.3 | 416 → 560 |
+| `/icccm` | 172.9 → 169.4 | 113.1 → 113.1 | 1421.9 → 611.3 | 372 → 312 |
+| `/intent-qa-system` | 172.9 → 169.4 | 24.7 → 0.0 | 1475.0 → 501.4 | 672 → 336 |
+| `/llama-marketing-system` | 174.3 → 170.8 | 3.1 → 3.1 | 1477.6 → 517.0 | 680 → 368 |
+| `/marketing-automation` | 172.6 → 169.1 | 108.4 → 108.4 | 1630.3 → 612.4 | 464 → 336 |
+| `/student-association` | 173.3 → 169.7 | 219.2 → 219.2 | 1585.1 → 718.5 | 588 → 268 |
+
+The first three /honor-student samples disagreed with an earlier run. An isolated
+follow-up with 11 alternating cold loads per build gave median LCP of 660 → 460 ms
+and layout time of 188 → 79 ms. Both builds preload the same hero portrait.
+
+Desktop CLS was 0 on all nine pages. Home font transfer fell from 1,075.9 to 281.7 KiB.
+Across routes, the sum of median script execution times fell from 795 to 665 ms and layout
+plus style recalculation from 1,536 to 716 ms. The initial JS saving is modest because
+Next and React remain shared. The viewer module downloads on first use, while a small
+cancellable fallback retains focus handling. Gallery cards use native lazy loading instead
+of preloading the first sheet of every gallery. Hero photos retain their preloads. The
+homepage LCP element was text, so there is no new homepage image preload.
+
+The lab homepage INP estimate from web-vitals fell from 168 to 136 ms for selecting an
+experience group, choosing a skill, opening the panorama and pressing Escape. It is a
+short scripted sample. Field p75 INP requires real visitor data.
+
+### Mobile Lighthouse
+
+Lighthouse 13.8.0, default mobile simulation, three independent runs on the homepage.
+The median Performance score went from 86 to 93 (79/86/91 and 88/94/93). Accessibility,
+Best Practices and SEO scored 100 on every run. Median LCP went from 1,379 to 1,096 ms.
+Median total blocking time went from 545 to 317 ms and CLS stayed at zero. Timings vary
+on shared CPUs. These are local results and do not measure Vercel network latency.
+
+### Repeat
+
+Create the baseline with `git worktree add --detach ../before bec19f1`.
+Build both checkouts separately with `npm ci && npm run build`.
+Run the current benchmark from the optimized checkout. Set CHROMIUM_PATH for a system
+browser or install Playwright Chromium. Use the same executable for Lighthouse.
+
+```bash
+node bench/browser.mjs --vitals --against ../before --runs 3 --json /tmp/browser.json
+node bench/browser.mjs --vitals --against ../before --only /honor-student --runs 11
+npm run start -- -H 127.0.0.1 -p 3180
+# From another terminal, repeat per build
+for run in 1 2 3; do
+  CHROME_PATH="$CHROMIUM_PATH" npx --yes lighthouse@13.8.0 http://127.0.0.1:3180/ \
+    --chrome-flags="--headless --disable-dev-shm-usage" \
+    --only-categories=performance,accessibility,best-practices,seo \
+    --output=json --output-path="/tmp/lighthouse-$run.json"
+done
+```
+
+The JSON's `js` field measures initial transferred JS. The older `scriptKb` counter uses
+response lengths and can include decoded bytes. Only the benchmark injects web-vitals.
+
+## Historical server and proxy study
+
 What the site's critical paths cost, how to measure them again, what was changed, and why pages
 cannot get much faster without a decision about the security policy.
 
-**In short.** *Before* is commit 5e3e803, *after* is this branch.
+**In short.** *Before* is commit 5e3e803, *after* is PR #18.
 
 - **The rate limiter's check during a flood went from O(n) to O(1).** It is 32x faster at the
   proxy's 10,000 tracked clients and 327x faster at 100,000.

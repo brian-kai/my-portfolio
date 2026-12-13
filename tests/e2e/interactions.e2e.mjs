@@ -28,6 +28,9 @@ async function home(t, width) {
     assert.deepEqual(errors, []);
   });
   await page.goto(server.baseUrl, { waitUntil: "networkidle" });
+  // Network idle can precede hydration. Contact installs this link on the frame
+  // after mount, once the homepage effects (including Escape) are registered.
+  await page.locator('#contact a[href^="mailto:"]').waitFor({ state: "attached" });
   return page;
 }
 
@@ -48,6 +51,7 @@ for (const width of [375, 1440]) {
     );
     await fc.assert(fc.asyncProperty(fc.array(choose, { minLength: 8, maxLength: 16 }), async actions => {
       await page.keyboard.press("Escape");
+      assert.deepEqual(await pressed(chips), [], "Escape clears the initial selection");
       await groups.first().press("Enter");
       if (await toggle.getAttribute("aria-expanded") === "true") await toggle.press("Enter");
       let skill = null, group = 0, expanded = false;
@@ -82,10 +86,14 @@ test("zoom limits, drag without click, reset, Escape and reopen", async (t) => {
   const page = await home(t, 1440);
   const trigger = page.locator('#projects button[aria-label*="n8n"]');
   const dialog = page.getByRole("dialog");
+  const ready = () => page.waitForFunction(() => {
+    const img = document.querySelector('[role="dialog"] img');
+    return img?.sizes.endsWith("px") && img.complete && img.naturalWidth > 0;
+  });
   const stage = dialog.locator('[class*="overflow-auto"]');
   const zoom = () => dialog.locator('[aria-label^="目前縮放"]').textContent();
   await trigger.click();
-  await dialog.locator("img").evaluate(img => img.decode());
+  await ready();
   const opening = await zoom();
   for (let i = 0; i < 8; i++) await page.keyboard.press("=");
   assert.equal(await zoom(), "600%");
@@ -114,7 +122,7 @@ test("zoom limits, drag without click, reset, Escape and reopen", async (t) => {
   await dialog.waitFor({ state: "detached" });
   assert.equal(await trigger.evaluate(el => el === document.activeElement), true);
   await trigger.press("Enter");
-  await dialog.locator("img").evaluate(img => img.decode());
+  await ready();
   assert.equal(await zoom(), opening);
 });
 
@@ -192,4 +200,35 @@ test("keyboard focus is visible and reduced motion disables animated transitions
       return motion(css.transitionDuration) || motion(css.animationDuration) || css.scrollBehavior === "smooth";
     });
   }), false);
+});
+
+test("a pending viewer download is cancellable and never clears the skill", async t => {
+  const page = await home(t, 1440);
+  const trigger = page.locator('#projects button[aria-label*="n8n"]');
+  const pinned = page.locator('#skills button[aria-pressed="true"]');
+  const skill = await pinned.textContent();
+  let download;
+  const resume = Promise.withResolvers();
+  await page.route("**/*.js", async route => {
+    download = route.request();
+    await resume.promise;
+    await route.continue();
+  });
+  await trigger.click();
+  try {
+    await page.getByRole("dialog").getByRole("status").waitFor({ timeout: 4000 });
+    assert.equal(await page.getByRole("dialog").locator("img").count(), 0);
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog").waitFor({ state: "detached" });
+    assert.equal(await pinned.textContent(), skill);
+    assert.equal(await trigger.evaluate(el => el === document.activeElement), true);
+  } finally {
+    resume.resolve();
+  }
+  assert.ok(download, "opening the viewer requested a deferred script");
+  assert.ok((await download.response()).ok());
+  await page.waitForLoadState("networkidle");
+  assert.equal(await page.getByRole("dialog").count(), 0);
+  await trigger.click();
+  await page.getByRole("dialog").locator("img").waitFor();
 });

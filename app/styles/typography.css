@@ -1,5 +1,4 @@
 :root {
-  --font-noto-sans-tc: "Noto Sans TC Variable";
   /* Text Contrast Hierarchy (WCAG 2.2 AA verified >= 4.5:1) */
   --text-primary: #f4f4f5;
   --text-secondary: #a8a8b4;
