@@ -19,16 +19,8 @@ export type MoreProject = {
   eyebrow: string;
   title: string;
   summary: string;
-  highlight: string;
   /** Shown beside the eyebrow in the amber used for awards across the site. */
   award?: string;
-  paper?: MoreProjectPaper;
-  /** Rendered like `paper`, but takes no extra columns. */
-  scope?: MoreProjectScope;
-  /** Spans the full row and gets the award tint. */
-  featured?: boolean;
-  /** Headline number shown beside a featured card's text. */
-  stat?: { value: string; label: string };
   /** Optional visual progress comparison bar (e.g. distillation gain). */
   comparison?: {
     label: string;
@@ -39,7 +31,13 @@ export type MoreProject = {
     deltaText?: string;
   };
   link: { label: string; href: string };
-};
+} & (
+  | { paper: MoreProjectPaper; scope?: never }
+  | { scope: MoreProjectScope; paper?: never }
+) & (
+  | { featured: true; stat: { value: string; label: string }; highlight?: never }
+  | { featured?: false; stat?: never; highlight: string }
+);
 
 type MoreProjectsProps = {
   heading: string;

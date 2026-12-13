@@ -2,7 +2,6 @@
 // first), unique client IPs so the proxy's rate limiter never interferes, and the HTML pages
 // listed in the sitemap.
 import { spawn } from "node:child_process";
-import { createRequire } from "node:module";
 import { setTimeout as delay } from "node:timers/promises";
 
 const HOST = "127.0.0.1";
@@ -75,14 +74,4 @@ export function visibleText(html) {
     .replace(/&#x27;|&#39;/g, "'")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-/** Playwright is not a dependency of the site; the browser suite uses the copy installed on the machine. */
-export function loadPlaywright() {
-  const require = createRequire(import.meta.url);
-  try {
-    return require("playwright");
-  } catch {
-    throw new Error("The browser suite needs Playwright with Chromium: npm i -D playwright && npx playwright install chromium");
-  }
 }

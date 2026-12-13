@@ -28,7 +28,7 @@ export default function SiteFooter({ items }: SiteFooterProps) {
           24 + 48 + 24 from md), so at any width it keeps 24px clear of every footer link. */}
       <div className={`${container} flex flex-col gap-6 px-5 pb-21 pt-10 text-sm text-ink-muted sm:px-6 md:px-8 md:pb-24 lg:flex-row lg:items-center lg:justify-between`}>
         <div>
-          <SiteBrand subtitleClassName="hidden sm:block" />
+          <SiteBrand />
           <p className="mt-3 text-xs text-ink-muted">© 2026 Kevin Huang | Kai-Chun Huang. All rights reserved.</p>
         </div>
         <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2">

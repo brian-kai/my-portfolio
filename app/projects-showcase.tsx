@@ -1,3 +1,5 @@
+import { automation, minutes, accuracy, gain, generation, relativeGain, human, essay } from "./project-facts";
+import { seoDemoUrl } from "./site-config";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
 import { llamaAwards, medalTones } from "./llama-awards";
@@ -24,7 +26,7 @@ const llamaShowcase = {
   steps: [
     ["Problem", "制式化的產品描述，難以貼近不同消費者的偏好。"],
     ["Method", "以 QLoRA 於 78K 筆行銷文本微調 LLaMA 3 8B，結合 TextRank、情感分析與分群建立偏好特徵。"],
-    ["Outcome", "BLEU-4 14.44、METEOR 23.62，分別比已發表的基準高 27% 與 64%；人工評估流暢性 0.89、相關性 0.80。"],
+    ["Outcome", `BLEU-4 ${generation.bleu4.ours}、METEOR ${generation.meteor.ours}，分別比已發表的基準高 ${relativeGain(generation.bleu4)} 與 ${relativeGain(generation.meteor)}；人工評估流暢性 ${human.fluency.toFixed(2)}、相關性 ${human.relevance.toFixed(2)}。`],
   ],
   tags: ["LLaMA 3", "QLoRA", "TextRank", "K-Means", "HDBSCAN"],
   primary: { label: "看案例研究", href: "/llama-marketing-system" },
@@ -37,27 +39,27 @@ const automationFlow: WorkflowStage[] = [
   { title: "輸入", detail: "派工與素材" },
   { title: "AI 生成", detail: "五路 AI 內容生成" },
   { title: "審核", detail: "AI 品質檢查 · 人工核准" },
-  { title: "發布與追蹤", detail: "4 平台發布 · GA4 成效回饋" },
+  { title: "發布與追蹤", detail: `${automation.platforms} 平台發布 · GA4 成效回饋` },
 ];
 
 const automationShowcase = {
   eyebrow: "Automation",
   company: "ZOUSTEC",
-  role: `${workflowInternship.title} · ${workflowInternship.meta.split("｜")[1]}`,
+  role: `${workflowInternship.title} · ${workflowInternship.period}`,
   title: "AI 行銷內容自動化",
   steps: [
     ["Problem", "人工製作與發布內容耗時，且影像模型產出的輪播圖常有文字與版面錯誤。"],
     ["Method", "n8n 自動化流程、GA4 漏斗分析、Fisher 精確檢定與 Benjamini–Hochberg 校正、HTML 輪播圖模板。"],
-    ["Outcome", "串接 AI 生成、AI 審核與 4 個發布平台，發布 128 篇，並以 GA4 數據回饋持續改善。"],
+    ["Outcome", `串接 AI 生成、AI 審核與 ${automation.platforms} 個發布平台，發布 ${automation.posts} 篇，並以 GA4 數據回饋持續改善。`],
   ],
   metrics: [
-    ["30 → 2", "分鐘 / 篇"],
-    ["97.1%", "執行成功率"],
-    ["52", "n8n 工作流程"],
-    ["22,761", "Threads 30 天瀏覽"],
+    [minutes, "分鐘 / 篇"],
+    [`${automation.success}%`, "執行成功率"],
+    [String(automation.workflows), "n8n 工作流程"],
+    [automation.views, "Threads 30 天瀏覽"],
   ],
   tags: ["n8n", "GA4", "Statistical Testing", "Workflow Automation"],
-  primary: { label: "看案例研究", href: "/marketing-automation" },
+  primary: { label: "看案例研究", href: workflowInternship.href },
 };
 
 // Research projects carry their paper here, so the papers need no section of their own.
@@ -67,16 +69,15 @@ const moreProjects: MoreProject[] = [
     award: "CIIE 2026 最佳論文獎",
     featured: true,
     title: "知識蒸餾 × 意圖辨識問答系統",
-    summary: "以 73,828 句的 soft label 將微調後的 GPT-OSS-20B 蒸餾為輕量 BiLSTM 進行意圖分類，並以 69,476 組 QA 微調 Gemma 4-E4B。",
-    highlight: "Accuracy 88.13% → 92.76%",
-    stat: { value: "92.76%", label: "意圖分類 Accuracy（蒸餾前 88.13%）" },
+    summary: `以 ${accuracy.sentences} 句的 soft label 將微調後的 GPT-OSS-20B 蒸餾為輕量 BiLSTM 進行意圖分類，並以 ${accuracy.pairs} 組 QA 微調 Gemma 4-E4B。`,
+    stat: { value: `${accuracy.after}%`, label: `意圖分類 Accuracy（蒸餾前 ${accuracy.before}%）` },
     comparison: {
       label: "意圖分類準確率",
-      valueText: "92.76%",
-      percent: 92.76,
-      secondaryPercent: 88.13,
-      secondaryText: "蒸餾前基準 88.13%",
-      deltaText: "+4.63 pp",
+      valueText: `${accuracy.after}%`,
+      percent: accuracy.after,
+      secondaryPercent: accuracy.before,
+      secondaryText: `蒸餾前基準 ${accuracy.before}%`,
+      deltaText: `+${gain} pp`,
     },
     paper: { venue: "CIIE 2026", title: "應用知識蒸餾與使用者意圖識別技術之智慧問答模式系統" },
     link: { label: "看案例研究", href: "/intent-qa-system" },
@@ -85,7 +86,7 @@ const moreProjects: MoreProject[] = [
     eyebrow: "NLP · Research",
     title: "LSTM 作文評分與評語生成",
     summary: "以分類模型與 TF-IDF 特徵為英文作文客觀評分，並結合 ELMo、Bi-LSTM 與 LSTM 生成評語。",
-    highlight: "F1 0.79 · SCC 0.790 · PCC 0.749",
+    highlight: `F1 ${essay.f1} · SCC ${essay.scc} · PCC ${essay.pcc}`,
     paper: {
       venue: "ICCCM 2026 · 東京 · 獲接受發表",
       title: "An Objective Essay Scoring and Commentary Generation System with LSTM Model",
@@ -103,7 +104,7 @@ const moreProjects: MoreProject[] = [
       detail: "以 Node.js 開發、部署於 Vercel 的網頁工具，實體分析的資料取自 SERP API 回傳的搜尋結果",
     },
     highlight: "SERP API → Google Sheets",
-    link: { label: "開啟線上 Demo", href: "https://seo-entity-tool-3lm5u8i6p-kevins-projects-7a74b0ff.vercel.app" },
+    link: { label: "開啟線上 Demo", href: seoDemoUrl },
   },
   {
     eyebrow: "Data Analysis · Poster",
@@ -224,7 +225,7 @@ export default function ProjectsShowcase() {
               })}
             </ul>
             <Link href="/conference" className="link-arrow mt-3">
-              看 5 項獎項證明 <Arrow />
+              {`看 ${llamaAwards.length} 項獎項證明`} <Arrow />
             </Link>
           </div>
 

@@ -1,7 +1,7 @@
 // Page-load benchmark in Chromium against a production server (`npm run build` first).
 //
 //   node bench/browser.mjs [--root <project dir>] [--against <project dir>] [--runs 5] [--port 3196]
-//                          [--json <file>]
+//                          [--json <file>] [--vitals] [--only /path]
 //
 // Loads every page in the sitemap `runs` times in a fresh desktop context (no cache) and reports
 // the medians of what the browser did on its main thread until the page was idle: time to first
@@ -11,9 +11,11 @@
 // alternates the loads between the two, so both are measured on the same machine at the same
 // time. Run apart, a few minutes of a busier machine can pass for a regression, or hide one.
 import { parseArgs } from "node:util";
-import { writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { loadPlaywright, nextClientIp, sitemapPaths, startServer } from "../tests/e2e/harness.mjs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, resolve } from "node:path";
+import { chromium } from "playwright";
+import { nextClientIp, sitemapPaths, startServer } from "../tests/e2e/harness.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -22,18 +24,67 @@ const { values: options } = parseArgs({
     runs: { type: "string", default: "5" },
     port: { type: "string", default: "3196" },
     json: { type: "string" },
+    vitals: { type: "boolean" },
+    only: { type: "string" },
   },
 });
 const runs = Number(options.runs);
 // The checkout compared against comes first, so every line and sum reads "against → root".
 const roots = [options.against, options.root].filter(Boolean).map((root) => resolve(root));
-const { chromium } = loadPlaywright();
 const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+
+// Inject only in the measurement context. No telemetry or analytics ship to the site.
+const vitalsSource = options.vitals ? readFileSync(
+  resolve(dirname(createRequire(import.meta.url).resolve("web-vitals")), "web-vitals.iife.js"), "utf8",
+) : "";
+
+async function measure(page, path) {
+  const payload = () => page.evaluate(() => {
+    const resources = [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")];
+    const kib = entries => entries.reduce((total, r) => total + r.transferSize, 0) / 1024;
+    return {
+      total: kib(resources),
+      js: kib(resources.filter(r => /\.js(\?|$)/.test(r.name))),
+      images: kib(resources.filter(r => r.initiatorType === "img" || r.name.includes("/_next/image?"))),
+      fonts: kib(resources.filter(r => r.name.includes(".woff2"))),
+    };
+  });
+  const initial = await payload();
+  await page.evaluate(() => Promise.all(Array.from(document.images, img => {
+    img.loading = "eager";
+    return img.decode();
+  })));
+  const full = await payload();
+  if (path === "/") {
+    await page.locator("#experience button[aria-pressed]").last().click();
+    await page.locator("#skills button[aria-pressed]").last().click();
+    await page.locator('#projects button[aria-label*="n8n"]').click();
+    // ResizeObserver replaces the provisional 100vw source after measuring the stage.
+    await page.waitForFunction(() => {
+      const img = document.querySelector('[role="dialog"] img');
+      return img?.sizes.endsWith("px") && img.complete && img.naturalWidth > 0;
+    });
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog").waitFor({ state: "detached" });
+    // web-vitals schedules Event Timing processing at idle.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestIdleCallback(() => resolve()))));
+    await page.waitForFunction(() => window.samples.INP !== undefined);
+  }
+  await page.waitForFunction(() => window.samples.LCP !== undefined && window.samples.CLS !== undefined);
+  return { ...initial, allImages: full.images, ...await page.evaluate(() => window.samples) };
+}
 
 async function load(browser, baseUrl, path) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
     const page = await context.newPage();
+    if (options.vitals) await page.addInitScript({ content: vitalsSource + `
+      performance.setResourceTimingBufferSize(2000);
+      window.samples = {};
+      for (const observer of [webVitals.onCLS, webVitals.onLCP, webVitals.onINP]) {
+        observer(metric => window.samples[metric.name] = metric.value, { reportAllChanges: true });
+      }
+    ` });
     const cdp = await context.newCDPSession(page);
     await cdp.send("Performance.enable");
     let scriptBytes = 0;
@@ -52,11 +103,12 @@ async function load(browser, baseUrl, path) {
     const metrics = Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
     return {
       ...timing,
+      scriptKb: scriptBytes / 1024,
+      ...(options.vitals ? await measure(page, path) : {}),
       scriptMs: metrics.ScriptDuration * 1000,
       layoutMs: (metrics.LayoutDuration + metrics.RecalcStyleDuration) * 1000,
       taskMs: metrics.TaskDuration * 1000,
       heapMb: metrics.JSHeapUsedSize / 2 ** 20,
-      scriptKb: scriptBytes / 1024,
     };
   } finally {
     await context.close();
@@ -75,8 +127,10 @@ const results = roots.map(() => []);
 let browser;
 try {
   for (const [index, root] of roots.entries()) servers.push(await startServer(Number(options.port) + index, root));
-  browser = await chromium.launch();
-  for (const path of await sitemapPaths(servers.at(-1).baseUrl)) {
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const routes = await sitemapPaths(servers.at(-1).baseUrl);
+  if (options.only && !routes.includes(options.only)) throw new Error(`Unknown page: ${options.only}`);
+  for (const path of options.only ? [options.only] : routes) {
     const samples = servers.map(() => []);
     for (let run = 0; run < runs; run++) {
       // Alternate which checkout loads first, so neither always follows the other.
@@ -88,6 +142,7 @@ try {
       for (const key of Object.keys(list[0])) result[key] = median(list.map((sample) => sample[key]));
       results[index].push(result);
       const label = roots.length > 1 ? (index === 0 ? "against " : "root    ") : "";
+      if (options.vitals) console.log(result);
       console.log(`${label}${path.padEnd(28)} ${describe(result)}`);
     }
   }

@@ -1,18 +1,21 @@
+import { automation, minutes } from "./project-facts";
 // Source: Huang_Kai-Chun_Resume.pdf (public/file), pages 1–2. The n8n workflow count is the exception:
 // it follows the panorama on /marketing-automation (52 active at the 2026-09-27 review), not the résumé's 51.
 // Figures are the outcomes recorded in the resume, not live service counters.
+export const honorMonth = "2026.06";
+export const graduation = "預計 2027.07 畢業";
 export const education = [
   {
     degree: "工業工程與系統管理學系 碩士班",
     school: "逢甲大學",
-    period: "預計 2027.07 畢業",
+    period: graduation,
     detail: "4+1 學碩一貫學程",
     note: "Relevant coursework: Intro to AI · Manufacturing Data Science · Decision Support Systems",
   },
   {
     degree: "工業工程與系統管理學系 學士",
     school: "逢甲大學",
-    period: "2022.09–2026.06",
+    period: `2022.09–${honorMonth}`,
     detail: "GPA 3.9 / 4.3",
     note: "115 級校級榮譽學生",
   },
@@ -20,17 +23,16 @@ export const education = [
 
 export const workflowInternship = {
   title: "AI 工作流程研究實習生",
-  meta: "ZOUSTEC TECHNOLOGIES CO., LTD.｜2026.07–2026.09",
-  badge: "AI Workflow Research Intern",
+  period: "2026.07–2026.09",
   description:
-    "建置並部署 52 個 n8n 工作流程，串接 AI 生成、LLM 品質檢查與 4 個發布平台；每篇內容處理時間由 30 分鐘縮短為 2 分鐘，執行成功率達 97.1%，累計發布 128 篇內容。結合 GA4 漏斗分析、統計檢定與人工核准，持續改善行銷自動化流程。",
+    `建置並部署 ${automation.workflows} 個 n8n 工作流程，串接 AI 生成、LLM 品質檢查與 ${automation.platforms} 個發布平台；每篇內容處理時間由 ${automation.before} 分鐘縮短為 ${automation.after} 分鐘，執行成功率達 ${automation.success}%，累計發布 ${automation.posts} 篇內容。結合 GA4 漏斗分析、統計檢定與人工核准，持續改善行銷自動化流程。`,
   href: "/marketing-automation",
   action: "看案例研究",
 };
 
 export const honorSharing = {
   title: "榮譽學生經驗分享會受邀講者",
-  meta: "逢甲大學｜2026.09",
+  period: "2026.09",
   badge: "Invited Student Speaker",
   description:
     "以榮譽學生身分，向約 100 位大一新生分享課程規劃、競賽經驗與研究專題入門方法，協助新生認識大學學習與研究參與的方向。",
@@ -51,8 +53,8 @@ export const cieAward = {
 };
 
 export const automationMetrics = [
-  { value: "30 → 2", label: "分鐘 / 篇內容" },
-  { value: "97.1%", label: "工作流程執行成功率" },
-  { value: "52", label: "n8n 工作流程" },
-  { value: "128", label: "篇已發布內容" },
+  { value: minutes, label: "分鐘 / 篇內容" },
+  { value: `${automation.success}%`, label: "工作流程執行成功率" },
+  { value: String(automation.workflows), label: "n8n 工作流程" },
+  { value: String(automation.posts), label: "篇已發布內容" },
 ];

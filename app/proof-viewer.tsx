@@ -15,7 +15,7 @@ export type ProofViewerItem = {
   originalHref?: string;
 };
 
-type ProofViewerProps = {
+export type ProofViewerProps = {
   currentIndex: number;
   items: ProofViewerItem[];
   onClose: () => void;
@@ -50,16 +50,6 @@ function Icon({ name }: { name: keyof typeof iconPaths }) {
     >
       {name === "zoomIn" || name === "zoomOut" ? <circle cx="9" cy="9" r="5.6" /> : null}
       <path d={iconPaths[name]} />
-    </svg>
-  );
-}
-
-/** The magnifier on images that open in the viewer. */
-export function ZoomIcon({ className }: { className: string }) {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <circle cx="9" cy="9" r="5.6" />
-      <path d="M13.2 13.2 17 17M9 6.6v4.8M6.6 9h4.8" />
     </svg>
   );
 }

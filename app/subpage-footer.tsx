@@ -1,3 +1,5 @@
+import { automation, accuracy } from "./project-facts";
+import { awardTitle } from "./llama-awards";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
 import BackToTop from "./back-to-top";
@@ -15,18 +17,18 @@ const pages = {
     href: "/marketing-automation",
     kind: "Case study · Internship",
     title: "AI 行銷內容自動化",
-    note: "52 個 n8n 工作流程、LLM 品質檢查與成效回饋",
+    note: `${automation.workflows} 個 n8n 工作流程、LLM 品質檢查與成效回饋`,
   },
   intentQa: {
     href: "/intent-qa-system",
     kind: "Case study · Best Paper",
     title: "知識蒸餾 × 意圖辨識問答系統",
-    note: "意圖分類準確率 88.13% → 92.76%",
+    note: `意圖分類準確率 ${accuracy.before}% → ${accuracy.after}%`,
   },
   awards: {
     href: "/conference",
     kind: "Awards & proof",
-    title: "一份研究，五項肯定",
+    title: awardTitle,
     note: "獎狀、頒獎典禮與研討會發表證明",
   },
   icccm: {

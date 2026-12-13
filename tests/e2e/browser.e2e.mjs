@@ -6,10 +6,11 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
-import { loadPlaywright, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
+import { chromium } from "playwright";
+import { nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
 
 const PORT = Number(process.env.E2E_BROWSER_PORT ?? 3101);
-const PHONE = { width: 390, height: 844 };
+const PHONE = { width: 375, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 const VIEWPORTS = { phone: PHONE, desktop: DESKTOP };
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
@@ -20,7 +21,7 @@ let paths = [];
 
 before(async () => {
   server = await startServer(PORT);
-  browser = await loadPlaywright().chromium.launch();
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   paths = await sitemapPaths(server.baseUrl);
   assert.ok(paths.length >= 9, `sitemap lists ${paths.length} pages`);
 });
@@ -523,7 +524,7 @@ test("image viewer: traps focus, closes on Esc back to its button, and on a phon
       await trigger.scrollIntoViewIfNeeded();
       await trigger.click();
       const dialog = page.locator('[role="dialog"]').first();
-      await dialog.waitFor();
+      await dialog.locator("img").waitFor();
       await settle(page);
       await page.waitForTimeout(100);
       const geometry = await page.evaluate(() => {
@@ -913,6 +914,7 @@ test("Back after reading down the homepage returns to the same place, not to a s
       }
       // A page load starts again from the server's view: 全部, folded.
       await page.reload();
+      await page.locator("#experience ol").waitFor();
       await settle(page);
       const shown = await page.evaluate(() => Array.from(document.querySelectorAll("#experience ol > li"), (item) => item.checkVisibility()).filter(Boolean).length);
       if (shown !== 4) failures.push(`${label}: after a reload ${shown} entries are shown, not 4`);
@@ -978,6 +980,7 @@ test("the n8n card shows its stages on the dark card, and opens the full panoram
     await button.scrollIntoViewIfNeeded();
     await button.click();
     await page.locator('[role="dialog"]').first().waitFor();
+    await page.locator('[role="dialog"] img').waitFor();
     for (let step = 0; step < 4; step += 1) await page.keyboard.press("+");
     // The optimizer's width for the source the browser picked, once it has loaded.
     const width = await page

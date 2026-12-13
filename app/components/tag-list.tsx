@@ -5,6 +5,23 @@ type TagListProps = {
   className?: string;
 };
 
+export function TagChips({ items, compact, accent }: {
+  items: string[];
+  compact?: boolean;
+  accent?: boolean;
+}) {
+  const color = accent
+    ? " border-[rgb(var(--accent)/0.26)] bg-[rgb(var(--accent)/0.1)] text-[rgb(var(--accent-strong))]"
+    : "";
+  return (
+    <ul className={compact ? "pointer-events-none flex flex-wrap gap-1.5" : "flex flex-wrap gap-2"}>
+      {items.map((item, index) => (
+        <li key={`${item}-${index}`} className={`tag-chip${color}`}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
 export default function TagList({
   items,
   label,
@@ -15,11 +32,6 @@ export default function TagList({
     return null;
   }
 
-  const accentClass =
-    variant === "accent"
-      ? " border-[rgb(var(--accent)/0.26)] bg-[rgb(var(--accent)/0.1)] text-[rgb(var(--accent-strong))]"
-      : "";
-
   return (
     <div className={className}>
       {label ? (
@@ -27,13 +39,7 @@ export default function TagList({
           {label}
         </p>
       ) : null}
-      <ul className="flex flex-wrap gap-2">
-        {items.map((item, index) => (
-          <li key={`${item}-${index}`} className={`tag-chip${accentClass}`}>
-            {item}
-          </li>
-        ))}
-      </ul>
+      <TagChips items={items} accent={variant === "accent"} />
     </div>
   );
 }

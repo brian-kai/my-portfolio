@@ -1,3 +1,5 @@
+import { automation } from "./project-facts";
+import { seoDemoUrl } from "./site-config";
 export type Work = {
   title: string;
   href: string;
@@ -110,7 +112,7 @@ export const categories: SkillCategory[] = [
     ],
     works: [
       {
-        title: "AI 行銷內容自動化（52 個 n8n 流程）",
+        title: `AI 行銷內容自動化（${automation.workflows} 個 n8n 流程）`,
         href: "/marketing-automation",
         skills: ["n8n"],
       },
@@ -121,7 +123,7 @@ export const categories: SkillCategory[] = [
       },
       {
         title: "SEO Entity Analysis Tool",
-        href: "https://seo-entity-tool-3lm5u8i6p-kevins-projects-7a74b0ff.vercel.app",
+        href: seoDemoUrl,
         skills: ["SERP API", "Google Sheets", "Node.js", "Vercel"],
       },
       {
