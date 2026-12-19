@@ -153,7 +153,7 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
       {/* Every certificate gets the same card: a row on phones, a column from sm up. From sm each card
           spans six rows of the list and shares them (subgrid) with the cards beside it, so their
           metric boxes, dates, tags and links start on the same lines whatever the title length. */}
-      <ul data-reveal-group className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <ul data-reveal-group className="grid gap-4 sm:grid-cols-2">
         {certificates.map((certificate, index) => (
           <li
             key={certificate.title}

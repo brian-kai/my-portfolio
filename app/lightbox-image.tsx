@@ -7,6 +7,8 @@ import ProofViewer, { ZoomIcon } from "./viewer";
 type LightboxImageProps = {
   alt: string;
   className: string;
+  /** "eager" for an image in the first screen that is not worth a <head> preload. */
+  loading?: "eager" | "lazy";
   priority?: boolean;
   sizes: string;
   src: StaticImageData;
@@ -15,7 +17,7 @@ type LightboxImageProps = {
 };
 
 /** An image that opens in the viewer when clicked. */
-export default function LightboxImage({ alt, className, priority, sizes, src, surface, roundedClassName }: LightboxImageProps) {
+export default function LightboxImage({ alt, className, loading, priority, sizes, src, surface, roundedClassName }: LightboxImageProps) {
   const [isOpen, setIsOpen] = useState(false);
   const isDiagram = surface === "diagram";
   const surfaceClass = surface === "paper" ? "bg-white" : "bg-cell";
@@ -48,6 +50,7 @@ export default function LightboxImage({ alt, className, priority, sizes, src, su
                 src={src}
                 alt={alt}
                 className={`motion-reduce-transform media-diagram-img ${className}`}
+                loading={loading}
                 preload={priority}
                 sizes={sizes}
               />
@@ -61,6 +64,7 @@ export default function LightboxImage({ alt, className, priority, sizes, src, su
               src={src}
               alt={alt}
               className={`motion-reduce-transform ${className}`}
+              loading={loading}
               preload={priority}
               sizes={sizes}
             />

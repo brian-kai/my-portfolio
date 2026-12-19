@@ -183,7 +183,8 @@ test("no enabled button, link or summary shows the plain arrow cursor", async ()
 // Layout across widths (#13: no sideways scrolling; 21054be: one nav at a time, on one line).
 // ---------------------------------------------------------------------------------------------
 
-test("at any width from 320px up: no sideways scrolling, exactly one nav, and the inline nav on one line", async () => {
+// The homepage has no inline bar: from lg its sticky sidebar lists the sections, one per line.
+test("at any width from 320px up: no sideways scrolling, exactly one nav (menu button, inline bar or the homepage's sidebar), and the inline bar on one line", async () => {
   const widths = [320, 360, 390, 768, 1023, 1024, 1280, ...fc.sample(fc.integer({ min: 320, max: 1680 }), { numRuns: 6 })];
   const failures = [];
   for (const path of paths) {
@@ -199,8 +200,8 @@ test("at any width from 320px up: no sideways scrolling, exactly one nav, and th
         return {
           overflow: document.documentElement.scrollWidth - window.innerWidth,
           hamburger: visible(document.querySelector('button[aria-label="開啟導覽選單"]')),
-          inlineNav: visible(track),
-          rows: new Set(links.filter(visible).map((link) => Math.round(link.getBoundingClientRect().top))).size,
+          inlineNav: visible(track) || visible(document.querySelector(".side-nav")),
+          rows: visible(track) ? new Set(links.filter(visible).map((link) => Math.round(link.getBoundingClientRect().top))).size : 1,
           headerOverflow: header ? header.scrollWidth - header.clientWidth : 0,
         };
       });
@@ -416,16 +417,16 @@ test("section nav: highlights the section under the reading line (none on the he
   const failures = [];
   for (const path of paths) {
     const { page, context } = await open(path, DESKTOP);
-    const hasNav = await page.locator(".nav-track a").count();
+    const hasNav = await page.locator(".nav-track a, .side-nav a").count();
     if (!hasNav) {
       await context.close();
       continue;
     }
     const current = () =>
-      page.evaluate(() => Array.from(document.querySelectorAll(".nav-track a")).findIndex((link) => link.getAttribute("aria-current") === "true"));
+      page.evaluate(() => Array.from(document.querySelectorAll(".nav-track a, .side-nav a")).findIndex((link) => link.getAttribute("aria-current") === "true"));
     await page.waitForTimeout(150);
     const firstTop = await page.evaluate(() => {
-      const first = document.querySelector(document.querySelector(".nav-track a").getAttribute("href"));
+      const first = document.querySelector(document.querySelector(".nav-track a, .side-nav a").getAttribute("href"));
       return first ? first.getBoundingClientRect().top / window.innerHeight : 0;
     });
     if (firstTop > 0.45 && (await current()) !== -1) failures.push(`${path}: a section is highlighted above the first section`);
@@ -441,16 +442,71 @@ test("section nav: highlights the section under the reading line (none on the he
       if (index < previous) failures.push(`${path}: highlight moved back from ${previous} to ${index} at y=${y}`);
       previous = Math.max(previous, index);
       // The reading-line rule (lib/ui.ts), computed here from the layout: the drawer uses it too,
-      // so the inline nav and the drawer always agree.
+      // so the inline nav (or the homepage's sidebar) and the drawer always agree.
       const expected = await page.evaluate(() => {
-        const sections = Array.from(document.querySelectorAll(".nav-track a"), (link) => document.querySelector(link.getAttribute("href")));
+        const sections = Array.from(document.querySelectorAll(".nav-track a, .side-nav a"), (link) => document.querySelector(link.getAttribute("href")));
         if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) return sections.length - 1;
         return sections.reduce((found, section, index) => (section && section.getBoundingClientRect().top <= window.innerHeight * 0.35 ? index : found), -1);
       });
       if (index !== expected) failures.push(`${path}: at y=${y} the nav highlights ${index}, the reader is in ${expected}`);
     }
-    const last = await page.evaluate(() => document.querySelectorAll(".nav-track a").length - 1);
+    const last = await page.evaluate(() => document.querySelectorAll(".nav-track a, .side-nav a").length - 1);
     if ((await current()) !== last) failures.push(`${path}: last section not highlighted at the end of the page`);
+    await context.close();
+  }
+  assert.deepEqual(failures, []);
+});
+
+// The homepage's split layout: from lg the identity column is sticky and one window tall. On
+// windows from 1024 × 768 (and 1366 × 657, a laptop's browser window) its nav, its social row and
+// its copyright must stay whole in the window, wherever the page is scrolled.
+test("from 1024px the homepage's sidebar stays put while the page scrolls, its nav and social links whole in the window, and a nav click lands its section", async () => {
+  const failures = [];
+  for (const viewport of [DESKTOP, { width: 1366, height: 657 }, { width: 1280, height: 800 }, { width: 1024, height: 768 }]) {
+    const { page, context } = await open("/", viewport);
+    const where = `@${viewport.width}x${viewport.height}`;
+    const end = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    for (const y of [0, Math.round(end / 3), Math.round((end * 2) / 3), end]) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await settle(page);
+      const state = await page.evaluate(() => {
+        const sidebar = document.querySelector(".home-sidebar");
+        const parts = [
+          ...Array.from(sidebar.querySelectorAll(".side-nav a"), (link) => ({ what: link.textContent.trim(), element: link })),
+          ...Array.from(sidebar.querySelectorAll('[aria-label="社群連結"] a, [aria-label="社群連結"] button'), (control) => ({ what: control.getAttribute("aria-label"), element: control })),
+          ...Array.from(sidebar.querySelectorAll("p"), (line) => ({ what: line.textContent.trim().slice(0, 24), element: line })).filter(({ what }) => what.startsWith("©")),
+        ];
+        return {
+          top: sidebar.getBoundingClientRect().top,
+          scrolls: sidebar.scrollHeight > sidebar.clientHeight,
+          count: parts.length,
+          clipped: parts
+            .filter(({ element }) => {
+              const box = element.getBoundingClientRect();
+              return box.height === 0 || box.top < 0 || box.bottom > window.innerHeight;
+            })
+            .map(({ what }) => what),
+        };
+      });
+      if (Math.abs(state.top) > 0.5) failures.push(`${where} y=${y}: the sidebar moved to ${state.top}px`);
+      if (state.scrolls) failures.push(`${where} y=${y}: the sidebar overflows and scrolls`);
+      if (state.count < 11) failures.push(`${where} y=${y}: ${state.count} nav, social and copyright parts, expected 7 + 3 + 1`);
+      for (const what of state.clipped) failures.push(`${where} y=${y}: "${what}" is cut off by the window`);
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await settle(page);
+    await page.locator(".side-nav a", { hasText: "About" }).click();
+    await settle(page);
+    await page.waitForTimeout(100);
+    const landed = await page.evaluate(() => ({
+      top: document.querySelector("#about").getBoundingClientRect().top,
+      padding: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0,
+      current: document.querySelector('.side-nav a[aria-current="true"]')?.textContent.trim(),
+      hash: location.hash,
+    }));
+    if (Math.abs(landed.top - landed.padding) > 2) failures.push(`${where}: About landed at ${landed.top}px, expected ${landed.padding}px`);
+    if (!landed.current?.endsWith("About")) failures.push(`${where}: after the click the nav highlights ${landed.current}`);
+    if (landed.hash !== "#about") failures.push(`${where}: the URL ends with "${landed.hash}", not #about`);
     await context.close();
   }
   assert.deepEqual(failures, []);
@@ -733,7 +789,9 @@ test("Esc that closes the menu drawer or an image viewer leaves the selected ski
 // Back-to-top vs the footer: at the end of the page it is always shown, in the bottom-right corner.
 // ---------------------------------------------------------------------------------------------
 
-test("at the end of the homepage, back-to-top keeps at least 24px clear of every footer link and line of text", async () => {
+// From lg the homepage has no footer (its sidebar holds the links and the copyright), so the page
+// ends with the Contact panel: the button keeps clear of that, and of the sidebar, instead.
+test("at the end of the homepage, back-to-top keeps at least 24px clear of every footer (or, from lg, Contact and sidebar) link and line of text", async () => {
   const failures = [];
   for (const viewport of [DESKTOP, { width: 1280, height: 900 }, { width: 1024, height: 900 }, { width: 768, height: 1024 }, PHONE, { width: 375, height: 812 }, { width: 320, height: 700 }]) {
     const { page, context } = await open("/", viewport);
@@ -752,16 +810,19 @@ test("at the end of the homepage, back-to-top keeps at least 24px clear of every
     const closest = await page.evaluate(() => {
       const button = document.querySelector('a[aria-label="回到頁面頂端"]').getBoundingClientRect();
       const footer = document.querySelector("footer");
+      const scopes = footer?.checkVisibility() ? [footer] : [document.querySelector("#contact"), document.querySelector(".home-sidebar")];
       const boxes = [];
-      const walker = document.createTreeWalker(footer, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        if (!node.textContent.trim()) continue;
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        for (const rect of range.getClientRects()) boxes.push({ what: `"${node.textContent.trim().slice(0, 24)}"`, rect });
-      }
-      for (const element of footer.querySelectorAll("a, img")) {
-        boxes.push({ what: `<${element.tagName.toLowerCase()}> "${(element.textContent || element.getAttribute("alt") || "").trim().slice(0, 24)}"`, rect: element.getBoundingClientRect() });
+      for (const scope of scopes) {
+        const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (!node.textContent.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          for (const rect of range.getClientRects()) boxes.push({ what: `"${node.textContent.trim().slice(0, 24)}"`, rect });
+        }
+        for (const element of scope.querySelectorAll("a, img, button")) {
+          boxes.push({ what: `<${element.tagName.toLowerCase()}> "${(element.textContent || element.getAttribute("alt") || "").trim().slice(0, 24)}"`, rect: element.getBoundingClientRect() });
+        }
       }
       let found = null;
       for (const { what, rect } of boxes) {
@@ -772,7 +833,10 @@ test("at the end of the homepage, back-to-top keeps at least 24px clear of every
       }
       return found;
     });
-    if (closest && closest.gap < 24) failures.push(`@${viewport.width}px back-to-top is ${closest.gap.toFixed(1)}px from ${closest.what}`);
+    // 24px, less up to 1px lost to rounding: the page's scroll range is whole pixels, its layout is
+    // not (at 320px the page is 16437.09px tall, so its end sits 0.09px below the window).
+    if (!closest) failures.push(`@${viewport.width}px nothing to measure back-to-top against`);
+    else if (closest.gap < 23) failures.push(`@${viewport.width}px back-to-top is ${closest.gap.toFixed(1)}px from ${closest.what}`);
     await context.close();
   }
   assert.deepEqual(failures, []);
@@ -1006,7 +1070,8 @@ test("the n8n card shows its stages on the dark card, and opens the full panoram
 test("certificate cards: in each row the metric boxes, dates, tags and links start and end at the same height", async () => {
   const failures = [];
   const parts = ["title", "metric box", "dates", "tags", "links"];
-  // 1280px is the narrowest width with all four cards in one row (xl), where titles wrap most and tags have the least room.
+  // Two cards to a row at every width here; at 1024px, beside the homepage's sidebar, they are narrowest:
+  // titles wrap most and tags have the least room.
   for (const width of [1440, 1280, 1024, 768]) {
     const { page, context } = await open("/", { width, height: 900 });
     const rows = await page.evaluate(() => {
@@ -1038,7 +1103,8 @@ test("certificate cards: in each row the metric boxes, dates, tags and links sta
   assert.deepEqual(failures, []);
 });
 
-test("Honors & awards: the three cards end on one line, the middle one with a static note in place of 查看", async () => {
+// From md the honour student card spans the row and the other two share the next one.
+test("Honors & awards: cards that share a row end on one line, the middle one with a static note in place of 查看", async () => {
   const failures = [];
   for (const width of [1440, 1280, 1024, 768]) {
     const { page, context } = await open("/", { width, height: 900 });
@@ -1050,6 +1116,7 @@ test("Honors & awards: the three cards end on one line, the middle one with a st
         const box = last.getBoundingClientRect();
         return {
           text: last.textContent.trim(),
+          row: Math.round(item.getBoundingClientRect().top),
           top: box.top,
           bottom: box.bottom,
           link: Boolean(last.closest("a, button")),
@@ -1060,10 +1127,15 @@ test("Honors & awards: the three cards end on one line, the middle one with a st
     if (cards.length !== 3) {
       failures.push(`@${width}px: ${cards.length} cards, not 3`);
     } else {
-      for (const edge of ["top", "bottom"]) {
-        const values = cards.map((card) => card[edge]);
-        const spread = Math.max(...values) - Math.min(...values);
-        if (spread > 1) failures.push(`@${width}px: the cards' last lines have ${edge}s ${spread.toFixed(1)}px apart`);
+      const rows = new Map();
+      for (const card of cards) rows.set(card.row, [...(rows.get(card.row) ?? []), card]);
+      if (![...rows.values()].some((row) => row.length > 1)) failures.push(`@${width}px: no two cards share a row`);
+      for (const row of rows.values()) {
+        for (const edge of ["top", "bottom"]) {
+          const values = row.map((card) => card[edge]);
+          const spread = Math.max(...values) - Math.min(...values);
+          if (spread > 1) failures.push(`@${width}px: the last lines of a row's cards have ${edge}s ${spread.toFixed(1)}px apart`);
+        }
       }
       const [first, middle, last] = cards;
       if (!first.text.startsWith("查看") || !last.text.startsWith("查看")) failures.push(`@${width}px: the side cards end with ${first.text} and ${last.text}`);
@@ -1075,23 +1147,30 @@ test("Honors & awards: the three cards end on one line, the middle one with a st
   assert.deepEqual(failures, []);
 });
 
-/** How many lines the text inside each element takes (text nodes only, so an inline icon is no line). */
+/**
+ * How many lines the text inside each rendered element takes (text nodes only, so an inline icon
+ * is no line). Elements hidden at this width (display: none) are left out.
+ */
 function textLines(page, selector) {
   return page.evaluate((selector) =>
-    Array.from(document.querySelectorAll(selector), (element) => {
-      const tops = new Set();
-      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        if (!node.textContent.trim()) continue;
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        for (const rect of range.getClientRects()) if (rect.width > 0) tops.add(Math.round(rect.top));
-      }
-      return { text: element.textContent.replace(/\s+/g, " ").trim(), lines: tops.size };
-    }),
+    Array.from(document.querySelectorAll(selector))
+      .filter((element) => element.getClientRects().length > 0)
+      .map((element) => {
+        const tops = new Set();
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (!node.textContent.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          for (const rect of range.getClientRects()) if (rect.width > 0) tops.add(Math.round(rect.top));
+        }
+        return { text: element.textContent.replace(/\s+/g, " ").trim(), lines: tops.size };
+      }),
   selector);
 }
 
+// Each width shows two of the hero's three actions: the projects below lg, the résumé from lg (the
+// sidebar has no bar to hold it), and Contact at every width.
 test("the hero's AI Engineer headline and both of its actions keep to one line at every width from 320px", async () => {
   const failures = [];
   for (const width of [320, 360, 375, 390, 768, 1024, 1280, 1440]) {
@@ -1252,7 +1331,7 @@ test("certificate sheets: dimmed at rest, in their own colours on hover and on k
 
 test("certificate tags stay on one line in every card, from 640px to 1920px", async () => {
   const failures = [];
-  // 1280px: four cards in a row, the narrowest tag rows; 640px: two in a row, the narrowest of those.
+  // Two cards to a row from 640px; they are narrowest at 640px and at 1024px, where the sidebar takes its share.
   for (const width of [640, 768, 1024, 1279, 1280, 1440, 1920]) {
     const { page, context } = await open("/", { width, height: 900 });
     const cards = await page.evaluate(() =>
@@ -1272,7 +1351,7 @@ test("More research & projects: each card below the featured one has a ruled not
   const failures = [];
   // One line of the notes' text (text-sm, leading-6).
   const LINE = 24;
-  // lg: three cards to a row (1024px up); sm: two (640px up).
+  // sm: two cards to a row (640px up), with the paper's card across the row.
   for (const width of [1920, 1440, 1280, 1024, 768, 640]) {
     const { page, context } = await open("/", { width, height: 900 });
     const cards = await page.evaluate(() => {

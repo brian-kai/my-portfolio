@@ -124,9 +124,9 @@ const moreProjects: MoreProject[] = [
 
 const projectButtonClass = "btn btn-secondary w-full sm:w-auto";
 
-function ProjectSteps({ steps }: { steps: string[][] }) {
+function ProjectSteps({ steps, className = "mt-6" }: { steps: string[][]; className?: string }) {
   return (
-    <dl className="mt-6 grid gap-4">
+    <dl className={`grid gap-4 ${className}`}>
       {steps.map(([label, value]) => (
         <div key={label} className="border-l-2 border-[rgb(var(--accent)/0.38)] pl-4">
           <dt className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
@@ -160,20 +160,24 @@ export default function ProjectsShowcase() {
       />
 
       <div className="mt-10 grid gap-8">
-        {/* Phones read diagram, text, awards, links in this order. From lg the awards move under the
-            diagram (diagram + awards on the left, text + links on the right), so neither column ends
-            in a tall empty area; the last row absorbs whichever column is longer. */}
+        {/* One column at every width: diagram, text, awards, links. Beside the homepage's sidebar the
+            card is too narrow for two columns, which would shrink the diagram past reading and wrap
+            Problem / Method / Outcome into a thin strip. */}
         <article
           data-reveal
           data-spotlight
-          className="surface-panel grid items-start gap-6 rounded-2xl p-5 sm:p-6 md:p-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-10"
+          className="surface-panel grid items-start gap-6 rounded-2xl p-5 sm:p-6 md:p-8"
         >
-          <figure className="min-w-0 max-lg:mb-2 lg:col-start-1 lg:row-start-1">
+          <figure className="mb-2 min-w-0">
             <div className="overflow-hidden rounded-xl border border-line-subtle bg-cell shadow-[var(--shadow-card)]">
+              {/* From lg the diagram is in the first screen, beside the sidebar, and on wide windows
+                  it is the largest element there: load it with the page (a 9 KB SVG) rather than
+                  lazily. Not preloaded, since on phones the hero text is the largest element. */}
               <LightboxImage
                 src={llamaSystemDiagram}
                 alt="LLaMA 3 個人化產品行銷文案生成系統架構圖"
-                sizes="(min-width: 1024px) 640px, 100vw"
+                loading="eager"
+                sizes="(min-width: 1280px) 690px, (min-width: 1024px) 560px, 100vw"
                 surface="dark"
                 roundedClassName="rounded-xl"
                 className="h-auto w-full"
@@ -184,7 +188,7 @@ export default function ProjectsShowcase() {
             </figcaption>
           </figure>
 
-          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                 {llamaShowcase.eyebrow}
@@ -200,7 +204,7 @@ export default function ProjectsShowcase() {
             <TagList items={llamaShowcase.tags} className="mt-6" />
           </div>
 
-          <div className="min-w-0 border-t border-line-subtle pt-5 lg:col-start-1 lg:row-span-2 lg:row-start-2">
+          <div className="min-w-0 border-t border-line-subtle pt-5">
             <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
               One research · Five awards
             </p>
@@ -229,7 +233,7 @@ export default function ProjectsShowcase() {
             </Link>
           </div>
 
-          <div className="mt-1 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-5 lg:col-start-2 lg:row-start-3">
+          <div className="mt-1 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
             <Link href={llamaShowcase.primary.href} className={projectButtonClass}>
               {llamaShowcase.primary.label} <Arrow />
             </Link>
@@ -244,10 +248,12 @@ export default function ProjectsShowcase() {
           </div>
         </article>
 
+        {/* One column like the LLaMA card, the figures and the stages under the title, then
+            Problem / Method / Outcome. */}
         <article
           data-reveal
           data-spotlight
-          className="surface-panel grid items-start gap-8 rounded-2xl p-5 sm:p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-10"
+          className="surface-panel grid items-start gap-6 rounded-2xl p-5 sm:p-6 md:p-8"
         >
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -260,13 +266,6 @@ export default function ProjectsShowcase() {
             </div>
             <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-tight text-ink md:text-3xl">{automationShowcase.title}</h3>
             <p className="mt-2 text-sm font-medium text-ink-secondary">{automationShowcase.role}</p>
-            <ProjectSteps steps={automationShowcase.steps} />
-            <TagList items={automationShowcase.tags} className="mt-6" />
-            <div className="mt-7">
-              <Link href={automationShowcase.primary.href} className={projectButtonClass}>
-                {automationShowcase.primary.label} <Arrow />
-              </Link>
-            </div>
           </div>
 
           <div className="min-w-0 space-y-5">
@@ -291,6 +290,16 @@ export default function ProjectsShowcase() {
             >
               簡化流程，點 <ZoomHint /> 看完整 n8n 全景圖
             </WorkflowPreview>
+          </div>
+
+          <div className="min-w-0">
+            <ProjectSteps steps={automationShowcase.steps} className="mt-1" />
+            <TagList items={automationShowcase.tags} className="mt-6" />
+            <div className="mt-7">
+              <Link href={automationShowcase.primary.href} className={projectButtonClass}>
+                {automationShowcase.primary.label} <Arrow />
+              </Link>
+            </div>
           </div>
         </article>
       </div>

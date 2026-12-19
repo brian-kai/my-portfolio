@@ -1,2 +1,2 @@
-/** Shared page width of the homepage: the nav, every section and the footer use it, so their left edges line up. */
+/** Page width of the homepage's footer. The split layout from lg (app/page.tsx) sets its own, wider container. */
 export const container = "mx-auto max-w-[82rem]";

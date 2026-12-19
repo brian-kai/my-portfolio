@@ -113,11 +113,11 @@ export default function SkillWorkMatrix() {
         </button>
       </div>
 
-      {/* From lg the three cards share their rows (subgrid): header, chips, "Used in", so the
-          "Used in" dividers line up however the chips wrap. The chips are compact (and the cards'
-          padding 20px) so that from 1280px each card's chips take three rows, as without the dot. */}
-      <div className="grid gap-4 lg:grid-cols-3 lg:gap-y-0">
-        {categories.map((category) => {
+      {/* Two to a row from md, the last card across the row. From lg the cards of a row share their
+          rows (subgrid): header, chips, "Used in", so the "Used in" dividers line up however the
+          chips wrap. */}
+      <div className="grid gap-4 md:grid-cols-2 lg:gap-y-0">
+        {categories.map((category, index) => {
           const categorySkills = category.groups.flatMap((group) => group.skills);
           const activeHere = active !== null && categorySkills.includes(active);
           const matchedWorksCount = activeHere
@@ -125,12 +125,17 @@ export default function SkillWorkMatrix() {
             : 0;
           const worksOpen = expanded.includes(category.key);
           const worksId = worksIdFor(category);
+          // A last card on its own spans the row. From lg the list's rows have no gap (they are the
+          // cards' subgrid tracks), so that card, in a row of its own, brings its own gap.
+          const spansRow = index === categories.length - 1 && categories.length % 2 === 1;
 
           return (
             <article
               key={category.key}
               data-spotlight
               className={`surface-panel flex flex-col rounded-2xl p-5 transition duration-200 ease-out md:p-6 lg:row-span-3 lg:p-5 lg:grid lg:grid-rows-subgrid ${
+                spansRow ? "md:col-span-2 lg:mt-4" : ""
+              } ${
                 activeHere
                   ? "border-[rgb(var(--accent)/0.42)] bg-[linear-gradient(180deg,rgb(var(--accent)/0.055),var(--bg-surface)_55%)]"
                   : ""

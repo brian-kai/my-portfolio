@@ -73,6 +73,19 @@
   --spotlight-color: rgb(251 191 36 / 0.065);
 }
 
+/* Registration marks on the corners of the homepage's proof panel (app/components/proof-grid.tsx):
+   an 11px plus of 1px lines, centred on the panel's border. */
+.proof-crosshair {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  color: rgb(255 255 255 / 0.3);
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+
 @layer components {
   /* Precision dark card surfaces; in @layer components so Tailwind utilities compose cleanly. */
   .surface-card,

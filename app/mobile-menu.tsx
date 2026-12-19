@@ -42,7 +42,7 @@ export default function MobileMenu({
       return;
     }
 
-    // From lg up the inline nav takes over (ActiveSectionNav).
+    // From lg up the inline nav (ActiveSectionNav), or on the homepage its sidebar (SideNav), takes over.
     const mediaQuery = window.matchMedia("(min-width: 1024px)");
 
     const handleBreakpointChange = (event: MediaQueryListEvent) => {

@@ -3,8 +3,11 @@
 import { useEffect, useRef } from "react";
 import { readingProgress } from "../lib/ui";
 
-/** Thin bar along the bottom of the nav showing how far the page has been read. */
-export default function ScrollProgress() {
+/**
+ * Thin bar showing how far the page has been read: along the bottom of the nav by default, or
+ * wherever `className` places it (the homepage puts one along the top of the window from lg up).
+ */
+export default function ScrollProgress({ className = "absolute inset-x-0 bottom-0" }: { className?: string }) {
   const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,7 +36,7 @@ export default function ScrollProgress() {
   }, []);
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden" aria-hidden="true">
+    <div className={`pointer-events-none h-[2px] overflow-hidden ${className}`} aria-hidden="true">
       <div
         ref={barRef}
         className="h-full origin-left bg-gradient-to-r from-[rgb(var(--accent)/0.6)] via-[rgb(var(--accent))] to-[rgb(var(--accent-strong))] opacity-85"
