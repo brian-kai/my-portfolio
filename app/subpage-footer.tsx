@@ -3,6 +3,7 @@ import { awardTitle } from "./llama-awards";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
 import BackToTop from "./back-to-top";
+import { phrases } from "./components/line-breaks";
 import { resumeHref } from "./site-config";
 
 // One entry per detail page, so every page can point at the next thing worth reading.
@@ -100,8 +101,8 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
             <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
               Next step
             </p>
-            <p className="mt-1.5 text-[15px] leading-7 text-ink">
-              想進一步了解這段經歷，或有合適的機會？歡迎直接與我聯繫。
+            <p className="text-phrase mt-1.5 text-[15px] leading-7 text-ink">
+              {phrases("想進一步了解這段經歷，或有合適的機會？歡迎直接與我聯繫。")}
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">

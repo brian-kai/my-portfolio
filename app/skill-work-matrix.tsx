@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Arrow from "./arrow-icon";
+import { keepTail } from "./components/line-breaks";
 import { isExternalHref } from "../lib/ui";
 import { categories, defaultSkill, type SkillCategory } from "./skill-work-data";
 import SmartLink from "./smart-link";
@@ -87,17 +88,18 @@ export default function SkillWorkMatrix() {
             {pinned ? (
               <>
                 {selection.byReader ? "" : "示範："}已選取 <span className="font-semibold text-ink">{pinned}</span>，標出{" "}
-                <span className="font-semibold tabular-nums text-[rgb(var(--accent-strong))]">{matchedCount}</span> 件相關作品
+                <span className="font-semibold tabular-nums text-[rgb(var(--accent-strong))]">{matchedCount}</span> 件
+                {/* Only the wording's end is held together (keepTail), so it never takes a third line. */}
                 {selection.byReader ? (
-                  <>
-                    <span className="hidden md:inline">（按 Esc 可清除）</span>。
-                  </>
+                  <span className="whitespace-nowrap">
+                    相關作品<span className="hidden md:inline">（按 Esc 可清除）</span>。
+                  </span>
                 ) : (
-                  "。點選其他技術標籤即可切換。"
+                  <>相關作品。{keepTail("點選其他技術標籤即可切換。")}</>
                 )}
               </>
             ) : (
-              "點選下方任一技術標籤，即可標出實際用到它的作品。"
+              keepTail("點選下方任一技術標籤，即可標出實際用到它的作品。")
             )}
           </p>
         </div>
@@ -113,11 +115,11 @@ export default function SkillWorkMatrix() {
         </button>
       </div>
 
-      {/* From lg the three cards share their rows (subgrid): header, chips, "Used in", so the
-          "Used in" dividers line up however the chips wrap. The chips are compact (and the cards'
-          padding 20px) so that from 1280px each card's chips take three rows, as without the dot. */}
-      <div className="grid gap-4 lg:grid-cols-3 lg:gap-y-0">
-        {categories.map((category) => {
+      {/* Two to a row from md, the last card across the row. From lg the cards of a row share their
+          rows (subgrid): header, chips, "Used in", so the "Used in" dividers line up however the
+          chips wrap. */}
+      <div className="grid gap-4 md:grid-cols-2 lg:gap-y-0">
+        {categories.map((category, index) => {
           const categorySkills = category.groups.flatMap((group) => group.skills);
           const activeHere = active !== null && categorySkills.includes(active);
           const matchedWorksCount = activeHere
@@ -125,12 +127,17 @@ export default function SkillWorkMatrix() {
             : 0;
           const worksOpen = expanded.includes(category.key);
           const worksId = worksIdFor(category);
+          // A last card on its own spans the row. From lg the list's rows have no gap (they are the
+          // cards' subgrid tracks), so that card, in a row of its own, brings its own gap.
+          const spansRow = index === categories.length - 1 && categories.length % 2 === 1;
 
           return (
             <article
               key={category.key}
               data-spotlight
               className={`surface-panel flex flex-col rounded-2xl p-5 transition duration-200 ease-out md:p-6 lg:row-span-3 lg:p-5 lg:grid lg:grid-rows-subgrid ${
+                spansRow ? "md:col-span-2 lg:mt-4" : ""
+              } ${
                 activeHere
                   ? "border-[rgb(var(--accent)/0.42)] bg-[linear-gradient(180deg,rgb(var(--accent)/0.055),var(--bg-surface)_55%)]"
                   : ""
@@ -148,7 +155,7 @@ export default function SkillWorkMatrix() {
                   ) : null}
                 </div>
                 <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{category.title}</h3>
-                <p className="mt-1 text-sm text-ink-secondary">{category.description}</p>
+                <p className="mt-1 text-sm text-ink-secondary">{keepTail(category.description)}</p>
               </div>
 
               <div className="mt-5 flex flex-col gap-5">

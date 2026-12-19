@@ -1,5 +1,6 @@
 import Arrow from "./arrow-icon";
 import BarMetric from "./components/bar-metric";
+import { keepTail } from "./components/line-breaks";
 import { isExternalHref } from "../lib/ui";
 import SmartLink from "./smart-link";
 
@@ -44,10 +45,9 @@ type MoreProjectsProps = {
   items: MoreProject[];
 };
 
-/** Which grid columns a card takes: the featured one spans the row; a paper card gets a full row of its own on sm. */
+/** Which grid columns a card takes: the featured one and a paper card span the row; the others pair up. */
 function spanClass(project: MoreProject) {
-  if (project.featured) return "sm:col-span-2 lg:col-span-3";
-  if (project.paper) return "sm:col-span-2 lg:col-span-1";
+  if (project.featured || project.paper) return "sm:col-span-2";
   return "";
 }
 
@@ -56,23 +56,23 @@ function NoteBox({ lead, detail }: { lead: string; detail: string }) {
   return (
     <p className="mt-4 max-w-[42em] border-l-2 border-line-default pl-3 text-sm leading-6 text-ink-muted">
       <span className="font-semibold text-ink">{lead}</span>
-      <span className="block">{detail}</span>
+      <span className="block">{keepTail(detail)}</span>
     </p>
   );
 }
 
 /**
  * The research and projects below the two main cards. There are only a few, so they are listed
- * without a filter: the featured card across the row, the rest three to a row on lg. A card without
- * a paper gets a `scope` note in its place, so the three cards of the lg row end about level above
- * their links.
+ * without a filter, two to a row from sm (three would be too narrow beside the homepage's sidebar):
+ * the featured card and the paper card across the row, the other two side by side. A card without a
+ * paper gets a `scope` note in its place, so the two cards of a row end about level above their links.
  */
 export default function MoreProjects({ heading, items }: MoreProjectsProps) {
   return (
     <div>
-      <h3 className="mb-6 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">{heading}</h3>
+      <h3 className="mb-5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">{heading}</h3>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         {items.map((project) => {
           const external = isExternalHref(project.link.href);
 
@@ -97,7 +97,7 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
                 {project.title}
               </h4>
 
-              <p className="mt-2 max-w-[44em] text-sm leading-6 text-ink-secondary">{project.summary}</p>
+              <p className="mt-2 max-w-[44em] text-sm leading-6 text-ink-secondary">{keepTail(project.summary)}</p>
 
               {project.paper ? <NoteBox lead={`論文｜${project.paper.venue}`} detail={project.paper.title} /> : null}
 
@@ -109,7 +109,7 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
                 <p className="mt-4 font-mono text-sm font-semibold tabular-nums text-ink">{project.highlight}</p>
               ) : null}
 
-              <span className="link-arrow mt-auto pt-5">
+              <span className="link-arrow mt-auto pt-4">
                 {project.link.label} <Arrow kind={external ? "external" : "right"} />
               </span>
             </>
@@ -122,7 +122,7 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
               data-tone={project.featured ? "amber" : undefined}
               className={`surface-card-interactive pressable motion-reduce-transform group h-full rounded-2xl p-5 md:p-6 ${
                 project.featured
-                  ? "grid items-center gap-6 border-amber-400/30 bg-[linear-gradient(155deg,rgba(251,191,36,0.08),rgba(18,18,21,0.96)_58%)] md:grid-cols-[minmax(0,1fr)_21rem] md:gap-8"
+                  ? "grid items-center gap-6 border-amber-400/30 bg-[linear-gradient(155deg,rgba(251,191,36,0.08),rgba(18,18,21,0.96)_58%)] md:grid-cols-[minmax(0,1fr)_21rem] md:gap-8 lg:grid-cols-1 lg:gap-6 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8"
                   : "flex flex-col"
               } ${spanClass(project)}`}
             >
@@ -133,7 +133,7 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
                   <p className="stat-value text-4xl font-semibold tracking-tight tabular-nums text-[var(--gold-text)] md:text-5xl">
                     {project.stat.value}
                   </p>
-                  <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{project.stat.label}</p>
+                  <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{keepTail(project.stat.label)}</p>
                   {project.comparison ? (
                     <BarMetric
                       label={project.comparison.label}

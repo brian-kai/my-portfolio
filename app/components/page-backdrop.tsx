@@ -1,8 +1,10 @@
 type PageBackdropProps = {
   theme?: "emerald" | "amber";
+  /** The hairline under the fixed nav bar: "below-lg" on a page whose bar is hidden from lg up. */
+  navLine?: "always" | "below-lg";
 };
 
-export default function PageBackdrop({ theme = "emerald" }: PageBackdropProps) {
+export default function PageBackdrop({ theme = "emerald", navLine = "always" }: PageBackdropProps) {
   const isAmber = theme === "amber";
 
   return (
@@ -24,7 +26,7 @@ export default function PageBackdrop({ theme = "emerald" }: PageBackdropProps) {
       <div
         className={`absolute inset-x-0 top-16 h-px bg-gradient-to-r from-transparent to-transparent ${
           isAmber ? "via-[#f5c451]/20" : "via-[#34d399]/20"
-        }`}
+        } ${navLine === "below-lg" ? "lg:hidden" : ""}`}
       />
     </div>
   );

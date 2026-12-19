@@ -1,4 +1,5 @@
 import CertificateGrid, { type Certificate } from "./certificate-grid";
+import SectionHeader from "./components/section-header";
 
 import aiatclCertificate from "./image/AIATCL.jpg";
 // The portrait page cropped to 22:17 from its title to its recognition line, with equal room above
@@ -62,16 +63,16 @@ const certificates: Certificate[] = [
   },
 ];
 
-/** The Certificates block of the homepage's Experience section; its anchor and spacing stay in app/page.tsx. */
+/** Everything inside the homepage's #certificates section; the section itself (anchor, spacing) stays in app/page.tsx. */
 export default function CertificatesSection() {
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-        <h3 className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-          Certificates
-        </h3>
-        <p className="text-sm leading-6 text-ink-secondary">點擊卡片可檢視完整證書。</p>
-      </div>
+      <SectionHeader
+        eyebrow="Credentials"
+        title="Certificates"
+        description="點擊卡片可檢視完整證書。"
+        className="mb-8"
+      />
       <CertificateGrid certificates={certificates} />
     </>
   );

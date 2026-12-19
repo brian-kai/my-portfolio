@@ -44,6 +44,22 @@ figcaption {
   text-wrap: pretty;
 }
 
+/* Short Chinese intros (a section's description, the About lead, Contact). Chromium's `pretty`
+   only keeps a single character off the last line, so these could still end on two or three:
+   their phrases are inline blocks (phrases() in app/components/line-breaks.tsx), so lines break
+   between phrases, and these even the lines out. Body text keeps `pretty`, its last characters held
+   together by keepTail. Unlayered, like the rules above, so they override them. */
+.text-phrase {
+  text-wrap: balance;
+}
+
+/* The same from md, for a longer intro whose phrases would leave ragged lines on a phone. */
+@media (min-width: 48rem) {
+  .text-phrase-md {
+    text-wrap: balance;
+  }
+}
+
 @layer base {
   h1,
   h2 {

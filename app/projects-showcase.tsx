@@ -2,6 +2,7 @@ import { automation, minutes, accuracy, gain, generation, relativeGain, human, e
 import { seoDemoUrl } from "./site-config";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
+import { keepTail } from "./components/line-breaks";
 import { llamaAwards, medalTones } from "./llama-awards";
 import { workflowInternship } from "./resume-highlights";
 
@@ -124,15 +125,15 @@ const moreProjects: MoreProject[] = [
 
 const projectButtonClass = "btn btn-secondary w-full sm:w-auto";
 
-function ProjectSteps({ steps }: { steps: string[][] }) {
+function ProjectSteps({ steps, className = "mt-5" }: { steps: string[][]; className?: string }) {
   return (
-    <dl className="mt-6 grid gap-4">
+    <dl className={`grid gap-3 ${className}`}>
       {steps.map(([label, value]) => (
         <div key={label} className="border-l-2 border-[rgb(var(--accent)/0.38)] pl-4">
           <dt className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
             {label}
           </dt>
-          <dd className="mt-1 text-[15px] leading-7 text-ink">{value}</dd>
+          <dd className="mt-1 text-[15px] leading-7 text-ink">{keepTail(value)}</dd>
         </div>
       ))}
     </dl>
@@ -144,7 +145,7 @@ function PaperLine({ paper, className = "" }: { paper: MoreProjectPaper; classNa
   return (
     <p className={`max-w-[42em] border-l-2 border-line-default pl-3 text-sm leading-6 text-ink-secondary ${className}`}>
       <span className="font-semibold text-ink">論文｜{paper.venue}</span>
-      <span className="block">{paper.title}</span>
+      <span className="block">{keepTail(paper.title)}</span>
     </p>
   );
 }
@@ -159,21 +160,21 @@ export default function ProjectsShowcase() {
         description="主力專案以系統架構與量化成果呈現完整脈絡，其他研究與作品整理在下方，論文資訊直接寫在各專案上。"
       />
 
-      <div className="mt-10 grid gap-8">
-        {/* Phones read diagram, text, awards, links in this order. From lg the awards move under the
-            diagram (diagram + awards on the left, text + links on the right), so neither column ends
-            in a tall empty area; the last row absorbs whichever column is longer. */}
+      <div className="mt-8 grid gap-6">
+        {/* One column at every width: diagram, text, awards, links. Beside the homepage's sidebar the
+            card is too narrow for two columns, which would shrink the diagram past reading and wrap
+            Problem / Method / Outcome into a thin strip. */}
         <article
           data-reveal
           data-spotlight
-          className="surface-panel grid items-start gap-6 rounded-2xl p-5 sm:p-6 md:p-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-10"
+          className="surface-panel grid items-start gap-5 rounded-2xl p-5 sm:p-6 md:px-8 md:py-7"
         >
-          <figure className="min-w-0 max-lg:mb-2 lg:col-start-1 lg:row-start-1">
+          <figure className="mb-1 min-w-0">
             <div className="overflow-hidden rounded-xl border border-line-subtle bg-cell shadow-[var(--shadow-card)]">
               <LightboxImage
                 src={llamaSystemDiagram}
                 alt="LLaMA 3 個人化產品行銷文案生成系統架構圖"
-                sizes="(min-width: 1024px) 640px, 100vw"
+                sizes="(min-width: 1280px) 690px, (min-width: 1024px) 560px, 100vw"
                 surface="dark"
                 roundedClassName="rounded-xl"
                 className="h-auto w-full"
@@ -184,7 +185,7 @@ export default function ProjectsShowcase() {
             </figcaption>
           </figure>
 
-          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                 {llamaShowcase.eyebrow}
@@ -194,13 +195,13 @@ export default function ProjectsShowcase() {
               </span>
             </div>
             <h3 className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-ink md:text-3xl">{llamaShowcase.title}</h3>
-            <p className="mt-3 text-sm leading-6 text-ink-secondary">{llamaShowcase.role}</p>
+            <p className="mt-3 text-sm leading-6 text-ink-secondary">{keepTail(llamaShowcase.role)}</p>
             <PaperLine paper={llamaShowcase.paper} className="mt-4" />
             <ProjectSteps steps={llamaShowcase.steps} />
-            <TagList items={llamaShowcase.tags} className="mt-6" />
+            <TagList items={llamaShowcase.tags} className="mt-5" />
           </div>
 
-          <div className="min-w-0 border-t border-line-subtle pt-5 lg:col-start-1 lg:row-span-2 lg:row-start-2">
+          <div className="min-w-0 border-t border-line-subtle pt-4">
             <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
               One research · Five awards
             </p>
@@ -229,7 +230,7 @@ export default function ProjectsShowcase() {
             </Link>
           </div>
 
-          <div className="mt-1 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-5 lg:col-start-2 lg:row-start-3">
+          <div className="mt-1 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
             <Link href={llamaShowcase.primary.href} className={projectButtonClass}>
               {llamaShowcase.primary.label} <Arrow />
             </Link>
@@ -244,10 +245,12 @@ export default function ProjectsShowcase() {
           </div>
         </article>
 
+        {/* One column like the LLaMA card, the figures and the stages under the title, then
+            Problem / Method / Outcome. */}
         <article
           data-reveal
           data-spotlight
-          className="surface-panel grid items-start gap-8 rounded-2xl p-5 sm:p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-10"
+          className="surface-panel grid items-start gap-5 rounded-2xl p-5 sm:p-6 md:px-8 md:py-7"
         >
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -260,13 +263,6 @@ export default function ProjectsShowcase() {
             </div>
             <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-tight text-ink md:text-3xl">{automationShowcase.title}</h3>
             <p className="mt-2 text-sm font-medium text-ink-secondary">{automationShowcase.role}</p>
-            <ProjectSteps steps={automationShowcase.steps} />
-            <TagList items={automationShowcase.tags} className="mt-6" />
-            <div className="mt-7">
-              <Link href={automationShowcase.primary.href} className={projectButtonClass}>
-                {automationShowcase.primary.label} <Arrow />
-              </Link>
-            </div>
           </div>
 
           <div className="min-w-0 space-y-5">
@@ -292,10 +288,20 @@ export default function ProjectsShowcase() {
               簡化流程，點 <ZoomHint /> 看完整 n8n 全景圖
             </WorkflowPreview>
           </div>
+
+          <div className="min-w-0">
+            <ProjectSteps steps={automationShowcase.steps} className="mt-1" />
+            <TagList items={automationShowcase.tags} className="mt-5" />
+            <div className="mt-6">
+              <Link href={automationShowcase.primary.href} className={projectButtonClass}>
+                {automationShowcase.primary.label} <Arrow />
+              </Link>
+            </div>
+          </div>
         </article>
       </div>
 
-      <div className="mt-12 border-t border-line-subtle pt-10">
+      <div className="mt-10 border-t border-line-subtle pt-8">
         <MoreProjects heading="More research & projects" items={moreProjects} />
       </div>
     </>
