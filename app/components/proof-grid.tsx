@@ -15,7 +15,7 @@ const corners = ["-left-[5px] -top-[5px]", "-right-[5px] -top-[5px]", "-bottom-[
 
 export default function ProofGrid({ items }: { items: HeroProofItem[] }) {
   return (
-    <div className="hero-panel relative">
+    <div className="relative">
       {corners.map((position) => (
         <span key={position} aria-hidden="true" className={`proof-crosshair ${position}`} />
       ))}

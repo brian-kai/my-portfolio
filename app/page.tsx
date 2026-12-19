@@ -11,6 +11,7 @@ import DateRange from "./components/date-range";
 import PageBackdrop from "./components/page-backdrop";
 import ProofGrid, { type HeroProofItem } from "./components/proof-grid";
 import ScrollToHash from "./components/scroll-to-hash";
+import { keepTail, phrases } from "./components/line-breaks";
 import SectionHeader from "./components/section-header";
 import StatusBadge from "./components/status-badge";
 import ContactLinks from "./contact-links";
@@ -30,19 +31,20 @@ import aboutPortrait from "./image/honor-student-portrait.jpg";
 export const metadata = pageMetadata("/", siteTitle, siteDescription);
 
 // Every section in page order, for the sidebar nav (numbered 01–07), the menu drawer and the footer.
+// In page order: the sidebar's numbers and the reading-line rule both follow it.
 const navItems = [
+  { label: "About", href: "#about" },
   { label: "Proof", href: "#proof" },
   { label: "Projects", href: "#projects" },
   { label: "Experience", href: "#experience" },
   { label: "Certificates", href: "#certificates" },
   { label: "Skills", href: "#skills" },
-  { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
 ];
 
 // Phones and tablets: full-width sections, the first two on bands. From lg: the right column, no
-// side padding, the sections ruled off by a hairline and 96px apart (48px each side of the rule).
-const sectionClass = "relative px-5 py-12 sm:px-6 md:px-8 md:py-16 lg:px-0 lg:py-12";
+// side padding, the sections ruled off by a hairline and 80px apart (40px each side of the rule).
+const sectionClass = "relative px-5 py-12 sm:px-6 md:px-8 md:py-16 lg:px-0 lg:py-10";
 const ruledClass = "lg:border-t lg:border-white/[0.06]";
 const bandClass = "border-y border-line-subtle bg-subtle lg:border-y-0 lg:bg-transparent";
 
@@ -285,12 +287,12 @@ export default function Home() {
 
             {/* One source line: a line break in JSX renders as a space, here after the full-width colon. */}
             <p className="mt-6 max-w-2xl text-base leading-[1.8] text-ink-secondary md:text-lg lg:mt-5 lg:text-[15px] lg:leading-7 lg-short:mt-4 lg-shorter:leading-6">
-              {`逢甲大學工業工程碩士生（4+1 學碩一貫，${graduation}），結合 LLM 應用與 AI 工作流程自動化：從模型微調與評估，到實際上線運作的自動化系統。`}
+              {keepTail(`逢甲大學工業工程碩士生（4+1 學碩一貫，${graduation}），結合 LLM 應用與 AI 工作流程自動化：從模型微調與評估，到實際上線運作的自動化系統。`)}
             </p>
 
-            {/* Two actions, side by side from 360px, so the top of the proof panel stays within the
-                first screen on phones: the projects (the bar has the résumé) and Contact. From lg the
-                projects are already in view beside them, so the résumé takes the first place. */}
+            {/* Two actions, side by side from 360px, so About still starts within the first screen on
+                phones: the projects (the bar has the résumé) and Contact. From lg the sidebar has no
+                bar beside it, so the résumé takes the first place. */}
             <div className="mt-8 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center lg:mt-7 lg-short:mt-6 lg-shorter:mt-5">
               <a href="#projects" className="btn btn-primary btn-lg px-3 sm:px-6 lg:hidden">
                 瀏覽精選專案
@@ -321,114 +323,11 @@ export default function Home() {
         </header>
 
         <div className="min-w-0 lg:flex-1 lg:pl-10 lg:pt-4 xl:pl-14">
-          {/* Below lg the panel follows the hero after the same ~100px (phones) to ~130px as before.
-              From lg it starts level with the sidebar's first line: 64px from the top, or 40px and
-              28px where shorter windows tighten the sidebar. */}
-          <section id="proof" className="relative px-5 pb-10 sm:px-6 md:px-8 md:pb-14 lg:px-0 lg:py-12 lg-short:pt-6 lg-shorter:pt-3">
-            <ProofGrid items={heroProof} />
-          </section>
-
-          {/* Section rhythm: every section below the proof panel has py-12 / md:py-16, so each boundary
-              is 96px (128px from md) whether or not a band edge splits it; only Contact keeps a deeper
-              bottom above the footer. From lg it is 96px with a hairline in the middle. */}
-          <div className={bandClass}>
-            <section id="projects" className={`${sectionClass} ${ruledClass}`}>
-              <ProjectsShowcase />
-            </section>
-          </div>
-
-          <section id="experience" className={`${sectionClass} ${ruledClass}`}>
-            <SectionHeader
-              eyebrow="Education · Work · Certificates"
-              title="Experience"
-              className="mb-10"
-            />
-
-            <h3 className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-              Education
-            </h3>
-            <ul data-reveal-group className="mb-12 grid gap-4 md:grid-cols-2">
-              {education.map((item) => (
-                <li
-                  key={item.degree}
-                  className="surface-card flex h-full flex-col p-5 md:p-6"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-semibold text-ink-secondary">{item.school}</span>
-                    <span className="font-mono text-sm font-medium tabular-nums text-ink-muted">
-                      <DateRange value={item.period} />
-                    </span>
-                  </div>
-                  <p className="mt-3 text-lg font-semibold leading-snug tracking-tight text-ink">{item.degree}</p>
-                  <p className="mt-1.5 text-sm font-medium text-ink">{item.detail}</p>
-                  <p className="mt-1 text-sm leading-6 text-ink-secondary">{item.note}</p>
-                </li>
-              ))}
-            </ul>
-
-            <h3 className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-              Honors &amp; awards
-            </h3>
-            {/* Two to a row from md: the featured honor across the row, the other two beside each other. */}
-            <ul data-reveal-group className="grid gap-4 md:grid-cols-2">
-              {recognitions.map((item) => {
-                const body = (
-                  <>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className={`font-mono text-xs font-medium uppercase tracking-[0.16em] ${item.featured ? "text-amber-300" : "text-ink-muted"}`}>
-                        {item.kind}
-                      </span>
-                      <span className="font-mono text-xs font-medium tabular-nums text-ink-muted">
-                        <DateRange value={item.date} />
-                      </span>
-                    </div>
-                    <p className="mt-3 text-lg font-semibold leading-snug tracking-tight text-ink">{item.title}</p>
-                    <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{item.detail}</p>
-                    {item.href ? (
-                      <span className="link-arrow mt-auto pt-4">查看 <Arrow /></span>
-                    ) : item.note ? (
-                      // The line box of .link-arrow (14px on the body's 1.65 line height), so the cards of a row end on one line.
-                      <p className="mt-auto pt-4 text-sm leading-[1.65] text-ink-muted">{item.note}</p>
-                    ) : null}
-                  </>
-                );
-                const cardClass = `${item.href ? "surface-card-interactive" : "surface-card"} flex h-full flex-col p-5 md:p-6 ${
-                  item.featured
-                    ? "border-amber-300/35 bg-[linear-gradient(150deg,rgb(251_191_36/0.09),rgb(255_255_255/0.02)_60%)]"
-                    : ""
-                }`;
-                return (
-                  <li key={item.title} id={item.id} className={item.featured ? "md:col-span-2" : undefined}>
-                    {item.href ? (
-                      <Link
-                        href={item.href}
-                        data-tone={item.featured ? "amber" : undefined}
-                        className={`${cardClass} pressable motion-reduce-transform group`}
-                      >
-                        {body}
-                      </Link>
-                    ) : (
-                      <div data-tone={item.featured ? "amber" : undefined} className={cardClass}>{body}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-
-            <ExperienceTimeline items={experiences} />
-
-            <div id="certificates" className="mt-14">
-              <CertificatesSection />
-            </div>
-          </section>
-
-          <div className={bandClass}>
-            <section id="skills" data-reveal className={`${sectionClass} ${ruledClass}`}>
-              <SkillWorkMatrix />
-            </section>
-          </div>
-
-          <section id="about" className={`${sectionClass} ${ruledClass}`}>
+          {/* About opens the column. From lg its eyebrow is level with the sidebar's first line: 64px
+              from the top, or 40px and 28px where shorter windows tighten the sidebar. Its portrait is
+              the largest thing in the first screen (the LCP element) from 375 × 812 up, so it is
+              preloaded; on shorter phones the hero's text still is. */}
+          <section id="about" className={`hero-panel ${sectionClass} lg:pt-12 lg-short:pt-6 lg-shorter:pt-3`}>
             <SectionHeader
               eyebrow="Background"
               title="About Me"
@@ -444,6 +343,7 @@ export default function Home() {
                   <Image
                     src={aboutPortrait}
                     alt="Kevin Huang 畢業照"
+                    preload
                     sizes="(min-width: 1280px) 240px, (min-width: 1024px) 208px, 100vw"
                     className="h-full w-full object-cover object-[50%_18%]"
                   />
@@ -455,20 +355,23 @@ export default function Home() {
                   </figcaption>
                 </figure>
 
+                {/* Program, focus and place on a line each, so no separator is left at a line end. In the
+                    13rem column (lg to xl) the focus line needs 13px to stay on one line. */}
                 <div className="surface-inset mt-3 px-4 py-3 text-sm leading-6">
                   <p className="font-medium text-ink">逢甲大學 4+1 碩士班</p>
-                  <p className="mt-0.5 font-mono text-ink-muted">NLP · LLM · Automation · Taichung, Taiwan</p>
+                  <p className="mt-0.5 font-mono text-ink-muted lg:max-xl:text-[13px]">NLP · LLM · Automation</p>
+                  <p className="font-mono text-ink-muted lg:max-xl:text-[13px]">Taichung, Taiwan</p>
                 </div>
               </div>
 
               <div className="min-w-0">
-                <p data-reveal lang="zh-Hant" className="max-w-[34em] text-xl font-semibold leading-9 tracking-tight text-ink md:text-2xl md:leading-10">
-                  {aboutIntro.lead}
+                <p data-reveal lang="zh-Hant" className="text-phrase max-w-[34em] text-xl font-semibold leading-9 tracking-tight text-ink md:text-2xl md:leading-10">
+                  {phrases(aboutIntro.lead)}
                 </p>
                 <div data-reveal className="mt-5 grid gap-4">
                   {aboutIntro.paragraphs.map((paragraph) => (
                     <p key={paragraph} lang="zh-Hant" className="max-w-[44em] text-base leading-[1.8] text-ink-secondary">
-                      {paragraph}
+                      {keepTail(paragraph)}
                     </p>
                   ))}
                 </div>
@@ -494,7 +397,7 @@ export default function Home() {
                           <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[rgb(var(--accent))]" aria-hidden="true" />
                           <span>
                             <span className="font-semibold text-ink">{principle}</span>
-                            <span className="block">{support}</span>
+                            <span className="block">{keepTail(support)}</span>
                           </span>
                         </li>
                       ))}
@@ -508,9 +411,115 @@ export default function Home() {
             </div>
           </section>
 
+          {/* Section rhythm: every section has py-12 / md:py-16, so each boundary is 96px (128px from
+              md) whether or not a band edge splits it; only Contact keeps a deeper bottom above the
+              footer. From lg it is 80px with a hairline in the middle. */}
+          <section id="proof" data-reveal className={`${sectionClass} ${ruledClass}`}>
+            <ProofGrid items={heroProof} />
+          </section>
+
+          <div className={bandClass}>
+            <section id="projects" className={`${sectionClass} ${ruledClass}`}>
+              <ProjectsShowcase />
+            </section>
+          </div>
+
+          <section id="experience" className={`${sectionClass} ${ruledClass}`}>
+            <SectionHeader
+              eyebrow="Education · Work"
+              title="Experience"
+              className="mb-8"
+            />
+
+            <h3 className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
+              Education
+            </h3>
+            <ul data-reveal-group className="mb-10 grid gap-4 md:grid-cols-2">
+              {education.map((item) => (
+                <li
+                  key={item.degree}
+                  className="surface-card flex h-full flex-col p-5"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-ink-secondary">{item.school}</span>
+                    <span className="font-mono text-sm font-medium tabular-nums text-ink-muted">
+                      <DateRange value={item.period} />
+                    </span>
+                  </div>
+                  {/* A degree too long for its card breaks at its space: department, then program. */}
+                  <p className="mt-3 break-keep text-lg font-semibold leading-snug tracking-tight text-ink">{item.degree}</p>
+                  <p className="mt-1.5 text-sm font-medium text-ink">{keepTail(item.detail)}</p>
+                  <p className="mt-1 text-sm leading-6 text-ink-secondary">{keepTail(item.note)}</p>
+                </li>
+              ))}
+            </ul>
+
+            <h3 className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
+              Honors &amp; awards
+            </h3>
+            {/* Two to a row from md: the featured honor across the row, the other two beside each other. */}
+            <ul data-reveal-group className="grid gap-4 md:grid-cols-2">
+              {recognitions.map((item) => {
+                const body = (
+                  <>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className={`font-mono text-xs font-medium uppercase tracking-[0.16em] ${item.featured ? "text-amber-300" : "text-ink-muted"}`}>
+                        {item.kind}
+                      </span>
+                      <span className="font-mono text-xs font-medium tabular-nums text-ink-muted">
+                        <DateRange value={item.date} />
+                      </span>
+                    </div>
+                    <p className="mt-3 text-lg font-semibold leading-snug tracking-tight text-ink">{item.title}</p>
+                    <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{keepTail(item.detail)}</p>
+                    {item.href ? (
+                      <span className="link-arrow mt-auto pt-4">查看 <Arrow /></span>
+                    ) : item.note ? (
+                      // The line box of .link-arrow (14px on the body's 1.65 line height), so the cards of a row end on one line.
+                      <p className="mt-auto pt-4 text-sm leading-[1.65] text-ink-muted">{item.note}</p>
+                    ) : null}
+                  </>
+                );
+                const cardClass = `${item.href ? "surface-card-interactive" : "surface-card"} flex h-full flex-col p-5 ${
+                  item.featured
+                    ? "border-amber-300/35 bg-[linear-gradient(150deg,rgb(251_191_36/0.09),rgb(255_255_255/0.02)_60%)]"
+                    : ""
+                }`;
+                return (
+                  <li key={item.title} id={item.id} className={item.featured ? "md:col-span-2" : undefined}>
+                    {item.href ? (
+                      <Link
+                        href={item.href}
+                        data-tone={item.featured ? "amber" : undefined}
+                        className={`${cardClass} pressable motion-reduce-transform group`}
+                      >
+                        {body}
+                      </Link>
+                    ) : (
+                      <div data-tone={item.featured ? "amber" : undefined} className={cardClass}>{body}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+
+            <ExperienceTimeline items={experiences} />
+          </section>
+
+          {/* Its own section, as in the sidebar nav (04), with the same rhythm as the others. */}
+          <section id="certificates" className={`${sectionClass} ${ruledClass}`}>
+            <CertificatesSection />
+          </section>
+
+          <div className={bandClass}>
+            <section id="skills" data-reveal className={`${sectionClass} ${ruledClass}`}>
+              <SkillWorkMatrix />
+            </section>
+          </div>
+
           {/* From lg nothing follows Contact (the sidebar has the copyright), so its 96px bottom keeps the
               back-to-top button (24px from the corner, 48px) 24px clear of the panel at the end of the page. */}
-          <section id="contact" className={`relative px-5 pb-16 pt-12 sm:px-6 md:px-8 md:pb-24 md:pt-16 lg:px-0 lg:pt-12 ${ruledClass}`}>
+          <section id="contact" className={`relative px-5 pb-16 pt-12 sm:px-6 md:px-8 md:pb-24 md:pt-16 lg:px-0 lg:pt-10 ${ruledClass}`}>
             <div
               data-reveal
               className="surface-panel grid grid-cols-[minmax(0,1fr)] items-center gap-10 rounded-2xl bg-[linear-gradient(135deg,rgb(var(--accent)/0.055),var(--bg-surface)_55%)] p-6 md:p-10"
@@ -521,8 +530,15 @@ export default function Home() {
                   <span>Contact</span>
                 </p>
                 <h2 className="heading-gradient mt-3 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">Let&apos;s Connect</h2>
-                <p className="mt-5 max-w-xl text-base leading-[1.8] text-ink-secondary md:text-lg">
-                  我正在尋找 AI Engineer / AI Product Associate 相關職位，也歡迎專題合作與研究交流。如果你對我的作品、研究或技術背景有興趣，歡迎與我聯繫。
+                {/* Phrase by phrase from md (.text-phrase-md); on a phone it fills its lines, its end held
+                    together. The role names never break. */}
+                <p className="text-phrase-md mt-5 max-w-xl text-base leading-[1.8] text-ink-secondary md:text-lg">
+                  <span className="md:inline-block">
+                    我正在尋找 <span className="whitespace-nowrap">AI Engineer</span> /{" "}
+                    <span className="whitespace-nowrap">AI Product Associate</span> 相關職位，
+                  </span>
+                  {phrases("也歡迎專題合作與研究交流。如果你對我的作品、研究或技術背景有興趣，", "md:inline-block")}
+                  <span className="md:inline-block">{keepTail("歡迎與我聯繫。")}</span>
                 </p>
                 <StatusBadge text="Open to AI Engineer / AI Product Associate" className="mt-6" />
               </div>

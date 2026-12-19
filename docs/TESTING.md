@@ -52,6 +52,7 @@ browser, never against one hand-picked example.
 | Hero fading in (#13) | nothing on the first screen starts transparent (browser) |
 | Accessibility (#13, #14) | axe finds no WCAG 2.2 A/AA violation on any page at phone or desktop size; the first Tab reaches the skip link (browser) |
 | Third-party requests, CSP violations (#15, #16) | no console error, CSP violation or request to another origin on any page (browser) |
+| Two or three Chinese characters alone on a last line (「解法。」「聯繫。」) | no Chinese text on the homepage ends on a line of three characters or fewer from 320px to 1920px (titles broken at their space on purpose aside), nor does any section description or other phrase-set intro on any page (browser) |
 | Contact address wrapping (#13) | the address stays on one line at every width from 360px (browser) |
 | Skill chips jumping (#14) | tapping a skill moves no chip and brings every matching work into view (browser) |
 | Harvestable contact address (#15) | no page's HTML contains an email address or `mailto:` (content) |

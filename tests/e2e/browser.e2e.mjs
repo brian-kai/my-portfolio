@@ -495,18 +495,18 @@ test("from 1024px the homepage's sidebar stays put while the page scrolls, its n
     }
     await page.evaluate(() => window.scrollTo(0, 0));
     await settle(page);
-    await page.locator(".side-nav a", { hasText: "About" }).click();
+    await page.locator(".side-nav a", { hasText: "Experience" }).click();
     await settle(page);
     await page.waitForTimeout(100);
     const landed = await page.evaluate(() => ({
-      top: document.querySelector("#about").getBoundingClientRect().top,
+      top: document.querySelector("#experience").getBoundingClientRect().top,
       padding: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0,
       current: document.querySelector('.side-nav a[aria-current="true"]')?.textContent.trim(),
       hash: location.hash,
     }));
-    if (Math.abs(landed.top - landed.padding) > 2) failures.push(`${where}: About landed at ${landed.top}px, expected ${landed.padding}px`);
-    if (!landed.current?.endsWith("About")) failures.push(`${where}: after the click the nav highlights ${landed.current}`);
-    if (landed.hash !== "#about") failures.push(`${where}: the URL ends with "${landed.hash}", not #about`);
+    if (Math.abs(landed.top - landed.padding) > 2) failures.push(`${where}: Experience landed at ${landed.top}px, expected ${landed.padding}px`);
+    if (!landed.current?.endsWith("Experience")) failures.push(`${where}: after the click the nav highlights ${landed.current}`);
+    if (landed.hash !== "#experience") failures.push(`${where}: the URL ends with "${landed.hash}", not #experience`);
     await context.close();
   }
   assert.deepEqual(failures, []);
@@ -1076,7 +1076,7 @@ test("certificate cards: in each row the metric boxes, dates, tags and links sta
     const { page, context } = await open("/", { width, height: 900 });
     const rows = await page.evaluate(() => {
       const byRow = new Map();
-      for (const card of Array.from(document.querySelectorAll("#certificates h4"), (title) => title.closest("li"))) {
+      for (const card of Array.from(document.querySelectorAll("#certificates li h3"), (title) => title.closest("li"))) {
         const body = card.querySelector(":scope > div:last-child");
         const edges = Array.from(body.children, (part) => {
           const box = part.getBoundingClientRect();
@@ -1183,6 +1183,73 @@ test("the hero's AI Engineer headline and both of its actions keep to one line a
   assert.deepEqual(failures, []);
 });
 
+/**
+ * Blocks of Chinese text (in `scope`) whose last line holds three characters or fewer, e.g. 「解法。」.
+ * A block is a paragraph, list item, term or caption laid out as one run of inline text (inline
+ * blocks included); a title broken at its space on purpose (.break-keep) is left out.
+ */
+function shortLastLines(page, scope) {
+  return page.evaluate((scope) => {
+    const blocks = "p, li, dd, dt, figcaption, h1, h2, h3, h4";
+    const inlineOnly = (element) =>
+      Array.from(element.querySelectorAll("*")).every((child) => getComputedStyle(child).display.startsWith("inline"));
+    return Array.from(document.querySelectorAll(scope))
+      .filter(
+        (element) =>
+          element.matches(blocks) &&
+          !element.closest(".break-keep") &&
+          !element.querySelector(blocks) &&
+          element.getClientRects().length > 0 &&
+          /[\u4e00-\u9fff]/.test(element.textContent) &&
+          inlineOnly(element),
+      )
+      .flatMap((element) => {
+        // One entry per visible character, grouped into lines by its vertical middle.
+        const lines = [];
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          for (let index = 0; index < node.textContent.length; index += 1) {
+            if (/\s/.test(node.textContent[index])) continue;
+            const range = document.createRange();
+            range.setStart(node, index);
+            range.setEnd(node, index + 1);
+            const box = range.getBoundingClientRect();
+            if (box.width === 0) continue;
+            const middle = box.top + box.height / 2;
+            const line = lines.at(-1);
+            if (line && Math.abs(middle - line.middle) < box.height / 2) line.text += node.textContent[index];
+            else lines.push({ middle, text: node.textContent[index] });
+          }
+        }
+        const last = lines.at(-1)?.text ?? "";
+        return lines.length > 1 && Array.from(last).length <= 3 && /[\u4e00-\u9fff]/.test(last)
+          ? [`「${last}」 ends "${element.textContent.replace(/\s+/g, " ").trim().slice(0, 24)}…"`]
+          : [];
+      });
+  }, scope);
+}
+
+// Chromium's text-wrap: pretty only keeps a single character off a paragraph's last line. Intros are
+// set phrase by phrase (.text-phrase) and body text keeps its last four characters together
+// (keepTail, app/components/line-breaks.tsx), so on the homepage no Chinese text ends on two or
+// three; on every page, neither does a section's description (SectionHeader) or other intro.
+test("no Chinese text on the homepage, and no intro on any page, ends on a line of three characters or fewer", async () => {
+  const failures = [];
+  for (const width of [320, 375, 414, 768, 1024, 1180, 1280, 1440, 1920]) {
+    const { page, context } = await open("/", { width, height: 900 });
+    for (const line of await shortLastLines(page, "main *")) failures.push(`/ @${width}px: ${line}`);
+    await context.close();
+  }
+  for (const path of paths.filter((path) => path !== "/")) {
+    for (const width of [375, 1024, 1440]) {
+      const { page, context } = await open(path, { width, height: 900 });
+      for (const line of await shortLastLines(page, "main :is(.text-phrase, .text-phrase-md)")) failures.push(`${path} @${width}px: ${line}`);
+      await context.close();
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
 /** The timeline's entries as shown: visible titles, the 展開全部 / 收合 toggle, and the rail's extent. */
 function timelineState(page) {
   return page.evaluate(() => {
@@ -1259,7 +1326,7 @@ test("Work & activities: 全部 shows the four newest entries until 展開全部
 /** Each certificate card's sheet: brightness and saturation along the path from its image to the card, and the filter's transition. */
 function certificateSheets(page) {
   return page.evaluate(() =>
-    Array.from(document.querySelectorAll("#certificates h4"), (title) => {
+    Array.from(document.querySelectorAll("#certificates li h3"), (title) => {
       const card = title.closest("li");
       let brightness = 1;
       let saturation = 1;
@@ -1292,7 +1359,7 @@ test("certificate sheets: dimmed at rest, in their own colours on hover and on k
     if (!sheet.durations.length || sheet.durations.some((time) => time < 150 || time > 200)) failures.push(`"${sheet.title}" changes its filter over ${sheet.durations}ms, not 150–200ms`);
   }
 
-  const cards = page.locator("#certificates li:has(h4)");
+  const cards = page.locator("#certificates li:has(h3)");
   for (let index = 0; index < rest.length; index += 1) {
     await cards.nth(index).hover();
     await page.waitForTimeout(350);
@@ -1335,7 +1402,7 @@ test("certificate tags stay on one line in every card, from 640px to 1920px", as
   for (const width of [640, 768, 1024, 1279, 1280, 1440, 1920]) {
     const { page, context } = await open("/", { width, height: 900 });
     const cards = await page.evaluate(() =>
-      Array.from(document.querySelectorAll("#certificates h4"), (title) => {
+      Array.from(document.querySelectorAll("#certificates li h3"), (title) => {
         const tops = new Set(Array.from(title.closest("li").querySelectorAll(".tag-chip"), (chip) => Math.round(chip.getBoundingClientRect().top)));
         return { title: title.textContent.trim(), lines: tops.size };
       }),

@@ -5,6 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useReducer } from "react";
 import { nextView, type ExperienceGroup, type TimelineView } from "../lib/timeline";
 import Arrow, { arrowFor } from "./arrow-icon";
 import DateRange from "./components/date-range";
+import { keepTail } from "./components/line-breaks";
 import { EmptyState } from "./components/ui-feedback";
 import FilterChips from "./filter-chips";
 
@@ -101,7 +102,7 @@ function ExperienceItem({
   const kind = experienceKinds[experience.kind];
 
   return (
-    <li hidden={hidden} className={`relative ${rowColumns} ${last ? "" : "pb-6 md:pb-7"}`}>
+    <li hidden={hidden} className={`relative ${rowColumns} ${last ? "" : "pb-5 md:pb-6"}`}>
       {/* Rail segments connect dot-to-dot cleanly without dangling past the first or last node. */}
       {!first ? (
         <span
@@ -146,8 +147,8 @@ function ExperienceItem({
             </span>
             <h4 className="text-lg font-semibold leading-7 tracking-tight text-ink md:text-xl">{experience.title}</h4>
           </div>
-          <p className="mt-1.5 text-sm leading-6 text-ink-muted">{experience.org}</p>
-          <p className="mt-3 max-w-[44em] text-[15px] leading-7 text-ink-secondary">{experience.description}</p>
+          <p className="mt-1.5 text-sm leading-6 text-ink-muted">{keepTail(experience.org)}</p>
+          <p className="mt-3 max-w-[44em] text-[15px] leading-7 text-ink-secondary">{keepTail(experience.description)}</p>
           {experience.href && experience.action ? (
             <Link href={experience.href} className="link-arrow mt-3">
               {experience.action} <Arrow kind={arrowFor(experience.href)} />
@@ -203,7 +204,7 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
   }, [expanded]);
 
   return (
-    <div className="mt-12">
+    <div className="mt-10">
       <FilterChips
         heading="Work & activities"
         label="篩選經歷：工作與研究、教學與分享"
@@ -238,7 +239,7 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
           {collapsible ? (
             // In the cards' column (as wide as the cards on phones, its own width from md), so it
             // reads as the end of the timeline, not a page-wide bar.
-            <div className={`${rowColumns} mt-6 md:mt-7`}>
+            <div className={`${rowColumns} mt-5 md:mt-6`}>
               <div className="md:col-start-2 md:pl-4">
                 <button
                   ref={toggleRef}

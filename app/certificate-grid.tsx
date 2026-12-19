@@ -172,9 +172,9 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
                 <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                   {certificate.issuer}
                 </p>
-                <h4 className="mt-1.5 text-base font-semibold leading-6 tracking-tight text-ink md:text-lg">
+                <h3 className="mt-1.5 text-base font-semibold leading-6 tracking-tight text-ink md:text-lg">
                   {certificate.title}
-                </h4>
+                </h3>
               </div>
 
               <div className="mt-3 flex flex-wrap content-start items-baseline gap-x-2.5 gap-y-0.5 rounded-xl border border-line-subtle bg-cell px-3.5 py-2.5">

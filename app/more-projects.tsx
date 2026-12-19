@@ -1,5 +1,6 @@
 import Arrow from "./arrow-icon";
 import BarMetric from "./components/bar-metric";
+import { keepTail } from "./components/line-breaks";
 import { isExternalHref } from "../lib/ui";
 import SmartLink from "./smart-link";
 
@@ -55,7 +56,7 @@ function NoteBox({ lead, detail }: { lead: string; detail: string }) {
   return (
     <p className="mt-4 max-w-[42em] border-l-2 border-line-default pl-3 text-sm leading-6 text-ink-muted">
       <span className="font-semibold text-ink">{lead}</span>
-      <span className="block">{detail}</span>
+      <span className="block">{keepTail(detail)}</span>
     </p>
   );
 }
@@ -69,7 +70,7 @@ function NoteBox({ lead, detail }: { lead: string; detail: string }) {
 export default function MoreProjects({ heading, items }: MoreProjectsProps) {
   return (
     <div>
-      <h3 className="mb-6 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">{heading}</h3>
+      <h3 className="mb-5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">{heading}</h3>
 
       <div className="grid gap-4 sm:grid-cols-2">
         {items.map((project) => {
@@ -96,7 +97,7 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
                 {project.title}
               </h4>
 
-              <p className="mt-2 max-w-[44em] text-sm leading-6 text-ink-secondary">{project.summary}</p>
+              <p className="mt-2 max-w-[44em] text-sm leading-6 text-ink-secondary">{keepTail(project.summary)}</p>
 
               {project.paper ? <NoteBox lead={`論文｜${project.paper.venue}`} detail={project.paper.title} /> : null}
 
@@ -108,7 +109,7 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
                 <p className="mt-4 font-mono text-sm font-semibold tabular-nums text-ink">{project.highlight}</p>
               ) : null}
 
-              <span className="link-arrow mt-auto pt-5">
+              <span className="link-arrow mt-auto pt-4">
                 {project.link.label} <Arrow kind={external ? "external" : "right"} />
               </span>
             </>
@@ -132,7 +133,7 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
                   <p className="stat-value text-4xl font-semibold tracking-tight tabular-nums text-[var(--gold-text)] md:text-5xl">
                     {project.stat.value}
                   </p>
-                  <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{project.stat.label}</p>
+                  <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{keepTail(project.stat.label)}</p>
                   {project.comparison ? (
                     <BarMetric
                       label={project.comparison.label}

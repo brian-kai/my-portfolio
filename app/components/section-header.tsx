@@ -1,3 +1,5 @@
+import { phrases } from "./line-breaks";
+
 type SectionHeaderProps = {
   eyebrow: string;
   title: string;
@@ -23,8 +25,8 @@ export default function SectionHeader({
         {title}
       </h2>
       {description ? (
-        <p className="mt-3 max-w-3xl text-sm leading-[1.78] text-ink-secondary md:text-[15px]">
-          {description}
+        <p className="text-phrase mt-3 max-w-3xl text-sm leading-[1.78] text-ink-secondary md:text-[15px]">
+          {phrases(description)}
         </p>
       ) : null}
     </div>

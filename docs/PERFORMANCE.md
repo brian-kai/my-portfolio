@@ -41,10 +41,9 @@ Next and React remain shared. The viewer module downloads on first use, while a 
 cancellable fallback retains focus handling. Gallery cards use native lazy loading instead
 of preloading the first sheet of every gallery. Hero photos retain their preloads. The
 homepage LCP element was text, so there is no new homepage image preload. Since the homepage's
-split layout (a sticky sidebar from 1024px), the LLaMA system diagram is in the first desktop
-screen and, on wide windows, its largest element; it loads with `loading="eager"` (a 9 KB SVG)
-rather than a preload, because on phones the LCP element is still text. The figures above
-predate that layout.
+split layout, About Me opens it, and its portrait is the LCP element at 1440 × 900, 1024 × 768,
+768 × 1024 and 375 × 812 (on a 375 × 667 phone the hero text still is), so it is preloaded like
+the detail pages' hero photos. The figures above predate that layout.
 
 The lab homepage INP estimate from web-vitals fell from 168 to 136 ms for selecting an
 experience group, choosing a skill, opening the panorama and pressing Escape. It is a

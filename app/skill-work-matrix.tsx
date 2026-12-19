@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Arrow from "./arrow-icon";
+import { keepTail } from "./components/line-breaks";
 import { isExternalHref } from "../lib/ui";
 import { categories, defaultSkill, type SkillCategory } from "./skill-work-data";
 import SmartLink from "./smart-link";
@@ -87,17 +88,18 @@ export default function SkillWorkMatrix() {
             {pinned ? (
               <>
                 {selection.byReader ? "" : "示範："}已選取 <span className="font-semibold text-ink">{pinned}</span>，標出{" "}
-                <span className="font-semibold tabular-nums text-[rgb(var(--accent-strong))]">{matchedCount}</span> 件相關作品
+                <span className="font-semibold tabular-nums text-[rgb(var(--accent-strong))]">{matchedCount}</span> 件
+                {/* Only the wording's end is held together (keepTail), so it never takes a third line. */}
                 {selection.byReader ? (
-                  <>
-                    <span className="hidden md:inline">（按 Esc 可清除）</span>。
-                  </>
+                  <span className="whitespace-nowrap">
+                    相關作品<span className="hidden md:inline">（按 Esc 可清除）</span>。
+                  </span>
                 ) : (
-                  "。點選其他技術標籤即可切換。"
+                  <>相關作品。{keepTail("點選其他技術標籤即可切換。")}</>
                 )}
               </>
             ) : (
-              "點選下方任一技術標籤，即可標出實際用到它的作品。"
+              keepTail("點選下方任一技術標籤，即可標出實際用到它的作品。")
             )}
           </p>
         </div>
@@ -153,7 +155,7 @@ export default function SkillWorkMatrix() {
                   ) : null}
                 </div>
                 <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{category.title}</h3>
-                <p className="mt-1 text-sm text-ink-secondary">{category.description}</p>
+                <p className="mt-1 text-sm text-ink-secondary">{keepTail(category.description)}</p>
               </div>
 
               <div className="mt-5 flex flex-col gap-5">
