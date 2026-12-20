@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import PageBackdrop from "./components/page-backdrop";
-import SiteBrand from "./site-brand";
+import BrandLogo from "@/components/BrandLogo";
 
 /** The frame of the error and not-found pages: the site's header, one centred column and a footer. */
 export default function StatusPage({ children }: { children: ReactNode }) {
@@ -11,7 +11,7 @@ export default function StatusPage({ children }: { children: ReactNode }) {
 
       <nav className="z-nav fixed inset-x-0 top-0 border-b border-line-subtle bg-[var(--bg-nav)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3 md:px-6">
-          <SiteBrand />
+          <BrandLogo />
           <Link href="/" className="btn btn-secondary btn-sm shrink-0 rounded-xl">
             ← Home
           </Link>

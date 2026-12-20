@@ -233,7 +233,7 @@ export default function ProjectsShowcase() {
           </div>
 
           <div className="mt-1 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-            <Link href={llamaShowcase.primary.href} className={projectButtonClass}>
+            <Link href={llamaShowcase.primary.href} className="btn btn-primary w-full sm:w-auto">
               {llamaShowcase.primary.label} <Arrow />
             </Link>
             <a

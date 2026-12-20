@@ -4,13 +4,22 @@ import { automation, minutes } from "./project-facts";
 // Figures are the outcomes recorded in the resume, not live service counters.
 export const honorMonth = "2026.06";
 export const graduation = "預計 2027.07 畢業";
-export const education = [
+export type EducationItem = {
+  degree: string;
+  school: string;
+  period: string;
+  detail: string;
+  note?: string;
+  coursework?: string[];
+};
+
+export const education: EducationItem[] = [
   {
     degree: "工業工程與系統管理學系 碩士班",
     school: "逢甲大學",
     period: graduation,
     detail: "4+1 學碩一貫學程",
-    note: "Relevant coursework: Intro to AI · Manufacturing Data Science · Decision Support Systems",
+    coursework: ["Intro to AI", "Manufacturing Data Science", "Decision Support Systems"],
   },
   {
     degree: "工業工程與系統管理學系 學士",

@@ -111,9 +111,17 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
                 </p>
               ) : null}
 
-              <span className="link-arrow mt-auto pt-4">
-                {project.link.label} <Arrow kind={external ? "external" : "right"} />
-              </span>
+              {project.featured ? (
+                <div className="mt-auto pt-5">
+                  <span className="btn btn-secondary btn-in-card w-full sm:w-auto">
+                    {project.link.label} <Arrow kind={external ? "external" : "right"} />
+                  </span>
+                </div>
+              ) : (
+                <span className="link-arrow mt-auto pt-4">
+                  {project.link.label} <Arrow kind={external ? "external" : "right"} />
+                </span>
+              )}
             </>
           );
 

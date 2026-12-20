@@ -28,7 +28,7 @@ export default function SideNav({ items }: { items: NavItem[] }) {
                 scrollToSection(item.href);
               }}
               aria-current={activeHref === item.href ? "true" : undefined}
-              className="side-nav-link lg-short:py-1 lg-shorter:py-[3px]"
+              className="side-nav-link lg-short:py-1 lg-shorter:py-[2px]"
             >
               <span className="side-nav-index">{String(index + 1).padStart(2, "0")}</span>
               <span className="side-nav-rule" aria-hidden="true" />

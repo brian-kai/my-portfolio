@@ -12,7 +12,7 @@ import DateRange from "./components/date-range";
 import PageBackdrop from "./components/page-backdrop";
 import ProofGrid, { type HeroProofItem } from "./components/proof-grid";
 import ScrollToHash from "./components/scroll-to-hash";
-import { joined, keepTail, phrases } from "./components/line-breaks";
+import { keepTail, phrases } from "./components/line-breaks";
 import SectionHeader from "./components/section-header";
 import StatusBadge from "./components/status-badge";
 import ContactLinks from "./contact-links";
@@ -23,7 +23,7 @@ import ProjectsShowcase from "./projects-showcase";
 import ScrollProgress from "./scroll-progress";
 import SideNav from "./side-nav";
 import SidebarSocial from "./sidebar-social";
-import SiteBrand from "./site-brand";
+import BrandLogo from "@/components/BrandLogo";
 import SiteFooter from "./site-footer";
 import SkillWorkMatrix from "./skill-work-matrix";
 
@@ -270,7 +270,7 @@ export default function Home() {
         <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-8">
           <MobileMenu items={navItems} />
 
-          <SiteBrand />
+          <BrandLogo />
 
           <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm shrink-0">
             Resume
@@ -291,7 +291,7 @@ export default function Home() {
         {/* One window tall, its spacing tightened on shorter windows (lg-short:, lg-shorter: in
             app/styles/tokens.css). -ml-3 / pl-3 leave room for the focus rings, which the column's
             own scrolling (only on very short windows) would otherwise clip at its left edge. */}
-        <header className="home-sidebar relative isolate pt-16 lg:sticky lg:top-0 lg:-ml-3 lg:flex lg:h-screen lg:w-[calc(35%+0.75rem)] lg:shrink-0 lg:flex-col lg:justify-between lg:gap-10 lg:self-start lg:overflow-y-auto lg:border-r lg:border-white/[0.06] lg:py-16 lg:pl-3 lg:pr-8 xl:w-[calc(31%+0.75rem)] lg-short:gap-5 lg-short:py-10 lg-shorter:gap-3 lg-shorter:py-6">
+        <header className="home-sidebar relative isolate pt-16 lg:sticky lg:top-0 lg:-ml-3 lg:flex lg:h-screen lg:w-[calc(35%+0.75rem)] lg:shrink-0 lg:flex-col lg:justify-between lg:gap-6 lg:self-start lg:overflow-y-auto lg:border-r lg:border-white/[0.06] lg:py-12 lg:pl-3 lg:pr-8 xl:w-[calc(31%+0.75rem)] xl:pr-10 lg-short:gap-4 lg-short:py-7 lg-shorter:gap-2 lg-shorter:py-4">
           {/* From lg the glow is centred and smaller, so it fades out before the column's left edge
               (which, unlike the window's, would otherwise show as a faint seam). */}
           <div
@@ -299,54 +299,60 @@ export default function Home() {
             aria-hidden="true"
           />
 
-          <div className="hero-intro px-5 pb-10 pt-12 sm:px-6 md:px-8 md:pb-14 md:pt-20 lg:p-0">
-            <StatusBadge text="Open to AI Engineer / AI Product Associate" className="lg:text-xs xl:text-sm" />
+          <div className="min-w-0">
+            <div className="mb-5 hidden lg:block lg-short:mb-3 lg-shorter:mb-2">
+              <BrandLogo />
+            </div>
 
-            <p className="mb-4 mt-6 text-base text-ink-muted md:text-lg lg:mb-3 lg:text-base lg-short:mt-5 lg-shorter:mb-2 lg-shorter:mt-4">
-              Hi, I&apos;m <span className="font-medium text-ink">Kevin Huang</span>
-            </p>
+            <div className="hero-intro px-5 pb-10 pt-12 sm:px-6 md:px-8 md:pb-14 md:pt-20 lg:p-0">
+              <StatusBadge text="Open to AI Engineer / AI Product Associate" className="lg:text-xs xl:text-sm" />
 
-            {/* White like every heading: emerald is for small cues, and a coloured headline would
-                compete with the amber award figures. The gradient is on an inline span, whose
-                background covers the font's full height, so the tight leading cannot clip the g. */}
-            <h1 className="text-[2.45rem] font-semibold leading-[1.06] tracking-tight text-ink min-[360px]:text-[2.6rem] sm:text-5xl md:text-6xl lg:text-5xl xl:text-[3.5rem]">
-              <span className="heading-gradient">AI Engineer</span>
-            </h1>
+              <p className="mb-4 mt-6 text-base text-ink-muted md:text-lg lg:mb-3 lg:text-base lg-short:mb-2 lg-short:mt-3.5 lg-shorter:mb-1 lg-shorter:mt-2">
+                Hi, I&apos;m <span className="font-medium text-ink">Kevin Huang</span>
+              </p>
 
-            {/* One source line: a line break in JSX renders as a space, here after the full-width colon. */}
-            <p className="mt-6 max-w-2xl text-base leading-[1.8] text-ink-secondary md:text-lg lg:mt-5 lg:text-[15px] lg:leading-7 lg-short:mt-4 lg-shorter:mt-3 lg-shorter:leading-6">
-              {keepTail(`逢甲大學工業工程碩士生（4+1 學碩一貫，${graduation}），結合 LLM 應用與 AI 工作流程自動化：從模型微調與評估，到實際上線運作的自動化系統。`)}
-            </p>
+              {/* White like every heading: emerald is for small cues, and a coloured headline would
+                  compete with the amber award figures. The gradient is on an inline span, whose
+                  background covers the font's full height, so the tight leading cannot clip the g. */}
+              <h1 className="text-[2.45rem] font-semibold leading-[1.06] tracking-tight text-ink min-[360px]:text-[2.6rem] sm:text-5xl md:text-6xl lg:text-5xl xl:text-[3.5rem] lg-shorter:text-4xl xl:lg-shorter:text-[2.75rem]">
+                <span className="heading-gradient">AI Engineer</span>
+              </h1>
 
-            {/* Two actions, side by side from 360px, so About still starts within the first screen on
-                phones: the projects (the bar has the résumé) and Contact. From lg the sidebar has no
-                bar beside it, so the résumé takes the first place. */}
-            <div className="mt-8 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center lg:mt-7 lg-short:mt-6 lg-shorter:mt-4">
-              <a href="#projects" className="btn btn-primary btn-lg px-3 sm:px-6 lg:hidden">
-                瀏覽精選專案
-              </a>
-              <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary hidden px-5 lg:inline-flex">
-                Resume <Arrow kind="external" />
-              </a>
-              <a href="#contact" className="btn btn-secondary btn-lg px-3 sm:px-6 lg:min-h-11 lg:px-5 lg:text-sm">
-                與我聯繫 <Arrow />
-              </a>
+              {/* One source line: a line break in JSX renders as a space, here after the full-width colon. */}
+              <p className="mt-6 max-w-2xl text-base leading-[1.8] text-ink-secondary md:text-lg lg:mt-5 lg:text-[15px] lg:leading-7 lg-short:mt-3 lg-short:leading-6 lg-shorter:mt-2 lg-shorter:text-sm lg-shorter:leading-[1.45]">
+                {keepTail(`逢甲大學工業工程碩士生（4+1 學碩一貫，${graduation}），結合 LLM 應用與 AI 工作流程自動化：從模型微調與評估，到實際上線運作的自動化系統。`)}
+              </p>
+
+              {/* Two actions, side by side from 360px, so About still starts within the first screen on
+                  phones: the projects (the bar has the résumé) and Contact. From lg the sidebar has no
+                  bar beside it, so the résumé takes the first place. */}
+              <div className="mt-8 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center lg:mt-7 lg-short:mt-4 lg-shorter:mt-3">
+                <a href="#projects" className="btn btn-primary btn-lg px-3 sm:px-6 lg:hidden">
+                  瀏覽精選專案
+                </a>
+                <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary hidden px-5 lg:inline-flex">
+                  Resume <Arrow kind="external" />
+                </a>
+                <a href="#contact" className="btn btn-secondary btn-lg px-3 sm:px-6 lg:min-h-11 lg:px-5 lg:text-sm">
+                  與我聯繫 <Arrow />
+                </a>
+              </div>
             </div>
           </div>
 
           <SideNav items={navItems} />
 
           <div className="relative hidden lg:block">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-3 pr-1 xl:pr-2">
               <SidebarSocial
                 emailUser={contactEmailUser}
                 emailDomain={contactEmailDomain}
                 github={githubUrl}
                 linkedin={linkedinUrl || undefined}
               />
-              <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-muted">Taichung, Taiwan</p>
+              <p className="whitespace-nowrap font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">Taichung, Taiwan</p>
             </div>
-            <p className="mt-4 text-xs leading-5 text-ink-muted lg-short:mt-3">© 2026 Kevin Huang | Kai-Chun Huang. All rights reserved.</p>
+            <p className="mt-4 text-xs leading-5 text-ink-muted lg-short:mt-2.5 lg-shorter:mt-1.5">© 2026 Kevin Huang | Kai-Chun Huang. All rights reserved.</p>
           </div>
         </header>
 
@@ -367,14 +373,18 @@ export default function Home() {
               <div className="lg:sticky lg:top-16">
                 <figure
                   data-reveal
-                  className="relative h-[24rem] overflow-hidden rounded-2xl border border-line-subtle bg-cell shadow-[var(--shadow-panel)] sm:h-[30rem] lg:h-auto lg:aspect-[4/5]"
+                  className="group relative h-[24rem] overflow-hidden rounded-2xl border border-line-subtle bg-cell shadow-[var(--shadow-panel)] sm:h-[30rem] lg:h-auto lg:aspect-[4/5]"
                 >
                   <Image
                     src={aboutPortrait}
                     alt="Kevin Huang 畢業照"
                     preload
                     sizes="(min-width: 1280px) 240px, (min-width: 1024px) 208px, 100vw"
-                    className="h-full w-full object-cover object-[50%_18%]"
+                    className="h-full w-full object-cover object-[50%_18%] saturate-[0.82] contrast-[1.03] brightness-[0.94] transition-[filter] duration-300 ease-out group-hover:saturate-[0.94] group-hover:brightness-[0.98]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/45 via-transparent to-zinc-950/15 shadow-[inset_0_0_28px_rgb(9_9_11/0.42)] transition-opacity duration-300 ease-out group-hover:opacity-75"
                   />
                   <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[var(--bg-canvas)] via-[rgb(9_9_11/0.72)] to-transparent px-5 pb-4 pt-16 lg:px-4">
                     <span className="block text-lg font-semibold tracking-tight text-ink lg:text-base xl:text-lg">Kevin Huang | 黃凱浚</span>
@@ -431,9 +441,13 @@ export default function Home() {
                         </li>
                       ))}
                     </ul>
-                    <Link href={card.link.href} className="link-arrow mt-auto pt-5">
-                      {card.link.label} <Arrow kind={arrowFor(card.link.href)} />
-                    </Link>
+                    <div className="mt-auto pt-4">
+                      <div className="border-t border-white/5 pt-3">
+                        <Link href={card.link.href} className="link-arrow">
+                          {card.link.label} <Arrow kind={arrowFor(card.link.href)} />
+                        </Link>
+                      </div>
+                    </div>
                   </article>
                 ))}
               </div>
@@ -444,6 +458,12 @@ export default function Home() {
               md) whether or not a band edge splits it; only Contact keeps a deeper bottom above the
               footer. From lg it is 80px with a hairline in the middle. */}
           <section id="proof" data-reveal className={`${sectionClass} ${ruledClass}`}>
+            <SectionHeader
+              eyebrow="Highlights"
+              title="Selected Proof"
+              id="selected-proof"
+              className="mb-8"
+            />
             <ProofGrid items={heroProof} />
           </section>
 
@@ -478,10 +498,25 @@ export default function Home() {
                   {/* A degree too long for its card breaks at its space: department, then program. */}
                   <p className="mt-3 break-keep text-lg font-semibold leading-snug tracking-tight text-ink">{item.degree}</p>
                   <p className="mt-1.5 text-sm font-medium text-ink">{keepTail(item.detail)}</p>
-                  {/* A list of courses wraps between courses, with no dot left at a line's edge. */}
-                  <p className="mt-1 text-sm leading-6 text-ink-secondary">
-                    {item.note.includes(" · ") ? joined(item.note.split(" · ")) : keepTail(item.note)}
-                  </p>
+                  {item.coursework ? (
+                    <div className="mt-3">
+                      <p className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+                        Relevant coursework
+                      </p>
+                      <ul className="mt-2 flex flex-wrap gap-1.5">
+                        {item.coursework.map((course) => (
+                          <li
+                            key={course}
+                            className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-xs leading-5 text-ink-secondary"
+                          >
+                            {course}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : item.note ? (
+                    <p className="mt-1 text-sm leading-6 text-ink-secondary">{keepTail(item.note)}</p>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -574,7 +609,10 @@ export default function Home() {
                   {phrases("也歡迎專題合作與研究交流。如果你對我的作品、研究或技術背景有興趣，", "md:inline-block")}
                   <span className="md:inline-block">{keepTail("歡迎與我聯繫。")}</span>
                 </p>
-                <StatusBadge text="Open to AI Engineer / AI Product Associate" className="mt-6" />
+                <p className="mt-5 inline-flex items-center gap-2 text-sm text-ink-muted">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[rgb(var(--accent)/0.85)]" aria-hidden="true" />
+                  <span>通常於 24 小時內回覆</span>
+                </p>
               </div>
 
               <ContactLinks
