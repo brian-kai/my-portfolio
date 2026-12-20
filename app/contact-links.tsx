@@ -21,19 +21,22 @@ const icons = {
   resume: <DownloadIcon />,
 };
 
+const rowPadClass = "gap-2.5 px-3.5 py-3 sm:gap-4 sm:px-4 md:px-5";
 const rowClass =
-  "surface-card-interactive group flex min-h-16 items-center gap-3 rounded-xl px-3.5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] sm:gap-4 sm:px-4 md:px-5";
+  `surface-card-interactive group flex min-h-16 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] ${rowPadClass}`;
 
 type RowContent = {
   icon: React.ReactNode;
   label: string;
   value: string;
   primary?: boolean;
-  /** Drops the trailing arrow on phones, where the row needs the width for its text. */
-  arrowFromSm?: boolean;
+  /** Optional class override for value text wrapping/sizing. */
+  valueClassName?: string;
+  /** Reserves inline horizontal space before the trailing arrow (e.g. for an overlaid action button). */
+  trailingSlot?: React.ReactNode;
 };
 
-function RowBody({ icon, label, value, primary, arrowFromSm, arrow }: RowContent & { arrow: ArrowKind }) {
+function RowBody({ icon, label, value, primary, valueClassName, trailingSlot, arrow }: RowContent & { arrow: ArrowKind }) {
   return (
     <>
       <span
@@ -49,27 +52,30 @@ function RowBody({ icon, label, value, primary, arrowFromSm, arrow }: RowContent
         <span className="block font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
           {label}
         </span>
-        <span className="block text-[15px] leading-6 font-semibold text-ink [overflow-wrap:anywhere]">
+        <span className={valueClassName ?? "block text-[15px] leading-6 font-semibold text-ink [overflow-wrap:anywhere]"}>
           {value}
         </span>
       </span>
-      <Arrow kind={arrow} className={`arrow-accent ${arrowFromSm ? "hidden sm:block" : ""}`} />
+      {trailingSlot}
+      <Arrow kind={arrow} className="arrow-accent shrink-0" />
     </>
   );
 }
 
 /** A contact link; nothing at all if its href is not safe. */
-function Row({ href, download, ...content }: RowContent & {
+function Row({ href, download, bare, ...content }: RowContent & {
   href: string;
   /** Saves the file instead of opening it, matching the row's "download" wording and arrow. */
   download?: boolean;
+  /** When true, the caller wraps the row in the card surface. */
+  bare?: boolean;
 }) {
   if (!isSafeHref(href)) {
     return null;
   }
 
   const external = href.startsWith("http");
-  // ↗ for anything that leaves the page: other sites, and mailto:, which opens the mail app.
+  // Upper-right arrow for anything that leaves the page: other sites and mailto:.
   const leaves = external || href.startsWith("mailto:");
   return (
     <a
@@ -77,9 +83,11 @@ function Row({ href, download, ...content }: RowContent & {
       download={download || undefined}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
-      className={`${rowClass} min-w-0 flex-1 ${
-        content.primary ? "border-line-default" : ""
-      }`}
+      className={
+        bare
+          ? `flex min-h-16 min-w-0 flex-1 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] ${rowPadClass}`
+          : `${rowClass} min-w-0 flex-1 ${content.primary ? "border-line-default" : ""}`
+      }
     >
       <RowBody {...content} arrow={download ? "down" : leaves ? "external" : "right"} />
     </a>
@@ -110,39 +118,64 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
   const copyLabel =
     copyState === "copied" ? "已複製 ✓" : copyState === "error" ? "複製失敗" : "複製";
 
+  const emailValueClass =
+    "block text-[13px] min-[390px]:text-[15px] leading-6 font-semibold text-ink whitespace-nowrap sm:whitespace-normal sm:[overflow-wrap:anywhere]";
+  const copySpacer = <span aria-hidden="true" className="hidden w-[5.25rem] shrink-0 sm:block" />;
+
   return (
     <div className="grid min-w-0 gap-3">
-      <div className="relative flex min-w-0 items-stretch gap-2">
+      <div className="surface-card-interactive group relative flex min-w-0 items-center rounded-xl border-line-default">
         {email && safeEmailHref ? (
-          <Row icon={icons.email} label="Email" value={email} href={safeEmailHref} primary arrowFromSm />
+          <Row
+            icon={icons.email}
+            label="Email"
+            value={email}
+            href={safeEmailHref}
+            primary
+            bare
+            valueClassName={emailValueClass}
+            trailingSlot={copySpacer}
+          />
         ) : (
-          // Until the address is assembled in the browser: the same row, with the same ↗ arrow.
+          // Until the address is assembled in the browser: the same row, with the same arrow.
           <button
             type="button"
             onClick={() => setEmail(`${emailUser}@${emailDomain}`)}
-            className={`${rowClass} min-w-0 flex-1 border-line-default text-left`}
+            className={`flex min-h-16 min-w-0 flex-1 items-center rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] ${rowPadClass}`}
             aria-label="顯示 Email 地址"
           >
-            <RowBody icon={icons.email} label="Email" value={maskedEmail} primary arrowFromSm arrow="external" />
+            <RowBody
+              icon={icons.email}
+              label="Email"
+              value={maskedEmail}
+              primary
+              valueClassName={emailValueClass}
+              trailingSlot={copySpacer}
+              arrow="external"
+            />
           </button>
         )}
-        {/* Phones: a small chip in the row's corner, so the address keeps the full width and
-            stays on one line from 360px. From sm up it is a button beside the row. */}
-        <button
-          type="button"
-          data-no-spotlight
-          onClick={copy}
-          className={`surface-card-interactive absolute right-1.5 top-1.5 inline-flex min-h-6 shrink-0 items-center justify-center rounded-md border px-2 text-sm font-semibold after:absolute after:-inset-1.5 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] max-sm:bg-elevated/95 sm:relative sm:right-auto sm:top-auto sm:min-h-16 sm:min-w-[5.25rem] sm:rounded-xl sm:px-4 sm:after:hidden ${
-            copyState === "copied"
-              ? "border-[rgb(var(--accent)/0.4)] bg-[rgb(var(--accent)/0.1)] text-[rgb(var(--accent-strong))]"
-              : copyState === "error"
-                ? "border-rose-400/55 bg-rose-400/10 text-rose-200"
-                : "border-line-subtle text-ink-secondary hover:text-ink"
-          }`}
-          aria-live="polite"
-        >
-          {copyLabel}
-        </button>
+        {/* Sibling overlay avoids nesting a button inside <a> while keeping Copy inside the Email card left of the arrow. */}
+        <div className="pointer-events-none absolute right-9 top-1.5 z-20 sm:right-12 sm:top-1/2 sm:-translate-y-1/2 md:right-[3.25rem]">
+          <button
+            type="button"
+            data-no-spotlight
+            onClick={(event) => {
+              event.stopPropagation();
+              copy();
+            }}
+            className={`pointer-events-auto inline-flex min-h-6 shrink-0 items-center justify-center rounded-md border px-2 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] sm:min-h-8 sm:min-w-[5.25rem] sm:rounded-lg sm:px-3 ${
+              copyState === "copied"
+                ? "border-[rgb(var(--accent)/0.4)] bg-[rgb(var(--accent)/0.14)] text-[rgb(var(--accent-strong))]"
+                : copyState === "error"
+                  ? "border-rose-400/55 bg-rose-400/15 text-rose-200"
+                  : "border-line-default bg-elevated/95 text-ink-secondary hover:border-line-strong hover:text-ink"
+            }`}
+            aria-live="polite"
+          >
+            {copyLabel}
+          </button>
+        </div>
       </div>
       {linkedin ? (
         <Row icon={icons.linkedin} label="LinkedIn" value={linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")} href={linkedin} />

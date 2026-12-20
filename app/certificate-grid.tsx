@@ -67,7 +67,7 @@ function Sheet({
           the sheet takes the box's width on phones (a column) and its height from sm (a band). */}
       <div className="absolute inset-3 flex items-center justify-center md:inset-4">
         {/* `transition` covers filter as well as the hover scale. */}
-        <div className="motion-reduce-transform relative aspect-[22/17] w-full overflow-hidden rounded-md bg-white p-0.5 shadow-[0_14px_32px_rgba(0,0,0,0.48)] ring-1 ring-white/20 brightness-78 saturate-85 transition duration-200 ease-out group-hover:filter-none group-has-[button:focus-visible]:filter-none motion-safe:group-hover:scale-[1.02] sm:h-full sm:w-auto">
+        <div className="motion-reduce-transform relative aspect-[22/17] w-full overflow-hidden rounded-md bg-white p-0.5 shadow-[0_14px_32px_rgba(0,0,0,0.48)] ring-1 ring-white/20 brightness-90 saturate-95 transition duration-200 ease-out group-hover:filter-none group-has-[button:focus-visible]:filter-none motion-safe:group-hover:scale-[1.02] sm:h-full sm:w-auto">
           <Image
             src={certificate.thumbnail ?? certificate.image}
             alt={`${certificate.title} 證書`}
@@ -75,10 +75,10 @@ function Sheet({
             className="h-full w-full rounded-[0.3125rem] object-cover"
             style={certificate.thumbnailPosition ? { objectPosition: certificate.thumbnailPosition } : undefined}
           />
-          {/* Inner hairline and soft vignette: the sheet looks set into the card. */}
+          {/* Subtle scrim and inner hairline so white certificates blend gently and brighten on hover. */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.24),inset_0_1px_2px_rgb(0_0_0/0.2),inset_0_0_20px_rgb(0_0_0/0.12)] transition-opacity duration-200 ease-out group-hover:opacity-0 group-has-[button:focus-visible]:opacity-0"
+            className="pointer-events-none absolute inset-0 rounded-[inherit] bg-black/[0.06] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14),inset_0_0_16px_rgb(0_0_0/0.06)] transition-[background-color,opacity] duration-200 ease-out group-hover:bg-black/[0.02] group-hover:opacity-60 group-has-[button:focus-visible]:opacity-0"
           />
         </div>
       </div>
@@ -158,7 +158,7 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
         {certificates.map((certificate, index) => (
           <li
             key={certificate.title}
-            className={`${cardClass} flex sm:row-span-6 sm:grid sm:grid-rows-subgrid sm:gap-y-0`}
+            className={`${cardClass} flex h-full sm:row-span-6 sm:grid sm:grid-rows-subgrid sm:gap-y-0`}
           >
             <ViewButton title={certificate.title} onClick={() => setSelectedIndex(index)} />
 

@@ -6,7 +6,7 @@ import ScrollToHash from "./components/scroll-to-hash";
 import MobileMenu from "./mobile-menu";
 import PageReveal from "./page-reveal";
 import ScrollProgress from "./scroll-progress";
-import SiteBrand from "./site-brand";
+import BrandLogo from "@/components/BrandLogo";
 import { resumeHref } from "./site-config";
 import SubpageFooter, { type SubpageKey } from "./subpage-footer";
 
@@ -55,7 +55,7 @@ export default function SubpageFrame({
         <div className={`mx-auto flex items-center justify-between gap-3 px-4 py-3 md:px-6 ${width}`}>
           <MobileMenu items={items} title="On this page" backHref={backHref} backLabel={backLabel} />
 
-          <SiteBrand subtitleClassName="hidden xl:block" />
+          <BrandLogo />
 
           <Link href={backHref} className="btn btn-secondary btn-sm shrink-0 lg:hidden">
             ← <span className="hidden sm:inline">{backLabel}</span>
