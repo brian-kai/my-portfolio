@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useRef, useReducer } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useReducer, type ReactNode } from "react";
 import { nextView, type ExperienceGroup, type TimelineView } from "../lib/timeline";
 import Arrow, { arrowFor } from "./arrow-icon";
 import DateRange from "./components/date-range";
-import { keepTail } from "./components/line-breaks";
+import { joined, keepTail } from "./components/line-breaks";
 import { EmptyState } from "./components/ui-feedback";
 import FilterChips from "./filter-chips";
 
@@ -45,6 +45,8 @@ export type ExperienceItemData = {
   kind: ExperienceKind;
   title: string;
   org: string;
+  /** A term or school year after the organisation ("114-1 學期"), set after a bar that never starts or ends a line. */
+  term?: string;
   description: string;
   href?: string;
   action?: string;
@@ -85,6 +87,21 @@ const COLLAPSED_COUNT = 4;
 
 /** An entry's columns (the date, then from md the card); the toggle uses them to line up with the cards. */
 const rowColumns = "grid gap-2.5 pl-7 md:grid-cols-[9.5rem_minmax(0,1fr)] md:gap-8 md:pl-0";
+
+/**
+ * An organisation too long for its line breaks after the university's name (逢甲大學 / 工業工程與系統
+ * 管理學系), not inside the department's. Each part keeps its own first line unindented.
+ */
+function orgName(org: string): ReactNode {
+  const cut = org.indexOf("大學") + 2;
+  if (cut < 2 || cut >= org.length) return org;
+  return (
+    <>
+      <span className="inline-block indent-0">{org.slice(0, cut)}</span>
+      <span className="inline-block indent-0">{org.slice(cut)}</span>
+    </>
+  );
+}
 
 function ExperienceItem({
   experience,
@@ -147,7 +164,10 @@ function ExperienceItem({
             </span>
             <h4 className="text-lg font-semibold leading-7 tracking-tight text-ink md:text-xl">{experience.title}</h4>
           </div>
-          <p className="mt-1.5 text-sm leading-6 text-ink-muted">{keepTail(experience.org)}</p>
+          {/* A term moves down whole after a long organisation, its bar hidden at the start of the line. */}
+          <p className="mt-1.5 text-sm leading-6 text-ink-muted">
+            {experience.term ? joined([orgName(experience.org), experience.term], "[--separator-width:1em]", "｜") : keepTail(experience.org)}
+          </p>
           <p className="mt-3 max-w-[44em] text-[15px] leading-7 text-ink-secondary">{keepTail(experience.description)}</p>
           {experience.href && experience.action ? (
             <Link href={experience.href} className="link-arrow mt-3">

@@ -5,6 +5,7 @@ import { useState } from "react";
 import Arrow from "./arrow-icon";
 import { TagChips } from "./components/tag-list";
 import DateRange from "./components/date-range";
+import { joined } from "./components/line-breaks";
 import { EmptyState } from "./components/ui-feedback";
 import ProofViewer, { ZoomIcon, type ProofViewerItem } from "./viewer";
 
@@ -91,7 +92,7 @@ function Sheet({
   );
 }
 
-/** Issued (– expires) on the first line, then validity and credential ID; each wraps only between whole items. */
+/** Issued (– expires) on the first line, then validity and credential ID: they wrap only between whole items, and no dot is left at a line's edge. */
 function Dates({ certificate }: { certificate: Certificate }) {
   const { issued, expires, validity, credentialId } = certificate;
   const range = expires ? `${keepTogether(issued)}\u00a0– ${keepTogether(expires)}` : keepTogether(issued);
@@ -100,7 +101,7 @@ function Dates({ certificate }: { certificate: Certificate }) {
   return (
     <p className="mt-3 font-mono text-xs font-medium leading-5 tabular-nums text-ink-muted">
       <DateRange value={range} />
-      {details.length > 0 ? <span className="block">{details.map(keepTogether).join("\u00a0· ")}</span> : null}
+      {details.length > 0 ? joined(details.map(keepTogether), "[--separator-width:3ch]") : null}
     </p>
   );
 }

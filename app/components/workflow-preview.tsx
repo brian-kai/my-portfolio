@@ -3,11 +3,12 @@
 import type { StaticImageData } from "next/image";
 import { useState, type ReactNode } from "react";
 import ProofViewer, { ZoomIcon } from "../viewer";
+import { joined } from "./line-breaks";
 
 export type WorkflowStage = {
   /** Short stage name, e.g. "AI 生成". */
   title: string;
-  /** One short fact about the stage (two joined by " · "). It wraps only at spaces, so keep each Chinese phrase short. */
+  /** One short fact about the stage (two joined by " · "). It wraps between facts and at spaces, so keep each Chinese phrase short. */
   detail: string;
 };
 
@@ -91,14 +92,12 @@ export default function WorkflowPreview({ label, stages, image, alt, children }:
                   className="absolute -bottom-3 left-3.5 top-7 w-px bg-[var(--border-default)] sm:hidden"
                 />
               ) : null}
-              {/* A detail wraps only at its spaces, never inside a Chinese phrase (break-keep), in even
-                  halves (text-balance); a " · " stays at the end of the first line. Spans, not
-                  paragraphs: the global `p { text-wrap: pretty }` would override text-balance. */}
+              {/* The facts of a detail (" · " joins two) move to a new line whole, the dot hidden at the
+                  start of a line, so none is left at a line end (joined); a Chinese phrase is never
+                  split inside (break-keep). */}
               <div className="min-w-0 sm:mt-2.5">
                 <span className="block text-sm font-semibold leading-6 text-ink">{stage.title}</span>
-                <span className="block break-keep text-balance text-sm leading-6 text-ink-secondary sm:mt-0.5">
-                  {stage.detail.replace(/ · /g, "\u00a0· ")}
-                </span>
+                {joined(stage.detail.split(" · "), "break-keep text-sm leading-6 text-ink-secondary sm:mt-0.5")}
               </div>
             </li>
           ))}

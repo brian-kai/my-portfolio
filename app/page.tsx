@@ -1,6 +1,7 @@
 import { minutes } from "./project-facts";
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import Arrow, { arrowFor } from "./arrow-icon";
 import { graduation, honorMonth, courseHonors, education, honorSharing, workflowInternship } from "./resume-highlights";
 import { contactEmailDomain, contactEmailUser, githubUrl, linkedinUrl, pageMetadata, resumeHref, siteDescription, siteTitle } from "./site-config";
@@ -11,7 +12,7 @@ import DateRange from "./components/date-range";
 import PageBackdrop from "./components/page-backdrop";
 import ProofGrid, { type HeroProofItem } from "./components/proof-grid";
 import ScrollToHash from "./components/scroll-to-hash";
-import { keepTail, phrases } from "./components/line-breaks";
+import { joined, keepTail, phrases } from "./components/line-breaks";
 import SectionHeader from "./components/section-header";
 import StatusBadge from "./components/status-badge";
 import ContactLinks from "./contact-links";
@@ -73,7 +74,8 @@ const experiences: ExperienceItemData[] = [
     period: "2025.09–2026.01",
     kind: "Teaching",
     title: "決策與數據分析 課程助教",
-    org: "逢甲大學工業工程與系統管理學系｜114-1 學期",
+    org: "逢甲大學工業工程與系統管理學系",
+    term: "114-1 學期",
     description: "指導學生以 R 進行資料前處理、探索性分析、模型建構與評估，並協助作業討論與學生問題釐清。",
   },
   {
@@ -88,7 +90,8 @@ const experiences: ExperienceItemData[] = [
     period: "2025.02–2026.06",
     kind: "Teaching",
     title: "資料庫設計 課程助教",
-    org: "逢甲大學工業工程與系統管理學系｜113-2、114-2 學期",
+    org: "逢甲大學工業工程與系統管理學系",
+    term: "113-2、114-2 學期",
     description: "協助課程教學、夜間輔導、作業討論與學生問題釐清，內容涵蓋關聯式綱要設計、SQL 查詢、正規化與資料庫管理。",
     href: "/database-design-tutoring",
     action: "看照片",
@@ -97,7 +100,8 @@ const experiences: ExperienceItemData[] = [
     period: "2024.08–2025.07",
     kind: "Club",
     title: "系學會活動組長",
-    org: "逢甲大學工業工程與系統管理學系系學會｜113 學年度",
+    org: "逢甲大學工業工程與系統管理學系系學會",
+    term: "113 學年度",
     description:
       "擔任抽直屬、聖誕傳情副召與文化季攤販長，負責活動企劃、表單與流程設計、攤位規劃及人員排班，並協辦運動週、耶誕晚會與工工之夜等系上活動。",
     href: "/student-association",
@@ -117,7 +121,8 @@ const experiences: ExperienceItemData[] = [
 const recognitions: {
   kind: string;
   title: string;
-  detail: string;
+  /** Text ends held together (keepTail); a node sets its own line breaks. */
+  detail: string | ReactNode;
   date: string;
   href?: string;
   /** For an award with no page: a static line where the linked cards show 查看. */
@@ -136,9 +141,30 @@ const recognitions: {
   {
     kind: "Course Honors",
     title: "課程優異表現 ×2",
-    detail: `${courseHonors
-      .map((honor) => `${honor.title.replace(" 課程優異表現", "")}（${honor.date}）`)
-      .join("、")}｜${courseHonors[0].issuer}`,
+    // A course never parts from its date: a line breaks only after an enumeration comma or before the
+    // issuer. The last course and the issuer share a box that is shifted left by the bar's width and
+    // clipped, as in the workflow preview: the course starts its line after a blank, always hidden,
+    // and an issuer moved down starts its line with the bar hidden, so no bar starts or ends a line.
+    // Top-aligned, as a clipped inline block would otherwise sit on its bottom edge.
+    detail: courseHonors.map((honor, index) => {
+      const course = `${honor.title.replace(" 課程優異表現", "")}（${honor.date}）`;
+      return index < courseHonors.length - 1 ? (
+        <span key={honor.title} className="inline-block whitespace-nowrap">{`${course}、`}</span>
+      ) : (
+        <span key={honor.title} className="inline-block overflow-hidden align-top">
+          <span className="-ml-[1em] block">
+            <span className="whitespace-nowrap">
+              <span className="inline-block w-[1em]" />
+              {course}
+            </span>
+            <span className="whitespace-nowrap">
+              <span className="inline-block w-[1em]">｜</span>
+              {honor.issuer}
+            </span>
+          </span>
+        </span>
+      );
+    }),
     date: "2024–2025",
     note: "成績單／修課紀錄佐證",
     featured: false,
@@ -256,14 +282,16 @@ export default function Home() {
       {/* Where the "skip to content" link in the root layout lands. */}
       <span id="content" tabIndex={-1} />
 
-      {/* From lg: a sticky identity column on the left (35–36%) and the sections scrolling past it on
-          the right, in the window's own scroll (hash links, Back and the reading line work as before).
-          Below lg the same column is the hero, followed by the sections. */}
-      <div className="relative lg:mx-auto lg:flex lg:max-w-[84rem] lg:px-8 xl:px-12">
+      {/* From lg: a sticky identity column on the left (35%, 31% from xl) and the sections scrolling
+          past it on the right, in the window's own scroll (hash links, Back and the reading line work as
+          before). The two sides are 64px apart, the 1px rule in the middle: the right column is about
+          780px wide at 1280px and 890px at 1440px. Below lg the same column is the hero, followed by
+          the sections. */}
+      <div className="relative lg:mx-auto lg:flex lg:max-w-[92rem] lg:px-8 xl:px-12">
         {/* One window tall, its spacing tightened on shorter windows (lg-short:, lg-shorter: in
             app/styles/tokens.css). -ml-3 / pl-3 leave room for the focus rings, which the column's
             own scrolling (only on very short windows) would otherwise clip at its left edge. */}
-        <header className="home-sidebar relative isolate pt-16 lg:sticky lg:top-0 lg:-ml-3 lg:flex lg:h-screen lg:w-[calc(35%+0.75rem)] lg:shrink-0 lg:flex-col lg:justify-between lg:gap-10 lg:self-start lg:overflow-y-auto lg:border-r lg:border-white/[0.06] lg:py-16 lg:pl-3 lg:pr-10 xl:w-[calc(36%+0.75rem)] xl:pr-12 lg-short:gap-5 lg-short:py-10 lg-shorter:gap-4 lg-shorter:py-7">
+        <header className="home-sidebar relative isolate pt-16 lg:sticky lg:top-0 lg:-ml-3 lg:flex lg:h-screen lg:w-[calc(35%+0.75rem)] lg:shrink-0 lg:flex-col lg:justify-between lg:gap-10 lg:self-start lg:overflow-y-auto lg:border-r lg:border-white/[0.06] lg:py-16 lg:pl-3 lg:pr-8 xl:w-[calc(31%+0.75rem)] lg-short:gap-5 lg-short:py-10 lg-shorter:gap-3 lg-shorter:py-6">
           {/* From lg the glow is centred and smaller, so it fades out before the column's left edge
               (which, unlike the window's, would otherwise show as a faint seam). */}
           <div
@@ -286,14 +314,14 @@ export default function Home() {
             </h1>
 
             {/* One source line: a line break in JSX renders as a space, here after the full-width colon. */}
-            <p className="mt-6 max-w-2xl text-base leading-[1.8] text-ink-secondary md:text-lg lg:mt-5 lg:text-[15px] lg:leading-7 lg-short:mt-4 lg-shorter:leading-6">
+            <p className="mt-6 max-w-2xl text-base leading-[1.8] text-ink-secondary md:text-lg lg:mt-5 lg:text-[15px] lg:leading-7 lg-short:mt-4 lg-shorter:mt-3 lg-shorter:leading-6">
               {keepTail(`逢甲大學工業工程碩士生（4+1 學碩一貫，${graduation}），結合 LLM 應用與 AI 工作流程自動化：從模型微調與評估，到實際上線運作的自動化系統。`)}
             </p>
 
             {/* Two actions, side by side from 360px, so About still starts within the first screen on
                 phones: the projects (the bar has the résumé) and Contact. From lg the sidebar has no
                 bar beside it, so the résumé takes the first place. */}
-            <div className="mt-8 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center lg:mt-7 lg-short:mt-6 lg-shorter:mt-5">
+            <div className="mt-8 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center lg:mt-7 lg-short:mt-6 lg-shorter:mt-4">
               <a href="#projects" className="btn btn-primary btn-lg px-3 sm:px-6 lg:hidden">
                 瀏覽精選專案
               </a>
@@ -322,12 +350,13 @@ export default function Home() {
           </div>
         </header>
 
-        <div className="min-w-0 lg:flex-1 lg:pl-10 lg:pt-4 xl:pl-14">
-          {/* About opens the column. From lg its eyebrow is level with the sidebar's first line: 64px
-              from the top, or 40px and 28px where shorter windows tighten the sidebar. Its portrait is
-              the largest thing in the first screen (the LCP element) from 375 × 812 up, so it is
-              preloaded; on shorter phones the hero's text still is. */}
-          <section id="about" className={`hero-panel ${sectionClass} lg:pt-12 lg-short:pt-6 lg-shorter:pt-3`}>
+        <div className="min-w-0 lg:flex-1 lg:pl-8 lg:pt-6">
+          {/* About opens the column. From lg its eyebrow is level with the sidebar's first line, 64px
+              from the top: the column's 24px (where a nav click lands any section) and the section's
+              own 40px, as everywhere. Shorter windows tighten the sidebar to 40px and 24px, and About's
+              top to match. Its portrait is the largest thing in the first screen (the LCP element)
+              from 375 × 812 up, so it is preloaded; on shorter phones the hero's text still is. */}
+          <section id="about" className={`hero-panel ${sectionClass} lg-short:pt-4 lg-shorter:pt-0`}>
             <SectionHeader
               eyebrow="Background"
               title="About Me"
@@ -370,7 +399,7 @@ export default function Home() {
                 </p>
                 <div data-reveal className="mt-5 grid gap-4">
                   {aboutIntro.paragraphs.map((paragraph) => (
-                    <p key={paragraph} lang="zh-Hant" className="max-w-[44em] text-base leading-[1.8] text-ink-secondary">
+                    <p key={paragraph} lang="zh-Hant" className="max-w-[65ch] text-base leading-[1.8] text-ink-secondary">
                       {keepTail(paragraph)}
                     </p>
                   ))}
@@ -449,7 +478,10 @@ export default function Home() {
                   {/* A degree too long for its card breaks at its space: department, then program. */}
                   <p className="mt-3 break-keep text-lg font-semibold leading-snug tracking-tight text-ink">{item.degree}</p>
                   <p className="mt-1.5 text-sm font-medium text-ink">{keepTail(item.detail)}</p>
-                  <p className="mt-1 text-sm leading-6 text-ink-secondary">{keepTail(item.note)}</p>
+                  {/* A list of courses wraps between courses, with no dot left at a line's edge. */}
+                  <p className="mt-1 text-sm leading-6 text-ink-secondary">
+                    {item.note.includes(" · ") ? joined(item.note.split(" · ")) : keepTail(item.note)}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -471,7 +503,9 @@ export default function Home() {
                       </span>
                     </div>
                     <p className="mt-3 text-lg font-semibold leading-snug tracking-tight text-ink">{item.title}</p>
-                    <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{keepTail(item.detail)}</p>
+                    <p className="mt-1.5 text-sm leading-6 text-ink-secondary">
+                      {typeof item.detail === "string" ? keepTail(item.detail) : item.detail}
+                    </p>
                     {item.href ? (
                       <span className="link-arrow mt-auto pt-4">查看 <Arrow /></span>
                     ) : item.note ? (
@@ -506,7 +540,7 @@ export default function Home() {
             <ExperienceTimeline items={experiences} />
           </section>
 
-          {/* Its own section, as in the sidebar nav (04), with the same rhythm as the others. */}
+          {/* Its own section, as in the sidebar nav (05), with the same rhythm as the others. */}
           <section id="certificates" className={`${sectionClass} ${ruledClass}`}>
             <CertificatesSection />
           </section>
@@ -532,7 +566,7 @@ export default function Home() {
                 <h2 className="heading-gradient mt-3 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">Let&apos;s Connect</h2>
                 {/* Phrase by phrase from md (.text-phrase-md); on a phone it fills its lines, its end held
                     together. The role names never break. */}
-                <p className="text-phrase-md mt-5 max-w-xl text-base leading-[1.8] text-ink-secondary md:text-lg">
+                <p className="text-phrase-md mt-5 max-w-[65ch] text-base leading-[1.8] text-ink-secondary md:text-lg">
                   <span className="md:inline-block">
                     我正在尋找 <span className="whitespace-nowrap">AI Engineer</span> /{" "}
                     <span className="whitespace-nowrap">AI Product Associate</span> 相關職位，

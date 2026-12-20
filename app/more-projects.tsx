@@ -1,6 +1,6 @@
 import Arrow from "./arrow-icon";
 import BarMetric from "./components/bar-metric";
-import { keepTail } from "./components/line-breaks";
+import { joined, keepTail } from "./components/line-breaks";
 import { isExternalHref } from "../lib/ui";
 import SmartLink from "./smart-link";
 
@@ -55,7 +55,7 @@ function spanClass(project: MoreProject) {
 function NoteBox({ lead, detail }: { lead: string; detail: string }) {
   return (
     <p className="mt-4 max-w-[42em] border-l-2 border-line-default pl-3 text-sm leading-6 text-ink-muted">
-      <span className="font-semibold text-ink">{lead}</span>
+      {joined(lead.split(" · "), "font-semibold text-ink")}
       <span className="block">{keepTail(detail)}</span>
     </p>
   );
@@ -106,7 +106,9 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
               ) : null}
 
               {!project.stat ? (
-                <p className="mt-4 font-mono text-sm font-semibold tabular-nums text-ink">{project.highlight}</p>
+                <p className="mt-4 font-mono text-sm font-semibold tabular-nums text-ink">
+                  {project.highlight.includes(" · ") ? joined(project.highlight.split(" · "), "[--separator-width:3ch]") : project.highlight}
+                </p>
               ) : null}
 
               <span className="link-arrow mt-auto pt-4">

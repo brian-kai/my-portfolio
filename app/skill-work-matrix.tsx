@@ -158,7 +158,8 @@ export default function SkillWorkMatrix() {
                 <p className="mt-1 text-sm text-ink-secondary">{keepTail(category.description)}</p>
               </div>
 
-              <div className="mt-5 flex flex-col gap-5">
+              {/* The card across the row (Build & Ship) puts its groups side by side from md. */}
+              <div className={`mt-5 ${spansRow ? "grid gap-5 md:grid-cols-2 md:gap-x-8" : "flex flex-col gap-5"}`}>
                 {category.groups.map((group) => (
                   <div key={group.label}>
                     <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">

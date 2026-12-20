@@ -25,7 +25,7 @@ export default function SectionHeader({
         {title}
       </h2>
       {description ? (
-        <p className="text-phrase mt-3 max-w-3xl text-sm leading-[1.78] text-ink-secondary md:text-[15px]">
+        <p className="text-phrase mt-3 max-w-[65ch] text-sm leading-[1.78] text-ink-secondary md:text-[15px]">
           {phrases(description)}
         </p>
       ) : null}
