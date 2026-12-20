@@ -102,18 +102,19 @@ html {
 }
 
 /* From lg the homepage has no fixed bar (its sidebar is sticky beside the sections): a section
-   lands 16px from the top, so after its own 48px its heading is level with the sidebar's first
+   lands 24px from the top, so after its own 40px its heading is level with the sidebar's first
    line, 64px down. */
 @media (min-width: 64rem) {
   html:has(#portfolio-home) {
-    scroll-padding-top: 1rem;
+    scroll-padding-top: 1.5rem;
   }
 }
 
 /* The homepage's sticky sidebar (app/page.tsx) is one window tall. On shorter desktop windows its
-   spacing tightens in two steps, so the nav and the contact row stay in view down to about 600px
-   (1024px wide) or 640px (1280px and up); below that the sidebar scrolls on its own. Registered
-   after the breakpoints, so lg-short:/lg-shorter: utilities override lg: and xl: ones. */
+   spacing tightens in two steps, so the nav and the contact row stay in view down to about 650px
+   (1024px wide), 640px (1280px) or 620px (1440px and up); below that the sidebar scrolls on its
+   own. Registered after the breakpoints, so lg-short:/lg-shorter: utilities override lg: and xl:
+   ones. */
 @custom-variant lg-short (@media (min-width: 64rem) and (max-height: 56rem));
 @custom-variant lg-shorter (@media (min-width: 64rem) and (max-height: 47.5rem));
 

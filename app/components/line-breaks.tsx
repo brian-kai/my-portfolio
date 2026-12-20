@@ -16,11 +16,14 @@ const WORD = /[A-Za-z0-9._+#-]/;
 // Where a phrase ends: a full-width comma, enumeration comma, full stop, semicolon, colon,
 // exclamation or question mark.
 const PHRASE_END = /[\uff0c\u3001\u3002\uff1b\uff1a\uff01\uff1f]/;
+// A closing bracket, full-width or ASCII, and the opening it pairs with.
+const PAIRS: Record<string, string> = { "\uff09": "\uff08", ")": "(" };
 
 /**
  * Body text whose last `count` characters (punctuation aside) stay on one line, so a wrapped
  * paragraph never ends on two or three characters. They move down together, so a paragraph never
- * gains a line, and one that fits on a line is unchanged.
+ * gains a line, and one that fits on a line is unchanged. A short bracketed note at the end (a
+ * baseline figure, a date) is kept whole, so a word inside it is never split.
  */
 export function keepTail(text: string, count = 4): ReactNode {
   const chars = Array.from(text);
@@ -32,6 +35,9 @@ export function keepTail(text: string, count = 4): ReactNode {
   }
   while (start > 0 && WORD.test(chars[start]) && WORD.test(chars[start - 1])) start -= 1;
   while (start > 0 && OPENING.test(chars[start - 1])) start -= 1;
+  const opening = PAIRS[chars[chars.length - 1]];
+  const note = opening ? chars.lastIndexOf(opening) : -1;
+  if (note >= 0 && note < start && chars.length - note <= 16) start = note;
   if (start === 0) return text;
 
   return (
@@ -64,4 +70,32 @@ export function phrases(text: string, className = "inline-block"): ReactNode {
       {part}
     </span>
   ));
+}
+
+/**
+ * Short items joined by a separator, " · " unless given (a workflow stage's facts, a list of courses,
+ * a certificate's validity and ID, an organisation and its term): a line breaks only between items
+ * and never starts or ends with a separator. Each item carries its separator in front, centred in a
+ * box --separator-width wide (0.75em by default, for " · " in body text; 3ch in a monospace face; 1em
+ * for a full-width bar), and the lines are shifted left by that width and clipped: on one line they
+ * read "a · b", and an item that moves down starts its line with the separator hidden. An item wider
+ * than the line wraps inside, its later lines indented back into view. The separators keep their
+ * spaces, so the text copies and reads as written; the first item has a blank, always hidden, in place
+ * of one. A block: `className` sets its text (and --separator-width where the face needs another).
+ */
+export function joined(items: ReactNode[], className = "", separator = " · "): ReactNode {
+  return (
+    <span className={`block overflow-hidden ${className}`}>
+      <span className="-ml-[var(--separator-width,0.75em)] block">
+        {items.map((item, index) => (
+          <span key={index} className="inline-block pl-[var(--separator-width,0.75em)] -indent-[var(--separator-width,0.75em)]">
+            <span className="inline-flex w-[var(--separator-width,0.75em)] justify-center indent-0 whitespace-pre">
+              {index === 0 ? "" : separator}
+            </span>
+            {item}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
 }

@@ -2,7 +2,7 @@ import { automation, minutes, accuracy, gain, generation, relativeGain, human, e
 import { seoDemoUrl } from "./site-config";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
-import { keepTail } from "./components/line-breaks";
+import { joined, keepTail } from "./components/line-breaks";
 import { llamaAwards, medalTones } from "./llama-awards";
 import { workflowInternship } from "./resume-highlights";
 
@@ -125,9 +125,10 @@ const moreProjects: MoreProject[] = [
 
 const projectButtonClass = "btn btn-secondary w-full sm:w-auto";
 
+/** Problem / Method / Outcome: stacked, and three across from xl, where the column is wide enough. */
 function ProjectSteps({ steps, className = "mt-5" }: { steps: string[][]; className?: string }) {
   return (
-    <dl className={`grid gap-3 ${className}`}>
+    <dl className={`grid gap-3 xl:grid-cols-3 xl:gap-6 ${className}`}>
       {steps.map(([label, value]) => (
         <div key={label} className="border-l-2 border-[rgb(var(--accent)/0.38)] pl-4">
           <dt className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
@@ -162,8 +163,8 @@ export default function ProjectsShowcase() {
 
       <div className="mt-8 grid gap-6">
         {/* One column at every width: diagram, text, awards, links. Beside the homepage's sidebar the
-            card is too narrow for two columns, which would shrink the diagram past reading and wrap
-            Problem / Method / Outcome into a thin strip. */}
+            card is too narrow for two columns, which would shrink the diagram past reading; from xl
+            only Problem / Method / Outcome sit three across. */}
         <article
           data-reveal
           data-spotlight
@@ -174,7 +175,7 @@ export default function ProjectsShowcase() {
               <LightboxImage
                 src={llamaSystemDiagram}
                 alt="LLaMA 3 個人化產品行銷文案生成系統架構圖"
-                sizes="(min-width: 1280px) 690px, (min-width: 1024px) 560px, 100vw"
+                sizes="(min-width: 1280px) 860px, (min-width: 1024px) 700px, 100vw"
                 surface="dark"
                 roundedClassName="rounded-xl"
                 className="h-auto w-full"
@@ -202,8 +203,9 @@ export default function ProjectsShowcase() {
           </div>
 
           <div className="min-w-0 border-t border-line-subtle pt-4">
+            {/* " · " here is three monospace cells, each widened by the tracking. */}
             <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-              One research · Five awards
+              {joined(["One research", "Five awards"], "[--separator-width:calc(3ch+0.48em)]")}
             </p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {llamaAwards.map((award) => {
@@ -246,7 +248,7 @@ export default function ProjectsShowcase() {
         </article>
 
         {/* One column like the LLaMA card, the figures and the stages under the title, then
-            Problem / Method / Outcome. */}
+            Problem / Method / Outcome. From xl the four figures share a row. */}
         <article
           data-reveal
           data-spotlight
@@ -262,11 +264,11 @@ export default function ProjectsShowcase() {
               </span>
             </div>
             <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-tight text-ink md:text-3xl">{automationShowcase.title}</h3>
-            <p className="mt-2 text-sm font-medium text-ink-secondary">{automationShowcase.role}</p>
+            <p className="mt-2 text-sm font-medium text-ink-secondary">{joined(automationShowcase.role.split(" · "))}</p>
           </div>
 
           <div className="min-w-0 space-y-5">
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line-subtle bg-white/[0.08]">
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line-subtle bg-white/[0.08] xl:grid-cols-4">
               {automationShowcase.metrics.map(([value, label]) => (
                 <div key={label} className="flex flex-col justify-center bg-cell p-4 sm:px-5 sm:py-4 md:px-6 md:py-5">
                   {/* Labels wrap only between words ("Threads / 30 天瀏覽"), never inside one. */}
