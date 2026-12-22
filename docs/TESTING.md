@@ -6,17 +6,28 @@ browser, never against one hand-picked example.
 
 | Suite | Command | Checks |
 | --- | --- | --- |
+| Types | `npm run typecheck` | Next.js route types, then `tsc`: a link to a page, section or file that does not exist fails |
 | Unit and property | `npm test` | `tests/*.test.ts`, `tests/properties/*.test.ts` (fast-check) |
-| End-to-end | `npm run build && npm run test:e2e` | `tests/e2e-server.mjs` (HTTP and security headers), `tests/e2e/content.e2e.mjs` (every page's content and metadata), `tests/e2e/http.e2e.mjs` (every method on every path), `tests/e2e/browser.e2e.mjs` (Chromium, phone and desktop), `tests/e2e/line-breaks.e2e.mjs` (where Chinese text wraps, every page at 21 widths from 320px to 1920px), `tests/e2e/skeleton.e2e.mjs` (the loading skeletons against their pages) |
+| End-to-end | `npm run build && npm run test:e2e` | `tests/e2e-server.mjs` (HTTP and security headers) and `tests/e2e/`, below |
+
+| In `tests/e2e/` | Checks |
+| --- | --- |
+| `content`, `http` | every page's content and metadata; every method on every path |
+| `browser` | layout, navigation and media in Chromium, phone and desktop |
+| `pages` | every page and image loads; nothing moves while pages, images and fonts come; the site's own fonts draw every character |
+| `skeleton` | the loading skeletons against their pages |
+| `line-breaks` | where Chinese text wraps, every page at 21 widths from 320px to 1920px |
+| `skills`, `section-nav`, `dialogs`, `interactions` | the interactive parts as state machines, in generated orders of mouse, touch and keyboard |
+| `shell`, `access` | the parts all pages share; names, focus and axe in every state |
+| `motion` | what a page costs at rest; reduced motion |
 
 - **Replay a failure:** fast-check prints a seed when a property fails. Run
   `FC_SEED=<seed> npm test` to reproduce it, or set `FC_NUM_RUNS=10000` for a deeper search
   (the default is 300 cases per property; some properties ask for 1000–3000).
 - **Browser suite:** after `npm ci`, run `npx playwright install chromium` or set
-  `CHROMIUM_PATH` to a compatible local Chromium executable. Each suite starts its own `next start` on its own port (3099, 3101, 3102,
-  3103, 3104, 3105, 3106, 3107; override them with `E2E_PORT`, `E2E_BROWSER_PORT`, `E2E_CONTENT_PORT`,
-  `E2E_HTTP_PORT`, `E2E_INTERACTIONS_PORT`, `E2E_PAGES_PORT`, `E2E_LINE_BREAKS_PORT` and
-  `E2E_SKELETON_PORT`). Requests use
+  `CHROMIUM_PATH` to a compatible local Chromium executable. Each suite starts its own `next start` on its own port
+  (3099 and 3101 to 3113; the variable at the top of each file, e.g. `E2E_BROWSER_PORT`, overrides it), so
+  suites, and parts of one picked with `--test-name-pattern`, can run side by side. Requests use
   documentation-range client IPs, one per request, so the proxy's rate limiter never interferes.
 - **Pure logic is kept out of components.** Rules for links, arrows, section highlighting,
   back-to-top and the image viewer live in `lib/ui.ts`, where Chinese lines may break in
@@ -93,6 +104,14 @@ browser, never against one hand-picked example.
 | Interleaved interactions (#13, #23, #26) | `interactions.e2e.mjs` generates sequences of skill, reset, Esc, group and fold actions and checks both sections against an independent model after every action. A real pointer drag at maximum zoom must pan without toggling zoom. Reset, Escape and reopening recover the original view. |
 | Missing images and hydration errors (#13–16, #23–25) | `pages.e2e.mjs` decodes even below-fold images on every route at 375 and 1440px, checks alternatives including decorative marks, overflow and browser errors. Set `CAPTURE_DIR` outside the checkout for full-page PNGs. |
 | External destination drift (#3, #11, #23) | Rendered off-site links use HTTPS without credentials, profile and verification URLs include a path and JSON-LD profiles appear on the site. These deterministic checks do not depend on third-party uptime. |
+| Header, logo, favicon or closing panel drifting apart between pages (74a713f, 1e75448, 73ebd39) | the same parts with the same size, type, colours, edges and spacing on every page, in the bar, the sidebar, the drawer and the closing panel; every page names the same icons, they load, and the tab shows the logo's mark (browser) |
+| Focus, Escape and scroll lock fixed one dialog at a time (1078a33, bec19f1) | every viewer and the menu drawer, opened and closed every way in generated orders, at once or once loaded, give back focus, scrolling and place; an Escape that ends an input method's composition closes and clears nothing (browser) |
+| Icon buttons without a name, focus lost or hidden behind the fixed bar (1078a33, bec19f1, ad09ebe) | every control that shows only an icon has an `aria-label`, and Tab reaches every control down the page and back up, in sight and with a focus ring, at rest and with the drawer, a viewer or a notice open (browser) |
+| A renamed page or file leaving a dead link (12e6826, b46c7a0), pages naming each other differently (ad09ebe) | links are typed from the `app` folder and one list of files and sites; every page is described once, leads on to two others and can be reached from another; no address is written out anywhere else (types and data) |
+| A skill marking no work or not all of them, or a selection with no way out (9d7a472, #14, #23) | for any matrix and any order of clicks, keys and mouse moves, what is selected, counted and marked agrees and one press clears it (model); the page agrees with the data after every step (browser) |
+| Two items of a nav looking current (73ebd39) | under any mix of clicks and scrolling never two marked, and at rest one look per state (browser) |
+| Content moving as it loads (#13, #23) | layout shift stays below 0.001 while a page streams in over a slow connection and is read to its end; every image has its room before it arrives; below 0.1 when the fonts come last, at four widths (browser) |
+| Decoration that keeps the page busy | keyframes change only transforms and opacity, no transition lays the page out (styles); at rest a page draws at most 16 frames in 800 ms, and with reduced motion nothing animates (browser) |
 
 ## Do the properties catch the old bugs?
 
@@ -113,6 +132,10 @@ Each historical bug was put back into the code and the suites were run against i
 - **#23:** with `ScrollToHash` disabled, the test for links into another page's section fails
   on five of its nine cases: every way back to a homepage section and the detail pages'
   聯絡我 land on the top of the homepage.
+- **Shared parts, state machines, shift and motion:** each test fails on the build before the fixes it
+  came with, or on a copy with faults put in: a second marked nav item, a logo and a header button that
+  look different on one page, another tab icon, buttons without their names, cards without a focus ring,
+  an image without a source, and the reduced-motion rules taken out.
 
 ## Local fonts
 
@@ -121,5 +144,5 @@ preloads the checked-in Traditional Chinese variable subset. There are no font n
 during the build. If the character coverage test fails after editing copy, use Python 3 with
 `fonttools==4.61.1` and `brotli==1.2.1`, run `python3 scripts/subset-font.py` and commit both
 the updated WOFF2 and character manifest. The script checks the upstream font digest before
-subsetting. See app/fonts/OFL.txt for the license. Verify any characters outside the upstream
-font's coverage with the system fallbacks.
+subsetting. See app/fonts/OFL.txt for the license. A character the upstream font lacks would come from
+the system's fonts, different on each: `pages.e2e.mjs` fails on one, and an icon takes its place.

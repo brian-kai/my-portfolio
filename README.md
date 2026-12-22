@@ -47,7 +47,7 @@ Run `npm ci` with Node 24. Geist and Playwright are pinned in the lockfile. The 
 npm install
 npm run dev                           # local dev server at http://localhost:3000
 npm run lint                          # ESLint checks
-npx next typegen && npx tsc --noEmit  # Next.js route types & TypeScript check
+npm run typecheck                     # Next.js route types & TypeScript check
 npm test                              # unit and fast-check property tests
 npm run build && npm run test:e2e     # production build + HTTP, content & Playwright browser suites
 npm run bench                         # benchmarks of the critical paths (after a build)
