@@ -3,6 +3,7 @@ import BarMetric from "./components/bar-metric";
 import { joined } from "./components/line-breaks";
 import { words } from "./components/words";
 import { isExternalHref } from "../lib/ui";
+import type { Href } from "./site-links";
 import SmartLink from "./smart-link";
 
 export type MoreProjectPaper = {
@@ -32,7 +33,7 @@ export type MoreProject = {
     secondaryText?: string;
     deltaText?: string;
   };
-  link: { label: string; href: string };
+  link: { label: string; href: Href };
 } & (
   | { paper: MoreProjectPaper; scope?: never }
   | { scope: MoreProjectScope; paper?: never }

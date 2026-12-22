@@ -4,6 +4,7 @@ import { getStaticSecurityHeaders } from "./lib/security";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  typedRoutes: true,
   images: {
     remotePatterns: [],
     dangerouslyAllowSVG: false,

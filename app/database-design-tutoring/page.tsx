@@ -12,6 +12,7 @@ import LightboxImage from "../lightbox-image";
 import tutoringPhotoOne from "../image/6BD131C2-112B-48C8-B90B-FD36B7C5F348.jpg";
 import tutoringPhotoTwo from "../image/96339D99-F8F2-4006-966F-1B68C750CA3C.jpg";
 import { pageMetadata } from "../site-config";
+import type { SectionLink } from "../site-links";
 
 // Sources: the autobiography (2026-03: 100 分、單科第一、系友獎學金; TA duties) and the homepage experience entry.
 
@@ -86,7 +87,7 @@ const work = [
   },
 ];
 
-const tutoringNavItems = [
+const tutoringNavItems: SectionLink[] = [
   { label: "Overview", href: "#overview" },
   { label: "Journey", href: "#journey" },
   { label: "Work", href: "#work" },
@@ -97,21 +98,9 @@ export const metadata = pageMetadata("/database-design-tutoring", "資料庫設�
 
 export default function DatabaseDesignTutoringPage() {
   return (
-    <SubpageFrame
-      items={tutoringNavItems}
-      backHref="/#experience"
-      backLabel="Experience"
-      next={["honor", "association"]}
-    >
+    <SubpageFrame path="/database-design-tutoring" items={tutoringNavItems}>
       <section id="overview" className="pb-14 md:pb-20">
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Experience", href: "/#experience" },
-            { label: "資料庫設計課程助教" },
-          ]}
-          className="mb-6"
-        />
+        <Breadcrumb path="/database-design-tutoring" className="mb-6" />
 
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
           <div className="min-w-0">

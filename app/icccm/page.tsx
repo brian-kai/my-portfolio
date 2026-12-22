@@ -11,6 +11,7 @@ import ImageLightboxGallery from "../image-lightbox-gallery";
 import proofPage1 from "../image/icccm-2026-acceptance-notification-page-1.png";
 import proofPage2 from "../image/icccm-2026-acceptance-notification-page-2.png";
 import { pageMetadata } from "../site-config";
+import type { SectionLink } from "../site-links";
 
 const paper = {
   title: "An Objective Essay Scoring and Commentary Generation System with LSTM Model",
@@ -95,7 +96,7 @@ const proofs = [
   { title: "ICCCM 2026 Acceptance Notification — Page 2", paper: true, image: proofPage2 },
 ];
 
-const icccmNavItems = [
+const icccmNavItems: SectionLink[] = [
   { label: "Overview", href: "#overview" },
   { label: "Approach", href: "#approach" },
   { label: "Results", href: "#results" },
@@ -106,21 +107,10 @@ export const metadata = pageMetadata("/icccm", "ICCCM 2026 · LSTM Essay Scoring
 
 export default function IcccmPage() {
   return (
-    <SubpageFrame
-      items={icccmNavItems}
-      backHref="/#projects"
-      backLabel="Projects"
-      next={["awards", "intentQa"]}
-    >
+    <SubpageFrame path="/icccm" items={icccmNavItems}>
       <section id="overview" className="pb-14 md:pb-16">
         <div>
-          <Breadcrumb
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Projects", href: "/#projects" },
-              { label: "ICCCM 2026" },
-            ]}
-          />
+          <Breadcrumb path="/icccm" />
           <p className="mt-5 inline-flex items-center rounded-lg border border-[rgb(var(--accent)/0.3)] bg-[rgb(var(--accent)/0.08)] px-3 py-1.5 font-mono text-xs font-medium tracking-[0.16em] text-emerald-200">
             Accepted for Presentation · ICCCM 2026
           </p>

@@ -20,6 +20,7 @@ import orCompetitionAwardCeremony from "./or-competition-award-ceremony-2026.jpg
 import bestPaperCertificate from "./2025-11-29-ciie2025-best-paper-award-llama3-marketing-copy.png";
 import presentationCertificate from "./2025-11-29-ciie2025-presentation-proof-llama3-marketing-copy.png";
 import { pageMetadata } from "../site-config";
+import { files, type SectionLink } from "../site-links";
 
 type Proof = { title: string; image: StaticImageData; alt: string; paper?: boolean; originalHref?: string };
 
@@ -33,7 +34,7 @@ const evidence: Record<(typeof llamaAwards)[number]["rank"], { id: string; note?
         paper: true,
         image: industrialEngineeringCompetitionAward,
         alt: "2026 全國工業工程與管理大學生專題論文與技術報告競賽第一名獎狀",
-        originalHref: "/file/industrial-engineering-competition-award-2026.pdf",
+        originalHref: files.competitionAward,
       },
       {
         title: "頒獎典禮",
@@ -62,7 +63,7 @@ const evidence: Record<(typeof llamaAwards)[number]["rank"], { id: string; note?
         paper: true,
         image: orCompetitionAward,
         alt: "2026 台灣作業研究學會大專校院專題競賽第三名獎狀",
-        originalHref: "/file/or-competition-award-2026.pdf",
+        originalHref: files.orAward,
       },
       { title: "頒獎典禮", image: orCompetitionAwardCeremony, alt: "2026 作業研究專題競賽第三名頒獎照片" },
     ],
@@ -75,7 +76,7 @@ const evidence: Record<(typeof llamaAwards)[number]["rank"], { id: string; note?
         paper: true,
         image: cieHonorableAward,
         alt: "中國工程師學會學生分會 115 年度工程論文競賽工業工程組佳作獎狀",
-        originalHref: "/file/cie-student-paper-honorable-award-2026.pdf",
+        originalHref: files.cieAward,
       },
     ],
   },
@@ -120,7 +121,7 @@ function proofColumns(proofs: Proof[]) {
     : "sm:grid-cols-[minmax(0,9fr)_minmax(0,16fr)] lg:grid-cols-[20rem_minmax(0,1fr)]";
 }
 
-const conferenceNavItems = [
+const conferenceNavItems: SectionLink[] = [
   { label: "Overview", href: "#overview" },
   { label: "Awards", href: "#awards" },
   { label: "Presentation", href: "#presentation" },
@@ -130,21 +131,10 @@ export const metadata = pageMetadata("/conference", "研究獲獎與發表證明
 
 export default function ConferencePage() {
   return (
-    <SubpageFrame
-      items={conferenceNavItems}
-      backHref="/#projects"
-      backLabel="Projects"
-      next={["llama", "icccm"]}
-    >
+    <SubpageFrame path="/conference" items={conferenceNavItems}>
       <section id="overview" className="pb-14 md:pb-16">
         <div>
-          <Breadcrumb
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Projects", href: "/#projects" },
-              { label: "Awards & Proof" },
-            ]}
-          />
+          <Breadcrumb path="/conference" />
           <p className="mt-5 inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
             <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
             <span>Awards &amp; proof</span>
@@ -172,7 +162,7 @@ export default function ConferencePage() {
                   看研究案例 <Arrow />
                 </Link>
                 <a
-                  href="/file/graduation-project-poster.pdf"
+                  href={files.graduationPoster}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-secondary btn-sm"

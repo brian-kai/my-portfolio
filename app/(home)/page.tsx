@@ -1,11 +1,13 @@
 import { minutes } from "../project-facts";
+import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Arrow, { arrowFor } from "../arrow-icon";
 import { honorMonth, courseHonors, education, honorSharing, workflowInternship } from "../resume-highlights";
-import { contactEmailDomain, contactEmailUser, copyright, githubUrl, linkedinUrl, pageMetadata, resumeHref, siteDescription, siteTitle } from "../site-config";
-import { aboutIntro, heroIntro, navItems, place, workingTraits } from "../home-content";
+import { contactEmailDomain, contactEmailUser, copyright, pageMetadata, siteDescription, siteTitle } from "../site-config";
+import { homeSections } from "../site-links";
+import { aboutIntro, heroIntro, place, workingTraits } from "../home-content";
 import { homeLayout as layout } from "../home-layout";
 
 import BackToTop from "../back-to-top";
@@ -116,7 +118,7 @@ const recognitions: {
   /** Text breaks between words (words()); a node sets its own line breaks. */
   detail: string | ReactNode;
   date: string;
-  href?: string;
+  href?: Route;
   /** For an award with no page: a static label where the linked cards show 查看. */
   note?: string;
   featured: boolean;
@@ -215,7 +217,7 @@ export default function Home() {
       {/* Below lg: a compact bar with the menu, the brand and the résumé. From lg the sidebar holds them. */}
       <nav className={layout.bar}>
         <div className={layout.barRow}>
-          <MobileMenu items={navItems} />
+          <MobileMenu items={homeSections} />
 
           <BrandLogo />
 
@@ -266,16 +268,11 @@ export default function Home() {
             </div>
           </div>
 
-          <SideNav items={navItems} />
+          <SideNav items={homeSections} />
 
           <div className={layout.sidebarEnd}>
             <div className={layout.sidebarEndRow}>
-              <SidebarSocial
-                emailUser={contactEmailUser}
-                emailDomain={contactEmailDomain}
-                github={githubUrl}
-                linkedin={linkedinUrl || undefined}
-              />
+              <SidebarSocial emailUser={contactEmailUser} emailDomain={contactEmailDomain} />
               <p className={layout.place}>{place}</p>
             </div>
             <p className={layout.copyright}>{copyright}</p>
@@ -534,13 +531,7 @@ export default function Home() {
                 </p>
               </div>
 
-              <ContactLinks
-                emailUser={contactEmailUser}
-                emailDomain={contactEmailDomain}
-                github={githubUrl}
-                linkedin={linkedinUrl || undefined}
-                resumeHref={resumeHref}
-              />
+              <ContactLinks emailUser={contactEmailUser} emailDomain={contactEmailDomain} />
             </div>
           </section>
         </div>
@@ -549,7 +540,7 @@ export default function Home() {
       <BackToTop />
       <ScrollToHash />
 
-      <SiteFooter items={navItems} className="lg:hidden" />
+      <SiteFooter className="lg:hidden" />
       {/* PAGE_END_SLACK (lib/ui.ts) above the end of the page: the sidebar nav marks the last section
           from the moment this enters the window (app/use-active-section.ts). */}
       <span data-page-end aria-hidden="true" className="pointer-events-none absolute bottom-6 left-0 h-0 w-px" />

@@ -1,8 +1,9 @@
 import { automation } from "./project-facts";
-import { seoDemoUrl } from "./site-config";
+import { files, sites, type Href } from "./site-links";
+
 export type Work = {
   title: string;
-  href: string;
+  href: Href;
   skills: string[];
 };
 
@@ -93,7 +94,7 @@ export const categories: SkillCategory[] = [
       },
       {
         title: "用電趨勢分析",
-        href: "/file/electricity-usage-trend-analysis-poster.pdf",
+        href: files.electricityPoster,
         skills: ["Python"],
       },
       {
@@ -129,12 +130,12 @@ export const categories: SkillCategory[] = [
       },
       {
         title: "SEO Entity Analysis Tool",
-        href: seoDemoUrl,
+        href: sites.seoDemo,
         skills: ["SERP API", "Google Sheets", "Node.js", "Vercel"],
       },
       {
         title: "這個作品集網站（原始碼）",
-        href: "https://github.com/brian-kai/my-portfolio",
+        href: sites.repository,
         skills: ["Next.js", "Tailwind CSS", "Vercel"],
       },
     ],

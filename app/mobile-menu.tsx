@@ -1,32 +1,22 @@
 "use client";
 
+import type { Route } from "next";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ResumeButton from "./resume-button";
 import { findActiveSection, scrollToSection } from "./scroll-to-section";
+import type { SectionLink } from "./site-links";
 import { useDialog } from "./use-dialog";
 
-type NavItem = {
-  label: string;
-  href: string;
-};
-
 type MobileMenuProps = {
-  items: NavItem[];
+  items: readonly SectionLink[];
   /** Heading shown at the top of the drawer. */
   title?: string;
-  /** Optional back destination shown inside the drawer on subpages. */
-  backHref?: string;
-  /** Label for the back link inside the drawer (rendered as "← {backLabel}"). */
-  backLabel?: string;
+  /** Where a detail page leads back to, shown as "← {label}". */
+  back?: { label: string; href: Route };
 };
 
-export default function MobileMenu({
-  items,
-  title = "Menu",
-  backHref,
-  backLabel,
-}: MobileMenuProps) {
+export default function MobileMenu({ items, title = "Menu", back }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -150,13 +140,9 @@ export default function MobileMenu({
 
             {/* The bar has no room for Resume on every page at this width, so it is always here. */}
             <div className="mt-auto flex flex-col gap-2.5 border-t border-line-subtle pt-4">
-              {backHref ? (
-                <Link
-                  href={backHref}
-                  onClick={() => setIsOpen(false)}
-                  className="btn btn-secondary w-full"
-                >
-                  ← {backLabel ?? "Back"}
+              {back ? (
+                <Link href={back.href} onClick={() => setIsOpen(false)} className="btn btn-secondary w-full">
+                  ← {back.label}
                 </Link>
               ) : null}
               <ResumeButton className="btn-primary w-full" />

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
+import { sitemapPaths } from "./e2e/harness.mjs";
 
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.E2E_PORT || 3099);
@@ -60,17 +61,11 @@ async function runTests() {
   try {
     await waitForServer(server);
 
-    // 1. Valid routes return 200 OK
+    // 1. Valid routes return 200 OK. The sitemap lists every page (tests/properties/links.property.test.ts).
+    const htmlPages = await sitemapPaths(BASE_URL);
+    assert.ok(htmlPages.length >= 9, `the sitemap lists ${htmlPages.length} pages`);
     const validRoutes = [
-      "/",
-      "/conference",
-      "/database-design-tutoring",
-      "/honor-student",
-      "/icccm",
-      "/intent-qa-system",
-      "/llama-marketing-system",
-      "/marketing-automation",
-      "/student-association",
+      ...htmlPages,
       "/sitemap.xml",
       "/robots.txt",
       "/.well-known/security.txt",
@@ -309,17 +304,6 @@ async function runTests() {
     console.log("✓ PDF asset serving & nosniff header verified");
 
     // 6. Full-site UI/UX DOM structure, breadcrumbs, and internal link integrity
-    const htmlPages = [
-      "/",
-      "/conference",
-      "/database-design-tutoring",
-      "/honor-student",
-      "/icccm",
-      "/intent-qa-system",
-      "/llama-marketing-system",
-      "/marketing-automation",
-      "/student-association",
-    ];
     const discoveredInternalPaths = new Set();
 
     for (const route of htmlPages) {

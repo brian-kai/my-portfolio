@@ -12,6 +12,7 @@ import { words } from "../components/words";
 import ImageLightboxGallery from "../image-lightbox-gallery";
 import bestPaperCertificate from "./images/2026-11-14-ciie2026-best-paper-award.png";
 import { pageMetadata } from "../site-config";
+import { files, type SectionLink } from "../site-links";
 
 // Sources: Huang_Kai-Chun_Resume.pdf (projects and conference sections) for the method and figures;
 // the CIIE 2026 Best Paper certificate (public/file/ciie-2026-best-paper-award.pdf) for the paper's
@@ -28,7 +29,7 @@ const paper = {
   issuer: "中國工業工程學會",
   award: "最佳論文獎",
   date: "2026.11.14",
-  certificateHref: "/file/ciie-2026-best-paper-award.pdf",
+  certificateHref: files.ciieAward,
 };
 
 // The award is the last tile and the only highlighted one, as on the LLaMA 3 case study.
@@ -106,7 +107,7 @@ const techStack = [
   "BERTScore",
 ];
 
-const intentNavItems = [
+const intentNavItems: SectionLink[] = [
   { label: "Overview", href: "#overview" },
   { label: "Approach", href: "#approach" },
   { label: "Results", href: "#results" },
@@ -118,20 +119,9 @@ export const metadata = pageMetadata("/intent-qa-system", "知識蒸餾 × 意�
 
 export default function IntentQaSystemPage() {
   return (
-    <SubpageFrame
-      items={intentNavItems}
-      backHref="/#projects"
-      backLabel="Projects"
-      next={["llama", "automation"]}
-    >
+    <SubpageFrame path="/intent-qa-system" items={intentNavItems}>
       <section id="overview" className="pb-12 md:pb-16">
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Projects", href: "/#projects" },
-            { label: "知識蒸餾 × 意圖辨識問答系統" },
-          ]}
-        />
+        <Breadcrumb path="/intent-qa-system" />
 
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">

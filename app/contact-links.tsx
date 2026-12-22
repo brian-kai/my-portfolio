@@ -1,18 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { isSafeHref } from "../lib/security";
 import Arrow, { type ArrowKind } from "./arrow-icon";
 import { DownloadIcon, EmailIcon, GitHubIcon, LinkedInIcon } from "./components/contact-icons";
+import { files, sites } from "./site-links";
 import { useEmailCopy } from "./use-email-copy";
-
-export type ContactLinksProps = {
-  emailUser: string;
-  emailDomain: string;
-  github: string;
-  linkedin?: string;
-  resumeHref: string;
-};
 
 const icons = {
   email: <EmailIcon />,
@@ -20,6 +12,9 @@ const icons = {
   github: <GitHubIcon />,
   resume: <DownloadIcon />,
 };
+
+/** An address as a reader writes it: "github.com/brian-kai". */
+const shown = (url: string) => url.replace(/^https:\/\/(www\.)?/, "");
 
 const rowPadClass = "gap-2.5 px-3.5 py-3 sm:gap-4 sm:px-4 md:px-5";
 const rowClass =
@@ -62,7 +57,7 @@ function RowBody({ icon, label, value, primary, valueClassName, trailingSlot, ar
   );
 }
 
-/** A contact link; nothing at all if its href is not safe. */
+/** A contact link. */
 function Row({ href, download, bare, ...content }: RowContent & {
   href: string;
   /** Saves the file instead of opening it, matching the row's "download" wording and arrow. */
@@ -70,10 +65,6 @@ function Row({ href, download, bare, ...content }: RowContent & {
   /** When true, the caller wraps the row in the card surface. */
   bare?: boolean;
 }) {
-  if (!isSafeHref(href)) {
-    return null;
-  }
-
   const external = href.startsWith("http");
   // Upper-right arrow for anything that leaves the page: other sites and mailto:.
   const leaves = external || href.startsWith("mailto:");
@@ -94,7 +85,8 @@ function Row({ href, download, bare, ...content }: RowContent & {
   );
 }
 
-export default function ContactLinks({ emailUser, emailDomain, github, linkedin, resumeHref }: ContactLinksProps) {
+/** The Contact section's rows. The address comes in its two halves and is put together only in the browser, so no page's HTML holds it. */
+export default function ContactLinks({ emailUser, emailDomain }: { emailUser: string; emailDomain: string }) {
   const [email, setEmail] = useState<string | null>(null);
   const { copyState, copyEmail } = useEmailCopy(emailUser, emailDomain);
 
@@ -106,8 +98,6 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
   }, [emailUser, emailDomain]);
 
   const maskedEmail = `${emailUser.slice(0, 1)}***@${emailDomain}`;
-  const mailtoHref = email ? `mailto:${email}` : null;
-  const safeEmailHref = mailtoHref && isSafeHref(mailtoHref) ? mailtoHref : null;
 
   const copy = () => {
     // Copying before the address is assembled shows it too.
@@ -125,12 +115,12 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
   return (
     <div className="grid min-w-0 gap-3">
       <div className="surface-card-interactive group relative flex min-w-0 items-center rounded-xl border-line-default">
-        {email && safeEmailHref ? (
+        {email ? (
           <Row
             icon={icons.email}
             label="Email"
             value={email}
-            href={safeEmailHref}
+            href={`mailto:${email}`}
             primary
             bare
             valueClassName={emailValueClass}
@@ -177,11 +167,9 @@ export default function ContactLinks({ emailUser, emailDomain, github, linkedin,
           </button>
         </div>
       </div>
-      {linkedin ? (
-        <Row icon={icons.linkedin} label="LinkedIn" value={linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")} href={linkedin} />
-      ) : null}
-      <Row icon={icons.github} label="GitHub" value={github.replace(/^https?:\/\//, "")} href={github} />
-      <Row icon={icons.resume} label="Resume" value="下載履歷 PDF" href={resumeHref} download />
+      <Row icon={icons.linkedin} label="LinkedIn" value={shown(sites.linkedin)} href={sites.linkedin} />
+      <Row icon={icons.github} label="GitHub" value={shown(sites.github)} href={sites.github} />
+      <Row icon={icons.resume} label="Resume" value="下載履歷 PDF" href={files.resume} download />
     </div>
   );
 }

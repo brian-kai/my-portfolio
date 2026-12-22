@@ -17,6 +17,7 @@ import ExperimentTabs, {
 } from "./experiment-tabs";
 import systemDiagram from "./images/llama-system-diagram.svg";
 import { pageMetadata } from "../site-config";
+import { files, type SectionLink } from "../site-links";
 
 // Sources: 2025-12 graduation thesis 「基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式」;
 // the baseline comparison is the CIIE 2025 paper version, as printed on the research poster (public/file).
@@ -151,7 +152,7 @@ const techStack = [
   "SQL Server",
 ];
 
-const llamaNavItems = [
+const llamaNavItems: SectionLink[] = [
   { label: "Overview", href: "#overview" },
   { label: "Problem", href: "#problem" },
   { label: "Approach", href: "#approach" },
@@ -164,20 +165,9 @@ export const metadata = pageMetadata("/llama-marketing-system", "LLaMA 3 個人�
 
 export default function LlamaMarketingSystemPage() {
   return (
-    <SubpageFrame
-      items={llamaNavItems}
-      backHref="/#projects"
-      backLabel="Projects"
-      next={["awards", "automation"]}
-    >
+    <SubpageFrame path="/llama-marketing-system" items={llamaNavItems}>
       <section id="overview" className="pb-12 md:pb-16">
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Projects", href: "/#projects" },
-            { label: "LLaMA 3 行銷文案系統" },
-          ]}
-        />
+        <Breadcrumb path="/llama-marketing-system" />
 
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
@@ -203,7 +193,7 @@ export default function LlamaMarketingSystemPage() {
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <a
-            href="/file/graduation-project-poster.pdf"
+            href={files.graduationPoster}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-primary"

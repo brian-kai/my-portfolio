@@ -1,5 +1,5 @@
 import { automation, minutes, accuracy, gain, generation, relativeGain, human, essay } from "./project-facts";
-import { seoDemoUrl } from "./site-config";
+import { files, sites } from "./site-links";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
 import { joined } from "./components/line-breaks";
@@ -31,8 +31,8 @@ const llamaShowcase = {
     ["Outcome", `BLEU-4 ${generation.bleu4.ours}、METEOR ${generation.meteor.ours}，分別比已發表的基準高 ${relativeGain(generation.bleu4)} 與 ${relativeGain(generation.meteor)}；人工評估流暢性 ${human.fluency.toFixed(2)}、相關性 ${human.relevance.toFixed(2)}。`],
   ],
   tags: ["LLaMA 3", "QLoRA", "TextRank", "K-Means", "HDBSCAN"],
-  primary: { label: "看案例研究", href: "/llama-marketing-system" },
-  secondary: { label: "研究海報", href: "/file/graduation-project-poster.pdf" },
+  primary: { label: "看案例研究", href: "/llama-marketing-system" as const },
+  secondary: { label: "研究海報", href: files.graduationPoster },
 };
 
 // The case study's five stages (app/marketing-automation/page.tsx) folded into four, one fact each
@@ -106,7 +106,7 @@ const moreProjects: MoreProject[] = [
       detail: "以 Node.js 開發、部署於 Vercel 的網頁工具，實體分析的資料取自 SERP API 回傳的搜尋結果",
     },
     highlight: "SERP API → Google Sheets",
-    link: { label: "開啟線上 Demo", href: seoDemoUrl },
+    link: { label: "開啟線上 Demo", href: sites.seoDemo },
   },
   {
     eyebrow: "Data Analysis · Poster",
@@ -120,7 +120,7 @@ const moreProjects: MoreProject[] = [
       detail: "LSTM 依各廠域歷史用電預測次日用電，A、C 廠域準確度較高；異常點以箱型圖與 Z 分數定位",
     },
     highlight: "Python · Visualization",
-    link: { label: "看海報", href: "/file/electricity-usage-trend-analysis-poster.pdf" },
+    link: { label: "看海報", href: files.electricityPoster },
   },
 ];
 

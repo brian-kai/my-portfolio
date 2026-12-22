@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
 import { words } from "./components/words";
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 // Where a lost visitor most likely wanted to go.
-const destinations = [
+const destinations: { href: Route; label: string; note: string }[] = [
   { href: "/#projects", label: "Projects", note: "LLM 微調、研究論文與 AI 自動化專案" },
   { href: "/#experience", label: "Experience", note: "學歷、實習、助教經歷與證照" },
   { href: "/#skills", label: "Skills", note: "技術與實際用到它的作品" },

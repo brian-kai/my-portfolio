@@ -2,14 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { findActiveSection, scrollToSection, watchClickedSection } from "./scroll-to-section";
-
-type NavItem = {
-  label: string;
-  href: string;
-};
+import type { SectionLink } from "./site-links";
 
 /** Inline section nav from lg up (below that the MobileMenu drawer takes over). Colours come from the page's --accent. */
-export default function ActiveSectionNav({ items }: { items: NavItem[] }) {
+export default function ActiveSectionNav({ items }: { items: readonly SectionLink[] }) {
   // Same rule as the drawer: the section just clicked, else the one under the reading line, none while
   // on a hero.
   const [activeHref, setActiveHref] = useState<string | null>(null);

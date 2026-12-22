@@ -1,32 +1,26 @@
 "use client";
 
-import { isSafeHref } from "../lib/security";
 import { EmailIcon, GitHubIcon, LinkedInIcon } from "./components/contact-icons";
+import { sites } from "./site-links";
 import { useEmailCopy } from "./use-email-copy";
-
-type SidebarSocialProps = {
-  emailUser: string;
-  emailDomain: string;
-  github: string;
-  linkedin?: string;
-};
 
 const iconClass = "h-[1.125rem] w-[1.125rem] shrink-0";
 
 const itemClass =
   "inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]";
 
+const links = [
+  { label: "GitHub", href: sites.github, icon: <GitHubIcon className={iconClass} /> },
+  { label: "LinkedIn", href: sites.linkedin, icon: <LinkedInIcon className={iconClass} /> },
+];
+
 /**
  * The sidebar's monochrome contact row, from lg up: GitHub and LinkedIn in a new tab, and the email
  * icon, which copies the address and says so in a toast (the Contact section's copy button, with
  * its own state). Below lg the Contact section and the footer carry the same links.
  */
-export default function SidebarSocial({ emailUser, emailDomain, github, linkedin }: SidebarSocialProps) {
+export default function SidebarSocial({ emailUser, emailDomain }: { emailUser: string; emailDomain: string }) {
   const { copyState, copyEmail } = useEmailCopy(emailUser, emailDomain);
-  const links = [
-    { label: "GitHub", href: github, icon: <GitHubIcon className={iconClass} /> },
-    ...(linkedin ? [{ label: "LinkedIn", href: linkedin, icon: <LinkedInIcon className={iconClass} /> }] : []),
-  ].filter((link) => isSafeHref(link.href));
 
   return (
     <ul aria-label="社群連結" className="-ml-2.5 flex items-center gap-1">

@@ -12,6 +12,7 @@ import cultureFestivalImage from "../image/culture-festival.jpg";
 import departmentNightImage from "../image/ie-department-night.jpg";
 import studentAssociationAward from "../image/student-association-award.png";
 import { pageMetadata } from "../site-config";
+import type { SectionLink } from "../site-links";
 
 // Source: autobiography (2026-03), 社團活動經歷.
 
@@ -65,7 +66,7 @@ const photos = [
   },
 ];
 
-const associationNavItems = [
+const associationNavItems: SectionLink[] = [
   { label: "Overview", href: "#overview" },
   { label: "Led", href: "#led" },
   { label: "Photos", href: "#photos" },
@@ -76,23 +77,9 @@ export const metadata = pageMetadata("/student-association", "系學會活動組
 
 export default function StudentAssociationPage() {
   return (
-    <SubpageFrame
-      items={associationNavItems}
-      backHref="/#student-association"
-      backLabel="Experience"
-      next={["honor", "tutoring"]}
-      theme="amber"
-      barClassName="border-line-subtle bg-[var(--bg-nav)]"
-    >
+    <SubpageFrame path="/student-association" items={associationNavItems} theme="amber">
       <section id="overview" className="pb-14 md:pb-20">
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Experience", href: "/#experience" },
-            { label: "系學會活動組長" },
-          ]}
-          className="mb-6"
-        />
+        <Breadcrumb path="/student-association" className="mb-6" />
 
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
           <div className="min-w-0">

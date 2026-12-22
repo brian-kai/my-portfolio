@@ -4,7 +4,8 @@ import { headers } from "next/headers";
 import "./globals.css";
 import { safeJsonLdStringify } from "../lib/security";
 import { ToastProvider } from "./components/ui-feedback";
-import { githubUrl, linkedinUrl, siteDescription, siteTitle, siteUrl } from "./site-config";
+import { siteDescription, siteTitle, siteUrl } from "./site-config";
+import { sites } from "./site-links";
 
 const geistSans = localFont({
   src: "../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
@@ -44,7 +45,7 @@ const personJsonLd = {
   url: siteUrl,
   jobTitle: "AI Engineer",
   description: siteDescription,
-  sameAs: [githubUrl, linkedinUrl].filter(Boolean),
+  sameAs: [sites.github, sites.linkedin],
   knowsAbout: [
     "Natural Language Processing",
     "Large Language Models",

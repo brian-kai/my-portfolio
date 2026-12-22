@@ -1,5 +1,6 @@
 "use client";
 
+import type { Route } from "next";
 import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useReducer, type ReactNode } from "react";
 import { nextView, type ExperienceGroup, type TimelineView } from "../lib/timeline";
@@ -52,7 +53,7 @@ export type ExperienceItemData = {
   term?: string;
   /** A node, its line breaks set on the server (app/components/words.tsx). */
   description: ReactNode;
-  href?: string;
+  href?: Route;
   action?: string;
   /** The entry that carries the most weight: an emerald hairline, a soft tint and a "Featured" label. */
   featured?: boolean;

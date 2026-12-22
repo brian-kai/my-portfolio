@@ -19,6 +19,7 @@ import honorStudentPortrait from "../image/honor-student-portrait.jpg";
 import honorStudentPortraitAlt from "../image/honor-student-portrait-alt.jpg";
 import honorStudentSharingSession from "../image/honor-student-sharing-session.jpg";
 import { pageMetadata } from "../site-config";
+import { files, type Href, type SectionLink } from "../site-links";
 
 const photos = [
   {
@@ -35,7 +36,7 @@ const photos = [
 
 // The five evaluation criteria are quoted from the certificate; the evidence under each comes from
 // the honor-student application (2026.03) and the rest of this site.
-const criteria = [
+const criteria: { key: string; title: string; en: string; evidence: { text: string; href?: Href }[] }[] = [
   {
     key: "01",
     title: "學術成就",
@@ -51,7 +52,7 @@ const criteria = [
     title: "跨域學習",
     en: "Cross-domain Learning",
     evidence: [
-      { text: "修習「工業感測與聯網實作」「人工智慧應用」，完成 LSTM 用電趨勢預測專題", href: "/file/electricity-usage-trend-analysis-poster.pdf" },
+      { text: "修習「工業感測與聯網實作」「人工智慧應用」，完成 LSTM 用電趨勢預測專題", href: files.electricityPoster },
       { text: "Google Data Analytics 專業證照：SQL、Tableau、Python 資料分析", href: "/#certificates" },
     ],
   },
@@ -85,7 +86,7 @@ const criteria = [
 
 const sharingTopics = ["課程規劃", "競賽經驗", "研究專題入門"];
 
-const honorNavItems = [
+const honorNavItems: SectionLink[] = [
   { label: "Overview", href: "#overview" },
   { label: "Criteria", href: "#criteria" },
   { label: "Sharing", href: "#sharing-session" },
@@ -95,7 +96,7 @@ const honorNavItems = [
 export const metadata = pageMetadata("/honor-student", "校級榮譽學生入選", "逢甲大學 115 級榮譽學生入選紀錄：學術成就、跨域學習、國際參與、專業實習與公共服務領導五大面向的對應經歷，以及榮譽學生經驗分享會、官方證書與照片。");
 
 /** Keeps the arrow on the same line as the last two characters, so it never wraps alone. */
-function GluedArrow({ text, href }: { text: string; href: string }) {
+function GluedArrow({ text, href }: { text: string; href: Href }) {
   const [head, tail] = splitLastCharacters(text);
   return (
     <>
@@ -110,24 +111,9 @@ function GluedArrow({ text, href }: { text: string; href: string }) {
 
 export default function HonorStudentPage() {
   return (
-    <SubpageFrame
-      items={honorNavItems}
-      backHref="/#experience"
-      backLabel="Experience"
-      next={["association", "tutoring"]}
-      theme="amber"
-      wide
-      barClassName="border-line-subtle bg-[var(--bg-nav)]"
-    >
+    <SubpageFrame path="/honor-student" items={honorNavItems} theme="amber" wide>
       <section id="overview" className="pb-14 md:pb-20">
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Experience", href: "/#experience" },
-            { label: "校級榮譽學生" },
-          ]}
-          className="mb-6"
-        />
+        <Breadcrumb path="/honor-student" className="mb-6" />
 
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-14">
           <div className="min-w-0">

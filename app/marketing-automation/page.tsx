@@ -11,6 +11,7 @@ import LightboxImage from "../lightbox-image";
 import { automationMetrics, workflowInternship } from "../resume-highlights";
 import workflowOverview from "./images/hreasy-n8n-workflow-overview.webp";
 import { pageMetadata } from "../site-config";
+import type { SectionLink } from "../site-links";
 
 // Sources: Huang_Kai-Chun_Resume.pdf (experience section) and the n8n workflow overview diagram on this page.
 
@@ -100,7 +101,7 @@ const techStack = [
   "Benjamini–Hochberg",
 ];
 
-const automationNavItems = [
+const automationNavItems: SectionLink[] = [
   { label: "Overview", href: "#overview" },
   { label: "Problem", href: "#problem" },
   { label: "System", href: "#system" },
@@ -124,20 +125,9 @@ function FlowArrow() {
 
 export default function MarketingAutomationPage() {
   return (
-    <SubpageFrame
-      items={automationNavItems}
-      backHref="/#projects"
-      backLabel="Projects"
-      next={["llama", "intentQa"]}
-    >
+    <SubpageFrame path="/marketing-automation" items={automationNavItems}>
       <section id="overview" className="pb-12 md:pb-16">
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Projects", href: "/#projects" },
-            { label: "AI 行銷內容自動化" },
-          ]}
-        />
+        <Breadcrumb path="/marketing-automation" />
 
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">

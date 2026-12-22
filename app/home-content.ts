@@ -1,20 +1,9 @@
+import type { Route } from "next";
 import { graduation } from "./resume-highlights";
 
 // The copy of the homepage's first screen. app/(home)/page.tsx shows it, and the loading skeleton
 // (app/skeletons/home.tsx) lays the same text out unseen, so its placeholders take the
 // lines the text will, at every width.
-
-// Every section, for the sidebar nav (numbered 01–07), the menu drawer and the footer. In page
-// order: the sidebar's numbers and the reading-line rule both follow it.
-export const navItems = [
-  { label: "About", href: "#about" },
-  { label: "Proof", href: "#proof" },
-  { label: "Projects", href: "#projects" },
-  { label: "Experience", href: "#experience" },
-  { label: "Certificates", href: "#certificates" },
-  { label: "Skills", href: "#skills" },
-  { label: "Contact", href: "#contact" },
-];
 
 export const heroIntro = {
   status: "Open to AI Engineer / AI Product Associate",
@@ -43,7 +32,7 @@ export const aboutIntro = {
 
 // How I work: a principle per point, backed only by facts stated elsewhere on the site (the
 // roles themselves are in Projects and Experience). Each card links to the page that shows them.
-export const workingTraits = [
+export const workingTraits: { title: string; points: [principle: string, support: string][]; link: { label: string; href: Route } }[] = [
   {
     title: "合作風格",
     points: [

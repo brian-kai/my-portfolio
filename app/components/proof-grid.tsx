@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import Link from "next/link";
 import Arrow, { arrowFor } from "../arrow-icon";
 import { words } from "./words";
@@ -6,7 +7,7 @@ export type HeroProofItem = {
   label: string;
   value: string;
   detail: string;
-  href: string;
+  href: Route;
   action: string;
   highlight?: boolean;
 };
