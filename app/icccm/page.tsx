@@ -209,11 +209,7 @@ export default function IcccmPage() {
       <section id="proof" className="section-divider py-14 md:py-16">
         <SectionHeader eyebrow="Official proof" title="接受通知函" />
         <div data-reveal>
-          <ImageLightboxGallery
-            items={proofs}
-            actionLabel="放大文件"
-            gridClassName="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-[20rem_20rem]"
-          />
+          <ImageLightboxGallery items={proofs} actionLabel="放大文件" className="mt-8" />
         </div>
       </section>
     </SubpageFrame>

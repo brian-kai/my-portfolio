@@ -16,8 +16,9 @@ type ImageLightboxGalleryProps = {
   items: LightboxItem[];
   /** The card's one visible cue that it opens, e.g. "放大照片". */
   actionLabel: string;
-  gridClassName: string;
-  /** The photos' frame, its shape above all, and the `sizes` they load at. */
+  /** The room above it and, for photos, the columns. Certificates and letters stand as proofGrid() says. */
+  className?: string;
+  /** The photos' frame, its shape above all, and the width each is drawn at. */
   photoClassName?: string;
   photoSizes?: string;
   titleClassName?: string;
@@ -27,6 +28,28 @@ type ImageLightboxGalleryProps = {
 };
 
 /**
+ * The columns of certificates and letters, and the widths they are drawn at there. A certificate's
+ * frame is 3:4 and a photo's 4:3, so side by side at 9:16 they are equally tall; from lg every
+ * certificate is 20rem wide, and a photo takes the rest.
+ */
+function proofGrid(items: LightboxItem[]) {
+  if (items.length === 1) {
+    return { columns: "sm:max-w-80", paperSizes: "(min-width: 640px) 290px, calc(100vw - 80px)" };
+  }
+  if (items.every((item) => item.paper)) {
+    return {
+      columns: "sm:grid-cols-2 lg:grid-cols-[20rem_20rem]",
+      paperSizes: "(min-width: 1024px) 290px, (min-width: 640px) calc(50vw - 78px), calc(100vw - 80px)",
+    };
+  }
+  return {
+    columns: "sm:grid-cols-[minmax(0,9fr)_minmax(0,16fr)] lg:grid-cols-[20rem_minmax(0,1fr)]",
+    paperSizes: "(min-width: 1024px) 290px, (min-width: 640px) calc(36vw - 72px), calc(100vw - 80px)",
+    photoSizes: "(min-width: 1024px) 750px, (min-width: 640px) 60vw, calc(100vw - 42px)",
+  };
+}
+
+/**
  * Images that open in the viewer, a card each. A certificate gets a 3:4 frame, just wider than an A4
  * page, so its mat is an even margin with no empty sides. A photo beside one is as tall as it is
  * from sm up, whatever the photo's own shape.
@@ -34,7 +57,7 @@ type ImageLightboxGalleryProps = {
 export default function ImageLightboxGallery({
   items,
   actionLabel,
-  gridClassName,
+  className = "",
   photoClassName = "aspect-[4/3]",
   photoSizes,
   titleClassName,
@@ -43,11 +66,12 @@ export default function ImageLightboxGallery({
 }: ImageLightboxGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const hasPaper = items.some((item) => item.paper);
+  const proofs = hasPaper ? proofGrid(items) : undefined;
   const titleClass = titleClassName ?? (hasPaper ? "text-sm font-semibold leading-[1.65] text-ink" : "card-title text-base md:text-lg");
 
   return (
     <>
-      <div className={gridClassName}>
+      <div className={`grid ${proofs ? `gap-4 ${proofs.columns}` : ""} ${className}`}>
         {items.map((item, index) => (
           <button
             key={item.title}
@@ -66,7 +90,7 @@ export default function ImageLightboxGallery({
                   <Image
                     src={item.image}
                     alt={item.alt ?? item.title}
-                    sizes="(min-width: 1024px) 290px, (min-width: 640px) 46vw, 83vw"
+                    sizes={proofs?.paperSizes}
                     style={{ width: `min(100cqw, ${item.image.width / item.image.height} * 100cqh)` }}
                     className="paper h-auto rounded-md shadow-[0_8px_24px_rgb(0_0_0/0.32)] motion-safe:group-hover:scale-[1.02]"
                   />
@@ -82,7 +106,7 @@ export default function ImageLightboxGallery({
                 <Image
                   src={item.image}
                   alt={item.alt ?? item.title}
-                  sizes={photoSizes}
+                  sizes={proofs?.photoSizes ?? photoSizes}
                   className="absolute inset-0 h-full w-full object-cover transition duration-200 ease-out motion-safe:group-hover:scale-[1.02]"
                 />
                 <ZoomCue />

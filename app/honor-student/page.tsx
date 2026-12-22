@@ -158,7 +158,8 @@ export default function HonorStudentPage() {
               src={honorStudentPortrait}
               alt="黃凱浚身著榮譽學生畢業服"
               preload
-              sizes="(min-width: 1024px) 420px, 384px"
+              fetchPriority="high"
+              sizes="(min-width: 1280px) 440px, (min-width: 1024px) 34vw, (min-width: 424px) 384px, calc(100vw - 42px)"
               className="aspect-[4/5] h-auto w-full object-cover object-[50%_15%]"
             />
             <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-canvas via-canvas/72 to-transparent px-5 pb-4 pt-14">
@@ -223,7 +224,7 @@ export default function HonorStudentPage() {
               image={honorStudentSharingSession}
               alt="黃凱浚在榮譽學生經驗分享會上，向學弟妹介紹榮譽學生五大領域"
               look="photo"
-              sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, calc(100vw - 80px)"
+              sizes="(min-width: 1280px) 590px, (min-width: 1024px) 46vw, calc(100vw - 80px)"
             />
             <figcaption className="mt-3 px-1 text-sm leading-6 text-ink-secondary">
               {words("學長姐經驗分享現場：以「榮譽學生五大領域」為題，分享如何選擇適合自己的方向。")}
@@ -267,9 +268,9 @@ export default function HonorStudentPage() {
           <ImageLightboxGallery
             items={photos}
             actionLabel="放大照片"
-            gridClassName="grid gap-6 sm:grid-cols-2"
+            className="gap-6 sm:grid-cols-2"
             photoClassName="h-[360px] [&_img]:object-top md:h-[420px]"
-            photoSizes="(min-width: 1280px) 340px, (min-width: 640px) 50vw, 100vw"
+            photoSizes="(min-width: 1024px) 320px, (min-width: 640px) calc(50vw - 38px), calc(100vw - 42px)"
             amber
           />
         </div>

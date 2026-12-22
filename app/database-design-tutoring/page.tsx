@@ -177,8 +177,8 @@ export default function DatabaseDesignTutoringPage() {
             items={photos}
             actionLabel="放大照片"
             titleClassName="card-title md:text-xl"
-            gridClassName="grid gap-5 md:grid-cols-2 md:gap-6"
-            photoSizes="(min-width: 768px) 50vw, 100vw"
+            className="gap-5 md:grid-cols-2 md:gap-6"
+            photoSizes="(min-width: 1152px) 538px, (min-width: 768px) calc(50vw - 38px), calc(100vw - 42px)"
           />
         </div>
 

@@ -73,6 +73,7 @@ export default function LightboxImage({ image, preview = image, alt, look, round
         alt={alt}
         className={`h-auto w-full ${looks[look]}`}
         preload={priority}
+        fetchPriority={priority ? "high" : undefined}
         sizes={sizes}
         unoptimized={preview.src.includes(".svg")}
       />

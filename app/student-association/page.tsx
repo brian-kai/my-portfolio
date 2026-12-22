@@ -11,7 +11,7 @@ import LightboxImage from "../lightbox-image";
 import christmasPartyImage from "../image/christmas-eve-event.jpg";
 import cultureFestivalImage from "../image/culture-festival.jpg";
 import departmentNightImage from "../image/ie-department-night.jpg";
-import studentAssociationAward from "../image/student-association-award.png";
+import studentAssociationAward from "../image/student-association-award.jpg";
 import { pageMetadata } from "../site-config";
 import type { SectionLink } from "../site-links";
 
@@ -137,8 +137,8 @@ export default function StudentAssociationPage() {
           <ImageLightboxGallery
             items={photos}
             actionLabel="放大照片"
-            gridClassName="grid gap-5 md:grid-cols-3"
-            photoSizes="(min-width: 768px) 33vw, 100vw"
+            className="gap-5 md:grid-cols-3"
+            photoSizes="(min-width: 1152px) 360px, (min-width: 768px) 33vw, calc(100vw - 42px)"
             titleClassName="card-title md:text-xl"
             amber
           />
@@ -157,7 +157,7 @@ export default function StudentAssociationPage() {
                 image={studentAssociationAward}
                 alt="系學會服務獎狀"
                 look="paper"
-                sizes="(min-width: 768px) 340px, calc(100vw - 88px)"
+                sizes="(min-width: 768px) 280px, (min-width: 414px) 340px, calc(100vw - 74px)"
               />
             </div>
           </div>

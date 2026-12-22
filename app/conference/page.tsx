@@ -12,14 +12,14 @@ import ImageLightboxGallery from "../image-lightbox-gallery";
 import { awardTitle, llamaAwards, medalTones, type LlamaAward } from "../llama-awards";
 import presentationPhotoOne from "../image/67C8471D-8089-417B-B3A5-A69F0B04C706.jpg";
 import presentationPhotoTwo from "../image/B1EE1CB0-4CD0-4963-9E2C-D2FFDC5E463C.jpg";
-import graduateProjectAward from "../image/graduate-project-award.png";
+import graduateProjectAward from "../image/graduate-project-award.jpg";
 import industrialEngineeringCompetitionCeremony from "./industrial-engineering-competition-ceremony-2026.jpg";
-import industrialEngineeringCompetitionAward from "./industrial-engineering-competition-award-2026.png";
+import industrialEngineeringCompetitionAward from "./industrial-engineering-competition-award-2026.jpg";
 import cieHonorableAward from "./cie-student-paper-honorable-award-2026.png";
-import orCompetitionAward from "./or-competition-award-2026.png";
+import orCompetitionAward from "./or-competition-award-2026.jpg";
 import orCompetitionAwardCeremony from "./or-competition-award-ceremony-2026.jpg";
-import bestPaperCertificate from "./2025-11-29-ciie2025-best-paper-award-llama3-marketing-copy.png";
-import presentationCertificate from "./2025-11-29-ciie2025-presentation-proof-llama3-marketing-copy.png";
+import bestPaperCertificate from "./2025-11-29-ciie2025-best-paper-award-llama3-marketing-copy.jpg";
+import presentationCertificate from "./2025-11-29-ciie2025-presentation-proof-llama3-marketing-copy.jpg";
 import { pageMetadata } from "../site-config";
 import { files, type SectionLink } from "../site-links";
 import SmartLink from "../smart-link";
@@ -111,17 +111,6 @@ const toneTopAccent: Record<LlamaAward["tone"], string> = {
   bronze: "bg-gradient-to-r from-orange-300/60 via-orange-200/25 to-transparent",
   emerald: "bg-gradient-to-r from-emerald-300/60 via-emerald-200/25 to-transparent",
 };
-
-/**
- * Columns for an award's proofs. A certificate's frame is 3:4 and a photo's 4:3, so side by side at 9:16
- * they are equally tall; from lg every certificate is 20rem wide, and a photo takes the rest.
- */
-function proofColumns(proofs: Proof[]) {
-  if (proofs.length === 1) return "sm:max-w-80";
-  return proofs.every((proof) => proof.paper)
-    ? "sm:grid-cols-2 lg:grid-cols-[20rem_20rem]"
-    : "sm:grid-cols-[minmax(0,9fr)_minmax(0,16fr)] lg:grid-cols-[20rem_minmax(0,1fr)]";
-}
 
 const conferenceNavItems: SectionLink[] = [
   { label: "Overview", href: "#overview" },
@@ -228,13 +217,7 @@ export default function ConferencePage() {
                     {words(item.note)}
                   </p>
                 ) : null}
-                <ImageLightboxGallery
-                  items={item.proofs}
-                  actionLabel="放大查看"
-                  nested
-                  gridClassName={`mt-5 grid gap-4 ${proofColumns(item.proofs)}`}
-                  photoSizes="(min-width: 1024px) 720px, (min-width: 640px) 55vw, 88vw"
-                />
+                <ImageLightboxGallery items={item.proofs} actionLabel="放大查看" nested className="mt-5" />
               </article>
             );
           })}
@@ -251,8 +234,8 @@ export default function ConferencePage() {
           <ImageLightboxGallery
             items={presentationPhotos}
             actionLabel="放大照片"
-            gridClassName="mt-8 grid gap-6 md:grid-cols-2"
-            photoSizes="(min-width: 768px) 50vw, 100vw"
+            className="mt-8 gap-6 md:grid-cols-2"
+            photoSizes="(min-width: 1152px) 538px, (min-width: 768px) calc(50vw - 38px), calc(100vw - 42px)"
           />
         </div>
       </section>

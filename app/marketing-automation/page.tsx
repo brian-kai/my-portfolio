@@ -179,7 +179,7 @@ export default function MarketingAutomationPage() {
             image={workflowOverview}
             alt="HReasy n8n AI 內容生成、審核、發布與成效回饋全景圖"
             look="diagram"
-            sizes="(min-width: 1152px) 1104px, 100vw"
+            sizes="(min-width: 1152px) 1086px, calc(100vw - 58px)"
           />
           <figcaption className="mt-3 text-sm leading-6 text-ink-muted">
             {words("完整流程全景圖（點圖可放大）：資料來源 → 派工 → 五路內容生成與 AI 審核 → 審核分流與發布 → Instagram 互動 → GA4 成效分析 → 核准建議回饋。")}

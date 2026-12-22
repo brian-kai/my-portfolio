@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import test, { after, before } from "node:test";
+import { imageConfigDefault } from "next/dist/shared/lib/image-config.js";
 import { chromium } from "playwright";
 import { forEachOf, nextClientIp, openPage, sitemapPaths, startServer } from "./harness.mjs";
 
@@ -142,6 +143,92 @@ test("every image has the room before it arrives that it takes once it is here, 
       if (!(Math.abs(shape - 1) < 0.02)) failures.push(`${path} @${width}: ${name} is ${shape.toFixed(2)} times as wide for its height as it says`);
       if (box.some((value, side) => Math.abs(value - was[side]) > 1)) failures.push(`${path} @${width}: ${name}: ${was} → ${box}`);
     });
+    await page.context().close();
+  });
+  assert.ok(images > 0);
+  assert.deepEqual(failures, []);
+});
+
+// The browser asks for an image at a low priority until it has laid the page out and seen the image in it, which is
+// late for the photo that is most of what a reader sees first (its largest contentful paint).
+test("a photo that is the largest thing on the first screen is asked for first, and those far below only when the reader comes near", async () => {
+  const failures = [];
+  let largest = 0;
+  let below = 0;
+  const cases = (await sitemapPaths(server.baseUrl)).flatMap(path => [[375, 812], [768, 1024], [1440, 900]].map(size => ({ path, size })));
+  await forEachOf(cases, async ({ path, size: [width, height] }) => {
+    const label = `${path} @${width}`;
+    const page = await openPage(browser, "about:blank", { width, viewport: { width, height } });
+    const browserSide = await page.context().newCDPSession(page);
+    await browserSide.send("Network.enable");
+    const priorities = new Map();
+    browserSide.on("Network.requestWillBeSent", ({ request: { url, initialPriority } }) => {
+      if (!priorities.has(url)) priorities.set(url, initialPriority);
+    });
+    await page.goto(server.baseUrl + path, { waitUntil: "networkidle" });
+    await page.locator("main h1").first().waitFor();
+    const { url, images } = await page.evaluate(async () => {
+      const entries = await new Promise(resolve => {
+        new PerformanceObserver(list => resolve(list.getEntries())).observe({ type: "largest-contentful-paint", buffered: true });
+      });
+      return {
+        url: entries.at(-1).url,
+        images: Array.from(document.images, image => ({ name: image.alt || image.currentSrc, url: image.currentSrc,
+          lazy: image.loading === "lazy", screens: image.getBoundingClientRect().top / innerHeight })),
+      };
+    });
+    if (url) {
+      largest++;
+      if (priorities.get(url) !== "High") failures.push(`${label}: ${images.find(image => image.url === url)?.name} is asked for at ${priorities.get(url)} priority`);
+    }
+    // The logo of the bar comes again in the footer: no file to wait for.
+    const here = new Set(images.filter(({ screens }) => screens < 1).map(image => image.url));
+    for (const image of images.filter(image => image.screens > 1 && !here.has(image.url))) {
+      below++;
+      if (!image.lazy) failures.push(`${label}: ${image.name}, ${image.screens.toFixed(1)} screens down, does not wait`);
+    }
+    await page.context().close();
+  });
+  assert.ok(largest > 0 && below > 0);
+  assert.deepEqual(failures, []);
+});
+
+// The browser chooses the file by what `sizes` says, before it knows the layout.
+test("every image is asked for at about the size it is drawn at, whatever the window and the screen", async () => {
+  const steps = [...imageConfigDefault.imageSizes, ...imageConfigDefault.deviceSizes];
+  const failures = [];
+  let images = 0;
+  const cases = (await sitemapPaths(server.baseUrl)).flatMap(path => [1, 2, 3].map(density => ({ path, density })));
+  await forEachOf(cases, async ({ path, density }) => {
+    const page = await openPage(browser, server.baseUrl + path, { width: 1440, deviceScaleFactor: density });
+    await page.route("**/_next/image*", route => route.abort());
+    const widths = { 1: [768, 1023, 1024, 1279, 1280, 1440, 1920], 2: [375, 639, 640, 767, 768, 1023, 1024, 1279, 1280, 1440, 1920], 3: [320, 375, 430] };
+    for (const width of widths[density]) {
+      await page.setViewportSize({ width, height: 900 });
+      const drawn = await page.evaluate(async () => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const optimized = Array.from(document.images).filter(image => image.srcset.includes("/_next/image"));
+        return Promise.all(optimized.map(async image => {
+          // A copy chooses anew; the image itself keeps the largest file it has had.
+          const copy = new Image();
+          copy.sizes = image.sizes;
+          copy.srcset = image.srcset;
+          await new Promise(resolve => (copy.onerror = resolve));
+          const { clientWidth, clientHeight } = image;
+          const across = clientHeight * image.getAttribute("width") / image.getAttribute("height");
+          const fit = getComputedStyle(image).objectFit;
+          return { name: image.alt || image.src, across: fit === "cover" ? Math.max(clientWidth, across) : fit === "contain" ? Math.min(clientWidth, across) : clientWidth,
+            asked: Number(new URL(copy.currentSrc).searchParams.get("w")) };
+        }));
+      });
+      for (const { name, across, asked } of drawn) {
+        images++;
+        const needed = across * density;
+        const enough = steps.find(step => step >= needed) ?? steps.at(-1);
+        if (asked < needed * 0.75 && asked < steps.at(-1)) failures.push(`${path} @${width}×${density}: ${name} is blurred, ${asked}px for ${Math.round(needed)}px`);
+        if (asked > enough && asked > needed * 1.75) failures.push(`${path} @${width}×${density}: ${name} is asked for at ${asked}px for ${Math.round(needed)}px`);
+      }
+    }
     await page.context().close();
   });
   assert.ok(images > 0);

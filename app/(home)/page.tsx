@@ -300,7 +300,9 @@ export default function Home() {
                     src={aboutPortrait}
                     alt="Kevin Huang 畢業照"
                     preload
-                    sizes="(min-width: 1280px) 240px, (min-width: 1024px) 208px, 100vw"
+                    fetchPriority="high"
+                    // On a desktop it is 238px wide: asked for a little larger, a screen with one pixel to a point gets a sharper file.
+                    sizes="(min-width: 1280px) 300px, (min-width: 1024px) 208px, calc(100vw - 42px)"
                     className="h-full w-full object-cover object-[50%_18%] saturate-[0.82] contrast-[1.03] brightness-[0.94] transition-[filter] duration-300 ease-out group-hover:saturate-[0.94] group-hover:brightness-[0.98]"
                   />
                   <span

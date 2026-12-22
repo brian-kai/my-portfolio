@@ -20,7 +20,7 @@ export default function HeroPhoto({ image, alt, amber, children }: HeroPhotoProp
         look="photo"
         rounded="rounded-2xl"
         priority
-        sizes="(min-width: 1024px) 540px, 100vw"
+        sizes="(min-width: 1024px) 540px, calc(100vw - 42px)"
       />
       <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-2xl bg-gradient-to-t from-canvas via-canvas/68 to-transparent px-5 pb-3.5 pt-12 text-sm font-semibold text-ink">
         {children}

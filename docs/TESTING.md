@@ -14,7 +14,7 @@ browser, never against one hand-picked example.
 | --- | --- |
 | `content`, `http` | every page's content and metadata; every method on every path |
 | `browser` | layout, navigation and media in Chromium, phone and desktop |
-| `pages` | every page and image loads; nothing moves while pages, images and fonts come; the site's own fonts draw every character |
+| `pages` | every page and image loads, the first screen's photo first and each at the size it is drawn at; nothing moves while pages, images and fonts come; the site's own fonts draw every character |
 | `skeleton` | the loading skeletons against their pages |
 | `line-breaks` | where Chinese text wraps, every page at 21 widths from 320px to 1920px |
 | `skills`, `section-nav`, `dialogs`, `interactions` | the interactive parts as state machines, in generated orders of mouse, touch and keyboard |
@@ -112,6 +112,7 @@ browser, never against one hand-picked example.
 | A skill marking no work or not all of them, or a selection with no way out (9d7a472, #14, #23) | for any matrix and any order of clicks, keys and mouse moves, what is selected, counted and marked agrees and one press clears it (model); the page agrees with the data after every step (browser) |
 | Two items of a nav looking current (73ebd39) | under any mix of clicks and scrolling never two marked, and at rest one look per state (browser) |
 | Content moving as it loads (#13, #23) | layout shift stays below 0.001 while a page streams in over a slow connection and is read to its end; every image has its room before it arrives; below 0.1 when the fonts come last, at four widths (browser) |
+| Images asked for late, larger than they are drawn, or kept as files far larger than they need be (bec19f1) | the photo that is the largest thing on a first screen is requested with high priority, and those far below only when the reader comes near; every image of every page is requested at about the width it is drawn at, in 21 combinations of window and screen (browser); no image in `app/` takes more than half a byte a pixel (files) |
 | Decoration that keeps the page busy | keyframes change only transforms and opacity, no transition lays the page out (styles); at rest a page draws at most 16 frames in 800 ms, and with reduced motion nothing animates (browser) |
 | Movement that "reduce motion" does not stop | with it, no element of any page changes its transform when everything is hovered and pressed at once (browser); without it the same check finds dozens that do |
 

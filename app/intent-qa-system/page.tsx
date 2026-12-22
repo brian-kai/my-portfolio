@@ -222,7 +222,6 @@ export default function IntentQaSystemPage() {
               },
             ]}
             actionLabel="放大查看"
-            gridClassName="grid sm:max-w-80"
             amber
           />
 
