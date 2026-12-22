@@ -26,8 +26,9 @@ const { values: options } = parseArgs({
 const roots = [options.against, options.root].filter(Boolean).map((root) => resolve(root));
 const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
-async function audit(url) {
-  const { stdout } = await promisify(execFile)(
+/** One report. Chrome sometimes records a trace that Lighthouse cannot read; it asks for another run then. */
+async function report(url, attempts = 3) {
+  const run = promisify(execFile)(
     "npx",
     [
       "--yes", LIGHTHOUSE, url, "--quiet", "--output=json",
@@ -39,7 +40,16 @@ async function audit(url) {
     ],
     { maxBuffer: 2 ** 26 },
   );
-  const { categories, audits } = JSON.parse(stdout);
+  try {
+    return JSON.parse((await run).stdout);
+  } catch (error) {
+    if (attempts > 1 && /Please run Lighthouse again/.test(error.stderr)) return report(url, attempts - 1);
+    throw error;
+  }
+}
+
+async function audit(url) {
+  const { categories, audits } = await report(url);
   const scores = Object.fromEntries(Object.entries(categories).map(([name, { score }]) => [name, Math.round(score * 100)]));
   const time = (name) => Math.round(audits[name].numericValue);
   return {
