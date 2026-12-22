@@ -4,7 +4,7 @@ import { automation, minutes } from "./project-facts";
 // Figures are the outcomes recorded in the resume, not live service counters.
 export const honorMonth = "2026.06";
 export const graduation = "預計 2027.07 畢業";
-export type EducationItem = {
+type EducationItem = {
   degree: string;
   school: string;
   period: string;

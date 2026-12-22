@@ -29,14 +29,6 @@ export default function SmartLink({ href, children, ...rest }: SmartLinkProps) {
     );
   }
 
-  if (/^mailto:/i.test(href)) {
-    return (
-      <a href={href} {...rest}>
-        {children}
-      </a>
-    );
-  }
-
   return (
     <Link href={href as Route} {...rest}>
       {children}

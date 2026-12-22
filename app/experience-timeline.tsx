@@ -7,10 +7,9 @@ import { nextView, type ExperienceGroup, type TimelineView } from "../lib/timeli
 import Arrow, { arrowFor } from "./arrow-icon";
 import DateRange from "./components/date-range";
 import { joined } from "./components/line-breaks";
-import { EmptyState } from "./components/ui-feedback";
 import FilterChips from "./filter-chips";
 
-export const experienceKinds = {
+const experienceKinds = {
   Work: {
     label: "Work",
     badge: "border-line-default bg-white/[0.045] text-ink",
@@ -241,48 +240,37 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
         kindOf={groupOf}
       />
 
-      {filtered.length === 0 ? (
-        <EmptyState
-          title="目前沒有符合條件的經歷"
-          description="可以切換其他篩選分類，或重設回全部經歷。"
-          actionLabel={selectedGroup !== "all" ? "顯示全部" : undefined}
-          onAction={selectedGroup !== "all" ? () => dispatch("all") : undefined}
-        />
-      ) : (
-        <>
-          <ol id={listId} className="relative">
-            {filtered.map((experience, index) => (
-              <ExperienceItem
-                key={experience.title}
-                experience={experience}
-                first={index === 0}
-                last={index === shownCount - 1}
-                hidden={index >= shownCount}
-              />
-            ))}
-          </ol>
+      <ol id={listId} className="relative">
+        {filtered.map((experience, index) => (
+          <ExperienceItem
+            key={experience.title}
+            experience={experience}
+            first={index === 0}
+            last={index === shownCount - 1}
+            hidden={index >= shownCount}
+          />
+        ))}
+      </ol>
 
-          {collapsible ? (
-            // In the cards' column (as wide as the cards on phones, its own width from md), so it
-            // reads as the end of the timeline, not a page-wide bar.
-            <div className={`${rowColumns} mt-5 md:mt-6`}>
-              <div className="md:col-start-2 md:pl-4">
-                <button
-                  ref={toggleRef}
-                  type="button"
-                  aria-expanded={expanded}
-                  aria-controls={listId}
-                  onClick={toggle}
-                  className="btn btn-secondary w-full rounded-xl md:w-auto"
-                >
-                  {expanded ? "收合" : `展開全部（${filtered.length} 項）`}
-                  <Arrow kind="down" className={`transition-transform duration-150 ease-out ${expanded ? "rotate-180" : ""}`} />
-                </button>
-              </div>
-            </div>
-          ) : null}
-        </>
-      )}
+      {collapsible ? (
+        // In the cards' column (as wide as the cards on phones, its own width from md), so it
+        // reads as the end of the timeline, not a page-wide bar.
+        <div className={`${rowColumns} mt-5 md:mt-6`}>
+          <div className="md:col-start-2 md:pl-4">
+            <button
+              ref={toggleRef}
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={listId}
+              onClick={toggle}
+              className="btn btn-secondary w-full rounded-xl md:w-auto"
+            >
+              {expanded ? "收合" : `展開全部（${filtered.length} 項）`}
+              <Arrow kind="down" className={`transition-transform duration-150 ease-out ${expanded ? "rotate-180" : ""}`} />
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

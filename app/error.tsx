@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import Arrow from "./arrow-icon";
-import { AlertBanner } from "./components/ui-feedback";
+import { ToneIcon } from "./components/toast";
 import StatusPage from "./status-page";
 
 type ErrorProps = {
@@ -42,12 +42,22 @@ export default function Error({ error, reset, unstable_retry }: ErrorProps) {
           系統暫時遇到非預期的狀況，無法順利顯示這個頁面。請重新嘗試載入，或先回到首頁繼續瀏覽其他作品與經歷。
         </p>
 
-        <AlertBanner tone="error" title="無法完成這次請求" className="mt-6">
-          <p>此錯誤僅影響目前的頁面片段，您可以重新嘗試載入或返回首頁繼續瀏覽。</p>
-          {error.digest ? (
-            <p className="mt-1 font-mono text-xs font-medium text-ink-muted">Digest: {error.digest}</p>
-          ) : null}
-        </AlertBanner>
+        <div
+          role="alert"
+          className="relative mt-6 flex items-start gap-3 overflow-hidden rounded-xl border border-[rgb(var(--status-error)/0.34)] bg-[rgb(var(--status-error)/0.07)] py-3.5 pl-[1.375rem] pr-4 text-sm leading-6 text-ink-secondary"
+        >
+          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-[rgb(var(--status-error))]" />
+          <span className="mt-0.5 shrink-0 text-[var(--status-error-text)]">
+            <ToneIcon tone="error" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="mb-1 font-bold leading-5 text-[var(--status-error-text)]">無法完成這次請求</p>
+            <p>此錯誤僅影響目前的頁面片段，您可以重新嘗試載入或返回首頁繼續瀏覽。</p>
+            {error.digest ? (
+              <p className="mt-1 font-mono text-xs font-medium text-ink-muted">Digest: {error.digest}</p>
+            ) : null}
+          </div>
+        </div>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
           <button type="button" onClick={handleRetry} className="btn btn-primary btn-lg rounded-xl">

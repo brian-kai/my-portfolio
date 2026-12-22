@@ -97,7 +97,7 @@ export default function StudentAssociationPage() {
             <p className="mt-5 text-base leading-[1.8] text-ink-secondary">
               {words("大三起加入系學會擔任活動組長，從活動企劃、表單與流程設計到當天的人員調度與突發狀況處理，在有限時間內把活動從規劃帶到落地。")}
             </p>
-            <StatStrip items={stats} columns={3} className="mt-8" />
+            <StatStrip items={stats} className="mt-8" />
           </div>
 
           <figure className="surface-panel relative overflow-hidden rounded-2xl border-amber-200/20 bg-cell">
@@ -139,7 +139,7 @@ export default function StudentAssociationPage() {
           <p className="shrink-0 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
             Also on staff
           </p>
-          <TagList items={supportedEvents} variant="accent" />
+          <TagList items={supportedEvents} accent />
           <p className="text-sm leading-6 text-ink-secondary md:ml-auto md:text-right">
             {words("前期準備、場地布置、流程執行與秩序維持")}
           </p>

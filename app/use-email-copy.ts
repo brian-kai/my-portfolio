@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useToast } from "./components/ui-feedback";
-
-export type CopyState = "idle" | "copied" | "error";
+import { useToast } from "./components/toast";
 
 /**
  * Copies the contact address to the clipboard and says how it went in a toast. The address is put
@@ -9,10 +7,10 @@ export type CopyState = "idle" | "copied" | "error";
  * Contact section's copy button and the sidebar's email icon; each keeps its own state.
  */
 export function useEmailCopy(emailUser: string, emailDomain: string) {
-  const [copyState, setCopyState] = useState<CopyState>("idle");
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
   const latestAttempt = useRef(0);
   const resetTimer = useRef<number | null>(null);
-  const { toast } = useToast();
+  const toast = useToast();
 
   useEffect(() => {
     return () => {

@@ -1,43 +1,24 @@
 import type { ReactNode } from "react";
 
-type BarAccent = "emerald" | "amber" | "muted";
+const accents = {
+  emerald: { bar: "bg-emerald-400/90", value: "text-emerald-300", delta: "border-emerald-400/26 bg-emerald-400/10 text-emerald-300" },
+  amber: { bar: "bg-amber-400/90", value: "text-amber-300", delta: "border-amber-400/26 bg-amber-400/10 text-amber-300" },
+  muted: { bar: "bg-zinc-400", value: "text-ink", delta: "" },
+};
 
 type BarMetricProps = {
   label: ReactNode;
   valueText: string;
   percent: number;
+  /** A thinner bar under the first, to compare it with. */
   secondaryPercent?: number;
   secondaryText?: ReactNode;
   deltaText?: string;
-  accent?: BarAccent;
+  accent?: keyof typeof accents;
   className?: string;
 };
 
-const barColors: Record<BarAccent, string> = {
-  emerald: "bg-emerald-400/90",
-  amber: "bg-amber-400/90",
-  muted: "bg-zinc-400",
-};
-
-const valueColors: Record<BarAccent, string> = {
-  emerald: "text-emerald-300",
-  amber: "text-amber-300",
-  muted: "text-ink",
-};
-
-const deltaPillStyles: Record<BarAccent, string> = {
-  emerald: "border-emerald-400/26 bg-emerald-400/10 text-emerald-300",
-  amber: "border-amber-400/26 bg-amber-400/10 text-amber-300",
-  muted: "border-line-default bg-white/[0.05] text-ink-secondary",
-};
-
-function clampPercent(value: number): number {
-  if (!Number.isFinite(value)) {
-    return 0;
-  }
-  return Math.min(100, Math.max(0, value));
-}
-
+/** A figure with its name, and a bar as long as its share of 100. */
 export default function BarMetric({
   label,
   valueText,
@@ -48,9 +29,7 @@ export default function BarMetric({
   accent = "emerald",
   className,
 }: BarMetricProps) {
-  const primaryWidth = clampPercent(percent);
-  const secondaryWidth =
-    secondaryPercent !== undefined ? clampPercent(secondaryPercent) : undefined;
+  const color = accents[accent];
 
   return (
     <div className={className}>
@@ -58,38 +37,26 @@ export default function BarMetric({
         <span className="text-sm font-semibold text-ink">{label}</span>
         <div className="flex items-baseline gap-2">
           {deltaText ? (
-            <span
-              className={`rounded-md border px-2 py-0.5 font-mono text-xs font-medium tabular-nums ${deltaPillStyles[accent]}`}
-            >
+            <span className={`rounded-md border px-2 py-0.5 font-mono text-xs font-medium tabular-nums ${color.delta}`}>
               {deltaText}
             </span>
           ) : null}
-          <span className={`stat-value text-lg font-semibold tracking-tight tabular-nums ${valueColors[accent]}`}>
-            {valueText}
-          </span>
+          <span className={`stat-value text-lg font-semibold tracking-tight ${color.value}`}>{valueText}</span>
         </div>
       </div>
 
       <div className="mt-2 grid gap-1.5" aria-hidden="true">
         <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06] ring-1 ring-inset ring-white/[0.06]">
-          <div
-            className={`h-full rounded-full ${barColors[accent]}`}
-            style={{ width: `${primaryWidth}%` }}
-          />
+          <div className={`h-full rounded-full ${color.bar}`} style={{ width: `${percent}%` }} />
         </div>
-        {secondaryWidth !== undefined ? (
+        {secondaryPercent === undefined ? null : (
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.05]">
-            <div
-              className="h-full rounded-full bg-zinc-500/80"
-              style={{ width: `${secondaryWidth}%` }}
-            />
+            <div className="h-full rounded-full bg-zinc-500/80" style={{ width: `${secondaryPercent}%` }} />
           </div>
-        ) : null}
+        )}
       </div>
 
-      {secondaryText ? (
-        <p className="mt-2 text-sm leading-5 text-ink-muted tabular-nums">{secondaryText}</p>
-      ) : null}
+      {secondaryText ? <p className="mt-2 text-sm leading-5 text-ink-muted tabular-nums">{secondaryText}</p> : null}
     </div>
   );
 }

@@ -109,16 +109,14 @@ export default function IcccmPage() {
   return (
     <SubpageFrame path="/icccm" items={icccmNavItems}>
       <section id="overview" className="pb-14 md:pb-16">
-        <div>
-          <Breadcrumb path="/icccm" />
-          <p className="mt-5 inline-flex items-center rounded-lg border border-[rgb(var(--accent)/0.3)] bg-[rgb(var(--accent)/0.08)] px-3 py-1.5 font-mono text-xs font-medium tracking-[0.16em] text-emerald-200">
-            Accepted for Presentation · ICCCM 2026
-          </p>
-          <h1 className="heading-gradient mt-5 max-w-5xl text-3xl font-semibold leading-[1.14] tracking-tight md:text-5xl">
-            {paper.title}
-          </h1>
-          <p className="mt-3 text-lg font-medium text-ink-secondary">{words(paper.titleZh)}</p>
-        </div>
+        <Breadcrumb path="/icccm" />
+        <p className="mt-5 inline-flex items-center rounded-lg border border-[rgb(var(--accent)/0.3)] bg-[rgb(var(--accent)/0.08)] px-3 py-1.5 font-mono text-xs font-medium tracking-[0.16em] text-emerald-200">
+          Accepted for Presentation · ICCCM 2026
+        </p>
+        <h1 className="heading-gradient mt-5 max-w-5xl text-3xl font-semibold leading-[1.14] tracking-tight md:text-5xl">
+          {paper.title}
+        </h1>
+        <p className="mt-3 text-lg font-medium text-ink-secondary">{words(paper.titleZh)}</p>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-stretch">
           {/* A dl may only hold dt/dd groups wrapped in one level of div. */}
@@ -143,7 +141,7 @@ export default function IcccmPage() {
             </div>
           </dl>
 
-          <StatStrip items={headlineStats} columns={3} className="h-full" />
+          <StatStrip items={headlineStats} className="h-full" />
         </div>
       </section>
 
@@ -193,7 +191,6 @@ export default function IcccmPage() {
                       label={words(metric.label)}
                       valueText={metric.valueText}
                       percent={metric.percent}
-                      accent="emerald"
                     />
                   ) : (
                     <div
@@ -212,7 +209,7 @@ export default function IcccmPage() {
           ))}
         </div>
 
-        <TagList label="Applications" items={applications} variant="accent" className="mt-7" />
+        <TagList label="Applications" items={applications} accent className="mt-7" />
       </section>
 
       <section id="proof" className="section-divider py-14 md:py-16">

@@ -247,10 +247,9 @@ export default function HonorStudentPage() {
             </h3>
             <p className="mt-2 font-mono text-sm font-medium text-ink-muted">{`逢甲大學｜${honorSharing.period}`}</p>
             <p className="mt-5 text-base leading-[1.8] text-ink-secondary [text-wrap:pretty]">{words(honorSharing.description)}</p>
-            <TagList items={sharingTopics} variant="accent" className="mt-6" />
+            <TagList items={sharingTopics} accent className="mt-6" />
             <div className="mt-8 lg:mt-auto lg:pt-8">
               <StatStrip
-                columns={2}
                 items={[
                   { value: "≈100", label: "位大一新生", highlight: true },
                   { value: String(sharingTopics.length), label: "分享主題" },

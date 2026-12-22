@@ -156,7 +156,7 @@ export default function IntentQaSystemPage() {
           {words("先辨識使用者問題的意圖，再生成回答。意圖辨識以知識蒸餾把大型模型壓成輕量的 BiLSTM，答案生成則微調 Gemma 4-E4B。")}
         </p>
 
-        <StatStrip items={heroStats} columns={4} className="mt-8" />
+        <StatStrip items={heroStats} className="mt-8" />
       </section>
 
       <section id="approach" className="section-divider py-12 md:py-16">
@@ -218,7 +218,6 @@ export default function IntentQaSystemPage() {
                   valueText={`${accuracy.after.toFixed(2)}%`}
                   percent={accuracy.after}
                   deltaText={`+${gain} pp`}
-                  accent="emerald"
                 />
               </li>
             </ul>

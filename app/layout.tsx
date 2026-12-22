@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { headers } from "next/headers";
 import "./globals.css";
 import { safeJsonLdStringify } from "../lib/security";
-import { ToastProvider } from "./components/ui-feedback";
+import { ToastProvider } from "./components/toast";
 import { siteDescription, siteTitle, siteUrl } from "./site-config";
 import { sites } from "./site-links";
 

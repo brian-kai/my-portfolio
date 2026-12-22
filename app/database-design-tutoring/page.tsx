@@ -118,7 +118,7 @@ export default function DatabaseDesignTutoringPage() {
               以 <span className="whitespace-nowrap font-semibold text-amber-200">100 分、單科第一</span>{" "}
               {words("修畢這門課後，回到課堂擔任助教，把 SQL 查詢、資料表設計與上機考流程，拆解成學生能一步步照做的學習步驟。")}
             </p>
-            <StatStrip items={stats} columns={3} className="mt-8" />
+            <StatStrip items={stats} className="mt-8" />
           </div>
 
           <figure className="surface-panel relative overflow-hidden rounded-2xl bg-cell">

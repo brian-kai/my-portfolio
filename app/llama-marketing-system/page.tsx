@@ -188,7 +188,7 @@ export default function LlamaMarketingSystemPage() {
           {phrases("解析消費者評論中的偏好，結合語意與情感特徵，以 QLoRA 微調 LLaMA 3 8B，為不同消費者生成更貼近需求的產品行銷文案。")}
         </p>
 
-        <StatStrip items={heroStats} columns={4} className="mt-8" />
+        <StatStrip items={heroStats} className="mt-8" />
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <a
@@ -326,7 +326,6 @@ export default function LlamaMarketingSystemPage() {
                   secondaryPercent={(item.base / baselineScale) * 100}
                   secondaryText={`基準 ${item.base.toFixed(2)}`}
                   deltaText={`+${relativeGain(item)}`}
-                  accent="emerald"
                 />
               </li>
             ))}

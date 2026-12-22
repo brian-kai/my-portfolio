@@ -123,8 +123,6 @@ const moreProjects: MoreProject[] = [
   },
 ];
 
-const projectButtonClass = "btn btn-secondary w-full sm:w-auto";
-
 /** Problem / Method / Outcome: stacked, and three across from xl, where the column is wide enough. */
 function ProjectSteps({ steps, className = "mt-5" }: { steps: string[][]; className?: string }) {
   return (
@@ -288,7 +286,7 @@ export default function ProjectsShowcase() {
             <ProjectSteps steps={automationShowcase.steps} className="mt-1" />
             <TagList items={automationShowcase.tags} className="mt-5" />
             <div className="mt-6">
-              <Link href={automationShowcase.primary.href} className={projectButtonClass}>
+              <Link href={automationShowcase.primary.href} className="btn btn-secondary w-full sm:w-auto">
                 {automationShowcase.primary.label} <Arrow />
               </Link>
             </div>

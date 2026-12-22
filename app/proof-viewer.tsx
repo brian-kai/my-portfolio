@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import { isSafeHref } from "../lib/security";
 import { MAX_ZOOM, ZOOM_STEP, clampZoom, fitWidth as fitWidthFor, openingZoom as openingZoomFor } from "../lib/ui";
-import { Spinner } from "./components/ui-feedback";
+import Spinner from "./components/spinner";
 import { useDialog } from "./use-dialog";
 
 export type ProofViewerItem = {

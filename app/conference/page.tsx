@@ -133,23 +133,21 @@ export default function ConferencePage() {
   return (
     <SubpageFrame path="/conference" items={conferenceNavItems}>
       <section id="overview" className="pb-14 md:pb-16">
-        <div>
-          <Breadcrumb path="/conference" />
-          <p className="mt-5 inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-            <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
-            <span>Awards &amp; proof</span>
-          </p>
-          <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">
-            {words(awardTitle)}
-          </h1>
-          <p className="mt-4 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
-            {words("「基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式」在 2025–2026 年間獲得的獎項與發表證明。")}
-          </p>
-        </div>
+        <Breadcrumb path="/conference" />
+        <p className="mt-5 inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
+          <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
+          <span>Awards &amp; proof</span>
+        </p>
+        <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">
+          {words(awardTitle)}
+        </h1>
+        <p className="mt-4 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
+          {words("「基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式」在 2025–2026 年間獲得的獎項與發表證明。")}
+        </p>
 
         <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)] lg:items-start">
           <div className="flex flex-col gap-4">
-            <StatStrip items={stats} columns={3} />
+            <StatStrip items={stats} />
             <div className="surface-panel rounded-2xl p-5 md:p-6">
               <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
                 Case study &amp; poster
@@ -250,17 +248,15 @@ export default function ConferencePage() {
                     {words(item.note)}
                   </p>
                 ) : null}
-                {item.proofs.length ? (
-                  <ImageLightboxGallery
-                    items={item.proofs}
-                    actionLabel="放大查看"
-                    cardClassName=""
-                    gridClassName={`mt-5 grid gap-4 ${proofColumns(item.proofs)}`}
-                    photoSizes="(min-width: 1024px) 720px, (min-width: 640px) 55vw, 88vw"
-                    titleClassName="text-sm font-semibold leading-[1.65] text-ink"
-                    variant="emerald"
-                  />
-                ) : null}
+                <ImageLightboxGallery
+                  items={item.proofs}
+                  actionLabel="放大查看"
+                  cardClassName=""
+                  gridClassName={`mt-5 grid gap-4 ${proofColumns(item.proofs)}`}
+                  photoSizes="(min-width: 1024px) 720px, (min-width: 640px) 55vw, 88vw"
+                  titleClassName="text-sm font-semibold leading-[1.65] text-ink"
+                  variant="emerald"
+                />
               </article>
             );
           })}

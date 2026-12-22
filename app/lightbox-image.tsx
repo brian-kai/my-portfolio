@@ -84,7 +84,6 @@ export default function LightboxImage({
             {zoomBadge}
           </>
         )}
-        <span className="sr-only">放大檢視</span>
       </button>
 
       {isOpen ? (

@@ -103,7 +103,6 @@ function HumanExperimentCard({
                 label={label}
                 valueText={score.toFixed(2)}
                 percent={score * 100}
-                accent="emerald"
               />
             </li>
           ))}

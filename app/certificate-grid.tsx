@@ -6,7 +6,6 @@ import Arrow from "./arrow-icon";
 import { TagChips } from "./components/tag-list";
 import DateRange from "./components/date-range";
 import { joined } from "./components/line-breaks";
-import { EmptyState } from "./components/ui-feedback";
 import ProofViewer, { ZoomCue, type ProofViewerItem } from "./viewer";
 
 export type Certificate = {
@@ -16,8 +15,6 @@ export type Certificate = {
   image: StaticImageData;
   /** Shown on the card instead of `image`, e.g. a crop without personal details. Make it 22:17, the card's sheet. */
   thumbnail?: StaticImageData;
-  /** Which part of an image of another shape the card's 22:17 sheet keeps (CSS object-position, e.g. "50% 23%"). */
-  thumbnailPosition?: string;
   /** Original file (PDF) opened from the viewer. */
   href?: string;
   /** Public verification page, e.g. Coursera's verify link. */
@@ -31,10 +28,6 @@ export type Certificate = {
   tags: string[];
 };
 
-type CertificateGridProps = {
-  certificates: Certificate[];
-};
-
 const cardClass = "surface-card-interactive motion-reduce-transform group relative overflow-hidden rounded-2xl";
 
 /** "Apr 18, 2026" with no-break spaces, so a line of dates wraps only between whole dates. */
@@ -42,10 +35,10 @@ const keepTogether = (text: string) => text.replace(/ /g, "\u00a0");
 
 /**
  * The certificate as a sheet of paper on its mat (.paper, .paper-mat). Every card gets the same 22:17
- * sheet, the shape of the landscape certificates, which therefore show whole; a portrait one is
- * cropped to it (its `thumbnail`, or `thumbnailPosition`), and the viewer still opens the whole
- * certificate. The mat is as large as the sheet and an even margin, at every width. Touch screens
- * keep the dimmed sheet; the viewer always shows the image as it is.
+ * sheet, the shape of the landscape certificates, which therefore show whole; a portrait one has a
+ * `thumbnail` cropped to it, and the viewer still opens the whole certificate. The mat is as large as
+ * the sheet and an even margin, at every width. Touch screens keep the dimmed sheet; the viewer
+ * always shows the image as it is.
  */
 function Sheet({ certificate }: { certificate: Certificate }) {
   return (
@@ -56,7 +49,6 @@ function Sheet({ certificate }: { certificate: Certificate }) {
           alt={`${certificate.title} 證書`}
           sizes="(min-width: 1536px) 420px, (min-width: 1024px) 28vw, (min-width: 640px) 43vw, 90px"
           className="h-full w-full object-cover"
-          style={certificate.thumbnailPosition ? { objectPosition: certificate.thumbnailPosition } : undefined}
         />
       </div>
       <ZoomCue />
@@ -103,7 +95,7 @@ function VerifyLink({ href, title }: { href: string; title: string }) {
   );
 }
 
-export default function CertificateGrid({ certificates }: CertificateGridProps) {
+export default function CertificateGrid({ certificates }: { certificates: Certificate[] }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const viewerItems: ProofViewerItem[] = certificates.map((certificate) => ({
     title: certificate.title,
@@ -111,15 +103,6 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
     alt: `${certificate.title} 證書`,
     originalHref: certificate.href,
   }));
-
-  if (certificates.length === 0) {
-    return (
-      <EmptyState
-        title="尚無證照資料"
-        description="目前沒有可顯示的證書紀錄。"
-      />
-    );
-  }
 
   return (
     <>

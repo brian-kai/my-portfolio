@@ -2,7 +2,7 @@
 
 import { lazy, Suspense, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Spinner } from "./components/ui-feedback";
+import Spinner from "./components/spinner";
 import type { ProofViewerProps } from "./proof-viewer";
 import { useDialog } from "./use-dialog";
 

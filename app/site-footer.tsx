@@ -22,7 +22,7 @@ export default function SiteFooter({ className }: { className: string }) {
       {/* At the end of the page the back-to-top button (app/back-to-top.tsx) shows in the bottom
           right corner. The bottom padding is its offset + size + 24px (16 + 44 + 24 on phones,
           24 + 48 + 24 from md), so at any width it keeps 24px clear of every footer link. */}
-      <div className={`${container} flex flex-col gap-6 px-5 pb-21 pt-10 text-sm text-ink-muted sm:px-6 md:px-8 md:pb-24 lg:flex-row lg:items-center lg:justify-between`}>
+      <div className={`${container} flex flex-col gap-6 px-5 pb-21 pt-10 text-sm text-ink-muted sm:px-6 md:px-8 md:pb-24`}>
         <div>
           <BrandLogo />
           <p className="mt-3 text-xs text-ink-muted">{copyright}</p>

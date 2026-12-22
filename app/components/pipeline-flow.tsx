@@ -2,16 +2,10 @@ import { Fragment } from "react";
 import { words } from "./words";
 
 export type PipelineStep = {
-  index?: string;
+  index: string;
   title: string;
   detail: string;
   accent?: boolean;
-};
-
-type PipelineFlowProps = {
-  label?: string;
-  steps: PipelineStep[];
-  className?: string;
 };
 
 function FlowArrow() {
@@ -35,40 +29,25 @@ function FlowArrow() {
   );
 }
 
-export default function PipelineFlow({ label, steps, className }: PipelineFlowProps) {
-  if (steps.length === 0) {
-    return null;
-  }
-
+/** Steps with an arrow between them: a row from md up, a column on phones. */
+export default function PipelineFlow({ label, steps, className }: { label: string; steps: PipelineStep[]; className: string }) {
   return (
-    <div data-spotlight className={`surface-panel p-5 md:p-6${className ? ` ${className}` : ""}`}>
-      {label ? (
-        <p className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-          {label}
-        </p>
-      ) : null}
+    <div data-spotlight className={`surface-panel p-5 md:p-6 ${className}`}>
+      <p className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">{label}</p>
       <div className="flex flex-col gap-2 md:flex-row md:items-stretch">
-        {steps.map((step, idx) => (
-          <Fragment key={`${step.title}-${idx}`}>
-            {idx > 0 ? <FlowArrow /> : null}
+        {steps.map((step, index) => (
+          <Fragment key={step.title}>
+            {index > 0 ? <FlowArrow /> : null}
             <div
-              className={`surface-inset flex flex-1 flex-col justify-center px-4 py-3.5${
-                step.accent
-                  ? " border-[rgb(var(--accent)/0.24)] bg-[rgb(var(--accent)/0.045)]"
-                  : ""
+              className={`surface-inset flex flex-1 flex-col justify-center px-4 py-3.5 ${
+                step.accent ? "border-[rgb(var(--accent)/0.24)] bg-[rgb(var(--accent)/0.045)]" : ""
               }`}
             >
-              {step.index ? (
-                <span className="mb-1 font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent))]">
-                  {step.index}
-                </span>
-              ) : null}
+              <span className="mb-1 font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent))]">
+                {step.index}
+              </span>
               <p className="font-semibold leading-snug tracking-tight text-ink">{words(step.title)}</p>
-              <p
-                className={`mt-1 text-sm leading-6 ${
-                  step.accent ? "text-ink" : "text-ink-secondary"
-                }`}
-              >
+              <p className={`mt-1 text-sm leading-6 ${step.accent ? "text-ink" : "text-ink-secondary"}`}>
                 {words(step.detail)}
               </p>
             </div>

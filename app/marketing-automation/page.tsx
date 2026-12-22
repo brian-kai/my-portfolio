@@ -165,7 +165,7 @@ export default function MarketingAutomationPage() {
           {words("把內容的生成、審核、發布與成效分析，接成一條會自己把關、也會從數據學習的工作流程，讓團隊不必再重複同樣的人工操作。")}
         </p>
 
-        <StatStrip items={automationMetrics} columns={4} className="mt-8" />
+        <StatStrip items={automationMetrics} className="mt-8" />
         <p className="mt-3 text-sm leading-6 text-ink-muted">
           {words("數據為實習期間的專案成果紀錄，並非即時服務數字。")}
         </p>
@@ -282,7 +282,6 @@ export default function MarketingAutomationPage() {
               label="執行成功率"
               valueText={`${automation.success}%`}
               percent={automation.success}
-              accent="emerald"
               secondaryText={words(`已發布 ${automation.posts} 篇內容 · ${automation.before} 分鐘 → ${automation.after} 分鐘`)}
             />
           </div>
