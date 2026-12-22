@@ -89,6 +89,22 @@ test("every link on every page reaches a page or file, and every #fragment names
   }
 });
 
+test("every image on every page has a source, a text alternative and the room it takes, before any script runs", async () => {
+  const { text: notFoundHtml } = await fetchText(server.baseUrl, "/no-such-page");
+  let seen = 0;
+  for (const [path, { html }] of [...pages, ["/no-such-page (404)", { html: notFoundHtml }]]) {
+    for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) {
+      seen += 1;
+      const value = (name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`, "i"))?.[1];
+      assert.match(value("src") ?? "", /^\/./, `${path}: ${tag}`);
+      if (value("srcset") !== undefined) for (const candidate of value("srcset").split(",")) assert.match(candidate.trim(), /^\/\S+ \S+$/, `${path}: ${tag}`);
+      assert.notEqual(value("alt"), undefined, `${path} has an image without alt: ${tag}`);
+      for (const side of ["width", "height"]) assert.ok(Number(value(side)) > 0, `${path} has an image without a ${side}: ${tag}`);
+    }
+  }
+  assert.ok(seen > pages.size * 2, `${seen} images on ${pages.size} pages`);
+});
+
 // ---------------------------------------------------------------------------------------------
 // Figures. A comparison is stated as "<metric> +<gain>% <value> 基準 <baseline>"; any other page
 // that quotes the metric must use the same value and gain, and every gain must follow from the

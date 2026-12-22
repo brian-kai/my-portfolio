@@ -47,6 +47,32 @@ export async function startServer(port, cwd = process.cwd()) {
   };
 }
 
+/** A loaded page in a context, and with a client IP, of its own. Below 768px wide it is a phone: touch, mobile layout. */
+export async function openPage(browser, url, { width, reducedMotion = "reduce", ...options }) {
+  const phone = width < 768;
+  const context = await browser.newContext({
+    viewport: { width, height: phone ? 844 : 900 },
+    hasTouch: phone,
+    isMobile: phone,
+    reducedMotion,
+    extraHTTPHeaders: { "x-forwarded-for": nextClientIp() },
+    ...options,
+  });
+  const page = await context.newPage();
+  await page.goto(url, { waitUntil: "networkidle" });
+  return page;
+}
+
+/** Runs `check` on every item, three at a time: more pages at once would starve each other of frames. */
+export async function forEachOf(items, check) {
+  const queue = [...items];
+  await Promise.all(
+    Array.from({ length: 3 }, async () => {
+      while (queue.length > 0) await check(queue.shift());
+    }),
+  );
+}
+
 /** Paths of the HTML pages listed in the sitemap, e.g. "/" and "/conference". */
 export async function sitemapPaths(baseUrl) {
   const xml = await (await fetch(`${baseUrl}/sitemap.xml`, { headers: { "x-forwarded-for": nextClientIp() } })).text();

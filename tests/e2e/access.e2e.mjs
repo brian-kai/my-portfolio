@@ -1,0 +1,126 @@
+// Every page can be used without a mouse and without seeing its icons, in every state it can be in: at
+// rest, with the menu drawer, an image viewer or a notice open. It generalizes the unnamed controls,
+// the lost focus and the content hidden behind the fixed bar (1078a33, bec19f1, ad09ebe).
+// Run `npm run build` first; `npm run test:e2e` runs this file.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { after, before, test } from "node:test";
+import { chromium } from "playwright";
+import { forEachOf, openPage, sitemapPaths, startServer } from "./harness.mjs";
+
+const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+
+let server, browser, cases;
+before(async () => {
+  server = await startServer(Number(process.env.E2E_ACCESS_PORT ?? 3112));
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  cases = (await sitemapPaths(server.baseUrl)).flatMap((path) => [375, 1440].map((width) => ({ path, width })));
+});
+after(async () => {
+  await browser?.close();
+  await server?.stop();
+});
+
+test("a control that shows only an icon has an aria-label, at rest and with the drawer, a viewer or a notice open; axe finds nothing in them", async () => {
+  const failures = [];
+  let named = 0;
+  await forEachOf(cases, async ({ path, width }) => {
+    const page = await openPage(browser, `${server.baseUrl}${path}`, { width });
+    const check = async (state) => {
+      const icons = await page.evaluate(() => {
+        // The words a sighted reader gets: text drawn, not text for screen readers only.
+        const words = (element) =>
+          Array.from(element.childNodes, (node) => {
+            if (node.nodeType === Node.TEXT_NODE) return node.data;
+            return node instanceof HTMLElement && !node.matches(".sr-only") && node.checkVisibility() ? words(node) : "";
+          }).join("").trim();
+        return Array.from(document.querySelectorAll("a[href], button, summary, input, select, textarea, [role='button'], [role='tab']"))
+          .filter((control) => control.checkVisibility({ opacityProperty: false }) && !words(control))
+          .map((control) => ({ label: control.getAttribute("aria-label")?.trim() ?? "", html: control.outerHTML.slice(0, 140) }));
+      });
+      named += icons.length;
+      for (const { label, html } of icons) if (!label) failures.push(`${path} @${width}, ${state}: ${html}`);
+    };
+    const axe = async (state) => {
+      const scan = `(${axeSource.length ? "async (scope) => (await axe.run(scope, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] })).violations.map(({ id, nodes }) => id + ': ' + nodes[0].html.slice(0, 120))" : ""})`;
+      if (!(await page.evaluate(() => "axe" in window))) await page.evaluate(axeSource);
+      const violations = await page.evaluate(`${scan}(${JSON.stringify(state === "notice" ? "[aria-live]" : '[role="dialog"]')})`);
+      for (const violation of violations) failures.push(`${path} @${width}, ${state}: axe ${violation}`);
+    };
+    await check("at rest");
+    const drawer = page.locator('[aria-label="開啟導覽選單"]').filter({ visible: true });
+    const viewer = page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="檢視"], main button.surface-card-interactive').filter({ visible: true });
+    for (const [state, trigger] of [["drawer", drawer], ["viewer", viewer.first()]]) {
+      if (!(await trigger.count())) continue;
+      await trigger.click();
+      await page.getByRole("dialog").waitFor();
+      if (state === "viewer") await page.locator('[role="dialog"] img').waitFor();
+      await check(state);
+      await axe(state);
+      await page.keyboard.press("Escape");
+      await page.getByRole("dialog").waitFor({ state: "detached" });
+    }
+    for (const copy of await page.locator('#contact button[aria-live], [aria-label="複製 Email 地址"]').filter({ visible: true }).all()) {
+      await copy.click();
+      await page.getByRole("button", { name: "關閉通知" }).first().waitFor();
+      await check("notice");
+      await axe("notice");
+    }
+    await page.context().close();
+  });
+  assert.ok(named > 100, `${named} icon-only controls checked`);
+  assert.deepEqual(failures, []);
+});
+
+test("the whole page is within reach of Tab, down and back up: each control in turn, in sight, clear of the fixed bar and with a focus ring", async () => {
+  const failures = [];
+  await forEachOf(cases, async ({ path, width }) => {
+    const page = await openPage(browser, `${server.baseUrl}${path}`, { width });
+    const total = await page.evaluate(() => {
+      const controls = Array.from(document.querySelectorAll("a[href], button:not([disabled]), summary, input, [tabindex='0']")).filter(
+        (element) => element.tabIndex >= 0 && element.checkVisibility({ visibilityProperty: true }) && !element.closest("[inert]"),
+      );
+      window.walk = { controls, plain: controls.map((element) => getComputedStyle(element).boxShadow) };
+      return controls.length;
+    });
+    for (const key of ["Tab", "Shift+Tab"]) {
+      const at = `${path} @${width}, ${key}`;
+      const reached = new Set();
+      for (let step = 0; step <= total + 1; step += 1) {
+        await page.keyboard.press(key);
+        const stop = await page.evaluate(() => {
+          const { controls, plain } = window.walk;
+          const element = document.activeElement;
+          if (!element || element === document.body) return null;
+          const index = controls.indexOf(element);
+          // In sight and on top at one point at least: the middle of what shows of it, or near a corner.
+          const box = element.getBoundingClientRect();
+          const [left, right] = [Math.max(box.left, 0), Math.min(box.right, innerWidth)];
+          const [top, bottom] = [Math.max(box.top, 0), Math.min(box.bottom, innerHeight)];
+          const onTop = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]].some(([x, y]) => {
+            const hit = document.elementFromPoint(left + (right - left) * x, top + (bottom - top) * y);
+            return hit && (element.contains(hit) || hit.contains(element));
+          });
+          const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(element);
+          return {
+            index,
+            name: (element.getAttribute("aria-label") ?? element.textContent).trim().slice(0, 40),
+            shown: right > left && bottom > top && onTop,
+            ringed: (outlineStyle !== "none" && parseFloat(outlineWidth) > 0) || (boxShadow !== "none" && boxShadow !== plain[index]),
+          };
+        });
+        // Out of the page, or round again from its other end. A trap comes round early, and leaves controls unreached.
+        if (!stop || reached.has(stop.index)) break;
+        reached.add(stop.index);
+        if (!stop.shown) failures.push(`${at}: "${stop.name}" has focus out of sight`);
+        if (!stop.ringed) failures.push(`${at}: "${stop.name}" has no focus ring`);
+      }
+      const missed = await page.evaluate((stops) => window.walk.controls.filter((_, index) => !stops.includes(index)).map((element) => element.outerHTML.slice(0, 100)), [...reached]);
+      // The back-to-top button comes and goes as the walk scrolls the page.
+      for (const html of missed.filter((html) => !html.includes("回到頁面頂端"))) failures.push(`${at}: never reached ${html}`);
+    }
+    await page.context().close();
+  });
+  assert.deepEqual(failures, []);
+});

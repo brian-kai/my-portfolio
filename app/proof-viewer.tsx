@@ -449,9 +449,18 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
           {/* Clicking the empty area around the image closes the viewer, like the backdrop does. */}
           <div
             ref={stageRef}
-            className={`flex min-h-0 flex-1 overflow-auto overscroll-contain p-2 sm:p-4 ${
+            className={`flex min-h-0 flex-1 overflow-auto overscroll-contain p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[rgb(var(--accent)/0.75)] sm:p-4 ${
               activelyDragging ? "cursor-grabbing" : ""
             }`}
+            // Larger than the stage, the image can be panned from the keyboard too: Tab reaches the
+            // stage, and there the arrow keys scroll it, as they do in any page, instead of changing
+            // image (useDialog's listener is further up, on the window). A mouse drags, and leaves the
+            // focus, and the arrow keys, where they were.
+            {...(activeZoom > 1 ? { tabIndex: 0, role: "group", "aria-label": "放大後的圖片，可用方向鍵平移" } : {})}
+            onKeyDown={(event) => {
+              if (activeZoom > 1 && event.key.startsWith("Arrow")) event.stopPropagation();
+            }}
+            onMouseDown={(event) => event.preventDefault()}
             onPointerDown={handleStagePointerDown}
             onClick={(event) => {
               if (suppressNextClickRef.current) {
@@ -491,7 +500,7 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
               // quarter white over the dialog (a step between its darkness and white paper, in either
               // theme), rounded, with a hairline border. Its padding and border lie inside the width
               // set here, so the fit maths count them (stage.inset).
-              className={`m-auto block h-auto max-w-none select-none rounded-lg border border-line-default bg-white/25 p-2 ${
+              className={`m-auto block h-auto max-w-none shrink-0 select-none rounded-lg border border-line-default bg-white/25 p-2 ${
                 activeZoom > 1
                   ? activelyDragging
                     ? "cursor-grabbing"

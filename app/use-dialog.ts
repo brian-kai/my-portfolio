@@ -56,6 +56,9 @@ export function useDialog({
     const focusFrame = window.requestAnimationFrame(() => initialFocus.current?.focus());
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      // While an input method composes (typing Chinese, say), its keys are its own: its Escape ends
+      // the composition, not the dialog.
+      if (event.isComposing) return;
       if (event.key === "Escape") {
         event.preventDefault();
         onCloseRef.current();
