@@ -1,7 +1,7 @@
 // Page-load benchmark in Chromium against a production server (`npm run build` first).
 //
 //   node bench/browser.mjs [--root <project dir>] [--against <project dir>] [--runs 5] [--port 3196]
-//                          [--json <file>] [--vitals] [--only /path]
+//                          [--json <file>] [--vitals] [--only /path]...
 //
 // Loads every page in the sitemap `runs` times in a fresh desktop context (no cache) and reports
 // the medians of what the browser did on its main thread until the page was idle: time to first
@@ -10,6 +10,9 @@
 // --against serves a second checkout (say, the commit before a change) on the next port and
 // alternates the loads between the two, so both are measured on the same machine at the same
 // time. Run apart, a few minutes of a busier machine can pass for a regression, or hide one.
+//
+// --vitals adds what a first visit transfers (JS, CSS, images, fonts, all of it; KiB), LCP, CLS, and
+// INP over a short script of clicks and keys: the page's filters or tabs, and its first image viewer.
 import { parseArgs } from "node:util";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -25,7 +28,7 @@ const { values: options } = parseArgs({
     port: { type: "string", default: "3196" },
     json: { type: "string" },
     vitals: { type: "boolean" },
-    only: { type: "string" },
+    only: { type: "string", multiple: true },
   },
 });
 const runs = Number(options.runs);
@@ -38,13 +41,14 @@ const vitalsSource = options.vitals ? readFileSync(
   resolve(dirname(createRequire(import.meta.url).resolve("web-vitals")), "web-vitals.iife.js"), "utf8",
 ) : "";
 
-async function measure(page, path) {
+async function measure(page) {
   const payload = () => page.evaluate(() => {
     const resources = [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")];
     const kib = entries => entries.reduce((total, r) => total + r.transferSize, 0) / 1024;
     return {
       total: kib(resources),
       js: kib(resources.filter(r => /\.js(\?|$)/.test(r.name))),
+      css: kib(resources.filter(r => /\.css(\?|$)/.test(r.name))),
       images: kib(resources.filter(r => r.initiatorType === "img" || r.name.includes("/_next/image?"))),
       fonts: kib(resources.filter(r => r.name.includes(".woff2"))),
     };
@@ -55,14 +59,17 @@ async function measure(page, path) {
     return img.decode();
   })));
   const full = await payload();
-  if (path === "/") {
-    await page.locator("#experience button[aria-pressed]").last().click();
-    await page.locator("#skills button[aria-pressed]").last().click();
-    await page.locator('#projects button[aria-label*="n8n"]').click();
-    // ResizeObserver replaces the provisional 100vw source after measuring the stage.
+  for (const chips of ["#experience button[aria-pressed]", "#skills button[aria-pressed]", '[role="tab"]']) {
+    const chip = page.locator(chips).last();
+    if (await chip.count()) await chip.click();
+  }
+  const viewer = page.locator('main button[aria-label^="放大檢視"], main button.surface-card-interactive').first();
+  if (await viewer.count()) {
+    await viewer.click();
+    // ResizeObserver replaces the provisional 100vw source after measuring the stage (an SVG has one source).
     await page.waitForFunction(() => {
       const img = document.querySelector('[role="dialog"] img');
-      return img?.sizes.endsWith("px") && img.complete && img.naturalWidth > 0;
+      return img && !img.sizes.endsWith("vw") && img.complete && img.naturalWidth > 0;
     });
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "detached" });
@@ -104,7 +111,7 @@ async function load(browser, baseUrl, path) {
     return {
       ...timing,
       scriptKb: scriptBytes / 1024,
-      ...(options.vitals ? await measure(page, path) : {}),
+      ...(options.vitals ? await measure(page) : {}),
       scriptMs: metrics.ScriptDuration * 1000,
       layoutMs: (metrics.LayoutDuration + metrics.RecalcStyleDuration) * 1000,
       taskMs: metrics.TaskDuration * 1000,
@@ -129,8 +136,9 @@ try {
   for (const [index, root] of roots.entries()) servers.push(await startServer(Number(options.port) + index, root));
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   const routes = await sitemapPaths(servers.at(-1).baseUrl);
-  if (options.only && !routes.includes(options.only)) throw new Error(`Unknown page: ${options.only}`);
-  for (const path of options.only ? [options.only] : routes) {
+  const unknown = options.only?.filter((path) => !routes.includes(path)) ?? [];
+  if (unknown.length > 0) throw new Error(`Unknown page: ${unknown}`);
+  for (const path of options.only ?? routes) {
     const samples = servers.map(() => []);
     for (let run = 0; run < runs; run++) {
       // Alternate which checkout loads first, so neither always follows the other.
