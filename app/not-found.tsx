@@ -20,10 +20,8 @@ const destinations: { href: Route; label: string; note: string }[] = [
 export default function NotFound() {
   return (
     <StatusPage>
-      <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-        Error 404
-      </p>
-      <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">
+      <p className="mono-label text-[rgb(var(--accent)/0.92)]">Error 404</p>
+      <h1 className="page-title mt-4">
         找不到這個頁面
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-[1.8] text-ink-secondary md:text-lg">
@@ -47,13 +45,11 @@ export default function NotFound() {
               className="surface-card-interactive pressable group flex h-full items-center justify-between gap-4 rounded-xl px-5 py-4"
             >
               <span className="min-w-0">
-                <span className="block font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                  0{index + 1}
-                </span>
+                <span className="mono-label block">0{index + 1}</span>
                 <span className="mt-1 block text-base font-semibold tracking-tight text-ink">{destination.label}</span>
                 <span className="mt-0.5 block text-sm leading-6 text-ink-secondary">{words(destination.note)}</span>
               </span>
-              <Arrow className="arrow-accent shrink-0" />
+              <Arrow className="text-accent shrink-0" />
             </Link>
           </li>
         ))}

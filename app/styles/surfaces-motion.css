@@ -126,12 +126,6 @@
     .surface-card-interactive:hover { transform: translateY(-1px); }
   }
 
-  .surface-card-interactive:focus-visible,
-  .surface-card-interactive:has(> button:focus-visible) {
-    outline: 2px solid rgb(var(--accent));
-    outline-offset: 2px;
-  }
-
   .surface-panel {
     position: relative;
     border: 1px solid var(--border-subtle);
@@ -166,8 +160,7 @@
   }
 
   .proof-cell:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px rgb(var(--accent) / 0.85);
+    outline-offset: -2px;
   }
 
   /* 1px top specular highlight; fades to transparent at edges so rounded corners stay crisp. */
@@ -353,6 +346,11 @@
 
   .section-divider {
     border-top: 1px solid var(--border-subtle);
+  }
+
+  /* The bar fixed to the top of a page. */
+  .top-bar {
+    @apply fixed inset-x-0 top-0 z-(--z-nav) border-b border-line-subtle bg-[var(--bg-nav)] backdrop-blur-xl;
   }
 }
 

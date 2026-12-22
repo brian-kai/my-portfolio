@@ -103,7 +103,7 @@ function GluedArrow({ text, href }: { text: string; href: Href }) {
       {head}
       <span className="whitespace-nowrap">
         {tail}
-        <Arrow kind={arrowFor(href)} className="arrow-accent ml-1 inline-block align-[-0.15em]" />
+        <Arrow kind={arrowFor(href)} className="text-accent ml-1 inline-block align-[-0.15em]" />
       </span>
     </>
   );
@@ -118,15 +118,12 @@ export default function HonorStudentPage() {
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-14">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-                <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
-                <span>Honors &amp; Recognition</span>
-              </p>
-              <span className="rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 py-0.5 font-mono text-xs font-medium tracking-[0.16em] text-amber-200">
+              <p className="eyebrow">Honors &amp; Recognition</p>
+              <span className="mono-label pill pill-gold">
                 {honorMonth}
               </span>
             </div>
-            <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight min-[360px]:text-4xl md:text-6xl">
+            <h1 className="page-title mt-4 min-[360px]:text-4xl md:text-6xl">
               校級榮譽學生
             </h1>
             <p className="mt-3 text-lg font-semibold text-amber-200 md:text-xl">逢甲大學 115 級「榮譽學生」</p>
@@ -156,7 +153,7 @@ export default function HonorStudentPage() {
             </div>
           </div>
 
-          <figure className="surface-panel relative mx-auto w-full max-w-sm overflow-hidden rounded-2xl border-amber-200/20 bg-cell lg:max-w-none">
+          <figure className="surface-panel relative mx-auto w-full max-w-sm overflow-hidden border-amber-200/20 bg-cell lg:max-w-none">
             <Image
               src={honorStudentPortrait}
               alt="黃凱浚身著榮譽學生畢業服"
@@ -164,8 +161,8 @@ export default function HonorStudentPage() {
               sizes="(min-width: 1024px) 420px, 384px"
               className="aspect-[4/5] h-auto w-full object-cover object-[50%_15%]"
             />
-            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[var(--bg-canvas)] via-[rgb(11_10_9/0.72)] to-transparent px-5 pb-4 pt-14">
-              <span className="block text-lg font-semibold tracking-tight text-ink">黃凱浚 Kai-Chun Huang</span>
+            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-canvas via-canvas/72 to-transparent px-5 pb-4 pt-14">
+              <span className="card-title block">黃凱浚 Kai-Chun Huang</span>
               <span className="text-sm font-semibold text-amber-200">
                 工業工程與系統管理學系
               </span>
@@ -188,12 +185,10 @@ export default function HonorStudentPage() {
               className="surface-card flex flex-col p-5 md:p-6 md:last:col-span-2 xl:col-span-2 xl:[&:nth-child(n+4)]:col-span-3"
             >
               <div className="flex items-baseline gap-3.5 border-b border-line-subtle pb-4">
-                <span className="stat-value font-mono text-2xl font-semibold tracking-tight text-amber-300">{criterion.key}</span>
+                <span className="stat-value font-mono text-2xl text-amber-300">{criterion.key}</span>
                 <div>
-                  <h3 className="text-xl font-semibold tracking-tight text-ink">{criterion.title}</h3>
-                  <p className="mt-0.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                    {criterion.en}
-                  </p>
+                  <h3 className="card-title text-xl">{criterion.title}</h3>
+                  <p className="mono-label mt-0.5">{criterion.en}</p>
                 </div>
               </div>
               <ul className="mt-4 grid gap-2.5">
@@ -221,15 +216,13 @@ export default function HonorStudentPage() {
         <SectionHeader eyebrow="After the honor" title="入選之後：把經驗分享給新生" />
         <article
           data-reveal
-          className="surface-panel mt-8 grid overflow-hidden rounded-2xl border-amber-300/25 bg-[linear-gradient(135deg,rgb(245_196_81/0.08),var(--bg-surface)_55%)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]"
+          className="surface-panel mt-8 grid overflow-hidden border-amber-300/25 bg-[linear-gradient(135deg,rgb(245_196_81/0.08),var(--bg-surface)_55%)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]"
         >
           <figure className="flex flex-col justify-center border-b border-line-subtle bg-cell/70 p-4 md:p-5 lg:border-b-0 lg:border-r">
             <LightboxImage
-              src={honorStudentSharingSession}
+              image={honorStudentSharingSession}
               alt="黃凱浚在榮譽學生經驗分享會上，向學弟妹介紹榮譽學生五大領域"
-              surface="dark"
-              roundedClassName="rounded-xl"
-              className="aspect-[4/3] h-auto w-full object-cover transition duration-200 ease-out motion-safe:group-hover:scale-[1.02]"
+              look="photo"
               sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, calc(100vw - 80px)"
             />
             <figcaption className="mt-3 px-1 text-sm leading-6 text-ink-secondary">
@@ -238,10 +231,7 @@ export default function HonorStudentPage() {
           </figure>
 
           <div className="flex min-w-0 flex-col p-6 md:p-8">
-            <p className="inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.16em] text-amber-200">
-              <span className="h-px w-3.5 shrink-0 bg-amber-300/70" aria-hidden="true" />
-              <span>{honorSharing.badge}</span>
-            </p>
+            <p className="eyebrow text-amber-200">{honorSharing.badge}</p>
             <h3 className="mt-3 text-2xl font-semibold tracking-tight text-ink [text-wrap:balance] md:text-3xl">
               {words(honorSharing.title)}
             </h3>
@@ -263,13 +253,11 @@ export default function HonorStudentPage() {
       <section id="proof" className="section-divider py-14 md:py-20">
         <SectionHeader eyebrow="Official proof" title="官方證書與紀錄照片" />
         <div data-reveal-group className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <figure className="surface-panel rounded-2xl p-3 md:p-4">
+          <figure className="surface-panel p-3 md:p-4">
             <LightboxImage
-              src={honorStudentCertificate}
+              image={honorStudentCertificate}
               alt="逢甲大學榮譽學生證書"
-              surface="paper"
-              roundedClassName="rounded-xl"
-              className="h-auto w-full object-contain"
+              look="paper"
               sizes="(min-width: 1280px) 520px, (min-width: 1024px) 42vw, calc(100vw - 48px)"
             />
             <figcaption className="mt-3 px-1 text-sm leading-6 text-ink-muted">
@@ -282,7 +270,7 @@ export default function HonorStudentPage() {
             gridClassName="grid gap-6 sm:grid-cols-2"
             photoClassName="h-[360px] [&_img]:object-top md:h-[420px]"
             photoSizes="(min-width: 1280px) 340px, (min-width: 640px) 50vw, 100vw"
-            variant="amber"
+            amber
           />
         </div>
       </section>

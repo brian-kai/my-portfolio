@@ -1,4 +1,5 @@
 import Breadcrumb from "../components/breadcrumb";
+import HeroPhoto from "../components/hero-photo";
 import SubpageFrame from "../subpage-frame";
 import SectionHeader from "../components/section-header";
 import StatStrip from "../components/stat-strip";
@@ -84,15 +85,12 @@ export default function StudentAssociationPage() {
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-                <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
-                <span>Student Association · Leadership</span>
-              </p>
-              <span className="rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 py-0.5 font-mono text-xs font-medium tracking-[0.16em] text-amber-200">
+              <p className="eyebrow">Student Association · Leadership</p>
+              <span className="mono-label pill pill-gold">
                 2024–2025
               </span>
             </div>
-            <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">系學會活動組長</h1>
+            <h1 className="page-title mt-4">系學會活動組長</h1>
             <p className="mt-2 text-lg font-semibold text-amber-200">{words("逢甲大學工業工程與系統管理學系系學會")}</p>
             <p className="mt-5 text-base leading-[1.8] text-ink-secondary">
               {words("大三起加入系學會擔任活動組長，從活動企劃、表單與流程設計到當天的人員調度與突發狀況處理，在有限時間內把活動從規劃帶到落地。")}
@@ -100,20 +98,9 @@ export default function StudentAssociationPage() {
             <StatStrip items={stats} className="mt-8" />
           </div>
 
-          <figure className="surface-panel relative overflow-hidden rounded-2xl border-amber-200/20 bg-cell">
-            <LightboxImage
-              src={cultureFestivalImage}
-              alt="捌零重逢文化季活動照片"
-              priority
-              surface="dark"
-              roundedClassName="rounded-2xl"
-              sizes="(min-width: 1024px) 540px, 100vw"
-              className="aspect-[4/3] h-auto w-full object-cover transition duration-200 ease-out motion-safe:group-hover:scale-[1.02]"
-            />
-            <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-2xl bg-gradient-to-t from-[var(--bg-canvas)] via-[rgb(11_10_9/0.68)] to-transparent px-5 pb-3.5 pt-12 text-sm font-semibold text-ink">
-              捌零重逢文化季 · 擔任攤販長
-            </figcaption>
-          </figure>
+          <HeroPhoto image={cultureFestivalImage} alt="捌零重逢文化季活動照片" amber>
+            捌零重逢文化季 · 擔任攤販長
+          </HeroPhoto>
         </div>
       </section>
 
@@ -122,10 +109,10 @@ export default function StudentAssociationPage() {
         <ol data-reveal-group className="mt-8 grid gap-4 md:grid-cols-3">
           {ledEvents.map((event) => (
             <li key={event.title} className="surface-card flex flex-col p-5 md:p-6">
-              <span className="w-fit rounded-lg border border-amber-300/35 bg-amber-300/[0.1] px-3 py-1 text-sm font-semibold text-amber-200">
+              <span className="pill pill-gold px-3 py-1 text-sm font-semibold">
                 {event.role}
               </span>
-              <h3 className="mt-4 text-xl font-semibold leading-snug tracking-tight text-ink">{words(event.title)}</h3>
+              <h3 className="card-title mt-4 text-xl leading-snug">{words(event.title)}</h3>
               <p className="mt-0.5 text-sm font-semibold text-amber-200">{event.subtitle}</p>
               <p className="mt-3 text-sm leading-[1.75] text-ink-secondary">{words(event.description)}</p>
               <TagList items={event.skills} className="mt-auto pt-5" />
@@ -134,11 +121,9 @@ export default function StudentAssociationPage() {
         </ol>
         <div
           data-reveal
-          className="surface-panel mt-4 flex flex-col gap-3 rounded-2xl p-5 md:flex-row md:items-center md:gap-6"
+          className="surface-panel mt-4 flex flex-col gap-3 p-5 md:flex-row md:items-center md:gap-6"
         >
-          <p className="shrink-0 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-            Also on staff
-          </p>
+          <p className="mono-label shrink-0">Also on staff</p>
           <TagList items={supportedEvents} accent />
           <p className="text-sm leading-6 text-ink-secondary md:ml-auto md:text-right">
             {words("前期準備、場地布置、流程執行與秩序維持")}
@@ -154,8 +139,8 @@ export default function StudentAssociationPage() {
             actionLabel="放大照片"
             gridClassName="grid gap-5 md:grid-cols-3"
             photoSizes="(min-width: 768px) 33vw, 100vw"
-            titleClassName="text-lg font-semibold tracking-tight text-ink md:text-xl"
-            variant="amber"
+            titleClassName="card-title md:text-xl"
+            amber
           />
         </div>
       </section>
@@ -164,25 +149,21 @@ export default function StudentAssociationPage() {
         <SectionHeader eyebrow="Official proof" title="系學會服務獎狀" />
         <div
           data-reveal
-          className="surface-panel mt-8 grid overflow-hidden rounded-2xl md:grid-cols-[20rem_minmax(0,1fr)]"
+          className="surface-panel mt-8 grid overflow-hidden md:grid-cols-[20rem_minmax(0,1fr)]"
         >
           <div className="paper-mat flex items-center justify-center border-b border-line-subtle p-4 md:border-b-0 md:border-r md:p-5">
             <div className="w-full max-w-[340px] shadow-[0_8px_24px_rgb(0_0_0/0.32)]">
               <LightboxImage
-                src={studentAssociationAward}
+                image={studentAssociationAward}
                 alt="系學會服務獎狀"
-                surface="paper"
-                roundedClassName="rounded-xl"
-                className="h-auto w-full object-contain"
+                look="paper"
                 sizes="(min-width: 768px) 340px, calc(100vw - 88px)"
               />
             </div>
           </div>
           <div className="flex min-w-0 flex-col justify-center p-5 md:p-7">
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-amber-200">
-              Certificate · 2024–2025
-            </p>
-            <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">系學會活動組長 服務獎狀</h3>
+            <p className="mono-label text-amber-200">Certificate · 2024–2025</p>
+            <h3 className="card-title mt-2 text-xl">系學會活動組長 服務獎狀</h3>
             <p className="mt-3 text-[15px] leading-[1.75] text-ink-secondary">
               {words("系學會正式核發的服務獎狀，肯定擔任活動組長期間在活動規劃、團隊協作與現場執行上的貢獻。")}
             </p>

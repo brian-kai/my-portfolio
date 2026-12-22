@@ -91,6 +91,40 @@ test("viewers and drawer: however opened and closed, one at a time, and closing 
   assert.deepEqual(failures, []);
 });
 
+test("an open viewer or drawer lies over every other control of the page, the back-to-top button too", async () => {
+  const failures = [];
+  let opened = 0;
+  await forEachOf(paths.flatMap((path) => [375, 1440].map((width) => ({ path, width }))), async ({ path, width }) => {
+    const page = await openPage(browser, `${server.baseUrl}${path}`, { width });
+    for (const kind of [DRAWER, VIEWER]) {
+      const trigger = page.locator(kind).filter({ visible: true }).last();
+      if (!(await trigger.count())) continue;
+      // The button shows at the end of the page, and stays for as long as the reader goes back up from there.
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      await page.locator('[aria-label="回到頁面頂端"][aria-hidden="false"]').waitFor();
+      await trigger.click();
+      await page.getByRole("dialog").waitFor();
+      opened += 1;
+      const within = await page.evaluate(() =>
+        Array.from(document.querySelectorAll("a[href], button"))
+          .filter((control) => {
+            // The drawer's backdrop is a button beside it.
+            if (control.closest('[role="dialog"]') || control.matches('[aria-label="關閉導覽選單"]')) return false;
+            const { x, y, width, height } = control.getBoundingClientRect();
+            return control.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+          })
+          .map((control) => control.getAttribute("aria-label") ?? control.textContent),
+      );
+      for (const name of within) failures.push(`${path} @${width}: "${name}" can be clicked with the ${kind === DRAWER ? "drawer" : "viewer"} open`);
+      await page.keyboard.press("Escape");
+      await page.getByRole("dialog").waitFor({ state: "detached" });
+    }
+    await page.context().close();
+  });
+  assert.ok(opened > 15, `${opened} dialogs opened`);
+  assert.deepEqual(failures, []);
+});
+
 test("every viewer shows the whole image at fit, and enlarges it by what the zoom says, step by step to its limit and back", async () => {
   const failures = [];
   let steps = 0;

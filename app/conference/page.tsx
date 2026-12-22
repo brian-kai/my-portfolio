@@ -4,6 +4,7 @@ import SubpageFrame from "../subpage-frame";
 import Link from "next/link";
 import Arrow from "../arrow-icon";
 import Breadcrumb from "../components/breadcrumb";
+import Medal from "../components/medal";
 import SectionHeader from "../components/section-header";
 import StatStrip, { type StatStripItem } from "../components/stat-strip";
 import { words } from "../components/words";
@@ -21,6 +22,7 @@ import bestPaperCertificate from "./2025-11-29-ciie2025-best-paper-award-llama3-
 import presentationCertificate from "./2025-11-29-ciie2025-presentation-proof-llama3-marketing-copy.png";
 import { pageMetadata } from "../site-config";
 import { files, type SectionLink } from "../site-links";
+import SmartLink from "../smart-link";
 
 type Proof = { title: string; image: StaticImageData; alt: string; paper?: boolean; originalHref?: string };
 
@@ -134,24 +136,19 @@ export default function ConferencePage() {
     <SubpageFrame path="/conference" items={conferenceNavItems}>
       <section id="overview" className="pb-14 md:pb-16">
         <Breadcrumb path="/conference" />
-        <p className="mt-5 inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-          <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
-          <span>Awards &amp; proof</span>
-        </p>
-        <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">
+        <p className="eyebrow mt-5">Awards &amp; proof</p>
+        <h1 className="page-title mt-4">
           {words(awardTitle)}
         </h1>
-        <p className="mt-4 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
+        <p className="lead mt-4 max-w-3xl">
           {words("「基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式」在 2025–2026 年間獲得的獎項與發表證明。")}
         </p>
 
         <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)] lg:items-start">
           <div className="flex flex-col gap-4">
             <StatStrip items={stats} />
-            <div className="surface-panel rounded-2xl p-5 md:p-6">
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-                Case study &amp; poster
-              </p>
+            <div className="surface-panel p-5 md:p-6">
+              <p className="mono-label text-[rgb(var(--accent)/0.92)]">Case study &amp; poster</p>
               <p className="mt-2 text-sm leading-7 text-ink-secondary">
                 {words("研究動機、方法與三個實驗的完整內容，整理在案例頁。")}
               </p>
@@ -159,24 +156,17 @@ export default function ConferencePage() {
                 <Link href="/llama-marketing-system" className="btn btn-primary btn-sm">
                   看研究案例 <Arrow />
                 </Link>
-                <a
-                  href={files.graduationPoster}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-secondary btn-sm"
-                >
+                <SmartLink href={files.graduationPoster} className="btn btn-secondary btn-sm">
                   研究海報 <Arrow kind="external" />
-                </a>
+                </SmartLink>
               </div>
             </div>
           </div>
 
-          <div className="surface-panel overflow-hidden rounded-2xl">
+          <div className="surface-panel overflow-hidden">
             <div className="flex items-center justify-between gap-4 border-b border-line-subtle px-4 py-3 sm:px-5">
-              <span className="text-balance font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                Quick jump · Awards index
-              </span>
-              <span className="whitespace-nowrap font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent)/0.92)] tabular-nums">
+              <span className="mono-label text-balance">Quick jump · Awards index</span>
+              <span className="mono-label whitespace-nowrap text-[rgb(var(--accent)/0.92)] tabular-nums">
                 2025–2026
               </span>
             </div>
@@ -187,21 +177,16 @@ export default function ConferencePage() {
                   <li key={award.name} className={tone.row}>
                     <a
                       href={`#${evidence[award.rank].id}`}
-                      className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-surface-hover/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[rgb(var(--accent))] sm:gap-4 sm:px-5"
+                      className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 transition-colors duration-150 hover:bg-surface-hover/70 -outline-offset-2 sm:gap-4 sm:px-5"
                     >
-                      <span
-                        className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold ${tone.medal}`}
-                        aria-hidden="true"
-                      >
-                        {award.medal}
-                      </span>
+                      <Medal {...award} className="h-9 w-9 text-xs" />
                       <span className="min-w-0">
                         <span className={`block text-sm font-semibold ${tone.rank}`}>{award.rank}</span>
                         <span className="block text-sm leading-6 text-ink">{words(award.name)}</span>
                       </span>
-                      <span className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.16em] text-ink-muted tabular-nums">
+                      <span className="mono-label flex items-center gap-2 tabular-nums">
                         {award.year}
-                        <Arrow kind="down" className="arrow-accent" />
+                        <Arrow kind="down" className="text-accent" />
                       </span>
                     </a>
                   </li>
@@ -223,20 +208,15 @@ export default function ConferencePage() {
                 key={award.name}
                 id={item.id}
                 data-reveal
-                className={`surface-panel relative overflow-hidden rounded-2xl p-5 md:p-6 ${tone.row}`}
+                className={`surface-panel relative overflow-hidden p-5 md:p-6 ${tone.row}`}
               >
                 <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-[2px] ${toneTopAccent[award.tone]}`} />
                 <header className="flex flex-wrap items-start gap-x-4 gap-y-3">
-                  <span
-                    className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${tone.medal}`}
-                    aria-hidden="true"
-                  >
-                    {award.medal}
-                  </span>
+                  <Medal {...award} className="mt-0.5 h-10 w-10 text-sm" />
                   {/* On phones it fills the line beside the medal, so the level and year go under it. */}
                   <div className="min-w-0 flex-1 basis-[calc(100%-3.5rem)] sm:basis-0">
                     <p className={`text-base font-semibold tracking-tight ${tone.rank}`}>{award.rank}</p>
-                    <h3 className="mt-0.5 text-lg font-semibold leading-7 tracking-tight text-ink md:text-xl">{words(award.name)}</h3>
+                    <h3 className="card-title mt-0.5 leading-7 md:text-xl">{words(award.name)}</h3>
                     <p className="mt-0.5 text-sm text-ink-muted">{words(award.category)}</p>
                   </div>
                   <p className="tag-chip ml-14 font-mono font-medium text-ink-secondary tabular-nums sm:ml-0">
@@ -251,11 +231,9 @@ export default function ConferencePage() {
                 <ImageLightboxGallery
                   items={item.proofs}
                   actionLabel="放大查看"
-                  cardClassName=""
+                  nested
                   gridClassName={`mt-5 grid gap-4 ${proofColumns(item.proofs)}`}
                   photoSizes="(min-width: 1024px) 720px, (min-width: 640px) 55vw, 88vw"
-                  titleClassName="text-sm font-semibold leading-[1.65] text-ink"
-                  variant="emerald"
                 />
               </article>
             );
@@ -275,7 +253,6 @@ export default function ConferencePage() {
             actionLabel="放大照片"
             gridClassName="mt-8 grid gap-6 md:grid-cols-2"
             photoSizes="(min-width: 768px) 50vw, 100vw"
-            variant="emerald"
           />
         </div>
       </section>

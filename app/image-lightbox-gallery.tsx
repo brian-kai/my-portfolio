@@ -20,14 +20,10 @@ type ImageLightboxGalleryProps = {
   /** The photos' frame, its shape above all, and the `sizes` they load at. */
   photoClassName?: string;
   photoSizes?: string;
-  cardClassName?: string;
   titleClassName?: string;
-  variant: "emerald" | "amber";
-};
-
-const variantClasses = {
-  emerald: "focus-visible:outline-[rgb(var(--accent))] hover:border-line-strong",
-  amber: "focus-visible:outline-amber-300 hover:border-amber-300/45",
+  /** On a panel, where a card's corners are smaller than the panel's own. */
+  nested?: boolean;
+  amber?: boolean;
 };
 
 /**
@@ -41,12 +37,13 @@ export default function ImageLightboxGallery({
   gridClassName,
   photoClassName = "aspect-[4/3]",
   photoSizes,
-  cardClassName = "rounded-2xl",
-  titleClassName = "text-base font-semibold tracking-tight text-ink md:text-lg",
-  variant,
+  titleClassName,
+  nested = false,
+  amber = false,
 }: ImageLightboxGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const hasPaper = items.some((item) => item.paper);
+  const titleClass = titleClassName ?? (hasPaper ? "text-sm font-semibold leading-[1.65] text-ink" : "card-title text-base md:text-lg");
 
   return (
     <>
@@ -56,8 +53,10 @@ export default function ImageLightboxGallery({
             key={item.title}
             type="button"
             onClick={() => setSelectedIndex(index)}
-            data-tone={variant === "amber" ? "amber" : undefined}
-            className={`pressable surface-card-interactive group flex h-full cursor-zoom-in flex-col overflow-hidden text-left ${variantClasses[variant]} ${cardClassName}`}
+            data-tone={amber ? "amber" : undefined}
+            className={`pressable surface-card-interactive group flex h-full cursor-zoom-in flex-col overflow-hidden text-left ${
+              amber ? "outline-amber-300 hover:border-amber-300/45" : ""
+            } ${nested ? "" : "rounded-2xl"}`}
           >
             {item.paper ? (
               <div className="paper-mat relative aspect-[3/4] w-full border-b border-line-subtle">
@@ -96,7 +95,7 @@ export default function ImageLightboxGallery({
               }`}
             >
               <div className="min-w-0">
-                <h3 className={titleClassName}>{item.title}</h3>
+                <h3 className={titleClass}>{item.title}</h3>
                 {item.description ? (
                   <p className="mt-2 text-[15px] leading-7 text-ink-secondary md:text-base">{item.description}</p>
                 ) : null}

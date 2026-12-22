@@ -17,13 +17,13 @@ export default function SubpageSkeleton({ amber, wide, photo }: SubpageLook) {
   const width = wide ? "max-w-7xl" : "max-w-6xl";
   const hero = (
     <div className="min-w-0">
-      <p className={`${photo ? "" : "mt-6 "}flex min-h-8 items-center font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted`}>
+      <p className={`${photo ? "" : "mt-6 "}flex min-h-8 items-center mono-label`}>
         <TextLines text="Case study · Research" />
       </p>
-      <div className="mt-4 max-w-4xl text-3xl font-semibold leading-[1.16] tracking-tight text-ink md:text-5xl">
+      <div className="page-title mt-4 max-w-4xl bg-none">
         <TextLines text="頁面標題與主題" />
       </div>
-      <p className="mt-5 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
+      <p className="lead mt-5 max-w-3xl">
         <TextLines text="說明作品或經歷要解決的問題、使用的方法，以及最後得到的成果，讓人先看懂重點，再看細節；字數與各頁的簡介相近。" />
       </p>
       <div className={`surface-panel mt-8 grid gap-px overflow-hidden bg-white/[0.08] ${photo ? "grid-cols-1 min-[420px]:grid-cols-3" : "grid-cols-2 md:grid-cols-4"}`}>
@@ -43,7 +43,7 @@ export default function SubpageSkeleton({ amber, wide, photo }: SubpageLook) {
 
   return (
     <PageSkeleton amber={amber}>
-      <div className="z-nav fixed inset-x-0 top-0 border-b border-line-subtle bg-[var(--bg-nav)] backdrop-blur-xl">
+      <div className="top-bar">
         <div className={`mx-auto flex items-center justify-between gap-3 px-4 py-3 md:px-6 ${width}`} data-skeleton="bar">
           <Block className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] lg:hidden" />
           <Brand />

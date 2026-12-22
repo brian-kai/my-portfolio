@@ -4,14 +4,13 @@ import { useEffect, useState } from "react";
 import { READING_LINE } from "../lib/ui";
 import { findActiveSection, watchClickedSection } from "./scroll-to-section";
 
-/** Marks the point PAGE_END_SLACK px (lib/ui.ts) above the end of the page; see app/(home)/page.tsx. */
+/** Marks the point PAGE_END_SLACK px (lib/ui.ts) above the end of the page; app/components/page-end.tsx. */
 const PAGE_END_MARKER = "[data-page-end]";
 
 /**
  * The in-page link (#id) of the section being read, by the reading-line rule in lib/ui.ts, the
- * one the menu drawer and the subpages' nav use too, so they always agree; from a click on a nav
- * link until its scroll is over, the section clicked. `initial` is the answer at the top of the page,
- * for the server's HTML.
+ * one the menu drawer uses too, so they always agree; from a click on a nav link until its scroll
+ * is over, the section clicked. `initial` is the answer at the top of the page, for the server's HTML.
  *
  * IntersectionObserver says when to look, with no scroll listener. The rule's answer changes only
  * when a section's top crosses the reading line, and then that section starts or stops touching the

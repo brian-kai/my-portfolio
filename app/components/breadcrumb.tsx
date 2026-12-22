@@ -24,7 +24,7 @@ export default function Breadcrumb({ path, className }: { path: DetailPath; clas
             {"href" in step ? (
               <Link
                 href={step.href}
-                className="inline-flex min-h-6 items-center rounded-sm text-sm font-medium text-ink-muted transition-colors duration-150 hover:text-[rgb(var(--accent))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]"
+                className="inline-flex min-h-6 items-center rounded-sm text-sm font-medium text-ink-muted transition-colors duration-150 hover:text-accent"
               >
                 {step.label}
               </Link>

@@ -41,7 +41,7 @@ export default function BarMetric({
               {deltaText}
             </span>
           ) : null}
-          <span className={`stat-value text-lg font-semibold tracking-tight ${color.value}`}>{valueText}</span>
+          <span className={`stat-value text-lg ${color.value}`}>{valueText}</span>
         </div>
       </div>
 

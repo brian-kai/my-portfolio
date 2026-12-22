@@ -1,13 +1,14 @@
 "use client";
 
-import { EmailIcon, GitHubIcon, LinkedInIcon } from "./components/contact-icons";
+import { GitHubIcon, LinkedInIcon } from "./components/contact-icons";
+import Icon from "./components/icons";
 import { sites } from "./site-links";
 import { useEmailCopy } from "./use-email-copy";
 
-const iconClass = "h-[1.125rem] w-[1.125rem] shrink-0";
+const iconClass = "h-[1.125rem] w-[1.125rem] shrink-0 stroke-[1.5]";
 
 const itemClass =
-  "inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]";
+  "inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors duration-150 ease-out -outline-offset-2";
 
 const links = [
   { label: "GitHub", href: sites.github, icon: <GitHubIcon className={iconClass} /> },
@@ -46,19 +47,13 @@ export default function SidebarSocial({ emailUser, emailDomain }: { emailUser: s
           title="複製 Email 地址"
           className={`${itemClass} ${
             copyState === "copied"
-              ? "bg-[rgb(var(--accent)/0.1)] text-[rgb(var(--accent-strong))]"
+              ? "bg-[rgb(var(--accent)/0.1)] text-accent-strong"
               : copyState === "error"
                 ? "bg-rose-400/10 text-rose-200"
                 : "text-ink-muted hover:bg-white/[0.05] hover:text-ink"
           }`}
         >
-          {copyState === "copied" ? (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={iconClass} aria-hidden="true">
-              <path d="m5 12.5 4.5 4.5L19 7.5" />
-            </svg>
-          ) : (
-            <EmailIcon className={iconClass} />
-          )}
+          <Icon name={copyState === "copied" ? "check" : "email"} className={iconClass} />
         </button>
       </li>
     </ul>

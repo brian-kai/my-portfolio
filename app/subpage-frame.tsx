@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import ActiveSectionNav from "./active-section-nav";
 import PageBackdrop from "./components/page-backdrop";
+import PageEnd from "./components/page-end";
 import ScrollToHash from "./components/scroll-to-hash";
 import MobileMenu from "./mobile-menu";
 import PageReveal from "./page-reveal";
@@ -38,7 +39,7 @@ export default function SubpageFrame({ path, items, theme = "emerald", wide = fa
     >
       <PageBackdrop theme={theme} />
       <PageReveal />
-      <nav className="z-nav fixed inset-x-0 top-0 border-b border-line-subtle bg-[var(--bg-nav)] backdrop-blur-xl">
+      <nav className="top-bar">
         <div className={`mx-auto flex items-center justify-between gap-3 px-4 py-3 md:px-6 ${width}`}>
           <MobileMenu items={items} title="On this page" back={back} />
 
@@ -69,6 +70,7 @@ export default function SubpageFrame({ path, items, theme = "emerald", wide = fa
         <SubpageFooter path={path} />
       </div>
       <ScrollToHash />
+      <PageEnd />
     </main>
   );
 }

@@ -1,8 +1,7 @@
-"use client";
-
 import type { StaticImageData } from "next/image";
-import { useState, type ReactNode } from "react";
-import ProofViewer, { ZoomIcon } from "../viewer";
+import type { ReactNode } from "react";
+import { ZoomBadge, ZoomButton } from "../lightbox-image";
+import Icon from "./icons";
 import { joined } from "./line-breaks";
 
 export type WorkflowStage = {
@@ -32,7 +31,7 @@ export function ZoomHint() {
         aria-hidden="true"
         className="mx-0.5 inline-flex h-5 w-5 items-center justify-center rounded-md border border-line-default bg-elevated align-[-0.3em] text-ink-secondary"
       >
-        <ZoomIcon className="h-3.5 w-3.5" />
+        <Icon name="zoomIn" className="h-3.5 w-3.5" />
       </span>
       <span className="sr-only">放大鏡</span>
     </>
@@ -46,7 +45,6 @@ export function ZoomHint() {
  * wrapping it, because a button may not contain a list.
  */
 export default function WorkflowPreview({ label, stages, image, alt, children }: WorkflowPreviewProps) {
-  const [isOpen, setIsOpen] = useState(false);
   const last = stages.length - 1;
 
   return (
@@ -54,7 +52,7 @@ export default function WorkflowPreview({ label, stages, image, alt, children }:
       <div className="pressable-subtle group relative rounded-xl border border-line-subtle bg-cell shadow-[var(--shadow-card)] transition duration-150 ease-out hover:border-line-strong">
         {/* The header strip keeps the badge on its own line, clear of the stages. */}
         <div className="flex min-h-14 items-center border-b border-line-subtle py-2 pl-4 pr-14">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">{label}</p>
+          <p className="mono-label">{label}</p>
         </div>
 
         <ol className="grid gap-3 p-4 sm:grid-cols-4">
@@ -103,27 +101,12 @@ export default function WorkflowPreview({ label, stages, image, alt, children }:
           ))}
         </ol>
 
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          aria-label={`放大檢視：${alt}`}
-          className="absolute inset-0 z-10 cursor-zoom-in rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)]"
-        >
-          {/* Same badge as LightboxImage, always visible so the preview reads as zoomable on touch screens too. */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:border-[rgb(var(--accent)/0.65)] group-hover:bg-elevated group-hover:text-[rgb(var(--accent-strong))]"
-          >
-            <ZoomIcon className="h-5 w-5" />
-          </span>
-        </button>
+        <ZoomButton image={image} alt={alt} className="absolute inset-0 z-10 rounded-xl">
+          <ZoomBadge />
+        </ZoomButton>
       </div>
 
       <figcaption className="mt-2.5 text-sm leading-6 text-ink-muted">{children}</figcaption>
-
-      {isOpen ? (
-        <ProofViewer currentIndex={0} items={[{ title: alt, image, alt }]} onClose={() => setIsOpen(false)} />
-      ) : null}
     </figure>
   );
 }

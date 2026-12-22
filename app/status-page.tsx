@@ -10,7 +10,7 @@ export default function StatusPage({ children }: { children: ReactNode }) {
     <main className="relative flex min-h-screen flex-col overflow-x-hidden bg-canvas text-ink [overflow-wrap:anywhere]">
       <PageBackdrop />
 
-      <nav className="z-nav fixed inset-x-0 top-0 border-b border-line-subtle bg-[var(--bg-nav)] backdrop-blur-xl">
+      <nav className="top-bar">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3 md:px-6">
           <BrandLogo />
           <Link href="/" className="btn btn-secondary btn-sm shrink-0 rounded-xl">

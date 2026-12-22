@@ -13,7 +13,7 @@ export const homeLayout = {
   main: "relative overflow-x-clip bg-canvas text-ink [overflow-wrap:anywhere]",
 
   // Below lg: a compact bar with the menu, the brand and the résumé. From lg the sidebar holds them.
-  bar: "z-nav fixed inset-x-0 top-0 border-b border-line-subtle bg-[var(--bg-nav)] backdrop-blur-xl lg:hidden",
+  bar: "top-bar lg:hidden",
   // Tighter below 350px, where the name and role between the two buttons need all the room there is.
   barRow: "flex items-center justify-between gap-3 px-4 py-3 max-[349px]:gap-2 md:px-8",
   barResume: "btn-sm shrink-0 max-[349px]:gap-1 max-[349px]:px-2",
@@ -72,12 +72,12 @@ export const homeLayout = {
   paragraphs: "mt-5 grid gap-4",
   paragraph: "max-w-measure text-base leading-[1.8] text-ink-secondary",
   work: "mt-12 border-t border-line-subtle pt-10",
-  workLabel: "mb-5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted",
+  workLabel: "mono-label mb-5",
   // Three across on tablets; from lg, in the narrower right column, one card per row with its two
   // points side by side.
   workCards: "grid gap-4 md:grid-cols-3 lg:grid-cols-1",
   workCard: "surface-card flex h-full flex-col p-5 md:p-6",
-  workTitle: "text-lg font-semibold tracking-tight text-ink",
+  workTitle: "card-title",
   workPoints: "mt-4 grid gap-3 lg:grid-cols-2 lg:gap-x-6",
   workPoint: "flex gap-3 text-sm leading-6 text-ink-secondary",
 } as const;

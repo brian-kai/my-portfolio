@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Arrow, { type ArrowKind } from "./arrow-icon";
-import { DownloadIcon, EmailIcon, GitHubIcon, LinkedInIcon } from "./components/contact-icons";
+import { GitHubIcon, LinkedInIcon } from "./components/contact-icons";
+import Icon from "./components/icons";
 import { files, sites } from "./site-links";
 import { useEmailCopy } from "./use-email-copy";
 
@@ -10,8 +11,10 @@ import { useEmailCopy } from "./use-email-copy";
 const shown = (url: string) => url.replace(/^https:\/\/(www\.)?/, "");
 
 const rowClass =
-  "flex min-h-16 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3.5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] sm:gap-4 sm:px-4 md:px-5";
+  "flex min-h-16 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3.5 py-3 sm:gap-4 sm:px-4 md:px-5";
 const cardClass = `surface-card-interactive group ${rowClass}`;
+/** Drawn finer than the site's other line icons, beside the solid marks of LinkedIn and GitHub. */
+const fineIcon = "h-5 w-5 stroke-[1.5]";
 
 type RowBodyProps = {
   icon: ReactNode;
@@ -33,7 +36,7 @@ function RowBody({ icon, label, value, arrow, email }: RowBodyProps) {
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">{label}</span>
+        <span className="mono-label block">{label}</span>
         <span
           className={`block font-semibold leading-6 text-ink ${
             email
@@ -45,14 +48,14 @@ function RowBody({ icon, label, value, arrow, email }: RowBodyProps) {
         </span>
       </span>
       {email ? <span aria-hidden="true" className="hidden w-[5.25rem] shrink-0 sm:block" /> : null}
-      <Arrow kind={arrow} className="arrow-accent shrink-0" />
+      <Arrow kind={arrow} className="text-accent shrink-0" />
     </>
   );
 }
 
 const copyButton = {
   idle: { label: "複製", look: "border-line-default bg-elevated/95 text-ink-secondary hover:border-line-strong hover:text-ink" },
-  copied: { label: "已複製 ✓", look: "border-[rgb(var(--accent)/0.4)] bg-[rgb(var(--accent)/0.14)] text-[rgb(var(--accent-strong))]" },
+  copied: { label: "已複製 ✓", look: "border-[rgb(var(--accent)/0.4)] bg-[rgb(var(--accent)/0.14)] text-accent-strong" },
   error: { label: "複製失敗", look: "border-rose-400/55 bg-rose-400/15 text-rose-200" },
 };
 
@@ -75,12 +78,12 @@ export default function ContactLinks({ emailUser, emailDomain }: { emailUser: st
       <div className="surface-card-interactive group relative flex min-w-0 items-center rounded-xl border-line-default">
         {assembled ? (
           <a href={`mailto:${email}`} className={rowClass}>
-            <RowBody email icon={<EmailIcon />} label="Email" value={email} arrow="external" />
+            <RowBody email icon={<Icon name="email" className={fineIcon} />} label="Email" value={email} arrow="external" />
           </a>
         ) : (
           // Until the address is assembled in the browser: the same row, with the same arrow.
           <button type="button" onClick={assemble} className={`${rowClass} text-left`} aria-label="顯示 Email 地址">
-            <RowBody email icon={<EmailIcon />} label="Email" value={`${emailUser.slice(0, 1)}***@${emailDomain}`} arrow="external" />
+            <RowBody email icon={<Icon name="email" className={fineIcon} />} label="Email" value={`${emailUser.slice(0, 1)}***@${emailDomain}`} arrow="external" />
           </button>
         )}
         {/* Sibling overlay avoids nesting a button inside <a> while keeping Copy inside the Email card left of the arrow. */}
@@ -92,7 +95,7 @@ export default function ContactLinks({ emailUser, emailDomain }: { emailUser: st
               assemble();
               void copyEmail();
             }}
-            className={`pointer-events-auto inline-flex min-h-6 shrink-0 items-center justify-center rounded-md border px-2 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] sm:min-h-8 sm:min-w-[5.25rem] sm:rounded-lg sm:px-3 ${look}`}
+            className={`pointer-events-auto inline-flex min-h-6 shrink-0 items-center justify-center rounded-md border px-2 text-sm font-medium transition-colors duration-150 ease-out sm:min-h-8 sm:min-w-[5.25rem] sm:rounded-lg sm:px-3 ${look}`}
             aria-live="polite"
           >
             {label}
@@ -107,7 +110,7 @@ export default function ContactLinks({ emailUser, emailDomain }: { emailUser: st
       </a>
       {/* Saved instead of opened, as the row's words and its arrow say. */}
       <a href={files.resume} download className={cardClass}>
-        <RowBody icon={<DownloadIcon />} label="Resume" value="下載履歷 PDF" arrow="down" />
+        <RowBody icon={<Icon name="download" className={fineIcon} />} label="Resume" value="下載履歷 PDF" arrow="down" />
       </a>
     </div>
   );

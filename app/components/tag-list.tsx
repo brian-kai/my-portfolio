@@ -2,7 +2,7 @@ type TagsProps = { items: string[]; accent?: boolean };
 
 export function TagChips({ items, accent, compact }: TagsProps & { compact?: boolean }) {
   const color = accent
-    ? "border-[rgb(var(--accent)/0.26)] bg-[rgb(var(--accent)/0.1)] text-[rgb(var(--accent-strong))]"
+    ? "border-[rgb(var(--accent)/0.26)] bg-[rgb(var(--accent)/0.1)] text-accent-strong"
     : "";
   return (
     <ul className={compact ? "pointer-events-none flex flex-wrap gap-1.5" : "flex flex-wrap gap-2"}>
@@ -17,7 +17,7 @@ export default function TagList({ label, className, ...tags }: TagsProps & { lab
   return (
     <div className={className}>
       {label ? (
-        <p className="mb-3 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">{label}</p>
+        <p className="mono-label mb-3">{label}</p>
       ) : null}
       <TagChips {...tags} />
     </div>

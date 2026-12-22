@@ -12,12 +12,10 @@ import diagram from "./images/llama-system-diagram.svg";
 export default function SystemDiagram() {
   return (
     <LightboxImage
-      src={diagram}
+      image={diagram}
       preview={{ ...diagram, src: `${diagram.src}#still` }}
       alt="LLaMA 3 個人化產品行銷文案生成系統架構圖"
-      surface="dark"
-      roundedClassName="rounded-xl"
-      className="h-auto w-full"
+      look="plain"
     >
       <svg viewBox={`0 0 ${diagram.width} ${diagram.height}`} aria-hidden="true" className="diagram-motion">
         <radialGradient id="diagram-glow">

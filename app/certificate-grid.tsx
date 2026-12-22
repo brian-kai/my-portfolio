@@ -76,7 +76,7 @@ function ViewButton({ title, onClick }: { title: string; onClick: () => void }) 
       type="button"
       onClick={onClick}
       aria-label={`檢視證書：${title}`}
-      className="absolute inset-0 z-10 cursor-zoom-in rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[rgb(var(--accent)/0.75)]"
+      className="absolute inset-0 z-10 cursor-zoom-in rounded-2xl -outline-offset-2"
     />
   );
 }
@@ -122,16 +122,14 @@ export default function CertificateGrid({ certificates }: { certificates: Certif
 
             <div className="contents min-w-0 sm:row-span-5 sm:grid sm:grid-rows-subgrid sm:gap-y-0 sm:p-4 md:p-5">
               <div className="self-center sm:self-auto">
-                <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                  {certificate.issuer}
-                </p>
+                <p className="mono-label">{certificate.issuer}</p>
                 <h3 className="mt-1.5 text-base font-semibold leading-6 tracking-tight text-ink md:text-lg">
                   {certificate.title}
                 </h3>
               </div>
 
               <div className="col-span-2 mt-3 flex flex-wrap content-start items-baseline gap-x-2.5 gap-y-0.5 rounded-xl border border-line-subtle bg-cell px-3.5 py-2.5 sm:col-span-1">
-                <span className="stat-value text-2xl font-semibold leading-none tracking-tight tabular-nums text-ink md:text-3xl">
+                <span className="stat-value text-2xl leading-none text-ink md:text-3xl">
                   {certificate.metric.value}
                 </span>
                 <span className="text-sm leading-5 text-ink-secondary">{certificate.metric.label}</span>

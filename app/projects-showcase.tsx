@@ -1,16 +1,20 @@
 import { automation, minutes, accuracy, gain, generation, relativeGain, human, essay } from "./project-facts";
 import { files, sites } from "./site-links";
+import SmartLink from "./smart-link";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
 import { joined } from "./components/line-breaks";
 import { llamaAwards, medalTones } from "./llama-awards";
 import { workflowInternship } from "./resume-highlights";
 
+import AwardPill from "./components/award-pill";
+import Medal from "./components/medal";
+import ProjectNote from "./components/project-note";
 import SectionHeader from "./components/section-header";
 import TagList from "./components/tag-list";
 import { words } from "./components/words";
 import WorkflowPreview, { ZoomHint, type WorkflowStage } from "./components/workflow-preview";
-import MoreProjects, { type MoreProject, type MoreProjectPaper } from "./more-projects";
+import MoreProjects, { type MoreProject } from "./more-projects";
 
 import SystemDiagram from "./llama-marketing-system/system-diagram";
 import workflowOverview from "./marketing-automation/images/hreasy-n8n-workflow-overview.webp";
@@ -21,8 +25,8 @@ const llamaShowcase = {
   title: "LLaMA 3 個人化行銷文案系統",
   role: "專題組長｜規劃研究進度與組員分工，每週彙整兩次進度報告。",
   paper: {
-    venue: "CIIE 2025 · 口頭發表",
-    title: "基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式",
+    lead: "論文｜CIIE 2025 · 口頭發表",
+    detail: "基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式",
   },
   steps: [
     ["Problem", "制式化的產品描述，難以貼近不同消費者的偏好。"],
@@ -80,7 +84,7 @@ const moreProjects: MoreProject[] = [
       secondaryText: `蒸餾前基準 ${accuracy.before}%`,
       deltaText: `+${gain} pp`,
     },
-    paper: { venue: "CIIE 2026", title: "應用知識蒸餾與使用者意圖識別技術之智慧問答模式系統" },
+    note: { lead: "論文｜CIIE 2026", detail: "應用知識蒸餾與使用者意圖識別技術之智慧問答模式系統" },
     link: { label: "看案例研究", href: "/intent-qa-system" },
   },
   {
@@ -88,10 +92,11 @@ const moreProjects: MoreProject[] = [
     title: "LSTM 作文評分與評語生成",
     summary: "以分類模型與 TF-IDF 特徵為英文作文客觀評分，並結合 ELMo、Bi-LSTM 與 LSTM 生成評語。",
     highlight: `F1 ${essay.f1} · SCC ${essay.scc} · PCC ${essay.pcc}`,
-    paper: {
-      venue: "ICCCM 2026 · 東京 · 獲接受發表",
-      title: "An Objective Essay Scoring and Commentary Generation System with LSTM Model",
+    note: {
+      lead: "論文｜ICCCM 2026 · 東京 · 獲接受發表",
+      detail: "An Objective Essay Scoring and Commentary Generation System with LSTM Model",
     },
+    wide: true,
     link: { label: "看研究細節", href: "/icccm" },
   },
   {
@@ -99,9 +104,8 @@ const moreProjects: MoreProject[] = [
     title: "4G SEO Entity Analysis Tool",
     summary: "串接 SERP API 擷取實體並比較關鍵詞，輸出結構化洞察到 Google Sheets。",
     // Stack as in app/skill-work-data.ts (SERP API, Google Sheets, Node.js, Vercel).
-    scope: {
-      label: "產出",
-      title: "線上 Demo · Google Sheets",
+    note: {
+      lead: "產出｜線上 Demo · Google Sheets",
       detail: "以 Node.js 開發、部署於 Vercel 的網頁工具，實體分析的資料取自 SERP API 回傳的搜尋結果",
     },
     highlight: "SERP API → Google Sheets",
@@ -113,9 +117,8 @@ const moreProjects: MoreProject[] = [
     summary: "整理 2020–2023 年每日用電資料，以 Python 進行趨勢分析、異常檢測與模型訓練。",
     // From the poster: daily kWh of sites A, C, E, G and I; a next-day forecast per site, more accurate
     // for A and C; anomalies located with box plots and Z-scores. LSTM as in app/(home)/page.tsx and app/honor-student.
-    scope: {
-      label: "範圍",
-      title: "5 個廠域 · 每日用電（kWh）",
+    note: {
+      lead: "範圍｜5 個廠域 · 每日用電（kWh）",
       detail: "LSTM 依各廠域歷史用電預測次日用電，A、C 廠域準確度較高；異常點以箱型圖與 Z 分數定位",
     },
     highlight: "Python · Visualization",
@@ -129,23 +132,11 @@ function ProjectSteps({ steps, className = "mt-5" }: { steps: string[][]; classN
     <dl className={`grid gap-3 xl:grid-cols-3 xl:gap-6 ${className}`}>
       {steps.map(([label, value]) => (
         <div key={label} className="border-l-2 border-[rgb(var(--accent)/0.38)] pl-4">
-          <dt className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-            {label}
-          </dt>
+          <dt className="mono-label">{label}</dt>
           <dd className="mt-1 text-[15px] leading-7 text-ink">{words(value)}</dd>
         </div>
       ))}
     </dl>
-  );
-}
-
-/** The paper a project produced: venue and status first, then the paper's own title. */
-function PaperLine({ paper, className = "" }: { paper: MoreProjectPaper; className?: string }) {
-  return (
-    <p className={`max-w-[42em] border-l-2 border-line-default pl-3 text-sm leading-6 text-ink-secondary ${className}`}>
-      <span className="font-semibold text-ink">論文｜{paper.venue}</span>
-      <span className="block">{words(paper.title)}</span>
-    </p>
   );
 }
 
@@ -166,10 +157,10 @@ export default function ProjectsShowcase() {
         <article
           data-reveal
           data-spotlight
-          className="surface-panel grid items-start gap-5 rounded-2xl p-5 sm:p-6 md:px-8 md:py-7"
+          className="surface-panel grid items-start gap-5 p-5 sm:p-6 md:px-8 md:py-7"
         >
           <figure className="mb-1 min-w-0">
-            <div className="overflow-hidden rounded-xl border border-line-subtle bg-cell shadow-[var(--shadow-card)]">
+            <div className="rounded-xl border border-line-subtle bg-cell shadow-[var(--shadow-card)]">
               <SystemDiagram />
             </div>
             <figcaption className="mt-3 text-sm text-ink-muted">
@@ -179,44 +170,32 @@ export default function ProjectsShowcase() {
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                {llamaShowcase.eyebrow}
-              </span>
-              <span className="inline-flex items-center rounded-md border border-amber-300/35 bg-amber-300/10 px-2.5 py-0.5 text-sm font-semibold text-amber-200">
-                ★ {llamaShowcase.award}
-              </span>
+              <span className="mono-label">{llamaShowcase.eyebrow}</span>
+              <AwardPill>{llamaShowcase.award}</AwardPill>
             </div>
             <h3 className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-ink md:text-3xl">{words(llamaShowcase.title)}</h3>
             <p className="mt-3 text-sm leading-6 text-ink-secondary">{words(llamaShowcase.role)}</p>
-            <PaperLine paper={llamaShowcase.paper} className="mt-4" />
+            <ProjectNote {...llamaShowcase.paper} color="text-ink-secondary" />
             <ProjectSteps steps={llamaShowcase.steps} />
             <TagList items={llamaShowcase.tags} className="mt-5" />
           </div>
 
           <div className="min-w-0 border-t border-line-subtle pt-4">
             {/* " · " here is three monospace cells, each widened by the tracking. */}
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
+            <p className="mono-label">
               {joined(["One research", "Five awards"], "[--separator-width:2.28em]")}
             </p>
             <ul className="mt-3 flex flex-wrap gap-2">
-              {llamaAwards.map((award) => {
-                const tone = medalTones[award.tone];
-                return (
-                  <li
-                    key={award.name}
-                    className="inline-flex items-center gap-2 rounded-lg border border-line-subtle bg-elevated/80 py-1 pl-1.5 pr-2.5 text-sm text-ink"
-                  >
-                    <span
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${tone.medal}`}
-                      aria-hidden="true"
-                    >
-                      {award.medal}
-                    </span>
-                    <span className={`font-semibold ${tone.rank}`}>{award.rank}</span>
-                    <span>{award.short}</span>
-                  </li>
-                );
-              })}
+              {llamaAwards.map((award) => (
+                <li
+                  key={award.name}
+                  className="inline-flex items-center gap-2 rounded-lg border border-line-subtle bg-elevated/80 py-1 pl-1.5 pr-2.5 text-sm text-ink"
+                >
+                  <Medal {...award} className="h-5 w-5 text-xs" />
+                  <span className={`font-semibold ${medalTones[award.tone].rank}`}>{award.rank}</span>
+                  <span>{award.short}</span>
+                </li>
+              ))}
             </ul>
             <Link href="/conference" className="link-arrow mt-3">
               {`看 ${llamaAwards.length} 項獎項證明`} <Arrow />
@@ -227,14 +206,9 @@ export default function ProjectsShowcase() {
             <Link href={llamaShowcase.primary.href} className="btn btn-primary w-full sm:w-auto">
               {llamaShowcase.primary.label} <Arrow />
             </Link>
-            <a
-              href={llamaShowcase.secondary.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-arrow self-center sm:self-auto"
-            >
+            <SmartLink href={llamaShowcase.secondary.href} className="link-arrow self-center sm:self-auto">
               {llamaShowcase.secondary.label} <Arrow kind="external" />
-            </a>
+            </SmartLink>
           </div>
         </article>
 
@@ -243,16 +217,14 @@ export default function ProjectsShowcase() {
         <article
           data-reveal
           data-spotlight
-          className="surface-panel grid items-start gap-5 rounded-2xl p-5 sm:p-6 md:px-8 md:py-7"
+          className="surface-panel grid items-start gap-5 p-5 sm:p-6 md:px-8 md:py-7"
         >
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="inline-flex items-center rounded-lg border border-line-default bg-elevated px-2.5 py-1 font-mono text-sm font-medium text-ink-secondary">
+              <span className="pill py-1 font-mono text-sm font-medium text-ink-secondary">
                 實習 @ {automationShowcase.company}
               </span>
-              <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                {automationShowcase.eyebrow}
-              </span>
+              <span className="mono-label">{automationShowcase.eyebrow}</span>
             </div>
             <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-tight text-ink md:text-3xl">{automationShowcase.title}</h3>
             <p className="mt-2 text-sm font-medium text-ink-secondary">{joined(automationShowcase.role.split(" · "))}</p>
@@ -264,7 +236,7 @@ export default function ProjectsShowcase() {
                 <div key={label} className="flex flex-col justify-center bg-cell p-4 sm:px-5 sm:py-4 md:px-6 md:py-5">
                   {/* Labels wrap only between words ("Threads / 30 天瀏覽"), never inside one. */}
                   <dt className="order-last mt-1.5 break-keep text-balance text-sm leading-6 text-ink-secondary">{label}</dt>
-                  <dd className="stat-value whitespace-nowrap text-2xl font-semibold tracking-tight tabular-nums text-ink sm:text-3xl md:text-4xl">
+                  <dd className="stat-value whitespace-nowrap text-2xl text-ink sm:text-3xl md:text-4xl">
                     {value}
                   </dd>
                 </div>

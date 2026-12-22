@@ -104,7 +104,9 @@ figcaption {
 }
 
 @layer components {
-  .heading-gradient {
+  .heading-gradient,
+  .page-title,
+  .section-title {
     color: var(--text-primary);
     background-image: var(--heading-gradient);
     background-clip: text;
@@ -112,7 +114,40 @@ figcaption {
     -webkit-text-fill-color: transparent;
   }
 
+  .page-title {
+    @apply text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl;
+  }
+
+  .section-title {
+    @apply text-2xl font-semibold leading-tight tracking-tight md:text-3xl;
+  }
+
+  .card-title {
+    @apply text-lg font-semibold tracking-tight text-ink;
+  }
+
+  /* The paragraph under a page's title. */
+  .lead {
+    @apply text-base leading-[1.8] text-ink-secondary md:text-lg;
+  }
+
+  /* Labels in small capitals. An eyebrow is the one above a heading, behind a short rule. */
+  .mono-label,
+  .eyebrow {
+    @apply font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 text-[rgb(var(--accent)/0.92)];
+  }
+
+  .eyebrow::before {
+    @apply h-px w-4 shrink-0 bg-current opacity-65;
+    content: "";
+  }
+
+  /* A figure: its digits are all as wide. */
   .stat-value {
-    font-variant-numeric: tabular-nums;
+    @apply font-semibold tracking-tight tabular-nums;
   }
 }

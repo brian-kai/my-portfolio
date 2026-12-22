@@ -17,11 +17,8 @@ export default function SectionHeader({
 }: SectionHeaderProps) {
   return (
     <div className={className}>
-      <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-        <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.65)]" aria-hidden="true" />
-        <span>{eyebrow}</span>
-      </p>
-      <h2 id={id} className="mt-3 text-2xl font-semibold leading-tight tracking-tight heading-gradient md:text-3xl">
+      <p className="eyebrow">{eyebrow}</p>
+      <h2 id={id} className="section-title mt-3">
         {words(title)}
       </h2>
       {description ? (

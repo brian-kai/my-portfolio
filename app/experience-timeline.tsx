@@ -156,18 +156,15 @@ function ExperienceItem({
           }`}
         >
           {experience.featured ? (
-            <p className="mb-3 flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
-              <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
-              Featured
-            </p>
+            <p className="eyebrow mb-3 flex">Featured</p>
           ) : null}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span
-              className={`rounded-md border px-2 py-0.5 font-mono text-xs font-medium uppercase tracking-[0.16em] ${kind.badge}`}
+              className={`mono-label rounded-md border px-2 py-0.5 ${kind.badge}`}
             >
               {kind.label}
             </span>
-            <h4 className="text-lg font-semibold leading-7 tracking-tight text-ink md:text-xl">{experience.heading ?? experience.title}</h4>
+            <h4 className="card-title leading-7 md:text-xl">{experience.heading ?? experience.title}</h4>
           </div>
           {/* A term moves down whole after a long organisation, its bar hidden at the start of the line. */}
           <p className="mt-1.5 text-sm leading-6 text-ink-muted">

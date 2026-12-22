@@ -10,11 +10,8 @@ export default function SubpageFooter({ path }: { path: DetailPath }) {
   return (
     <>
       <section aria-labelledby="keep-exploring" className="section-divider pt-12 md:pt-16">
-        <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-          <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
-          <span>Keep exploring</span>
-        </p>
-        <h2 id="keep-exploring" className="heading-gradient mt-3 text-2xl font-semibold leading-tight tracking-tight md:text-3xl">
+        <p className="eyebrow">Keep exploring</p>
+        <h2 id="keep-exploring" className="section-title mt-3">
           接著看
         </h2>
 
@@ -27,10 +24,8 @@ export default function SubpageFooter({ path }: { path: DetailPath }) {
                   href={href}
                   className="surface-card-interactive pressable group flex h-full flex-col p-5 md:p-6"
                 >
-                  <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-                    {page.kind}
-                  </span>
-                  <span className="mt-2.5 text-lg font-semibold leading-snug tracking-tight text-ink md:text-xl">{words(page.title)}</span>
+                  <span className="mono-label text-[rgb(var(--accent)/0.92)]">{page.kind}</span>
+                  <span className="card-title mt-2.5 leading-snug md:text-xl">{words(page.title)}</span>
                   <span className="mt-2 text-sm leading-6 text-ink-secondary">{words(page.note)}</span>
                   <span className="link-arrow mt-auto pt-5">
                     查看 <Arrow />
@@ -41,11 +36,9 @@ export default function SubpageFooter({ path }: { path: DetailPath }) {
           })}
         </ul>
 
-        <div className="surface-panel mt-5 flex flex-col gap-5 rounded-2xl p-5 md:flex-row md:items-center md:justify-between md:p-6">
+        <div className="surface-panel mt-5 flex flex-col gap-5 p-5 md:flex-row md:items-center md:justify-between md:p-6">
           <div className="min-w-0">
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-              Next step
-            </p>
+            <p className="mono-label text-[rgb(var(--accent)/0.92)]">Next step</p>
             <p className="text-phrase mt-1.5 text-[15px] leading-7 text-ink">
               {phrases("想進一步了解這段經歷，或有合適的機會？歡迎直接與我聯繫。")}
             </p>

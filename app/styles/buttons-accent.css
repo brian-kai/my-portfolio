@@ -30,8 +30,6 @@
 
 .skip-link:focus {
   transform: none;
-  outline: 2px solid rgb(var(--accent));
-  outline-offset: 2px;
 }
 
 /* The ring of .status-dot: from the dot's own 8px to 20px across, 6px beyond it on every side. */
@@ -67,10 +65,6 @@
   .btn:disabled {
     opacity: 0.45;
     pointer-events: none;
-  }
-  .btn:focus-visible {
-    outline: 2px solid rgb(var(--accent));
-    outline-offset: 2px;
   }
 
   .btn-primary {
@@ -184,6 +178,20 @@
     }
   }
 
+  /* A small framed label: an award, a role, a date, a step. Neutral, gold, or in the accent. */
+  .pill {
+    @apply inline-flex w-fit items-center gap-1.5 rounded-lg border border-line-default bg-elevated px-2.5 py-0.5;
+  }
+  .pill-gold {
+    @apply border-amber-300/35 bg-amber-300/10 text-amber-200 outline-amber-300 transition-colors duration-150 ease-out;
+  }
+  a.pill-gold:hover {
+    @apply border-amber-300/65 bg-amber-300/[0.14];
+  }
+  .pill-accent {
+    @apply border-[rgb(var(--accent)/0.3)] bg-[rgb(var(--accent)/0.08)] text-emerald-200;
+  }
+
   /* Section nav: links sit in one rounded track; the active one is tinted with the page accent. */
   .nav-track {
     align-items: center;
@@ -213,10 +221,14 @@
     color: var(--text-primary);
     background: rgb(255 255 255 / 0.06);
   }
-  .nav-link:focus-visible {
-    outline: 2px solid rgb(var(--accent));
-    outline-offset: 2px;
+  /* A row of choices with one of them on: filters and tabs. */
+  .segments {
+    @apply inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-xl border border-line-subtle bg-elevated p-1;
   }
+  .segment {
+    @apply inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-ink-secondary transition duration-150 ease-out hover:bg-white/[0.05] hover:text-ink;
+  }
+  .segment:is([aria-pressed="true"], [aria-selected="true"]),
   .nav-link[aria-current="true"] {
     color: var(--text-primary);
     background: rgb(var(--accent) / 0.1);
@@ -288,7 +300,6 @@
     background-color: var(--text-primary);
   }
   .side-nav-link:focus-visible {
-    outline: 2px solid rgb(var(--accent));
     outline-offset: 4px;
     border-radius: 4px;
   }
@@ -307,16 +318,24 @@
   a.link-arrow { position: relative; min-height: 1.5rem; }
   a.link-arrow::after { content: ""; position: absolute; inset: -0.625rem -0.5rem; }
   a.link-arrow:hover, .group:hover .link-arrow { color: rgb(var(--accent-strong)); }
-  a.link-arrow:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; border-radius: 4px; }
-  .arrow-accent { color: rgb(var(--accent)); }
+  a.link-arrow:focus-visible { outline-offset: 3px; border-radius: 4px; }
 
-  .arrow-icon { width: 1.05em; height: 1.05em; flex: none; transition: transform 170ms var(--ease-out); }
+  /* Line icons (app/components/icons.tsx). */
+  .icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .arrow-icon { width: 1.05em; height: 1.05em; transition: transform 170ms var(--ease-out); }
 
   @media (prefers-reduced-motion: no-preference) {
     .btn:hover, .group:hover .btn-in-card { transform: translateY(-1px); }
     .btn:active, .group:hover .btn-in-card:active { transform: scale(0.985); }
-    :is(a, button, .group):hover .arrow-icon[data-kind="right"] { transform: translateX(3px); }
-    :is(a, button, .group):hover .arrow-icon[data-kind="external"] { transform: translate(2px, -2px); }
-    :is(a, button, .group):hover .arrow-icon[data-kind="down"] { transform: translateY(2px); }
+    :is(a, button, .group):hover .arrow-icon[data-icon="right"] { transform: translateX(3px); }
+    :is(a, button, .group):hover .arrow-icon[data-icon="external"] { transform: translate(2px, -2px); }
+    :is(a, button, .group):hover .arrow-icon[data-icon="down"] { transform: translateY(2px); }
   }
 }

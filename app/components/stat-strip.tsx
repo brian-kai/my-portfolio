@@ -13,7 +13,7 @@ export default function StatStrip({ items, className = "" }: { items: StatStripI
         <div key={item.label} className="flex flex-col justify-center bg-cell px-5 py-4 md:px-6 md:py-5">
           <dt className="order-last mt-1.5 text-sm leading-6 text-ink-secondary">{words(item.label)}</dt>
           <dd
-            className={`stat-value whitespace-nowrap text-2xl font-semibold tracking-tight sm:text-3xl ${
+            className={`stat-value whitespace-nowrap text-2xl sm:text-3xl ${
               four ? "lg:text-4xl" : "md:text-4xl"
             } ${item.highlight ? "text-[var(--gold-text)]" : "text-ink"}`}
           >

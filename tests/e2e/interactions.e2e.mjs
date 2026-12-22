@@ -204,7 +204,7 @@ test("a zoomed image can be panned from the keyboard, and the arrow keys change 
   assert.equal(await tabs(), false, "at fit there is nothing to pan, so nothing to stop at");
   for (let step = 0; step < 4; step++) await page.keyboard.press("=");
   assert.equal(await tabs(), true, "Tab never reaches the zoomed image");
-  assert.ok(await stage.evaluate(el => getComputedStyle(el).boxShadow !== "none"), "no focus ring on the stage");
+  assert.ok(await stage.evaluate(el => getComputedStyle(el).outlineStyle !== "none"), "no focus ring on the stage");
   for (const [key, side] of [["ArrowDown", "top"], ["ArrowRight", "left"], ["ArrowUp", "top"], ["ArrowLeft", "left"]]) {
     const before = (await place())[side];
     await page.keyboard.press(key);

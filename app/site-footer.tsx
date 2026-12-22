@@ -13,7 +13,7 @@ const outbound = [
 ];
 
 const outboundLinkClass =
-  "inline-flex items-center gap-1 rounded-sm py-1 text-ink-secondary transition-colors duration-150 hover:text-[rgb(var(--accent))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]";
+  "inline-flex items-center gap-1 rounded-sm py-1 text-ink-secondary transition-colors duration-150 hover:text-accent";
 
 /** The homepage's footer below lg, where no sidebar carries them: brand, copyright, section links and outbound links. */
 export default function SiteFooter({ className }: { className: string }) {
@@ -32,7 +32,7 @@ export default function SiteFooter({ className }: { className: string }) {
             <a
               key={item.href}
               href={item.href}
-              className="rounded-sm py-1 text-ink-muted transition-colors duration-150 hover:text-[rgb(var(--accent))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))]"
+              className="rounded-sm py-1 text-ink-muted transition-colors duration-150 hover:text-accent"
             >
               {item.label}
             </a>

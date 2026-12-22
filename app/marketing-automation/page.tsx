@@ -1,8 +1,9 @@
 import { automation } from "../project-facts";
-import BarMetric from "../components/bar-metric";
 import SubpageFrame from "../subpage-frame";
 import Breadcrumb from "../components/breadcrumb";
-import PipelineFlow, { type PipelineStep } from "../components/pipeline-flow";
+import FigurePanel from "../components/figure-panel";
+import LabelCards from "../components/label-cards";
+import PipelineFlow, { FlowArrow, type PipelineStep } from "../components/pipeline-flow";
 import SectionHeader from "../components/section-header";
 import StatStrip from "../components/stat-strip";
 import TagList from "../components/tag-list";
@@ -19,17 +20,17 @@ const period = workflowInternship.period;
 
 const problems = [
   {
-    index: "01",
+    label: "01",
     title: "人工製作與發布太耗時",
     text: `人工製作並發布一篇內容約需 ${automation.before} 分鐘，而且同一份內容要發布到 ${automation.platforms} 個平台。`,
   },
   {
-    index: "02",
+    label: "02",
     title: "影像模型的字與版面會出錯",
     text: "直接用影像模型產生輪播圖，常出現中文錯字與版面跑位。",
   },
   {
-    index: "03",
+    label: "03",
     title: "草稿品質與 API 都不穩定",
     text: "生成的草稿品質不一，外部 API 也會逾時或被限流，需要流程自己處理，而不是靠人盯著重跑。",
   },
@@ -131,16 +132,6 @@ function RetryIcon({ className = "" }: { className?: string }) {
   );
 }
 
-function FlowArrow() {
-  return (
-    <span aria-hidden="true" className="flex shrink-0 items-center justify-center text-[rgb(var(--accent))] md:px-0.5">
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 rotate-90 md:rotate-0">
-        <path d="M4 10h11m-4-4.5L15.5 10 11 14.5" />
-      </svg>
-    </span>
-  );
-}
-
 export default function MarketingAutomationPage() {
   return (
     <SubpageFrame path="/marketing-automation" items={automationNavItems}>
@@ -148,20 +139,17 @@ export default function MarketingAutomationPage() {
         <Breadcrumb path="/marketing-automation" />
 
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
-            <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
-            <span>Case study · Internship</span>
-          </p>
-          <span className="inline-flex items-center rounded-lg border border-line-default bg-elevated px-3 py-1 font-mono text-xs font-medium text-ink-secondary">
+          <p className="eyebrow">Case study · Internship</p>
+          <span className="pill px-3 py-1 font-mono text-xs font-medium text-ink-secondary">
             ZOUSTEC · {period}
           </span>
         </div>
 
-        <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl lg:text-[3.4rem]">
+        <h1 className="page-title mt-4 lg:text-[3.4rem]">
           AI 行銷內容自動化
         </h1>
         <p className="mt-3 text-lg font-medium text-ink-secondary">{workflowInternship.title}</p>
-        <p className="mt-5 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
+        <p className="lead mt-5 max-w-3xl">
           {words("把內容的生成、審核、發布與成效分析，接成一條會自己把關、也會從數據學習的工作流程，讓團隊不必再重複同樣的人工操作。")}
         </p>
 
@@ -174,17 +162,7 @@ export default function MarketingAutomationPage() {
       <section id="problem" className="section-divider py-12 md:py-16">
         <SectionHeader eyebrow="01 · Problem" title="原本的內容流程卡在三個地方" />
 
-        <div className="mt-8 grid gap-4 md:grid-cols-3" data-reveal-group>
-          {problems.map((problem) => (
-            <article key={problem.title} className="surface-card p-5 md:p-6">
-              <p className="font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent))]">
-                {problem.index}
-              </p>
-              <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">{words(problem.title)}</h3>
-              <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">{words(problem.text)}</p>
-            </article>
-          ))}
-        </div>
+        <LabelCards items={problems} className="mt-8" />
       </section>
 
       <section id="system" className="section-divider py-12 md:py-16">
@@ -198,12 +176,10 @@ export default function MarketingAutomationPage() {
 
         <figure className="mt-8" data-reveal>
           <LightboxImage
-            src={workflowOverview}
+            image={workflowOverview}
             alt="HReasy n8n AI 內容生成、審核、發布與成效回饋全景圖"
+            look="diagram"
             sizes="(min-width: 1152px) 1104px, 100vw"
-            surface="diagram"
-            roundedClassName="rounded-xl"
-            className="h-auto w-full"
           />
           <figcaption className="mt-3 text-sm leading-6 text-ink-muted">
             {words("完整流程全景圖（點圖可放大）：資料來源 → 派工 → 五路內容生成與 AI 審核 → 審核分流與發布 → Instagram 互動 → GA4 成效分析 → 核准建議回饋。")}
@@ -214,10 +190,8 @@ export default function MarketingAutomationPage() {
       <section id="reliability" className="section-divider py-12 md:py-16">
         <SectionHeader eyebrow="03 · Reliability" title="讓流程自己把關：品質檢查與自動重試" />
 
-        <div className="surface-panel mt-8 rounded-2xl p-5 md:p-6" data-reveal data-spotlight>
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-            Quality loop
-          </p>
+        <div className="surface-panel mt-8 p-5 md:p-6" data-reveal data-spotlight>
+          <p className="mono-label">Quality loop</p>
           <div className="mt-4 flex flex-col gap-2 md:flex-row md:items-stretch">
             <div className="surface-inset flex-1 px-4 py-3.5">
               <p className="font-semibold text-ink">AI 生成草稿</p>
@@ -252,40 +226,21 @@ export default function MarketingAutomationPage() {
           </ul>
         </div>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-3" data-reveal-group>
-          {safeguards.map((item) => (
-            <article key={item.title} className="surface-card p-5 md:p-6">
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
-                {item.label}
-              </p>
-              <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">{words(item.title)}</h3>
-              <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">{words(item.text)}</p>
-            </article>
-          ))}
-        </div>
+        <LabelCards items={safeguards} className="mt-4" />
 
-        <div
-          data-reveal
-          data-spotlight
-          className="surface-panel mt-4 grid gap-5 rounded-2xl border-[rgb(var(--accent)/0.22)] bg-[linear-gradient(120deg,rgb(var(--accent)/0.045),transparent_60%)] p-5 md:p-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center"
+        <FigurePanel
+          value={`${automation.success}%`}
+          bar={{
+            label: "執行成功率",
+            valueText: `${automation.success}%`,
+            percent: automation.success,
+            secondaryText: words(`已發布 ${automation.posts} 篇內容 · ${automation.before} 分鐘 → ${automation.after} 分鐘`),
+          }}
+          accent
+          className="mt-4"
         >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-7">
-            <p className="stat-value shrink-0 text-4xl font-semibold tracking-tight text-[rgb(var(--accent))] md:text-5xl">
-              {`${automation.success}%`}
-            </p>
-            <p className="text-[15px] leading-[1.75] text-ink">
-              {words(`的執行成功率，統計範圍為已發布的 ${automation.posts} 篇內容；每篇內容的處理時間由 ${automation.before} 分鐘縮短為 ${automation.after} 分鐘。`)}
-            </p>
-          </div>
-          <div className="surface-inset p-4">
-            <BarMetric
-              label="執行成功率"
-              valueText={`${automation.success}%`}
-              percent={automation.success}
-              secondaryText={words(`已發布 ${automation.posts} 篇內容 · ${automation.before} 分鐘 → ${automation.after} 分鐘`)}
-            />
-          </div>
-        </div>
+          {words(`的執行成功率，統計範圍為已發布的 ${automation.posts} 篇內容；每篇內容的處理時間由 ${automation.before} 分鐘縮短為 ${automation.after} 分鐘。`)}
+        </FigurePanel>
       </section>
 
       <section id="carousel" className="section-divider py-12 md:py-16">
@@ -296,10 +251,8 @@ export default function MarketingAutomationPage() {
           data-reveal-group
         >
           <article className="surface-card p-5 md:p-6">
-            <p className="font-mono text-sm font-medium uppercase tracking-[0.16em] text-ink-muted">
-              Before · 影像模型
-            </p>
-            <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">字和版面交給模型畫</h3>
+            <p className="mono-label text-sm">Before · 影像模型</p>
+            <h3 className="card-title mt-2">字和版面交給模型畫</h3>
             <ul className="mt-3 grid gap-2 text-[15px] leading-[1.75] text-ink-secondary">
               <li className="border-l-2 border-line-default pl-3">中文字會拼錯</li>
               <li className="border-l-2 border-line-default pl-3">版面會跑位</li>
@@ -307,10 +260,8 @@ export default function MarketingAutomationPage() {
           </article>
 
           <article className="surface-card border-[rgb(var(--accent)/0.22)] bg-[rgb(var(--accent)/0.035)] p-5 md:p-6">
-            <p className="font-mono text-sm font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
-              After · HTML 模板
-            </p>
-            <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">文字由模板排版後再輸出成圖</h3>
+            <p className="mono-label text-sm text-accent">After · HTML 模板</p>
+            <h3 className="card-title mt-2">文字由模板排版後再輸出成圖</h3>
             <ul className="mt-3 grid gap-2 text-[15px] leading-[1.75] text-ink">
               <li className="border-l-2 border-[rgb(var(--accent)/0.4)] pl-3">
                 {words("排查影像模型的文字錯誤後，以 HTML 模板重做 Instagram 輪播圖")}
@@ -321,11 +272,9 @@ export default function MarketingAutomationPage() {
             </ul>
           </article>
 
-          <div className="surface-panel flex flex-col justify-center rounded-2xl p-5 md:p-6" data-spotlight>
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-              Render time
-            </p>
-            <p className="stat-value mt-2 text-5xl font-semibold tracking-tight text-ink">−55%</p>
+          <div className="surface-panel flex flex-col justify-center p-5 md:p-6" data-spotlight>
+            <p className="mono-label">Render time</p>
+            <p className="stat-value mt-2 text-5xl text-ink">−55%</p>
             <p className="mt-2 text-sm leading-6 text-ink-secondary">輪播圖渲染時間</p>
           </div>
         </div>
@@ -338,12 +287,10 @@ export default function MarketingAutomationPage() {
           className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.5fr)]"
           data-reveal-group
         >
-          <ol className="surface-panel grid gap-px overflow-hidden rounded-2xl bg-white/[0.08] sm:grid-cols-2">
+          <ol className="surface-panel grid gap-px overflow-hidden bg-white/[0.08] sm:grid-cols-2">
             {feedbackSteps.map(([title, text], index) => (
               <li key={title} className="bg-cell p-5 md:p-6">
-                <p className="font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent))]">
-                  0{index + 1}
-                </p>
+                <p className="mono-label text-accent">0{index + 1}</p>
                 <h3 className="mt-2 text-base font-semibold tracking-tight text-ink">{title}</h3>
                 <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{words(text)}</p>
               </li>
@@ -351,10 +298,8 @@ export default function MarketingAutomationPage() {
           </ol>
 
           <div className="surface-card flex flex-col justify-center p-5 md:p-6">
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
-              Threads reach
-            </p>
-            <p className="stat-value mt-2 text-4xl font-semibold tracking-tight text-ink md:text-5xl">{automation.views}</p>
+            <p className="mono-label text-accent">Threads reach</p>
+            <p className="stat-value mt-2 text-4xl text-ink md:text-5xl">{automation.views}</p>
             <p className="mt-2 text-sm leading-6 text-ink-secondary">
               {words("HReasy Threads 帳號 30 天內累積的瀏覽次數")}
             </p>
@@ -365,7 +310,7 @@ export default function MarketingAutomationPage() {
       <section id="handover" className="section-divider py-12 md:py-16">
         <SectionHeader eyebrow="06 · Handover" title="做到別人接得下去" />
 
-        <div className="surface-panel mt-6 rounded-2xl p-5 md:p-6" data-reveal data-spotlight>
+        <div className="surface-panel mt-6 p-5 md:p-6" data-reveal data-spotlight>
           <div className="border-l-2 border-[rgb(var(--accent)/0.5)] pl-4">
             <p className="max-w-3xl text-[15px] leading-[1.75] text-ink">
               {words("撰寫交接文件，整理憑證到期日、token 更新方式與待辦事項，讓同事可以接手維運整套系統。")}

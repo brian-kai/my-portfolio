@@ -35,6 +35,7 @@
   --radius-pill: 9999px;
 
   /* Z-index layers */
+  --z-float: 40;
   --z-nav: 50;
   --z-menu: 70;
   --z-modal: 100;
@@ -77,6 +78,8 @@
   --color-line-subtle: var(--border-subtle);
   --color-line-default: var(--border-default);
   --color-line-strong: var(--border-strong);
+  --color-accent: rgb(var(--accent));
+  --color-accent-strong: rgb(var(--accent-strong));
 }
 
 /* The only anchor offset on the site: clears the fixed nav for hash links, scrollIntoView()
@@ -110,12 +113,6 @@ html {
   color: var(--text-primary);
 }
 
-/* In-page nav moves focus to the section it scrolls to (see scroll-to-section.ts);
-   the section itself is not interactive, so it gets no ring. */
-section[tabindex="-1"]:focus {
-  outline: none;
-}
-
 /* Tailwind v4's preflight leaves <button> with the default arrow cursor; every button here is an
    action, so it gets the same hand as a link. Utilities (cursor-zoom-in) still override it. */
 @layer base {
@@ -146,6 +143,20 @@ section[tabindex="-1"]:focus {
 
   button:not(:disabled) {
     cursor: pointer;
+  }
+
+  /* The one focus ring. Where the box around a control would cut it off, it goes inside:
+     -outline-offset-2. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+
+  /* Focus moves here with the page (scroll-to-section.ts, back-to-top.tsx, the skip link), but there
+     is nothing to press. */
+  section[tabindex="-1"],
+  #content {
+    outline: none;
   }
 }
 
@@ -222,6 +233,10 @@ section[tabindex="-1"]:focus {
 }
 
 @layer utilities {
+  .z-float {
+    z-index: var(--z-float);
+  }
+
   .z-nav {
     z-index: var(--z-nav);
   }

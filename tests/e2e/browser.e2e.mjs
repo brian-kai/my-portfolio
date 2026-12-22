@@ -804,7 +804,7 @@ test("a skill is selected in the server-rendered page, its works counted, and lo
   if (!count || count[1] !== served.pressed[0] || Number(count[2]) < 1) failures.push(`server HTML: helper "${served.helper}" does not name the pressed skill and its works`);
   else if (served.badge !== count[2]) failures.push(`server HTML: its card counts ${served.badge} works, the helper ${count[2]}`);
   // The email row is a button until the address is assembled in the browser; mailto: leaves the page, so ↗ from the start.
-  const maskedArrow = await html.locator('#contact button[aria-label="顯示 Email 地址"] svg[data-kind]').getAttribute("data-kind");
+  const maskedArrow = await html.locator('#contact button[aria-label="顯示 Email 地址"] .arrow-icon').getAttribute("data-icon");
   if (maskedArrow !== "external") failures.push(`server HTML: the email row's arrow is "${maskedArrow}", expected "external"`);
   await noScript.close();
 
@@ -815,7 +815,7 @@ test("a skill is selected in the server-rendered page, its works counted, and lo
   if (scrollY !== 0) failures.push(`the page scrolled to ${scrollY}px on load`);
   const hydrated = await skillSelection(page);
   if (hydrated.pressed.join() !== served.pressed.join()) failures.push(`after hydration "${hydrated.pressed}" is pressed, the server sent "${served.pressed}"`);
-  const emailArrow = await page.locator('#contact a[href^="mailto:"] svg[data-kind]').getAttribute("data-kind");
+  const emailArrow = await page.locator('#contact a[href^="mailto:"] .arrow-icon').getAttribute("data-icon");
   if (emailArrow !== "external") failures.push(`the email link's arrow is "${emailArrow}", expected "external"`);
   await context.close();
   assert.deepEqual(failures, []);
@@ -1444,7 +1444,7 @@ function imageTriggers(page) {
       for (let node = element; node; node = node.parentElement) if (Number(getComputedStyle(node).opacity) < 0.05) return false;
       return element.checkVisibility();
     };
-    const magnifier = 'path[d^="M13.2 13.2"]';
+    const magnifier = '[data-icon="zoomIn"]';
     return Array.from(document.querySelectorAll("main .group"))
       .filter((card) => card.querySelector(magnifier) && !card.querySelector(".group"))
       .map((card) => {
@@ -1491,7 +1491,7 @@ test("a certificate or award card's magnifier shows and its image grows a little
       const cards = page.locator(selector);
       const state = (card) =>
         card.evaluate((element) => ({
-          magnifier: Number(getComputedStyle(element.querySelector('path[d^="M13.2 13.2"]').closest("span")).opacity),
+          magnifier: Number(getComputedStyle(element.querySelector('[data-icon="zoomIn"]').closest("span")).opacity),
           scale: Math.max(...Array.from(element.querySelectorAll("img, .paper"), (image) => Number(getComputedStyle(image).scale.split(" ")[0]) || 1)),
         }));
       for (const card of await cards.all()) {
@@ -1523,7 +1523,7 @@ test("the résumé button reads Resume ↗ on every page: in the bar, the homepa
     const buttons = await page.evaluate(() =>
       Array.from(document.querySelectorAll('a[href$="Resume.pdf"]:not([download])'), (link) => ({
         text: link.textContent.replace(/\s+/g, " ").trim(),
-        arrow: link.querySelector(".arrow-icon")?.dataset.kind ?? "none",
+        arrow: link.querySelector(".arrow-icon")?.dataset.icon ?? "none",
         drawer: Boolean(link.closest('[role="dialog"]')),
       })),
     );

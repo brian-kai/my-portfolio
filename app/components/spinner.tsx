@@ -5,7 +5,7 @@ export default function Spinner({ label }: { label: string }) {
       <svg
         viewBox="0 0 24 24"
         fill="none"
-        className="h-4 w-4 shrink-0 text-[rgb(var(--accent))] motion-safe:animate-spin"
+        className="h-4 w-4 shrink-0 text-accent motion-safe:animate-spin"
         aria-hidden="true"
       >
         <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.22" strokeWidth="2.25" />

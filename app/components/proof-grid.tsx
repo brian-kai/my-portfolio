@@ -21,11 +21,9 @@ export default function ProofGrid({ items }: { items: HeroProofItem[] }) {
       {corners.map((position) => (
         <span key={position} aria-hidden="true" className={`proof-crosshair ${position}`} />
       ))}
-      <aside aria-labelledby="selected-proof" className="surface-panel overflow-hidden rounded-2xl">
+      <aside aria-labelledby="selected-proof" className="surface-panel overflow-hidden">
         <div className="flex items-center justify-between gap-3 border-b border-line-subtle bg-white/[0.02] px-5 py-3.5">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-            Verified outcomes
-          </p>
+          <p className="mono-label">Verified outcomes</p>
           <span className="text-sm font-medium text-ink-secondary">點擊看證據</span>
         </div>
         <ul className="grid grid-cols-2 gap-px bg-white/[0.08]">
@@ -36,12 +34,10 @@ export default function ProofGrid({ items }: { items: HeroProofItem[] }) {
                 data-tone={proof.highlight ? "amber" : undefined}
                 className="proof-cell group flex h-full flex-col p-3.5 min-[360px]:p-4 sm:p-5 md:p-6"
               >
-                <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                  {proof.label}
-                </span>
+                <span className="mono-label">{proof.label}</span>
                 {/* Sized so "Best Paper" stays on one line in 320px cells and in the right column at 1024px. */}
                 <span
-                  className={`stat-value mt-2.5 text-xl font-semibold leading-tight tracking-tight tabular-nums min-[380px]:text-2xl sm:text-3xl md:text-[2.1rem] ${
+                  className={`stat-value mt-2.5 text-xl leading-tight min-[380px]:text-2xl sm:text-3xl md:text-[2.1rem] ${
                     proof.highlight ? "text-amber-300" : "text-ink"
                   }`}
                 >
