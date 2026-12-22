@@ -1,12 +1,20 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import test from "node:test";
+import test, { after, before } from "node:test";
 import { chromium } from "playwright";
-import { nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
+import { forEachOf, nextClientIp, openPage, sitemapPaths, startServer } from "./harness.mjs";
+
+let server, browser;
+before(async () => {
+  server = await startServer(Number(process.env.E2E_PAGES_PORT ?? 3105));
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+});
+after(async () => {
+  await browser?.close();
+  await server?.stop();
+});
 
 test("every public page fits, hydrates and decodes its images at both target sizes", async t => {
-  const server = await startServer(Number(process.env.E2E_PAGES_PORT ?? 3105));
-  t.after(() => server.stop());
   // Chromium uses the process setting for animations inside SVG images.
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH, args: ["--force-prefers-reduced-motion"],
@@ -47,4 +55,172 @@ test("every public page fits, hydrates and decodes its images at both target siz
     }
   }
   assert.deepEqual(errors, []);
+});
+
+/** A page that keeps account of its layout shifts, however they came about: [{ value, what }]. */
+async function pageCountingShifts(options) {
+  const page = await openPage(browser, "about:blank", options);
+  await page.addInitScript(() => {
+    window.shifts = [];
+    new PerformanceObserver(list => {
+      for (const { value, sources } of list.getEntries()) {
+        const node = sources[0]?.node;
+        window.shifts.push({ value, what: (node?.textContent.trim() || node?.outerHTML || "?").slice(0, 60) });
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  return page;
+}
+
+/** What has moved since the last call and by how much in all, or "" if by no more than `limit`. */
+async function movedMore(page, limit) {
+  const shifts = await page.evaluate(() => window.shifts.splice(0));
+  const total = shifts.reduce((sum, { value }) => sum + value, 0);
+  return total > limit ? `${total.toFixed(4)} (${shifts.map(({ what }) => what).join(" | ")})` : "";
+}
+
+test("nothing moves by itself: not while a page streams in behind its skeleton over a slow connection, nor while it is read to its end", async () => {
+  const failures = [];
+  const cases = (await sitemapPaths(server.baseUrl)).flatMap(path => [375, 1440].map(width => ({ path, width })));
+  await forEachOf(cases, async ({ path, width }) => {
+    const page = await pageCountingShifts({ width, reducedMotion: "no-preference" });
+    // Coming from another page the fonts are here already (without them is the next test's business);
+    // this page and its images come slowly.
+    await page.goto(`${server.baseUrl}/no-such-page`, { waitUntil: "networkidle" });
+    const network = await page.context().newCDPSession(page);
+    await network.send("Network.enable");
+    await network.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 90_000 });
+    await page.goto(server.baseUrl + path, { waitUntil: "load" });
+    // On to the images further down, which load as the reader nears them.
+    await network.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.75) {
+        scrollTo({ top: y, behavior: "instant" });
+        await new Promise(resolve => setTimeout(resolve, 60));
+      }
+      await new Promise(resolve => setTimeout(resolve, 200));
+    });
+    const moved = await movedMore(page, 0.001);
+    if (moved) failures.push(`${path} @${width}: ${moved}`);
+    await page.context().close();
+  });
+  assert.deepEqual(failures, []);
+});
+
+// Sized by the file itself, an image has no room until that file is here, and then pushes in.
+test("every image has the room before it arrives that it takes once it is here, and the shape it says it has", async () => {
+  const failures = [];
+  let images = 0;
+  const cases = (await sitemapPaths(server.baseUrl)).flatMap(path => [375, 640, 1440].map(width => ({ path, width })));
+  await forEachOf(cases, async ({ path, width }) => {
+    const page = await openPage(browser, "about:blank", { width });
+    let release;
+    const released = new Promise(resolve => (release = resolve));
+    await page.route(url => /\/_next\/image|\.(svg|png|jpe?g|webp|avif)$/.test(url.pathname), async route => {
+      await released;
+      await route.continue().catch(() => {}); // The page may have closed.
+    });
+    await page.goto(server.baseUrl + path, { waitUntil: "domcontentloaded" });
+    await page.locator("main h1").first().waitFor();
+    const boxes = () => page.evaluate(() => Array.from(document.images, image => {
+      const { left, top, width, height } = image.getBoundingClientRect();
+      // A photo stored on its side, with a note to turn it, says it is wide and is tall.
+      const shape = image.naturalWidth / image.naturalHeight / (image.getAttribute("width") / image.getAttribute("height"));
+      return { name: image.alt || image.src, box: [left, top + scrollY, width, height].map(Math.round), shape };
+    }));
+    // All of them asked for at once: a lazy one would wait for the reader to come near.
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => Array.from(document.images, image => (image.loading = "eager")));
+    const before = await boxes();
+    assert.ok(!(await page.evaluate(() => Array.from(document.images).some(image => image.naturalWidth > 0))), `${path}: an image was not held back`);
+    release();
+    await page.waitForFunction(() => Array.from(document.images).every(image => image.complete));
+    const after = await boxes();
+    images += after.length;
+    after.forEach(({ name, box, shape }, index) => {
+      const was = before[index].box;
+      if (!(Math.abs(shape - 1) < 0.02)) failures.push(`${path} @${width}: ${name} is ${shape.toFixed(2)} times as wide for its height as it says`);
+      if (box.some((value, side) => Math.abs(value - was[side]) > 1)) failures.push(`${path} @${width}: ${name}: ${was} → ${box}`);
+    });
+    await page.context().close();
+  });
+  assert.ok(images > 0);
+  assert.deepEqual(failures, []);
+});
+
+// Set in its stand-ins (app/styles/typography.css), text takes about the room it takes in its own fonts.
+// Not to the pixel: a line may break one word later. But 0.1 is the most that Google calls good, and
+// before those stand-ins it was up to 0.16, where a heading took a line more.
+test("next to nothing moves when the web fonts come after everything else", async () => {
+  const failures = [];
+  const cases = (await sitemapPaths(server.baseUrl)).flatMap(path => [360, 375, 768, 1440].map(width => ({ path, width })));
+  await forEachOf(cases, async ({ path, width }) => {
+    const page = await pageCountingShifts({ width });
+    let release;
+    const released = new Promise(resolve => (release = resolve));
+    const held = [];
+    await page.route(/\.woff2/, async route => {
+      held.push(route.request().url());
+      await released;
+      await route.continue();
+    });
+    await page.goto(server.baseUrl + path, { waitUntil: "domcontentloaded" });
+    await page.locator("main h1").first().waitFor();
+    // Everything else on the first screen; a lazy image further down is not on its way yet.
+    await page.waitForFunction(() => Array.from(document.images).every(image => image.complete || image.loading === "lazy"));
+    const before = await movedMore(page, 0.001);
+    if (before) failures.push(`${path} @${width}, before its fonts: ${before}`);
+    assert.ok(held.length > 0, `${path} asks for no font`);
+    release();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => setTimeout(resolve, 150));
+    });
+    const moved = await movedMore(page, 0.1);
+    if (moved) failures.push(`${path} @${width}: ${moved}`);
+    await page.context().close();
+  });
+  assert.deepEqual(failures, []);
+});
+
+// A character that Geist and the Chinese subset both lack comes from whatever font the system has, and looks
+// different on each; one that a stand-in still draws would have been taken from the site's own font.
+test("once they are here, the site's own fonts draw every character of every page", async () => {
+  const failures = [];
+  let elements = 0;
+  await forEachOf([...(await sitemapPaths(server.baseUrl)), "/no-such-page"], async path => {
+    const page = await openPage(browser, server.baseUrl + path, { width: 1440 });
+    await page.evaluate(() => document.fonts.ready);
+    // The nodes are asked about one by one, so React must be done putting the page together.
+    await page.evaluate(() => new Promise(resolve => {
+      let timer = setTimeout(resolve, 300);
+      new MutationObserver(() => {
+        clearTimeout(timer);
+        timer = setTimeout(resolve, 300);
+      }).observe(document.body, { childList: true, subtree: true });
+    }));
+    // The elements with text of their own; Chromium tells which fonts drew it.
+    await page.evaluate(() => {
+      for (const element of document.body.querySelectorAll("*")) {
+        const own = Array.from(element.childNodes).some(node => node.nodeType === Node.TEXT_NODE && node.data.trim());
+        if (own && element.getClientRects().length > 0) element.setAttribute("data-own-text", "");
+      }
+    });
+    const browserSide = await page.context().newCDPSession(page);
+    await browserSide.send("DOM.enable");
+    await browserSide.send("CSS.enable");
+    const { root } = await browserSide.send("DOM.getDocument", { depth: 0 });
+    const { nodeIds } = await browserSide.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: "[data-own-text]" });
+    elements += nodeIds.length;
+    for (const nodeId of nodeIds) {
+      const { fonts } = await browserSide.send("CSS.getPlatformFontsForNode", { nodeId });
+      const others = fonts.filter(font => !font.isCustomFont).map(font => font.familyName);
+      if (others.length === 0) continue;
+      const { outerHTML } = await browserSide.send("DOM.getOuterHTML", { nodeId });
+      failures.push(`${path}: ${others.join(", ")} in ${outerHTML.replace(/<[^>]*>/g, "").slice(0, 40)}`);
+    }
+    await page.context().close();
+  });
+  assert.ok(elements > 1000, `${elements} elements with text`);
+  assert.deepEqual([...new Set(failures)], []);
 });

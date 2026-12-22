@@ -77,6 +77,9 @@
 @theme inline {
   --font-sans: var(--font-geist-sans), var(--font-noto-sans-tc), "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), var(--font-noto-sans-tc), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Lines of 65 characters, as wide as Geist's zero (0.663em). Not 65ch, which another font's zero
+     would measure until Geist is here, and the paragraph would wrap anew when it is. */
+  --container-measure: 43.095em;
   --color-canvas: var(--bg-canvas);
   --color-subtle: var(--bg-subtle);
   --color-surface: var(--bg-surface);

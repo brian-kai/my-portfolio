@@ -70,7 +70,7 @@ export const homeLayout = {
   factsPlace: "font-mono text-ink-muted lg:max-xl:text-[13px]",
   lead: "text-phrase max-w-[34em] text-xl font-semibold leading-9 tracking-tight text-ink md:text-2xl md:leading-10",
   paragraphs: "mt-5 grid gap-4",
-  paragraph: "max-w-[65ch] text-base leading-[1.8] text-ink-secondary",
+  paragraph: "max-w-measure text-base leading-[1.8] text-ink-secondary",
   work: "mt-12 border-t border-line-subtle pt-10",
   workLabel: "mb-5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted",
   // Three across on tablets; from lg, in the narrower right column, one card per row with its two

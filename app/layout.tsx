@@ -7,11 +7,13 @@ import { ToastProvider } from "./components/ui-feedback";
 import { siteDescription, siteTitle, siteUrl } from "./site-config";
 import { sites } from "./site-links";
 
+// The fallbacks stand in for each while it is on its way: app/styles/typography.css.
 const geistSans = localFont({
   src: "../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
   weight: "100 900",
   variable: "--font-geist-sans",
   display: "swap",
+  fallback: ["Geist Fallback"],
 });
 
 const geistMono = localFont({
@@ -19,6 +21,8 @@ const geistMono = localFont({
   weight: "100 900",
   variable: "--font-geist-mono",
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Geist Mono Fallback"],
 });
 
 // One variable subset covers all current Traditional Chinese copy, including the LCP paragraph.

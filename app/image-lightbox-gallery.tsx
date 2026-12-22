@@ -61,13 +61,15 @@ export default function ImageLightboxGallery({
           >
             {item.paper ? (
               <div className="paper-mat relative aspect-[3/4] w-full border-b border-line-subtle">
-                {/* An absolute box has a definite size for the page to fit into, whichever way it is tighter. */}
-                <div className="absolute inset-3 flex items-center justify-center md:inset-3.5">
+                {/* The page as large as its box allows, whichever way it is tighter. That follows from the
+                    box and the page's shape, so its room is there before the file is. */}
+                <div className="absolute inset-3 flex items-center justify-center [container-type:size] md:inset-3.5">
                   <Image
                     src={item.image}
                     alt={item.alt ?? item.title}
-                    sizes="(min-width: 1024px) 280px, (min-width: 640px) 40vw, 80vw"
-                    className="paper motion-reduce-transform h-auto max-h-full w-auto max-w-full rounded-md shadow-[0_8px_24px_rgb(0_0_0/0.32)] motion-safe:group-hover:scale-[1.02]"
+                    sizes="(min-width: 1024px) 290px, (min-width: 640px) 46vw, 83vw"
+                    style={{ width: `min(100cqw, ${item.image.width / item.image.height} * 100cqh)` }}
+                    className="paper motion-reduce-transform h-auto rounded-md shadow-[0_8px_24px_rgb(0_0_0/0.32)] motion-safe:group-hover:scale-[1.02]"
                   />
                 </div>
                 <ZoomCue />

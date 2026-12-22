@@ -113,6 +113,24 @@ const automationNavItems: SectionLink[] = [
 
 export const metadata = pageMetadata("/marketing-automation", "AI 行銷內容自動化", `ZOUSTEC AI 工作流程研究實習：以 ${automation.workflows} 個 n8n 工作流程串接 AI 生成、LLM 品質檢查與 ${automation.platforms} 個發布平台，每篇內容由 ${automation.before} 分鐘縮短為 ${automation.after} 分鐘、執行成功率 ${automation.success}%，並以 GA4 與統計檢定回饋改善。`);
 
+/** An open circle with an arrowhead, clockwise, as large as the text's own characters. */
+function RetryIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`h-6 w-[0.6em] shrink-0 ${className}`}
+    >
+      <path d="M20.5 12.5a8.5 8.5 0 1 1-2.6-6.2L21 9M21 3v6h-6" />
+    </svg>
+  );
+}
+
 function FlowArrow() {
   return (
     <span aria-hidden="true" className="flex shrink-0 items-center justify-center text-[rgb(var(--accent))] md:px-0.5">
@@ -218,14 +236,14 @@ export default function MarketingAutomationPage() {
           </div>
           <ul className="mt-4 grid gap-3 text-sm leading-6 text-ink-secondary md:grid-cols-2">
             <li className="surface-inset flex items-start gap-2.5 px-4 py-3">
-              <span className="font-mono font-semibold text-ink-secondary" aria-hidden="true">↺</span>
+              <RetryIcon className="-scale-x-100" />
               <span>
                 <span className="font-semibold text-ink">未通過檢查：</span>
                 {words("草稿退回重寫，再檢查一次。")}
               </span>
             </li>
             <li className="surface-inset flex items-start gap-2.5 px-4 py-3">
-              <span className="font-mono font-semibold text-ink-secondary" aria-hidden="true">↻</span>
+              <RetryIcon />
               <span>
                 <span className="font-semibold text-ink">API 逾時或限流：</span>
                 {words("自動重試，不必人工重跑。")}

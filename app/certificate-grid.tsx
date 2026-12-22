@@ -73,7 +73,7 @@ function Dates({ certificate }: { certificate: Certificate }) {
   return (
     <p className="col-span-2 mt-3 font-mono text-xs font-medium leading-5 tabular-nums text-ink-muted sm:col-span-1">
       <DateRange value={range} />
-      {details.length > 0 ? joined(details.map(keepTogether), "[--separator-width:3ch]") : null}
+      {details.length > 0 ? joined(details.map(keepTogether), "[--separator-width:1.8em]") : null}
     </p>
   );
 }

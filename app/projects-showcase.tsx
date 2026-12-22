@@ -198,7 +198,7 @@ export default function ProjectsShowcase() {
           <div className="min-w-0 border-t border-line-subtle pt-4">
             {/* " · " here is three monospace cells, each widened by the tracking. */}
             <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-              {joined(["One research", "Five awards"], "[--separator-width:calc(3ch+0.48em)]")}
+              {joined(["One research", "Five awards"], "[--separator-width:2.28em]")}
             </p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {llamaAwards.map((award) => {

@@ -91,7 +91,7 @@ test("viewers and drawer: however opened and closed, one at a time, and closing 
   assert.deepEqual(failures, []);
 });
 
-test("every viewer enlarges its image by what the zoom says, step by step to its limit and back", async () => {
+test("every viewer shows the whole image at fit, and enlarges it by what the zoom says, step by step to its limit and back", async () => {
   const failures = [];
   let steps = 0;
   const cases = paths.flatMap((path) => [375, 1440].map((width) => ({ path, width })));
@@ -109,10 +109,13 @@ test("every viewer enlarges its image by what the zoom says, step by step to its
             width: image.getBoundingClientRect().width - 2 * (parseFloat(paddingLeft) + parseFloat(borderLeftWidth)),
             says: Number(document.querySelector('[role="dialog"] [aria-label^="目前縮放"]').textContent.replace("%", "")) / 100,
             title: document.querySelector('[role="dialog"] h2').textContent,
+            // How far it can be scrolled, and so how much of the image is out of sight.
+            hidden: [image.parentElement.scrollWidth - image.parentElement.clientWidth, image.parentElement.scrollHeight - image.parentElement.clientHeight],
           };
         });
       await page.keyboard.press("0");
       const fit = await read();
+      if (Math.max(...fit.hidden) > 1) failures.push(`${path} @${width}, ${fit.title}: at fit ${fit.hidden.join(" × ")}px of it are out of sight`);
       for (const key of ["=", "=", "=", "=", "=", "-", "-"]) {
         await page.keyboard.press(key);
         const { width: shown, says, title } = await read();

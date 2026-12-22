@@ -109,7 +109,7 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
 
               {!project.stat ? (
                 <p className="mt-4 font-mono text-sm font-semibold tabular-nums text-ink">
-                  {project.highlight.includes(" · ") ? joined(project.highlight.split(" · "), "[--separator-width:3ch]") : project.highlight}
+                  {project.highlight.includes(" · ") ? joined(project.highlight.split(" · "), "[--separator-width:1.8em]") : project.highlight}
                 </p>
               ) : null}
 

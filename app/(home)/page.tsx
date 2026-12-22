@@ -519,7 +519,7 @@ export default function Home() {
                 <h2 className="heading-gradient mt-3 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">Let&apos;s Connect</h2>
                 {/* Phrase by phrase from md (.text-phrase-md); on a phone it fills its lines. The role
                     names never break. */}
-                <p className="text-phrase-md mt-5 max-w-[65ch] text-base leading-[1.8] text-ink-secondary md:text-lg">
+                <p className="text-phrase-md mt-5 max-w-measure text-base leading-[1.8] text-ink-secondary md:text-lg">
                   {phrases(
                     "我正在尋找 AI Engineer / AI Product Associate 相關職位，也歡迎專題合作與研究交流。如果你對我的作品、研究或技術背景有興趣，歡迎與我聯繫。",
                     "md:inline-block",
