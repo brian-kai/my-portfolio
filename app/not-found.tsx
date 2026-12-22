@@ -2,6 +2,7 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
 import { words } from "./components/words";
+import PageReveal from "./page-reveal";
 import StatusPage from "./status-page";
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ const destinations: { href: Route; label: string; note: string }[] = [
 export default function NotFound() {
   return (
     <StatusPage>
+      <PageReveal />
       <p className="mono-label text-[rgb(var(--accent)/0.92)]">Error 404</p>
       <h1 className="page-title mt-4">
         找不到這個頁面

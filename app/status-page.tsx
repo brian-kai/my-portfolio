@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import PageBackdrop from "./components/page-backdrop";
-import PageReveal from "./page-reveal";
 import { copyright } from "./site-config";
 import BrandLogo from "@/components/BrandLogo";
 
@@ -10,7 +9,6 @@ export default function StatusPage({ children }: { children: ReactNode }) {
   return (
     <main className="relative flex min-h-screen flex-col overflow-x-hidden bg-canvas text-ink [overflow-wrap:anywhere]">
       <PageBackdrop />
-      <PageReveal />
 
       <nav className="top-bar">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3 md:px-6">

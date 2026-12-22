@@ -7,6 +7,11 @@ import { ToastProvider } from "./components/toast";
 import { openingScript } from "./opening";
 import { siteDescription, siteTitle, siteUrl } from "./site-config";
 import { sites } from "./site-links";
+// Not used here. What the root layout imports is one file for all pages; the parts that they share would
+// otherwise be in a file of each page's own, in the order of its imports, and be downloaded again and again.
+import "./image-lightbox-gallery";
+import "./lightbox-image";
+import "./subpage-frame";
 
 // Each font has only the characters, weights and features that the site uses: scripts/subset-font.py.
 // The fallbacks stand in for each while it is on its way: app/styles/typography.css.

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import test, { after, before } from "node:test";
+import { gzipSync } from "node:zlib";
 import { imageConfigDefault } from "next/dist/shared/lib/image-config.js";
 import { chromium } from "playwright";
-import { forEachOf, laidOut, nextClientIp, openPage, sitemapPaths, startServer } from "./harness.mjs";
+import { fetchText, forEachOf, laidOut, nextClientIp, openPage, sitemapPaths, startServer } from "./harness.mjs";
 
 let server, browser;
 before(async () => {
@@ -311,4 +312,24 @@ test("once they are here, the site's own fonts draw every character of every pag
   });
   assert.ok(elements > 1000, `${elements} elements with text`);
   assert.deepEqual([...new Set(failures)], []);
+});
+
+// The bundler makes a file for each set of parts that pages have in common, but in the order of a page's imports:
+// the same parts in another order are another file, which the reader downloads again.
+test("a reader who has the scripts of one page needs hardly any more for the others", async () => {
+  const sizes = new Map();
+  const scriptsOf = async path => {
+    const names = new Set((await fetchText(server.baseUrl, path)).text.match(/\/_next\/static\/chunks\/[^"\\]+\.js/g));
+    for (const name of names) if (!sizes.has(name)) sizes.set(name, gzipSync((await fetchText(server.baseUrl, name)).text).length / 1024);
+    return names;
+  };
+  const home = await scriptsOf("/");
+  assert.ok(home.size > 0);
+  const failures = [];
+  for (const path of await sitemapPaths(server.baseUrl)) {
+    const more = Array.from(await scriptsOf(path)).filter(name => !home.has(name));
+    const kib = more.reduce((total, name) => total + sizes.get(name), 0);
+    if (kib > 5) failures.push(`${path}: ${kib.toFixed(1)} KiB more than the homepage (${more.map(name => `${name.split("/").at(-1)} ${sizes.get(name).toFixed(1)}`).join(", ")})`);
+  }
+  assert.deepEqual(failures, []);
 });

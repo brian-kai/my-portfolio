@@ -14,7 +14,7 @@ browser, never against one hand-picked example.
 | --- | --- |
 | `content`, `http` | every page's content and metadata; every method on every path |
 | `browser` | layout, navigation and media in Chromium, phone and desktop |
-| `pages` | every page and image loads, the first screen's photo first and each at the size it is drawn at; nothing moves while pages, images and fonts come; the site's own fonts draw every character |
+| `pages` | every page and image loads, the first screen's photo first and each at the size it is drawn at; nothing moves while pages, images and fonts come; the site's own fonts draw every character; no page downloads again the scripts another has brought |
 | `opening` | the first screen is laid out before the rest of the page, and no reader has to wait for the rest |
 | `skeleton` | the loading skeletons against their pages |
 | `line-breaks` | where Chinese text wraps, every page at 21 widths from 320px to 1920px |
