@@ -28,7 +28,7 @@ export type Certificate = {
   tags: string[];
 };
 
-const cardClass = "surface-card-interactive motion-reduce-transform group relative overflow-hidden rounded-2xl";
+const cardClass = "surface-card-interactive group relative overflow-hidden rounded-2xl";
 
 /** "Apr 18, 2026" with no-break spaces, so a line of dates wraps only between whole dates. */
 const keepTogether = (text: string) => text.replace(/ /g, "\u00a0");
@@ -43,7 +43,7 @@ const keepTogether = (text: string) => text.replace(/ /g, "\u00a0");
 function Sheet({ certificate }: { certificate: Certificate }) {
   return (
     <div className="paper-mat pointer-events-none relative self-start rounded-lg border border-line-subtle p-1 sm:self-auto sm:rounded-none sm:border-0 sm:border-b sm:p-4">
-      <div className="paper motion-reduce-transform aspect-[22/17] overflow-hidden rounded-[0.3125rem] bg-white shadow-[0_8px_24px_rgb(0_0_0/0.32)] motion-safe:group-hover:scale-[1.02] sm:rounded-md">
+      <div className="paper aspect-[22/17] overflow-hidden rounded-[0.3125rem] bg-white shadow-[0_8px_24px_rgb(0_0_0/0.32)] motion-safe:group-hover:scale-[1.02] sm:rounded-md">
         <Image
           src={certificate.thumbnail ?? certificate.image}
           alt={`${certificate.title} 證書`}

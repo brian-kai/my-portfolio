@@ -117,10 +117,13 @@
   }
 
   .surface-card-interactive:hover {
-    transform: translateY(-1px);
     border-color: var(--border-strong);
     background-color: var(--bg-surface-hover);
     box-shadow: var(--shadow-card-hover);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .surface-card-interactive:hover { transform: translateY(-1px); }
   }
 
   .surface-card-interactive:focus-visible,
@@ -137,14 +140,14 @@
     box-shadow: var(--shadow-panel);
   }
 
-  .surface-panel[data-spotlight]:not([data-no-spotlight]) {
+  .surface-panel[data-spotlight] {
     transition:
       border-color 180ms var(--ease-out),
       background-color 180ms var(--ease-out),
       box-shadow 180ms var(--ease-out);
   }
 
-  .surface-panel[data-spotlight]:not([data-no-spotlight]):hover {
+  .surface-panel[data-spotlight]:hover {
     border-color: var(--border-strong);
     box-shadow: var(--shadow-card-hover);
   }
@@ -168,10 +171,11 @@
   }
 
   /* 1px top specular highlight; fades to transparent at edges so rounded corners stay crisp. */
-  .surface-card:not([data-no-spotlight])::before,
-  .surface-card-interactive:not([data-no-spotlight])::before,
+  .surface-card::before,
+  .surface-card-interactive::before,
   .surface-panel::before,
-  .proof-cell::before {
+  .proof-cell::before,
+  .media-diagram-frame::before {
     content: "";
     position: absolute;
     left: 0;
@@ -185,18 +189,19 @@
     transition: opacity var(--duration-base) var(--ease-out);
   }
 
-  .surface-card:not([data-no-spotlight]):hover::before,
-  .surface-card-interactive:not([data-no-spotlight]):hover::before,
-  .surface-panel[data-spotlight]:not([data-no-spotlight]):hover::before,
-  .proof-cell:hover::before {
+  .surface-card:hover::before,
+  .surface-card-interactive:hover::before,
+  .surface-panel[data-spotlight]:hover::before,
+  .proof-cell:hover::before,
+  .group:hover .media-diagram-frame::before {
     background: var(--specular-top-hover);
     opacity: 1;
   }
 
-  /* Subtle cursor-tracking radial spotlight (skipped on [data-no-spotlight] controls). */
-  .surface-card:not([data-no-spotlight])::after,
-  .surface-card-interactive:not([data-no-spotlight])::after,
-  .surface-panel[data-spotlight]:not([data-no-spotlight])::after,
+  /* A faint light under the mouse; app/components/card-spotlight.tsx says where that is. */
+  .surface-card::after,
+  .surface-card-interactive::after,
+  .surface-panel[data-spotlight]::after,
   .proof-cell::after {
     content: "";
     position: absolute;
@@ -205,26 +210,22 @@
     pointer-events: none;
     opacity: 0;
     background: radial-gradient(
-      260px circle at var(--spotlight-x, 50%) var(--spotlight-y, 0%),
+      var(--spotlight-size, 260px) circle at var(--spotlight-x, 50%) var(--spotlight-y, 0%),
       var(--spotlight-color),
       transparent 72%
     );
     transition: opacity var(--duration-base) var(--ease-out);
   }
 
-  .surface-panel[data-spotlight]:not([data-no-spotlight])::after {
-    background: radial-gradient(
-      320px circle at var(--spotlight-x, 50%) var(--spotlight-y, 0%),
-      var(--spotlight-color),
-      transparent 72%
-    );
+  .surface-panel[data-spotlight] {
+    --spotlight-size: 320px;
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .surface-card:not([data-no-spotlight])[data-spotlight-active="true"]::after,
-    .surface-card-interactive:not([data-no-spotlight])[data-spotlight-active="true"]::after,
-    .surface-panel[data-spotlight]:not([data-no-spotlight])[data-spotlight-active="true"]::after,
-    .proof-cell[data-spotlight-active="true"]::after {
+    .surface-card:hover::after,
+    .surface-card-interactive:hover::after,
+    .surface-panel[data-spotlight]:hover::after,
+    .proof-cell:hover::after {
       opacity: 1;
     }
   }
@@ -245,30 +246,9 @@
       box-shadow var(--duration-base) var(--ease-out);
   }
 
-  .media-diagram-frame::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    z-index: 1;
-    height: 1px;
-    pointer-events: none;
-    background: var(--specular-top);
-    opacity: 0.9;
-    transition: opacity var(--duration-base) var(--ease-out);
-  }
-
-  .media-diagram-frame:hover,
   .group:hover .media-diagram-frame {
     border-color: var(--border-strong);
     box-shadow: var(--shadow-card-hover);
-  }
-
-  .media-diagram-frame:hover::before,
-  .group:hover .media-diagram-frame::before {
-    background: var(--specular-top-hover);
-    opacity: 1;
   }
 
   .media-diagram-viewport {
@@ -280,12 +260,9 @@
 
   .media-diagram-img {
     filter: brightness(0.84) contrast(1.06) saturate(0.92);
-    transition:
-      filter var(--duration-base) var(--ease-out),
-      transform var(--duration-base) var(--ease-out);
+    transition: filter var(--duration-base) var(--ease-out);
   }
 
-  .media-diagram-frame:hover .media-diagram-img,
   .group:hover .media-diagram-img {
     filter: brightness(0.92) contrast(1.04) saturate(0.97);
   }
@@ -376,25 +353,6 @@
 
   .section-divider {
     border-top: 1px solid var(--border-subtle);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .surface-card-interactive:hover,
-    .surface-card-interactive:active {
-      transform: none;
-    }
-
-    .media-diagram-img,
-    .group:hover .media-diagram-img {
-      transform: none;
-    }
-
-    .surface-card:not([data-no-spotlight])[data-spotlight-active="true"]::after,
-    .surface-card-interactive:not([data-no-spotlight])[data-spotlight-active="true"]::after,
-    .surface-panel[data-spotlight]:not([data-no-spotlight])[data-spotlight-active="true"]::after,
-    .proof-cell[data-spotlight-active="true"]::after {
-      opacity: 0;
-    }
   }
 }
 

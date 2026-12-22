@@ -57,7 +57,7 @@ export default function ImageLightboxGallery({
             type="button"
             onClick={() => setSelectedIndex(index)}
             data-tone={variant === "amber" ? "amber" : undefined}
-            className={`pressable motion-reduce-transform surface-card-interactive group flex h-full cursor-zoom-in flex-col overflow-hidden text-left ${variantClasses[variant]} ${cardClassName}`}
+            className={`pressable surface-card-interactive group flex h-full cursor-zoom-in flex-col overflow-hidden text-left ${variantClasses[variant]} ${cardClassName}`}
           >
             {item.paper ? (
               <div className="paper-mat relative aspect-[3/4] w-full border-b border-line-subtle">
@@ -69,7 +69,7 @@ export default function ImageLightboxGallery({
                     alt={item.alt ?? item.title}
                     sizes="(min-width: 1024px) 290px, (min-width: 640px) 46vw, 83vw"
                     style={{ width: `min(100cqw, ${item.image.width / item.image.height} * 100cqh)` }}
-                    className="paper motion-reduce-transform h-auto rounded-md shadow-[0_8px_24px_rgb(0_0_0/0.32)] motion-safe:group-hover:scale-[1.02]"
+                    className="paper h-auto rounded-md shadow-[0_8px_24px_rgb(0_0_0/0.32)] motion-safe:group-hover:scale-[1.02]"
                   />
                 </div>
                 <ZoomCue />
@@ -84,7 +84,7 @@ export default function ImageLightboxGallery({
                   src={item.image}
                   alt={item.alt ?? item.title}
                   sizes={photoSizes}
-                  className="motion-reduce-transform absolute inset-0 h-full w-full object-cover transition duration-200 ease-out motion-safe:group-hover:scale-[1.02]"
+                  className="absolute inset-0 h-full w-full object-cover transition duration-200 ease-out motion-safe:group-hover:scale-[1.02]"
                 />
                 <ZoomCue />
               </div>

@@ -25,7 +25,7 @@ export default function SubpageFooter({ path }: { path: DetailPath }) {
               <li key={href}>
                 <Link
                   href={href}
-                  className="surface-card-interactive pressable motion-reduce-transform group flex h-full flex-col p-5 md:p-6"
+                  className="surface-card-interactive pressable group flex h-full flex-col p-5 md:p-6"
                 >
                   <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
                     {page.kind}

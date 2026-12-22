@@ -229,7 +229,7 @@ export default function HonorStudentPage() {
               alt="黃凱浚在榮譽學生經驗分享會上，向學弟妹介紹榮譽學生五大領域"
               surface="dark"
               roundedClassName="rounded-xl"
-              className="aspect-[4/3] h-auto w-full object-cover transition duration-200 ease-out group-hover:scale-[1.02]"
+              className="aspect-[4/3] h-auto w-full object-cover transition duration-200 ease-out motion-safe:group-hover:scale-[1.02]"
               sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, calc(100vw - 80px)"
             />
             <figcaption className="mt-3 px-1 text-sm leading-6 text-ink-secondary">

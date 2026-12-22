@@ -76,3 +76,122 @@ test("with reduced motion nothing animates, at the top of a page or on the way d
   await browser.close();
   assert.deepEqual(moving, []);
 });
+
+/**
+ * What the pointer moves on a page: every element whose transform is another one once the mouse is on
+ * everything, or everything is pressed.
+ */
+async function movedByPointer(page) {
+  const client = await page.context().newCDPSession(page);
+  await client.send("DOM.enable");
+  await client.send("CSS.enable");
+  const { root } = await client.send("DOM.getDocument", { depth: 0 });
+  const { nodeIds } = await client.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: "body *" });
+  const placed = () =>
+    page.evaluate(() =>
+      Array.from(document.body.querySelectorAll("*"), (element) => {
+        const places = [undefined, "::before", "::after"].map((part) => {
+          const { transform, translate, scale, rotate } = getComputedStyle(element, part);
+          return [transform, translate, scale === "1" ? "none" : scale, rotate].join();
+        });
+        return { element: `${element.localName}.${element.getAttribute("class")}`, place: places.join() };
+      }),
+    );
+
+  const rest = await placed();
+  const moved = new Set();
+  for (const forcedPseudoClasses of [["hover"], ["hover", "active"]]) {
+    await Promise.all(nodeIds.map((nodeId) => client.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses })));
+    await page.waitForTimeout(300); // the longest transition, where they run
+    (await placed()).forEach(({ element, place }, index) => {
+      if (place !== rest[index].place) moved.add(`${forcedPseudoClasses.at(-1)}: ${element}`);
+    });
+  }
+  return [...moved];
+}
+
+test("with reduced motion nothing moves under the pointer or when pressed", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const free = await openPage(browser, server.baseUrl, { width: 1440, reducedMotion: "no-preference" });
+  assert.ok((await movedByPointer(free)).length > 10, "the check sees what moves when motion is welcome");
+  const moved = [];
+  await forEachOf(await sitemapPaths(server.baseUrl), async (route) => {
+    const page = await openPage(browser, server.baseUrl + route, { width: 1440 });
+    moved.push(...(await movedByPointer(page)).map((what) => `${route} ${what}`));
+    await page.context().close();
+  });
+  await browser.close();
+  assert.deepEqual(moved, []);
+});
+
+test("what is on screen when a page loads never fades in; the rest does, once, when scrolled to", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const wrong = [];
+  await forEachOf(await sitemapPaths(server.baseUrl), async (route) => {
+    const page = await openPage(browser, server.baseUrl + route, {
+      width: 1440,
+      reducedMotion: "no-preference",
+      // The element of every element.animate() call.
+      init: () => {
+        const { animate } = Element.prototype;
+        window.faded = [];
+        Element.prototype.animate = function (...args) {
+          window.faded.push(this);
+          return animate.apply(this, args);
+        };
+      },
+    });
+    const { early, missed, twice, targets, faint } = await page.evaluate(async () => {
+      // Two frames, so that the page's observers have seen the first of them, however slow the machine.
+      const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const step = (y) => {
+        scrollTo({ top: y, behavior: "instant" });
+        return frames();
+      };
+      await new Promise((resolve) => requestIdleCallback(resolve)); // the page's scripts have run
+      await frames();
+      const early = faded.length;
+
+      const targets = [...document.querySelectorAll("main :is([data-reveal], [data-reveal-group] > *)")].filter((element) => element.checkVisibility());
+      const below = targets.filter((element) => element.getBoundingClientRect().top >= innerHeight);
+      for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) await step(y);
+      for (let y = document.documentElement.scrollHeight; y > 0; y -= innerHeight) await step(y);
+      await Promise.all(targets.flatMap((element) => element.getAnimations()).map((animation) => animation.finished));
+      return {
+        early,
+        targets: below.length,
+        missed: below.filter((element) => !faded.includes(element)).length,
+        twice: faded.length - new Set(faded).size,
+        faint: targets.filter((element) => getComputedStyle(element).opacity !== "1").length,
+      };
+    });
+    if (early) wrong.push(`${route}: something fades in on load`);
+    if (missed || twice || faint) wrong.push(`${route}: of ${targets} below the window ${missed} never faded in, ${twice} did twice, ${faint} stayed faint`);
+    await page.context().close();
+  });
+  await browser.close();
+  assert.deepEqual(wrong, []);
+});
+
+test("the light on a card follows the mouse, and only the card under it is lit", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const page = await openPage(browser, server.baseUrl, { width: 1440, reducedMotion: "no-preference" });
+  const cards = page.locator(".proof-cell");
+  await cards.first().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500); // the panel rises into place first
+  for (const [index, x, y] of [[0, 30, 40], [1, 90, 25], [2, 55, 70]]) {
+    const box = await cards.nth(index).boundingBox();
+    await page.mouse.move(box.x + x, box.y + y, { steps: 3 });
+    await page.waitForTimeout(300);
+    const lit = await cards.evaluateAll((all) =>
+      all.flatMap((card, place) => {
+        const at = (name) => Math.round(parseFloat(card.style.getPropertyValue(name)));
+        return getComputedStyle(card, "::after").opacity === "1" ? [{ place, x: at("--spotlight-x"), y: at("--spotlight-y") }] : [];
+      }),
+    );
+    assert.equal(lit.length, 1, "one card is lit");
+    assert.equal(lit[0].place, index);
+    assert.ok(Math.abs(lit[0].x - x) <= 1 && Math.abs(lit[0].y - y) <= 1, `lit at ${lit[0].x}, ${lit[0].y}, not under the mouse at ${x}, ${y}`);
+  }
+  await browser.close();
+});

@@ -44,7 +44,7 @@ export default function NotFound() {
           <li key={destination.href}>
             <Link
               href={destination.href}
-              className="surface-card-interactive pressable motion-reduce-transform group flex h-full items-center justify-between gap-4 rounded-xl px-5 py-4"
+              className="surface-card-interactive pressable group flex h-full items-center justify-between gap-4 rounded-xl px-5 py-4"
             >
               <span className="min-w-0">
                 <span className="block font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">

@@ -129,7 +129,7 @@ export default function DatabaseDesignTutoringPage() {
               surface="dark"
               roundedClassName="rounded-2xl"
               sizes="(min-width: 1024px) 480px, 100vw"
-              className="aspect-[4/3] h-auto w-full object-cover transition duration-200 ease-out group-hover:scale-[1.02]"
+              className="aspect-[4/3] h-auto w-full object-cover transition duration-200 ease-out motion-safe:group-hover:scale-[1.02]"
             />
             <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-2xl bg-gradient-to-t from-[var(--bg-canvas)] via-[rgb(9_9_11/0.68)] to-transparent px-5 pb-3.5 pt-12 text-sm font-semibold text-ink">
               {words("夜間輔導：拆解 SQL 題目條件與查詢邏輯")}

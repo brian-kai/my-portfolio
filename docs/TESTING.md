@@ -19,7 +19,7 @@ browser, never against one hand-picked example.
 | `line-breaks` | where Chinese text wraps, every page at 21 widths from 320px to 1920px |
 | `skills`, `section-nav`, `dialogs`, `interactions` | the interactive parts as state machines, in generated orders of mouse, touch and keyboard |
 | `shell`, `access` | the parts all pages share; names, focus and axe in every state |
-| `motion` | what a page costs at rest; reduced motion |
+| `motion` | what a page costs at rest; what fades in and what lights up under the mouse; reduced motion |
 
 - **Replay a failure:** fast-check prints a seed when a property fails. Run
   `FC_SEED=<seed> npm test` to reproduce it, or set `FC_NUM_RUNS=10000` for a deeper search
@@ -112,6 +112,7 @@ browser, never against one hand-picked example.
 | Two items of a nav looking current (73ebd39) | under any mix of clicks and scrolling never two marked, and at rest one look per state (browser) |
 | Content moving as it loads (#13, #23) | layout shift stays below 0.001 while a page streams in over a slow connection and is read to its end; every image has its room before it arrives; below 0.1 when the fonts come last, at four widths (browser) |
 | Decoration that keeps the page busy | keyframes change only transforms and opacity, no transition lays the page out (styles); at rest a page draws at most 16 frames in 800 ms, and with reduced motion nothing animates (browser) |
+| Movement that "reduce motion" does not stop | with it, no element of any page changes its transform when everything is hovered and pressed at once (browser); without it the same check finds dozens that do |
 
 ## Do the properties catch the old bugs?
 

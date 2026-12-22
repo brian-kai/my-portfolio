@@ -132,7 +132,7 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
               key={project.title}
               href={project.link.href}
               data-tone={project.featured ? "amber" : undefined}
-              className={`surface-card-interactive pressable motion-reduce-transform group h-full rounded-2xl p-5 md:p-6 ${
+              className={`surface-card-interactive pressable group h-full rounded-2xl p-5 md:p-6 ${
                 project.featured
                   ? "grid items-center gap-6 border-amber-400/30 bg-[linear-gradient(155deg,rgba(251,191,36,0.08),rgba(18,18,21,0.96)_58%)] md:grid-cols-[minmax(0,1fr)_21rem] md:gap-8 lg:grid-cols-1 lg:gap-6 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8"
                   : "flex flex-col"

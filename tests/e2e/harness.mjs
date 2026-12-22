@@ -47,8 +47,11 @@ export async function startServer(port, cwd = process.cwd()) {
   };
 }
 
-/** A loaded page in a context, and with a client IP, of its own. Below 768px wide it is a phone: touch, mobile layout. */
-export async function openPage(browser, url, { width, reducedMotion = "reduce", ...options }) {
+/**
+ * A loaded page in a context, and with a client IP, of its own. Below 768px wide it is a phone: touch, mobile
+ * layout. `init` runs in it before the page's own scripts.
+ */
+export async function openPage(browser, url, { width, reducedMotion = "reduce", init, ...options }) {
   const phone = width < 768;
   const context = await browser.newContext({
     viewport: { width, height: phone ? 844 : 900 },
@@ -59,6 +62,7 @@ export async function openPage(browser, url, { width, reducedMotion = "reduce", 
     ...options,
   });
   const page = await context.newPage();
+  if (init) await page.addInitScript(init);
   await page.goto(url, { waitUntil: "networkidle" });
   return page;
 }

@@ -478,7 +478,7 @@ export default function Home() {
                       <Link
                         href={item.href}
                         data-tone={item.featured ? "amber" : undefined}
-                        className={`${cardClass} pressable motion-reduce-transform group`}
+                        className={`${cardClass} pressable group`}
                       >
                         {body}
                       </Link>

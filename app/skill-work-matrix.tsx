@@ -186,7 +186,7 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
                   <span className="text-sm font-semibold text-ink-secondary">用在 {category.works.length} 件作品</span>
                   <Arrow
                     kind="down"
-                    className={`arrow-accent motion-reduce-transform transition-transform duration-150 ease-out ${worksOpen ? "rotate-180" : ""}`}
+                    className={`arrow-accent transition-transform duration-150 ease-out ${worksOpen ? "rotate-180" : ""}`}
                   />
                 </button>
                 <ul id={worksId} className={`mt-2 scroll-mb-6 lg:flex lg:flex-1 lg:flex-col ${worksOpen ? "block" : "hidden"}`}>

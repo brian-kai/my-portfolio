@@ -62,7 +62,7 @@ export default function LightboxImage({
               <Image
                 src={src}
                 alt={alt}
-                className={`motion-reduce-transform media-diagram-img ${className}`}
+                className={`media-diagram-img ${className}`}
                 preload={priority}
                 sizes={sizes}
               />
@@ -75,7 +75,7 @@ export default function LightboxImage({
             <Image
               src={preview}
               alt={alt}
-              className={`motion-reduce-transform ${surface === "paper" ? "paper " : ""}${className}`}
+              className={`${surface === "paper" ? "paper " : ""}${className}`}
               preload={priority}
               sizes={sizes}
               unoptimized={preview.src.includes(".svg")}

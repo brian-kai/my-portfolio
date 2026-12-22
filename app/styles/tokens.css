@@ -144,8 +144,7 @@ section[tabindex="-1"]:focus {
     background-color: rgb(255 255 255 / 0.28);
   }
 
-  button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]) {
+  button:not(:disabled) {
     cursor: pointer;
   }
 }
@@ -239,29 +238,10 @@ section[tabindex="-1"]:focus {
     z-index: var(--z-toast);
   }
 
-  .pressable {
-    transform-origin: center;
-  }
-
-  .pressable:active {
-    transform: translateY(1px) scale(0.99);
-  }
-
-  .pressable-subtle {
-    transform-origin: center;
-  }
-
-  .pressable-subtle:active {
-    transform: translateY(1px);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .motion-reduce-transform,
-    .motion-reduce-transform:hover,
-    .motion-reduce-transform:active,
-    .motion-reduce-transform:focus,
-    .motion-reduce-transform:focus-visible {
-      transform: none !important;
-    }
+  /* What the pointer moves, here, in .btn, .arrow-icon and .surface-card-interactive and with
+     Tailwind's motion-safe:, moves only for a reader who has not asked for less motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .pressable:active { transform: translateY(1px) scale(0.99); }
+    .pressable-subtle:active { transform: translateY(1px); }
   }
 }
