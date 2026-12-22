@@ -13,7 +13,7 @@ if (typeof window !== "undefined") {
 /**
  * Lands a link like /#contact or /conference#first-place on its target.
  *
- * Every page streams in behind the loading skeleton (app/loading.tsx), so both ways of reaching
+ * Every page streams in behind its loading skeleton (app/skeletons), so both ways of reaching
  * the target can miss it: after a client-side navigation Next.js looks for the id while only the
  * skeleton is on screen and scrolls to the top instead, and on a full load the browser may meet
  * the id while it is still in the hidden streamed markup. Rendered with the page's content, this

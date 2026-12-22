@@ -200,6 +200,13 @@ test("keyboard focus is visible and reduced motion disables animated transitions
       return motion(css.transitionDuration) || motion(css.animationDuration) || css.scrollBehavior === "smooth";
     });
   }), false);
+  // A size that changes is there at once. After a breakpoint a 0.01ms transition still drew a frame at the
+  // old one: the homepage's right column 0px wide, its text wrapped to pieces.
+  assert.equal(await page.evaluate(() => {
+    const column = document.querySelector("#about").parentElement;
+    column.style.flexGrow = "2";
+    return getComputedStyle(column).flexGrow;
+  }), "2");
 });
 
 test("a pending viewer download is cancellable and never clears the skill", async t => {

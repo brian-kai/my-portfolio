@@ -1,43 +1,37 @@
-"use client";
-
-import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import PageBackdrop from "../components/page-backdrop";
 import { homeLayout } from "../home-layout";
-import HomeSkeleton from "./home";
-import SubpageSkeleton, { type SubpageLook } from "./subpage";
 
-/** The detail pages whose frame or hero differs from the usual one (tests/e2e/skeleton.e2e.mjs checks them all). */
-const looks: Record<string, SubpageLook> = {
-  "/database-design-tutoring": { photo: "landscape" },
-  "/honor-student": { amber: true, wide: true, photo: "portrait" },
-  "/student-association": { amber: true, photo: "landscape" },
+type PageSkeletonProps = {
+  /** The colours and the hairline under the bar, as the page has them (app/subpage-frame.tsx, app/(home)/page.tsx). */
+  amber?: boolean;
+  navLine?: "always" | "below-lg";
+  children: ReactNode;
 };
 
 /**
- * The placeholder for the page at the current URL. One fallback covers every route (app/loading.tsx),
- * and the homepage's two columns and the detail pages are laid out differently, so the URL decides:
- * on the server for a page load, in the browser for a link inside the site. (The not-found page needs
- * none: it is never streamed.)
+ * What a page shows while it streams in: placeholders in its own layout, so nothing moves when it
+ * arrives. Each route has its own (its loading.tsx), which a link to it has already fetched.
+ *
+ * Server components only, down to the last placeholder. For a client component Next.js puts its
+ * script first in the fallback and then takes that, which has no box, for the page's first element:
+ * it scrolls to nothing, and the page opens as far down as the last one was left.
  */
-export default function PageSkeleton() {
-  const pathname = usePathname();
-  const isHome = pathname === "/";
-  const look = looks[pathname];
-
+export default function PageSkeleton({ amber, navLine = "always", children }: PageSkeletonProps) {
   return (
     // A little taller than the window, like every page: the scrollbar is there from the start, so the
     // page does not shift sideways when it arrives.
     <main
       aria-busy="true"
       aria-label="載入頁面內容"
-      className={`${homeLayout.main} min-h-[110vh] ${look?.amber ? "theme-amber" : ""}`}
+      className={`${homeLayout.main} min-h-[110vh] ${amber ? "theme-amber" : ""}`}
     >
-      <PageBackdrop theme={look?.amber ? "amber" : "emerald"} navLine={isHome ? "below-lg" : "always"} />
+      <PageBackdrop theme={amber ? "amber" : "emerald"} navLine={navLine} />
       <span className="sr-only">載入內容中...</span>
       {/* Where the "skip to content" link lands until the page has its own. */}
       <span id="content" tabIndex={-1} />
       <div aria-hidden="true" className="pointer-events-none">
-        {isHome ? <HomeSkeleton /> : <SubpageSkeleton {...look} />}
+        {children}
       </div>
     </main>
   );

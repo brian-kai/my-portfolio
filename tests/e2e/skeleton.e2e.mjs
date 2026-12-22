@@ -1,6 +1,6 @@
-// The placeholder every page streams in behind (app/loading.tsx, app/skeletons): it has the layout of
-// the page being opened, so nothing moves when that arrives. It used to be a bar on top, a two-column
-// hero and a grid of cards, on a homepage with a sidebar and one column.
+// The placeholder a page streams in behind (its loading.tsx, app/skeletons): it has the layout of that
+// page, so nothing moves when it arrives. It used to be a bar on top, a two-column hero and a grid of
+// cards, on a homepage with a sidebar and one column.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright";
@@ -19,14 +19,17 @@ after(async () => {
   await server?.stop();
 });
 
-/** Opens a page; without JavaScript it stays on its skeleton, exactly as the server sends it. */
-async function open(path, [width, height], javaScriptEnabled = true) {
-  const page = await browser.newPage({
+const newWindow = ([width, height], javaScriptEnabled = true) =>
+  browser.newPage({
     viewport: { width, height },
     javaScriptEnabled,
     reducedMotion: "reduce",
     extraHTTPHeaders: { "x-forwarded-for": nextClientIp() },
   });
+
+/** Opens a page; without JavaScript it stays on its skeleton, exactly as the server sends it. */
+async function open(path, size, javaScriptEnabled = true) {
+  const page = await newWindow(size, javaScriptEnabled);
   await page.goto(server.baseUrl + path, { waitUntil: javaScriptEnabled ? "networkidle" : "load" });
   if (javaScriptEnabled) await page.evaluate(() => document.fonts.ready.then(() => undefined));
   return page;
@@ -110,26 +113,85 @@ test("every other page's skeleton has the page's frame: its bar and column, in i
   assert.deepEqual(failures, []);
 });
 
-test("a link inside the site shows the skeleton of the page it opens", async () => {
-  const page = await open("/", [1440, 900]);
-  // Holds each page's data back (not what is prefetched for a link in view) until it is let go.
-  let letGo = () => {};
-  await page.route(
-    (url) => url.searchParams.has("_rsc"),
-    async (route) => {
-      if (!route.request().headers()["next-router-prefetch"]) await new Promise((resolve) => (letGo = resolve));
-      await route.continue();
-    },
-  );
-  const follow = async (link, expected) => {
-    await link.click();
-    await page.locator('main[aria-busy="true"]').waitFor();
-    const drawn = Object.keys(await page.evaluate(placeholders));
-    letGo();
-    await page.locator('main[aria-busy="true"]').waitFor({ state: "detached" });
-    assert.deepEqual([drawn.includes("sidebar"), drawn.includes("column")], expected, `drawn: ${drawn}`);
+test("a link opens the next page at its top, or at the section it names, behind that page's own skeleton", async () => {
+  const failures = [];
+  const paths = (await sitemapPaths(server.baseUrl)).filter((path) => path !== "/");
+  // Where the page is, and how far the section in its URL is from where a link should put it.
+  const position = () => {
+    const target = document.getElementById(location.hash.slice(1));
+    const clearance = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    return { y: Math.round(scrollY), off: !target || atEnd ? 0 : Math.round(target.getBoundingClientRect().top - clearance) };
   };
-  await follow(page.locator('#projects a[href="/llama-marketing-system"]').first(), [false, true]);
-  await follow(page.locator('main > nav a[href="/"]').first(), [true, false]);
-  await page.close();
+
+  await Promise.all(
+    [[1440, 900], [375, 812]].map(async (size) => {
+      const page = await newWindow(size);
+      // The pages whose skeleton is there already. For a link in view Next.js fetches the route first, then its
+      // skeleton, but for a link to the page it is on there is none to fetch.
+      const fetched = new Set();
+      page.on("request", async (request) => {
+        const { "next-router-prefetch": ahead, "next-router-segment-prefetch": route } = request.headers();
+        const { pathname } = new URL(request.url());
+        if (!ahead || route || pathname === new URL(page.url()).pathname) return;
+        const response = await request.response().catch(() => null);
+        if (response && !(await response.finished().catch(Error))) fetched.add(pathname);
+      });
+      // The data of the page a link opens is held back until it is let go, as on a slow network, so the
+      // skeleton always shows first.
+      let hold = Promise.withResolvers();
+      await page.route(
+        (url) => url.searchParams.has("_rsc"),
+        async (route) => {
+          if (!route.request().headers()["next-router-prefetch"]) await hold.promise;
+          await route.continue();
+        },
+      );
+      await page.goto(server.baseUrl, { waitUntil: "networkidle" });
+
+      const skeleton = page.locator('main[aria-busy="true"]');
+      /** Follows the page's last link to `href`, so from well down the page. */
+      const follow = async (href) => {
+        const where = `${new URL(page.url()).pathname} → ${href} @${size[0]}px`;
+        const [pathname, section] = href.split("#");
+        // The homepage's timeline folds some of its links away.
+        const unfold = page.locator("#experience button", { hasText: "展開全部" });
+        if (await unfold.isVisible()) await unfold.click();
+        const link = page.locator(`main a[href="${href}"]:visible`).last();
+        await link.scrollIntoViewIfNeeded();
+        const from = await page.evaluate(() => scrollY);
+        if (from < 400) failures.push(`${where}: the link is only ${from}px down the page`);
+        // Nothing is fetched if it is there from the start, as one fallback for every route would be.
+        for (let waited = 0; waited < 5_000 && !fetched.has(pathname); waited += 20) await page.waitForTimeout(20);
+        fetched.add(pathname);
+        await page.evaluate(() => new Promise((resolve) => requestIdleCallback(resolve)));
+
+        hold = Promise.withResolvers();
+        await link.click();
+        await skeleton.waitFor();
+        const drawn = Object.keys(await page.evaluate(placeholders));
+        const own = pathname === "/" ? "sidebar" : "column";
+        if (!drawn.includes(own)) failures.push(`${where}: its skeleton draws ${drawn}`);
+        const { y } = await page.evaluate(position);
+        if (y !== 0) failures.push(`${where}: the skeleton shows ${y}px down`);
+
+        hold.resolve();
+        await skeleton.waitFor({ state: "detached" });
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const landed = await page.evaluate(position);
+        if (section ? Math.abs(landed.off) > 2 : landed.y !== 0) {
+          failures.push(`${where}: ${section ? `lands ${landed.off}px from the section` : `opens ${landed.y}px down`}`);
+        }
+      };
+
+      for (const path of paths) {
+        await follow(path);
+        await follow("/");
+        await follow(path);
+        await follow("/#contact");
+      }
+      await page.close();
+    }),
+  );
+  assert.deepEqual(failures, []);
 });

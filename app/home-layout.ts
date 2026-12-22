@@ -2,7 +2,7 @@
 export const container = "mx-auto max-w-[82rem]";
 
 /**
- * The boxes of the homepage's first screen, used by the page (app/page.tsx) and by the skeleton
+ * The boxes of the homepage's first screen, used by the page (app/(home)/page.tsx) and by the skeleton
  * shown while it streams in (app/skeletons/home.tsx). Sharing them keeps every placeholder
  * where the page puts the real thing, at every width and window height, so nothing moves when it
  * arrives.

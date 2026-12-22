@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { READING_LINE } from "../lib/ui";
 import { findActiveSection, watchClickedSection } from "./scroll-to-section";
 
-/** Marks the point PAGE_END_SLACK px (lib/ui.ts) above the end of the page; see app/page.tsx. */
+/** Marks the point PAGE_END_SLACK px (lib/ui.ts) above the end of the page; see app/(home)/page.tsx. */
 export const PAGE_END_MARKER = "[data-page-end]";
 
 /**

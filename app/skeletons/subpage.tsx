@@ -1,6 +1,7 @@
+import PageSkeleton from "./page-skeleton";
 import { Block, Brand, Button, Heading, TextLines } from "./parts";
 
-export type SubpageLook = {
+type SubpageLook = {
   /** The page's SubpageFrame theme and width (app/subpage-frame.tsx). */
   amber?: boolean;
   wide?: boolean;
@@ -8,8 +9,11 @@ export type SubpageLook = {
   photo?: "landscape" | "portrait";
 };
 
-/** A detail page's frame (fixed bar, one centred column) and the usual hero, a section under it. */
-export default function SubpageSkeleton({ wide, photo }: SubpageLook) {
+/**
+ * A detail page's frame (fixed bar, one centred column) and the usual hero, a section under it. The
+ * pages that differ say how in their loading.tsx; tests/e2e/skeleton.e2e.mjs compares them all.
+ */
+export default function SubpageSkeleton({ amber, wide, photo }: SubpageLook) {
   const width = wide ? "max-w-7xl" : "max-w-6xl";
   const hero = (
     <div className="min-w-0">
@@ -38,7 +42,7 @@ export default function SubpageSkeleton({ wide, photo }: SubpageLook) {
   );
 
   return (
-    <>
+    <PageSkeleton amber={amber}>
       <div className="z-nav fixed inset-x-0 top-0 border-b border-line-subtle bg-[var(--bg-nav)] backdrop-blur-xl">
         <div className={`mx-auto flex items-center justify-between gap-3 px-4 py-3 md:px-6 ${width}`} data-skeleton="bar">
           <Block className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] lg:hidden" />
@@ -76,6 +80,6 @@ export default function SubpageSkeleton({ wide, photo }: SubpageLook) {
           </div>
         </div>
       </div>
-    </>
+    </PageSkeleton>
   );
 }

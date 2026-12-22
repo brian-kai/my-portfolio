@@ -113,7 +113,7 @@ const moreProjects: MoreProject[] = [
     title: "用電趨勢分析",
     summary: "整理 2020–2023 年每日用電資料，以 Python 進行趨勢分析、異常檢測與模型訓練。",
     // From the poster: daily kWh of sites A, C, E, G and I; a next-day forecast per site, more accurate
-    // for A and C; anomalies located with box plots and Z-scores. LSTM as in app/page.tsx and app/honor-student.
+    // for A and C; anomalies located with box plots and Z-scores. LSTM as in app/(home)/page.tsx and app/honor-student.
     scope: {
       label: "範圍",
       title: "5 個廠域 · 每日用電（kWh）",
@@ -152,7 +152,7 @@ function PaperLine({ paper, className = "" }: { paper: MoreProjectPaper; classNa
   );
 }
 
-/** Everything inside the homepage's #projects section; the section itself (anchor, spacing) stays in app/page.tsx. */
+/** Everything inside the homepage's #projects section; the section itself (anchor, spacing) stays in app/(home)/page.tsx. */
 export default function ProjectsShowcase() {
   return (
     <>

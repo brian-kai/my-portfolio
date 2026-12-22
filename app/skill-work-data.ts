@@ -141,7 +141,7 @@ export const categories: SkillCategory[] = [
   },
 ];
 
-/** The matrix's texts that may wrap; app/page.tsx sets their line breaks for it. */
+/** The matrix's texts that may wrap; app/(home)/page.tsx sets their line breaks for it. */
 export const matrixTexts = [
   ...Object.values(skillHints),
   ...categories.flatMap(({ description, works }) => [description, ...works.map(({ title }) => title)]),

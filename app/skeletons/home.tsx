@@ -2,6 +2,7 @@ import StatusBadge from "../components/status-badge";
 import { aboutIntro, heroIntro, navItems, place, workingTraits } from "../home-content";
 import { homeLayout as layout, sideNavLink } from "../home-layout";
 import { copyright } from "../site-config";
+import PageSkeleton from "./page-skeleton";
 import { Block, Brand, Button, Heading, TextLines } from "./parts";
 
 /**
@@ -11,7 +12,7 @@ import { Block, Brand, Button, Heading, TextLines } from "./parts";
  */
 export default function HomeSkeleton() {
   return (
-    <>
+    <PageSkeleton navLine="below-lg">
       <div className={layout.bar}>
         <div className={layout.barRow}>
           <Block className="h-10 w-10 shrink-0 rounded-[var(--radius-md)]" />
@@ -152,6 +153,6 @@ export default function HomeSkeleton() {
           </div>
         </div>
       </div>
-    </>
+    </PageSkeleton>
   );
 }

@@ -1,6 +1,6 @@
 import { graduation } from "./resume-highlights";
 
-// The copy of the homepage's first screen. app/page.tsx shows it, and the loading skeleton
+// The copy of the homepage's first screen. app/(home)/page.tsx shows it, and the loading skeleton
 // (app/skeletons/home.tsx) lays the same text out unseen, so its placeholders take the
 // lines the text will, at every width.
 

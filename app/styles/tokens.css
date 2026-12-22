@@ -110,7 +110,7 @@ html {
   }
 }
 
-/* The homepage's sticky sidebar (app/page.tsx) is one window tall. On shorter desktop windows its
+/* The homepage's sticky sidebar (app/(home)/page.tsx) is one window tall. On shorter desktop windows its
    spacing tightens in two steps, so the nav and the contact row stay in view down to about 650px
    (1024px wide), 640px (1280px) or 620px (1440px and up); below that the sidebar scrolls on its
    own. Registered after the breakpoints, so lg-short:/lg-shorter: utilities override lg: and xl:
@@ -229,7 +229,9 @@ section[tabindex="-1"]:focus {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    /* None, not a very short one, which would also run on the sizes a breakpoint changes and hold the
+       old ones for a frame (from lg the homepage's right column would start 0px wide). */
+    transition: none !important;
   }
 }
 
