@@ -15,6 +15,7 @@ browser, never against one hand-picked example.
 | `content`, `http` | every page's content and metadata; every method on every path |
 | `browser` | layout, navigation and media in Chromium, phone and desktop |
 | `pages` | every page and image loads, the first screen's photo first and each at the size it is drawn at; nothing moves while pages, images and fonts come; the site's own fonts draw every character |
+| `opening` | the first screen is laid out before the rest of the page, and no reader has to wait for the rest |
 | `skeleton` | the loading skeletons against their pages |
 | `line-breaks` | where Chinese text wraps, every page at 21 widths from 320px to 1920px |
 | `skills`, `section-nav`, `dialogs`, `interactions` | the interactive parts as state machines, in generated orders of mouse, touch and keyboard |
@@ -26,7 +27,7 @@ browser, never against one hand-picked example.
   (the default is 300 cases per property; some properties ask for 1000–3000).
 - **Browser suite:** after `npm ci`, run `npx playwright install chromium` or set
   `CHROMIUM_PATH` to a compatible local Chromium executable. Each suite starts its own `next start` on its own port
-  (3099 and 3101 to 3113; the variable at the top of each file, e.g. `E2E_BROWSER_PORT`, overrides it), so
+  (3099 and 3101 to 3114; the variable at the top of each file, e.g. `E2E_BROWSER_PORT`, overrides it), so
   suites, and parts of one picked with `--test-name-pattern`, can run side by side. Requests use
   documentation-range client IPs, one per request, so the proxy's rate limiter never interferes.
 - **Pure logic is kept out of components.** Rules for links, arrows, section highlighting,
@@ -113,6 +114,7 @@ browser, never against one hand-picked example.
 | Two items of a nav looking current (73ebd39) | under any mix of clicks and scrolling never two marked, and at rest one look per state (browser) |
 | Content moving as it loads (#13, #23) | layout shift stays below 0.001 while a page streams in over a slow connection and is read to its end; every image has its room before it arrives; below 0.1 when the fonts come last, at four widths (browser) |
 | Images asked for late, larger than they are drawn, or kept as files far larger than they need be (bec19f1) | the photo that is the largest thing on a first screen is requested with high priority, and those far below only when the reader comes near; every image of every page is requested at about the width it is drawn at, in 21 combinations of window and screen (browser); no image in `app/` takes more than half a byte a pixel (files) |
+| A first screen that waits for the whole page (bec19f1) | with the scripts held back, only the first screen is laid out when it is painted; the rest follows with nothing moving and ends at the same height as after a reload; a key, a click, the wheel or assistive technology gets the whole page at once (browser) |
 | Decoration that keeps the page busy | keyframes change only transforms and opacity, no transition lays the page out (styles); at rest a page draws at most 16 frames in 800 ms, and with reduced motion nothing animates (browser) |
 | Movement that "reduce motion" does not stop | with it, no element of any page changes its transform when everything is hovered and pressed at once (browser); without it the same check finds dozens that do |
 

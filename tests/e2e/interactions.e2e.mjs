@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
 import { chromium } from "playwright";
-import { nextClientIp, startServer } from "./harness.mjs";
+import { laidOut, nextClientIp, startServer } from "./harness.mjs";
 
 let server, browser;
 before(async () => {
@@ -28,6 +28,7 @@ async function home(t, width) {
     assert.deepEqual(errors, []);
   });
   await page.goto(server.baseUrl, { waitUntil: "networkidle" });
+  await laidOut(page);
   // Network idle can precede hydration. Contact installs this link on the frame
   // after mount, once the homepage effects (including Escape) are registered.
   await page.locator('#contact a[href^="mailto:"]').waitFor({ state: "attached" });
@@ -187,6 +188,7 @@ test("without a working clipboard, both copy buttons say so, recover, and leave 
 test("a zoomed image can be panned from the keyboard, and the arrow keys change image everywhere else", async t => {
   const page = await home(t, 1440);
   await page.goto(`${server.baseUrl}/conference`, { waitUntil: "networkidle" });
+  await laidOut(page);
   await page.locator("main button.surface-card-interactive").first().click();
   const dialog = page.getByRole("dialog");
   const stage = dialog.locator('[class*="overflow-auto"]');

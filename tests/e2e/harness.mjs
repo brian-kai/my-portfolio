@@ -47,6 +47,9 @@ export async function startServer(port, cwd = process.cwd()) {
   };
 }
 
+/** Until the page is laid out whole: at first the sections below the first screen take a guessed height (app/opening.ts). */
+export const laidOut = (page) => page.locator("html:not([data-opening])").waitFor();
+
 /**
  * A loaded page in a context, and with a client IP, of its own. Below 768px wide it is a phone: touch, mobile
  * layout. `init` runs in it before the page's own scripts.
@@ -64,6 +67,7 @@ export async function openPage(browser, url, { width, reducedMotion = "reduce", 
   const page = await context.newPage();
   if (init) await page.addInitScript(init);
   await page.goto(url, { waitUntil: "networkidle" });
+  await laidOut(page);
   return page;
 }
 

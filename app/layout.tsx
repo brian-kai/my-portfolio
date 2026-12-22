@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import "./globals.css";
 import { safeJsonLdStringify } from "../lib/security";
 import { ToastProvider } from "./components/toast";
+import { openingScript } from "./opening";
 import { siteDescription, siteTitle, siteUrl } from "./site-config";
 import { sites } from "./site-links";
 
@@ -69,9 +70,12 @@ export default async function RootLayout({
   return (
     <html
       lang="zh-Hant"
+      // The script in the head adds an attribute that React did not render.
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${Noto_Sans_TC.variable} h-full antialiased`}
     >
       <head>
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: openingScript }} />
         <script
           type="application/ld+json"
           nonce={nonce}

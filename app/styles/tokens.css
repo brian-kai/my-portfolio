@@ -100,6 +100,13 @@ html {
   }
 }
 
+/* While a page opens, only its first section is sure to be laid out; the others wait until the reader is
+   near or the browser idle, at a guess for their height (app/opening.ts). */
+html[data-opening] main section:not(#about, #overview) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: 100rem;
+}
+
 /* The homepage's sticky sidebar (app/(home)/page.tsx) is one window tall. On shorter desktop windows its
    spacing tightens in two steps, so the nav and the contact row stay in view down to about 650px
    (1024px wide), 640px (1280px) or 620px (1440px and up); below that the sidebar scrolls on its

@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
 import { chromium } from "playwright";
-import { nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
+import { laidOut, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
 
 const PORT = Number(process.env.E2E_BROWSER_PORT ?? 3101);
 const PHONE = { width: 375, height: 844 };
@@ -54,6 +54,7 @@ async function open(path, viewport, { reducedMotion = "reduce", waitUntil = "net
     );
   });
   await page.goto(`${server.baseUrl}${path}`, { waitUntil });
+  if (waitUntil === "networkidle") await laidOut(page);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   return { page, context, problems, requests };
 }

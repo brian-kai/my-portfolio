@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright";
-import { nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
+import { laidOut, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
 
 let server;
 let browser;
@@ -31,7 +31,10 @@ const newWindow = ([width, height], javaScriptEnabled = true) =>
 async function open(path, size, javaScriptEnabled = true) {
   const page = await newWindow(size, javaScriptEnabled);
   await page.goto(server.baseUrl + path, { waitUntil: javaScriptEnabled ? "networkidle" : "load" });
-  if (javaScriptEnabled) await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  if (javaScriptEnabled) {
+    await laidOut(page);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  }
   return page;
 }
 
@@ -148,6 +151,7 @@ test("a link opens the next page at its top, or at the section it names, behind 
         },
       );
       await page.goto(server.baseUrl, { waitUntil: "networkidle" });
+      await laidOut(page);
 
       const skeleton = page.locator('main[aria-busy="true"]');
       /** Follows the page's last link to `href`, so from well down the page. */

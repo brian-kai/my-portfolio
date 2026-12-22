@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import test, { after, before } from "node:test";
 import { imageConfigDefault } from "next/dist/shared/lib/image-config.js";
 import { chromium } from "playwright";
-import { forEachOf, nextClientIp, openPage, sitemapPaths, startServer } from "./harness.mjs";
+import { forEachOf, laidOut, nextClientIp, openPage, sitemapPaths, startServer } from "./harness.mjs";
 
 let server, browser;
 before(async () => {
@@ -39,7 +39,7 @@ test("every public page fits, hydrates and decodes its images at both target siz
         if (msg.type() === "error" || /hydration|did not match/i.test(msg.text())) errors.push(`${label}: ${msg.text()}`);
       });
       await page.goto(server.baseUrl + path, { waitUntil: "networkidle" });
-      await page.locator("main h1").first().waitFor();
+      await laidOut(page);
       // Include lazy images far below the fold, even when a scroll sweep skips them.
       const broken = await page.evaluate(async () => {
         const images = [...document.images];
@@ -123,6 +123,7 @@ test("every image has the room before it arrives that it takes once it is here, 
     });
     await page.goto(server.baseUrl + path, { waitUntil: "domcontentloaded" });
     await page.locator("main h1").first().waitFor();
+    await laidOut(page);
     const boxes = () => page.evaluate(() => Array.from(document.images, image => {
       const { left, top, width, height } = image.getBoundingClientRect();
       // A photo stored on its side, with a note to turn it, says it is wide and is tall.
