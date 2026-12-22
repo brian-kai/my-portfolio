@@ -268,7 +268,7 @@ export function getStaticSecurityHeaders(): Array<{ key: string; value: string }
     {
       key: "Permissions-Policy",
       value:
-        "camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=(), browsing-topics=()",
+        "camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
     },
     { key: "X-DNS-Prefetch-Control", value: "off" },
     { key: "X-Permitted-Cross-Domain-Policies", value: "none" },

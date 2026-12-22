@@ -44,7 +44,7 @@ async function open(path, viewport, { reducedMotion = "reduce", waitUntil = "net
   const page = await context.newPage();
   const problems = [];
   const requests = [];
-  page.on("console", (message) => message.type() === "error" && problems.push(`console: ${message.text()}`));
+  page.on("console", (message) => ["error", "warning"].includes(message.type()) && problems.push(`console: ${message.text()}`));
   page.on("pageerror", (error) => problems.push(`uncaught: ${error.message}`));
   page.on("request", (request) => requests.push(request.url()));
   await page.addInitScript(() => {

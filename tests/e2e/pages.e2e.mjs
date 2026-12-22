@@ -37,7 +37,7 @@ test("every public page fits, hydrates and decodes its images at both target siz
       });
       page.on("pageerror", error => errors.push(`${label}: ${error.message}`));
       page.on("console", msg => {
-        if (msg.type() === "error" || /hydration|did not match/i.test(msg.text())) errors.push(`${label}: ${msg.text()}`);
+        if (["error", "warning"].includes(msg.type())) errors.push(`${label}: ${msg.text()}`);
       });
       await page.goto(server.baseUrl + path, { waitUntil: "networkidle" });
       await laidOut(page);
