@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Arrow from "./arrow-icon";
-import { keepTail } from "./components/line-breaks";
 import { isExternalHref } from "../lib/ui";
-import { categories, defaultSkill, type SkillCategory } from "./skill-work-data";
+import { categories, defaultSkill, skillHints, type SkillCategory } from "./skill-work-data";
 import SmartLink from "./smart-link";
 
 const worksIdFor = (category: SkillCategory) => `skill-works-${category.key.slice(0, 2)}`;
@@ -16,7 +15,8 @@ const worksUsing = (skill: string) =>
 /** The selected skill, and whether the reader chose it (false for the one selected on load). */
 type Selection = { skill: typeof defaultSkill; byReader: false } | { skill: string | null; byReader: true };
 
-export default function SkillWorkMatrix() {
+/** `wrapped` has each of `matrixTexts` with its line breaks, which are set on the server (app/components/words.tsx). */
+export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, ReactNode> }) {
   // A clicked skill stays selected; hovering with a mouse previews another one. `defaultSkill` is
   // selected from the first (server) render, so its works are marked without a flash.
   const [selection, setSelection] = useState<Selection>({ skill: defaultSkill, byReader: false });
@@ -89,17 +89,13 @@ export default function SkillWorkMatrix() {
               <>
                 {selection.byReader ? "" : "示範："}已選取 <span className="font-semibold text-ink">{pinned}</span>，標出{" "}
                 <span className="font-semibold tabular-nums text-[rgb(var(--accent-strong))]">{matchedCount}</span> 件
-                {/* Only the wording's end is held together (keepTail), so it never takes a third line. */}
-                {selection.byReader ? (
-                  <span className="whitespace-nowrap">
-                    相關作品<span className="hidden md:inline">（按 Esc 可清除）</span>。
-                  </span>
-                ) : (
-                  <>相關作品。{keepTail("點選其他技術標籤即可切換。")}</>
-                )}
+                <span className="whitespace-nowrap">
+                  相關作品{selection.byReader ? <span className="hidden md:inline">（按 Esc 可清除）</span> : null}。
+                </span>
+                {selection.byReader ? null : wrapped[skillHints.another]}
               </>
             ) : (
-              keepTail("點選下方任一技術標籤，即可標出實際用到它的作品。")
+              wrapped[skillHints.none]
             )}
           </p>
         </div>
@@ -155,7 +151,7 @@ export default function SkillWorkMatrix() {
                   ) : null}
                 </div>
                 <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{category.title}</h3>
-                <p className="mt-1 text-sm text-ink-secondary">{keepTail(category.description)}</p>
+                <p className="mt-1 text-sm text-ink-secondary">{wrapped[category.description]}</p>
               </div>
 
               {/* The card across the row (Build & Ship) puts its groups side by side from md. */}
@@ -236,7 +232,7 @@ export default function SkillWorkMatrix() {
                                 : "text-ink-secondary"
                           }`}
                         >
-                          <span>{work.title}</span>
+                          <span>{wrapped[work.title]}</span>
                           <Arrow kind={external ? "external" : "right"} className="arrow-accent self-center" />
                         </SmartLink>
                       </li>

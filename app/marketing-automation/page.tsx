@@ -6,6 +6,7 @@ import PipelineFlow, { type PipelineStep } from "../components/pipeline-flow";
 import SectionHeader from "../components/section-header";
 import StatStrip from "../components/stat-strip";
 import TagList from "../components/tag-list";
+import { words } from "../components/words";
 import LightboxImage from "../lightbox-image";
 import { automationMetrics, workflowInternship } from "../resume-highlights";
 import workflowOverview from "./images/hreasy-n8n-workflow-overview.webp";
@@ -153,12 +154,12 @@ export default function MarketingAutomationPage() {
         </h1>
         <p className="mt-3 text-lg font-medium text-ink-secondary">{workflowInternship.title}</p>
         <p className="mt-5 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
-          把內容的生成、審核、發布與成效分析，接成一條會自己把關、也會從數據學習的工作流程，讓團隊不必再重複同樣的人工操作。
+          {words("把內容的生成、審核、發布與成效分析，接成一條會自己把關、也會從數據學習的工作流程，讓團隊不必再重複同樣的人工操作。")}
         </p>
 
         <StatStrip items={automationMetrics} columns={4} className="mt-8" />
         <p className="mt-3 text-sm leading-6 text-ink-muted">
-          數據為實習期間的專案成果紀錄，並非即時服務數字。
+          {words("數據為實習期間的專案成果紀錄，並非即時服務數字。")}
         </p>
       </section>
 
@@ -171,8 +172,8 @@ export default function MarketingAutomationPage() {
               <p className="font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent))]">
                 {problem.index}
               </p>
-              <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">{problem.title}</h3>
-              <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">{problem.text}</p>
+              <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">{words(problem.title)}</h3>
+              <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">{words(problem.text)}</p>
             </article>
           ))}
         </div>
@@ -197,7 +198,7 @@ export default function MarketingAutomationPage() {
             className="h-auto w-full"
           />
           <figcaption className="mt-3 text-sm leading-6 text-ink-muted">
-            完整流程全景圖（點圖可放大）：資料來源 → 派工 → 五路內容生成與 AI 審核 → 審核分流與發布 → Instagram 互動 → GA4 成效分析 → 核准建議回饋。
+            {words("完整流程全景圖（點圖可放大）：資料來源 → 派工 → 五路內容生成與 AI 審核 → 審核分流與發布 → Instagram 互動 → GA4 成效分析 → 核准建議回饋。")}
           </figcaption>
         </figure>
       </section>
@@ -229,13 +230,15 @@ export default function MarketingAutomationPage() {
             <li className="surface-inset flex items-start gap-2.5 px-4 py-3">
               <span className="font-mono font-semibold text-ink-secondary" aria-hidden="true">↺</span>
               <span>
-                <span className="font-semibold text-ink">未通過檢查：</span>草稿退回重寫，再檢查一次。
+                <span className="font-semibold text-ink">未通過檢查：</span>
+                {words("草稿退回重寫，再檢查一次。")}
               </span>
             </li>
             <li className="surface-inset flex items-start gap-2.5 px-4 py-3">
               <span className="font-mono font-semibold text-ink-secondary" aria-hidden="true">↻</span>
               <span>
-                <span className="font-semibold text-ink">API 逾時或限流：</span>自動重試，不必人工重跑。
+                <span className="font-semibold text-ink">API 逾時或限流：</span>
+                {words("自動重試，不必人工重跑。")}
               </span>
             </li>
           </ul>
@@ -247,8 +250,8 @@ export default function MarketingAutomationPage() {
               <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
                 {item.label}
               </p>
-              <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">{item.title}</h3>
-              <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">{item.text}</p>
+              <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">{words(item.title)}</h3>
+              <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">{words(item.text)}</p>
             </article>
           ))}
         </div>
@@ -263,7 +266,7 @@ export default function MarketingAutomationPage() {
               {`${automation.success}%`}
             </p>
             <p className="text-[15px] leading-[1.75] text-ink">
-              {`的執行成功率，統計範圍為已發布的 ${automation.posts} 篇內容；每篇內容的處理時間由 ${automation.before} 分鐘縮短為 ${automation.after} 分鐘。`}
+              {words(`的執行成功率，統計範圍為已發布的 ${automation.posts} 篇內容；每篇內容的處理時間由 ${automation.before} 分鐘縮短為 ${automation.after} 分鐘。`)}
             </p>
           </div>
           <div className="surface-inset p-4">
@@ -272,7 +275,7 @@ export default function MarketingAutomationPage() {
               valueText={`${automation.success}%`}
               percent={automation.success}
               accent="emerald"
-              secondaryText={`已發布 ${automation.posts} 篇內容 · ${automation.before} 分鐘 → ${automation.after} 分鐘`}
+              secondaryText={words(`已發布 ${automation.posts} 篇內容 · ${automation.before} 分鐘 → ${automation.after} 分鐘`)}
             />
           </div>
         </div>
@@ -303,10 +306,10 @@ export default function MarketingAutomationPage() {
             <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">文字由模板排版後再輸出成圖</h3>
             <ul className="mt-3 grid gap-2 text-[15px] leading-[1.75] text-ink">
               <li className="border-l-2 border-[rgb(var(--accent)/0.4)] pl-3">
-                排查影像模型的文字錯誤後，以 HTML 模板重做 Instagram 輪播圖
+                {words("排查影像模型的文字錯誤後，以 HTML 模板重做 Instagram 輪播圖")}
               </li>
               <li className="border-l-2 border-[rgb(var(--accent)/0.4)] pl-3">
-                文字與版面錯誤問題獲得解決
+                {words("文字與版面錯誤問題獲得解決")}
               </li>
             </ul>
           </article>
@@ -335,7 +338,7 @@ export default function MarketingAutomationPage() {
                   0{index + 1}
                 </p>
                 <h3 className="mt-2 text-base font-semibold tracking-tight text-ink">{title}</h3>
-                <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{text}</p>
+                <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{words(text)}</p>
               </li>
             ))}
           </ol>
@@ -346,7 +349,7 @@ export default function MarketingAutomationPage() {
             </p>
             <p className="stat-value mt-2 text-4xl font-semibold tracking-tight text-ink md:text-5xl">{automation.views}</p>
             <p className="mt-2 text-sm leading-6 text-ink-secondary">
-              HReasy Threads 帳號 30 天內累積的瀏覽次數
+              {words("HReasy Threads 帳號 30 天內累積的瀏覽次數")}
             </p>
           </div>
         </div>
@@ -358,7 +361,7 @@ export default function MarketingAutomationPage() {
         <div className="surface-panel mt-6 rounded-2xl p-5 md:p-6" data-reveal data-spotlight>
           <div className="border-l-2 border-[rgb(var(--accent)/0.5)] pl-4">
             <p className="max-w-3xl text-[15px] leading-[1.75] text-ink">
-              撰寫交接文件，整理憑證到期日、token 更新方式與待辦事項，讓同事可以接手維運整套系統。
+              {words("撰寫交接文件，整理憑證到期日、token 更新方式與待辦事項，讓同事可以接手維運整套系統。")}
             </p>
           </div>
         </div>

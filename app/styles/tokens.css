@@ -163,9 +163,34 @@ section[tabindex="-1"]:focus {
   }
 }
 
+/* Loading placeholders (app/skeletons). */
 .skeleton-shimmer {
   position: relative;
   overflow: hidden;
+}
+
+/* A bar on each line of a text, from the text itself (data-text): generated content, so it is not in
+   the page's text, set in the element's own type but not painted. Each bar is a rule between two
+   round caps, all in one opaque tint of the text's colour, so where they overlap does not show. */
+.skeleton-text::before {
+  --bar: 0.62em;
+  --tint: color-mix(in srgb, currentColor 13%, var(--bg-canvas));
+  --cap: radial-gradient(closest-side, var(--tint) 96%, transparent);
+  content: attr(data-text);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background:
+    var(--cap) left center / var(--bar) var(--bar) no-repeat,
+    var(--cap) right center / var(--bar) var(--bar) no-repeat,
+    linear-gradient(var(--tint), var(--tint)) center / calc(100% - var(--bar)) var(--bar) no-repeat;
+  word-break: keep-all;
+  -webkit-text-fill-color: transparent;
+}
+
+/* A button's label, for its width only. */
+.skeleton-label::before {
+  content: attr(data-text);
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -184,17 +209,6 @@ section[tabindex="-1"]:focus {
     animation: skeleton-sweep 1.8s var(--ease-out) infinite;
   }
 
-  /* Slide only, never fade: text that starts at opacity 0 is not painted until the
-     animation runs, which delayed the largest contentful paint by ~0.8s. */
-  .hero-intro > *, .hero-panel {
-    animation: hero-enter 550ms var(--ease-out) backwards;
-  }
-  .hero-intro > :nth-child(2) { animation-delay: 70ms; }
-  .hero-intro > :nth-child(3) { animation-delay: 140ms; }
-  .hero-intro > :nth-child(4) { animation-delay: 210ms; }
-  .hero-intro > :nth-child(5) { animation-delay: 280ms; }
-  .hero-panel { animation-delay: 180ms; }
-  .hero-intro > :focus-within, .hero-panel:focus-within { animation: none; }
   .drawer-panel { animation: drawer-enter 180ms var(--ease-out); }
 }
 
@@ -206,11 +220,6 @@ section[tabindex="-1"]:focus {
 @keyframes drawer-enter {
   from { translate: -1.5rem 0; opacity: 0; }
   to { translate: 0 0; opacity: 1; }
-}
-
-@keyframes hero-enter {
-  from { translate: 0 14px; }
-  to { translate: 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

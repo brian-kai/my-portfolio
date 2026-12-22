@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Arrow from "./arrow-icon";
+import ResumeButton from "./resume-button";
 import { findActiveSection, scrollToSection } from "./scroll-to-section";
-import { resumeHref } from "./site-config";
 import { useDialog } from "./use-dialog";
 
 type NavItem = {
@@ -160,14 +159,7 @@ export default function MobileMenu({
                   ← {backLabel ?? "Back"}
                 </Link>
               ) : null}
-              <a
-                href={resumeHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary w-full"
-              >
-                Resume <Arrow kind="external" />
-              </a>
+              <ResumeButton className="btn-primary w-full" />
             </div>
           </aside>
         </div>

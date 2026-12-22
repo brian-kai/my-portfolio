@@ -8,6 +8,7 @@ import Breadcrumb from "../components/breadcrumb";
 import SectionHeader from "../components/section-header";
 import StatStrip, { type StatStripItem } from "../components/stat-strip";
 import TagList from "../components/tag-list";
+import { phrases, words } from "../components/words";
 import LightboxImage from "../lightbox-image";
 import { llamaAwards, medalTones } from "../llama-awards";
 import ExperimentTabs, {
@@ -101,36 +102,36 @@ const experiments: {
 } = {
   generation: {
     title: "實驗一：與其他生成模型比較",
-    setup: "以 eC-Tab2Text 公開資料集（1,052 筆）生成行銷文案，與 Guanilo 等人（2025）之模型比較。",
+    setup: words("以 eC-Tab2Text 公開資料集（1,052 筆）生成行銷文案，與 Guanilo 等人（2025）之模型比較。"),
     metrics: [
       ["15.11", "BLEU-2"],
       ["29.25", "ROUGE-1"],
       ["22.34", "ROUGE-L"],
       ["16.16", "METEOR"],
     ],
-    finding: "BLEU-2 與 METEOR 皆優於比較模型、ROUGE-1 略低，顯示生成內容在語意覆蓋與關鍵語彙對齊上表現較佳。",
+    finding: words("BLEU-2 與 METEOR 皆優於比較模型、ROUGE-1 略低，顯示生成內容在語意覆蓋與關鍵語彙對齊上表現較佳。"),
   },
   clustering: {
     title: "實驗二：語意分群效能",
-    setup: "比較 FastText、Word2Vec、BERT 與 SBERT 四種詞嵌入搭配 UMAP + HDBSCAN 的分群品質。",
+    setup: words("比較 FastText、Word2Vec、BERT 與 SBERT 四種詞嵌入搭配 UMAP + HDBSCAN 的分群品質。"),
     metrics: [
-      ["0.5038", "輪廓係數（越高越好）"],
-      ["20,526.57", "CH 指數（越高越好）"],
-      ["0.5353", "DB 指數（越低越好）"],
-      ["3 分 49 秒", "訓練時間（BERT 需 7 分 29 秒）"],
+      ["0.5038", words("輪廓係數（越高越好）")],
+      ["20,526.57", words("CH 指數（越高越好）")],
+      ["0.5353", words("DB 指數（越低越好）")],
+      ["3 分 49 秒", words("訓練時間（BERT 需 7 分 29 秒）")],
     ],
-    finding: "SBERT 組合在各項指標皆優於其他詞嵌入，且訓練時間約為 BERT 的一半。",
+    finding: words("SBERT 組合在各項指標皆優於其他詞嵌入，且訓練時間約為 BERT 的一半。"),
   },
   human: {
     title: "實驗三：人工評估生成品質",
-    setup: "隨機選取 16 組產品資訊與評論生成文案，以問卷評估，並以 Kappa 係數篩選有效受測者。",
+    setup: words("隨機選取 16 組產品資訊與評論生成文案，以問卷評估，並以 Kappa 係數篩選有效受測者。"),
     scores: [
       ["流暢性", human.fluency],
       ["多樣性", 0.87],
       ["吸引力", 0.85],
       ["相關性", human.relevance],
     ],
-    finding: "四項指標皆達 0.80 以上，生成文案在使用者主觀感受與語意呈現上表現良好。",
+    finding: words("四項指標皆達 0.80 以上，生成文案在使用者主觀感受與語意呈現上表現良好。"),
   },
 };
 
@@ -192,10 +193,10 @@ export default function LlamaMarketingSystemPage() {
         </div>
 
         <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl lg:text-[3.4rem]">
-          LLaMA 3 個人化產品行銷文案生成系統
+          {words("LLaMA 3 個人化產品行銷文案生成系統")}
         </h1>
-        <p className="mt-5 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
-          解析消費者評論中的偏好，結合語意與情感特徵，以 QLoRA 微調 LLaMA 3 8B，為不同消費者生成更貼近需求的產品行銷文案。
+        <p className="text-phrase mt-5 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
+          {phrases("解析消費者評論中的偏好，結合語意與情感特徵，以 QLoRA 微調 LLaMA 3 8B，為不同消費者生成更貼近需求的產品行銷文案。")}
         </p>
 
         <StatStrip items={heroStats} columns={4} className="mt-8" />
@@ -225,7 +226,7 @@ export default function LlamaMarketingSystemPage() {
                 {problem.index}
               </p>
               <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">{problem.title}</h3>
-              <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">{problem.text}</p>
+              <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">{words(problem.text)}</p>
             </article>
           ))}
         </div>
@@ -240,9 +241,9 @@ export default function LlamaMarketingSystemPage() {
               約 30%
             </p>
             <p className="text-[15px] leading-[1.75] text-ink">
-              的消費者會因文案中的產品資訊不足、或與自身需求相關性低，而降低購買意圖。
+              {words("的消費者會因文案中的產品資訊不足、或與自身需求相關性低，而降低購買意圖。")}
               <span className="mt-1 block text-sm text-ink-muted">
-                資料來源：Amsl 等人（2023），引自論文第一章
+                {words("資料來源：Amsl 等人（2023），引自論文第一章")}
               </span>
             </p>
           </div>
@@ -267,7 +268,7 @@ export default function LlamaMarketingSystemPage() {
                 0{index + 1}
               </span>
               <p className="mt-3 font-semibold tracking-tight text-ink">{title}</p>
-              <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{text}</p>
+              <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{words(text)}</p>
             </li>
           ))}
         </ol>
@@ -288,7 +289,7 @@ export default function LlamaMarketingSystemPage() {
             />
           </div>
           <figcaption className="mt-3 text-sm text-ink-muted">
-            點圖可放大。資料 → 兩個偏好分析模組 → LLaMA 3 生成 → 評估。
+            {words("點圖可放大。資料 → 兩個偏好分析模組 → LLaMA 3 生成 → 評估。")}
           </figcaption>
         </figure>
 
@@ -301,15 +302,15 @@ export default function LlamaMarketingSystemPage() {
               <p className="font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent))]">
                 MODULE {module.index}
               </p>
-              <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{module.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-ink-secondary">{module.summary}</p>
+              <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{words(module.title)}</h3>
+              <p className="mt-2 text-sm leading-6 text-ink-secondary">{words(module.summary)}</p>
               <ol className="mt-5 grid gap-3 border-t border-line-subtle pt-4">
                 {module.steps.map((step, index) => (
                   <li key={step} className="flex gap-3 text-sm leading-6 text-ink">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.24)] bg-[rgb(var(--accent)/0.045)] font-mono text-xs font-medium text-[rgb(var(--accent))]">
                       {index + 1}
                     </span>
-                    <span>{step}</span>
+                    <span>{words(step)}</span>
                   </li>
                 ))}
               </ol>
@@ -328,9 +329,9 @@ export default function LlamaMarketingSystemPage() {
           className="surface-panel mt-8 rounded-2xl border-[rgb(var(--accent)/0.22)] bg-[linear-gradient(120deg,rgb(var(--accent)/0.045),transparent_60%)] p-5 md:p-6"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h3 className="text-lg font-semibold tracking-tight text-ink">生成品質：與已發表的基準比較</h3>
+            <h3 className="text-lg font-semibold tracking-tight text-ink">{words("生成品質：與已發表的基準比較")}</h3>
             <p className="text-sm leading-6 text-ink-muted">
-              CIIE 2025 研討會論文版 · 基準為 Guo 等人（2022）
+              {words("CIIE 2025 研討會論文版 · 基準為 Guo 等人（2022）")}
             </p>
           </div>
           <ul className="mt-5 grid gap-4 md:grid-cols-3">
@@ -378,7 +379,7 @@ export default function LlamaMarketingSystemPage() {
             <div className="border-l-2 border-[rgb(var(--accent)/0.6)] pl-4">
               <h3 className="font-semibold tracking-tight text-ink">研究規劃與團隊協作</h3>
               <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">
-                {projectLeadership.description}
+                {words(projectLeadership.description)}
               </p>
             </div>
           </article>
@@ -386,7 +387,7 @@ export default function LlamaMarketingSystemPage() {
             <div className="border-l-2 border-line-strong pl-4">
               <h3 className="font-semibold tracking-tight text-ink">模型訓練卡關時</h3>
               <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">
-                {projectLeadership.training}
+                {words(projectLeadership.training)}
               </p>
             </div>
           </article>
@@ -416,8 +417,8 @@ export default function LlamaMarketingSystemPage() {
                   <span className={`text-base font-bold ${tone.rank}`}>{award.rank}</span>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold leading-6 text-ink">{award.name}</p>
-                  <p className="text-sm leading-6 text-ink-muted">{award.category}</p>
+                  <p className="text-[15px] font-semibold leading-6 text-ink">{words(award.name)}</p>
+                  <p className="text-sm leading-6 text-ink-muted">{words(award.category)}</p>
                 </div>
                 <p className="stat-value font-mono text-sm font-semibold text-ink-muted sm:text-right">
                   {award.level}

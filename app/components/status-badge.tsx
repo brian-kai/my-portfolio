@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
+
 type StatusBadgeProps = {
-  text: string;
+  text: ReactNode;
   className?: string;
 };
 

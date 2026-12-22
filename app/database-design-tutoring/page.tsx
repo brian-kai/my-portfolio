@@ -5,6 +5,7 @@ import Breadcrumb from "../components/breadcrumb";
 import SectionHeader from "../components/section-header";
 import StatStrip from "../components/stat-strip";
 import TagList from "../components/tag-list";
+import { words } from "../components/words";
 import ImageLightboxGallery from "../image-lightbox-gallery";
 import LightboxImage from "../lightbox-image";
 
@@ -19,13 +20,13 @@ const photos = [
     title: "課後輔導講解",
     image: tutoringPhotoOne,
     alt: "資料庫設計夜間輔導課堂講解照片",
-    description: "協助學生拆解 SQL 題目條件、資料表關聯與查詢撰寫邏輯。",
+    description: words("協助學生拆解 SQL 題目條件、資料表關聯與查詢撰寫邏輯。"),
   },
   {
     title: "上機考操作說明",
     image: tutoringPhotoTwo,
     alt: "資料庫設計上機考操作說明照片",
-    description: "說明考試環境、資料匯入、查詢執行、結果檢查與檔案繳交流程。",
+    description: words("說明考試環境、資料匯入、查詢執行、結果檢查與檔案繳交流程。"),
   },
 ];
 
@@ -113,7 +114,7 @@ export default function DatabaseDesignTutoringPage() {
         />
 
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
-          <div className="hero-intro min-w-0">
+          <div className="min-w-0">
             <p className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
               <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
               <span>Teaching Assistant</span>
@@ -122,16 +123,16 @@ export default function DatabaseDesignTutoringPage() {
               </span>
             </p>
             <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">
-              資料庫設計課程助教
+              {words("資料庫設計課程助教")}
             </h1>
             <p className="mt-5 text-base leading-[1.8] text-ink-secondary md:text-lg">
-              以 <span className="font-semibold text-amber-200">100 分、單科第一</span> 修畢這門課後，
-              回到課堂擔任助教，把 SQL 查詢、資料表設計與上機考流程，拆解成學生能一步步照做的學習步驟。
+              以 <span className="whitespace-nowrap font-semibold text-amber-200">100 分、單科第一</span>{" "}
+              {words("修畢這門課後，回到課堂擔任助教，把 SQL 查詢、資料表設計與上機考流程，拆解成學生能一步步照做的學習步驟。")}
             </p>
             <StatStrip items={stats} columns={3} className="mt-8" />
           </div>
 
-          <figure className="hero-panel surface-panel relative overflow-hidden rounded-2xl bg-cell">
+          <figure className="surface-panel relative overflow-hidden rounded-2xl bg-cell">
             <LightboxImage
               src={tutoringPhotoOne}
               alt="資料庫設計夜間輔導課堂講解照片"
@@ -142,7 +143,7 @@ export default function DatabaseDesignTutoringPage() {
               className="aspect-[4/3] h-auto w-full object-cover transition duration-200 ease-out group-hover:scale-[1.02]"
             />
             <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-2xl bg-gradient-to-t from-[var(--bg-canvas)] via-[rgb(9_9_11/0.68)] to-transparent px-5 pb-3.5 pt-12 text-sm font-semibold text-ink">
-              夜間輔導：拆解 SQL 題目條件與查詢邏輯
+              {words("夜間輔導：拆解 SQL 題目條件與查詢邏輯")}
             </figcaption>
           </figure>
         </div>
@@ -172,8 +173,8 @@ export default function DatabaseDesignTutoringPage() {
                   {step.tag}
                 </span>
               </div>
-              <h3 className="mt-4 text-lg font-semibold leading-7 tracking-tight text-ink">{step.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-ink-secondary">{step.text}</p>
+              <h3 className="mt-4 text-lg font-semibold leading-7 tracking-tight text-ink">{words(step.title)}</h3>
+              <p className="mt-2 text-sm leading-6 text-ink-secondary">{words(step.text)}</p>
             </li>
           ))}
         </ol>
@@ -187,11 +188,11 @@ export default function DatabaseDesignTutoringPage() {
             <article key={item.title} className="surface-card flex flex-col p-5">
               <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">{item.en}</p>
               <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">{item.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-ink-secondary">{item.text}</p>
+              <p className="mt-2 text-sm leading-6 text-ink-secondary">{words(item.text)}</p>
               <ul className="mt-4 grid gap-2 border-t border-line-subtle pt-4">
                 {item.points.map((point) => (
                   <li key={point} className="border-l border-[rgb(var(--accent)/0.4)] pl-3 text-sm leading-6 text-ink-secondary">
-                    {point}
+                    {words(point)}
                   </li>
                 ))}
               </ul>
@@ -206,14 +207,10 @@ export default function DatabaseDesignTutoringPage() {
           <ImageLightboxGallery
             items={photos}
             actionLabel="放大照片"
-            showDescription
-            showTitle
             titleClassName="text-lg font-semibold tracking-tight text-ink md:text-xl"
             variant="emerald"
             gridClassName="grid gap-5 md:grid-cols-2 md:gap-6"
-            imageClassName="aspect-[4/3] w-full object-cover object-center transition duration-200 ease-out group-hover:scale-[1.02]"
-            imageWrapperClassName="w-full overflow-hidden border-b border-line-subtle"
-            imageSizes="(min-width: 768px) 50vw, 100vw"
+            photoSizes="(min-width: 768px) 50vw, 100vw"
           />
         </div>
 
@@ -227,7 +224,7 @@ export default function DatabaseDesignTutoringPage() {
             </p>
             <h3 className="mt-1.5 text-lg font-semibold tracking-tight text-ink">決策與數據分析 課程助教</h3>
             <p className="mt-1.5 text-sm leading-6 text-ink-secondary">
-              同樣以 100 分修畢後擔任助教，指導學生以 R 進行資料前處理、探索性分析與模型建構。
+              {words("同樣以 100 分修畢後擔任助教，指導學生以 R 進行資料前處理、探索性分析與模型建構。")}
             </p>
           </div>
           <Link href="/#experience" className="link-arrow shrink-0">

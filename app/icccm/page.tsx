@@ -5,6 +5,7 @@ import Breadcrumb from "../components/breadcrumb";
 import SectionHeader from "../components/section-header";
 import StatStrip, { type StatStripItem } from "../components/stat-strip";
 import TagList from "../components/tag-list";
+import { words } from "../components/words";
 import ImageLightboxGallery from "../image-lightbox-gallery";
 
 import proofPage1 from "../image/icccm-2026-acceptance-notification-page-1.png";
@@ -90,8 +91,8 @@ const experiments: ExperimentCard[] = [
 const applications = ["自主學習", "英文考試練習", "教育測驗輔助批改"];
 
 const proofs = [
-  { title: "ICCCM 2026 Acceptance Notification — Page 1", image: proofPage1 },
-  { title: "ICCCM 2026 Acceptance Notification — Page 2", image: proofPage2 },
+  { title: "ICCCM 2026 Acceptance Notification — Page 1", paper: true, image: proofPage1 },
+  { title: "ICCCM 2026 Acceptance Notification — Page 2", paper: true, image: proofPage2 },
 ];
 
 const icccmNavItems = [
@@ -112,7 +113,7 @@ export default function IcccmPage() {
       next={["awards", "intentQa"]}
     >
       <section id="overview" className="pb-14 md:pb-16">
-        <div className="hero-intro">
+        <div>
           <Breadcrumb
             items={[
               { label: "Home", href: "/" },
@@ -126,7 +127,7 @@ export default function IcccmPage() {
           <h1 className="heading-gradient mt-5 max-w-5xl text-3xl font-semibold leading-[1.14] tracking-tight md:text-5xl">
             {paper.title}
           </h1>
-          <p className="mt-3 text-lg font-medium text-ink-secondary">{paper.titleZh}</p>
+          <p className="mt-3 text-lg font-medium text-ink-secondary">{words(paper.titleZh)}</p>
         </div>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-stretch">
@@ -152,7 +153,7 @@ export default function IcccmPage() {
             </div>
           </dl>
 
-          <StatStrip items={headlineStats} columns={3} className="hero-panel h-full" />
+          <StatStrip items={headlineStats} columns={3} className="h-full" />
         </div>
       </section>
 
@@ -161,7 +162,7 @@ export default function IcccmPage() {
 
         <div data-reveal className="surface-inset mt-6 max-w-4xl border-l-2 border-l-line-strong p-4 md:p-5">
           <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">Problem</p>
-          <p className="mt-1.5 text-[15px] leading-[1.75] text-ink md:text-base md:leading-[1.8]">{problem}</p>
+          <p className="mt-1.5 text-[15px] leading-[1.75] text-ink md:text-base md:leading-[1.8]">{words(problem)}</p>
         </div>
 
         <ol data-reveal-group className="mt-8 grid gap-4 md:grid-cols-3">
@@ -171,7 +172,7 @@ export default function IcccmPage() {
                 STEP {step.index}
               </p>
               <h3 className="mt-3 text-xl font-semibold tracking-tight text-ink">{step.title}</h3>
-              <p className="mt-2 text-sm leading-7 text-ink-secondary">{step.text}</p>
+              <p className="mt-2 text-sm leading-7 text-ink-secondary">{words(step.text)}</p>
               <TagList items={step.methods} className="mt-auto pt-5" />
             </li>
           ))}
@@ -189,7 +190,7 @@ export default function IcccmPage() {
           {experiments.map((experiment) => (
             <article key={experiment.title} className="surface-panel flex flex-col rounded-2xl p-5 md:p-6">
               <div className="flex items-baseline justify-between gap-3 border-b border-line-subtle pb-3">
-                <h3 className="text-lg font-semibold tracking-tight text-ink">{experiment.title}</h3>
+                <h3 className="text-lg font-semibold tracking-tight text-ink">{words(experiment.title)}</h3>
                 <span className="font-mono text-xs font-medium tracking-[0.16em] text-ink-muted tabular-nums">
                   {experiment.code}
                 </span>
@@ -199,7 +200,7 @@ export default function IcccmPage() {
                   metric.kind === "bar" ? (
                     <BarMetric
                       key={metric.label}
-                      label={metric.label}
+                      label={words(metric.label)}
                       valueText={metric.valueText}
                       percent={metric.percent}
                       accent="emerald"
@@ -209,7 +210,7 @@ export default function IcccmPage() {
                       key={metric.label}
                       className="surface-inset flex items-baseline justify-between gap-4 px-4 py-3"
                     >
-                      <span className="text-sm font-medium text-ink-secondary">{metric.label}</span>
+                      <span className="text-sm font-medium text-ink-secondary">{words(metric.label)}</span>
                       <span className="stat-value text-xl font-semibold tracking-tight text-[rgb(var(--accent))] tabular-nums">
                         {metric.valueText}
                       </span>
@@ -230,12 +231,8 @@ export default function IcccmPage() {
           <ImageLightboxGallery
             items={proofs}
             actionLabel="放大文件"
-            gridClassName="mt-8 grid gap-6 md:grid-cols-2"
-            imageClassName="h-full w-full rounded-lg object-contain shadow-[var(--shadow-card)] transition duration-200 ease-out group-hover:scale-[1.015]"
-            imageSizes="(min-width: 768px) 50vw, 100vw"
-            imageWrapperClassName="flex h-[360px] w-full items-center justify-center bg-cell p-4 md:h-[460px] md:p-5"
-            showTitle
-            titleClassName="text-base font-semibold tracking-tight text-ink md:text-lg"
+            gridClassName="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-[20rem_20rem]"
+            titleClassName="text-sm font-semibold leading-[1.65] text-ink"
             variant="emerald"
           />
         </div>

@@ -7,7 +7,7 @@ import { TagChips } from "./components/tag-list";
 import DateRange from "./components/date-range";
 import { joined } from "./components/line-breaks";
 import { EmptyState } from "./components/ui-feedback";
-import ProofViewer, { ZoomIcon, type ProofViewerItem } from "./viewer";
+import ProofViewer, { ZoomCue, type ProofViewerItem } from "./viewer";
 
 export type Certificate = {
   title: string;
@@ -41,53 +41,25 @@ const cardClass = "surface-card-interactive motion-reduce-transform group relati
 const keepTogether = (text: string) => text.replace(/ /g, "\u00a0");
 
 /**
- * The certificate as a sheet of paper. Every card gets the same 22:17 sheet, the shape of the
- * landscape certificates, which therefore show whole; a portrait one is cropped to it (its
- * `thumbnail`, or `thumbnailPosition`), and the viewer still opens the whole certificate.
- *
- * At rest the white paper, frame included, is dimmed and slightly desaturated under an inner shadow,
- * so it sits in the dark card instead of glaring; hovering the card or focusing its button with the
- * keyboard (the same state as the card's focus outline) restores the original colours. Touch screens
+ * The certificate as a sheet of paper on its mat (.paper, .paper-mat). Every card gets the same 22:17
+ * sheet, the shape of the landscape certificates, which therefore show whole; a portrait one is
+ * cropped to it (its `thumbnail`, or `thumbnailPosition`), and the viewer still opens the whole
+ * certificate. The mat is as large as the sheet and an even margin, at every width. Touch screens
  * keep the dimmed sheet; the viewer always shows the image as it is.
  */
-function Sheet({
-  certificate,
-  sizes,
-  className = "",
-}: {
-  certificate: Certificate;
-  sizes: string;
-  className?: string;
-}) {
+function Sheet({ certificate }: { certificate: Certificate }) {
   return (
-    <div
-      className={`pointer-events-none relative bg-[radial-gradient(circle_at_30%_20%,rgb(var(--accent)/0.065),transparent_58%),linear-gradient(180deg,rgba(255,255,255,0.02),rgba(9,9,11,0.5))] ${className}`}
-    >
-      {/* Absolute box gives the sheet a definite area to fit into, whatever the card height:
-          the sheet takes the box's width on phones (a column) and its height from sm (a band). */}
-      <div className="absolute inset-3 flex items-center justify-center md:inset-4">
-        {/* `transition` covers filter as well as the hover scale. */}
-        <div className="motion-reduce-transform relative aspect-[22/17] w-full overflow-hidden rounded-md bg-white p-0.5 shadow-[0_14px_32px_rgba(0,0,0,0.48)] ring-1 ring-white/20 brightness-90 saturate-95 transition duration-200 ease-out group-hover:filter-none group-has-[button:focus-visible]:filter-none motion-safe:group-hover:scale-[1.02] sm:h-full sm:w-auto">
-          <Image
-            src={certificate.thumbnail ?? certificate.image}
-            alt={`${certificate.title} 證書`}
-            sizes={sizes}
-            className="h-full w-full rounded-[0.3125rem] object-cover"
-            style={certificate.thumbnailPosition ? { objectPosition: certificate.thumbnailPosition } : undefined}
-          />
-          {/* Subtle scrim and inner hairline so white certificates blend gently and brighten on hover. */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[inherit] bg-black/[0.06] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14),inset_0_0_16px_rgb(0_0_0/0.06)] transition-[background-color,opacity] duration-200 ease-out group-hover:bg-black/[0.02] group-hover:opacity-60 group-has-[button:focus-visible]:opacity-0"
-          />
-        </div>
+    <div className="paper-mat pointer-events-none relative self-start rounded-lg border border-line-subtle p-1 sm:self-auto sm:rounded-none sm:border-0 sm:border-b sm:p-4">
+      <div className="paper motion-reduce-transform aspect-[22/17] overflow-hidden rounded-[0.3125rem] bg-white shadow-[0_8px_24px_rgb(0_0_0/0.32)] motion-safe:group-hover:scale-[1.02] sm:rounded-md">
+        <Image
+          src={certificate.thumbnail ?? certificate.image}
+          alt={`${certificate.title} 證書`}
+          sizes="(min-width: 1536px) 420px, (min-width: 1024px) 28vw, (min-width: 640px) 43vw, 90px"
+          className="h-full w-full object-cover"
+          style={certificate.thumbnailPosition ? { objectPosition: certificate.thumbnailPosition } : undefined}
+        />
       </div>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:border-[rgb(var(--accent)/0.6)] group-hover:text-[rgb(var(--accent-strong))]"
-      >
-        <ZoomIcon className="h-4 w-4" />
-      </span>
+      <ZoomCue />
     </div>
   );
 }
@@ -99,7 +71,7 @@ function Dates({ certificate }: { certificate: Certificate }) {
   const details = [validity, credentialId ? `ID ${credentialId}` : undefined].filter((detail) => detail !== undefined);
 
   return (
-    <p className="mt-3 font-mono text-xs font-medium leading-5 tabular-nums text-ink-muted">
+    <p className="col-span-2 mt-3 font-mono text-xs font-medium leading-5 tabular-nums text-ink-muted sm:col-span-1">
       <DateRange value={range} />
       {details.length > 0 ? joined(details.map(keepTogether), "[--separator-width:3ch]") : null}
     </p>
@@ -151,25 +123,22 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
 
   return (
     <>
-      {/* Every certificate gets the same card: a row on phones, a column from sm up. From sm each card
-          spans six rows of the list and shares them (subgrid) with the cards beside it, so their
-          metric boxes, dates, tags and links start on the same lines whatever the title length. */}
+      {/* Every certificate gets the same card. On phones its small sheet sits beside the title, the
+          rest under both. From sm the sheet takes the card's width, and each card spans six rows of
+          the list and shares them (subgrid) with the cards beside it, so their metric boxes, dates,
+          tags and links start on the same lines whatever the title length. */}
       <ul data-reveal-group className="grid gap-4 sm:grid-cols-2">
         {certificates.map((certificate, index) => (
           <li
             key={certificate.title}
-            className={`${cardClass} flex h-full sm:row-span-6 sm:grid sm:grid-rows-subgrid sm:gap-y-0`}
+            className={`${cardClass} grid grid-cols-[6.25rem_minmax(0,1fr)] gap-x-4 p-4 sm:row-span-6 sm:grid-cols-1 sm:grid-rows-subgrid sm:gap-y-0 sm:p-0`}
           >
             <ViewButton title={certificate.title} onClick={() => setSelectedIndex(index)} />
 
-            <Sheet
-              certificate={certificate}
-              sizes="(min-width: 640px) 248px, 30vw"
-              className="min-h-44 w-[36%] shrink-0 border-r border-line-subtle sm:h-56 sm:w-full sm:border-b sm:border-r-0"
-            />
+            <Sheet certificate={certificate} />
 
-            <div className="flex min-w-0 flex-1 flex-col p-4 sm:row-span-5 sm:grid sm:grid-rows-subgrid sm:gap-y-0 md:p-5">
-              <div>
+            <div className="contents min-w-0 sm:row-span-5 sm:grid sm:grid-rows-subgrid sm:gap-y-0 sm:p-4 md:p-5">
+              <div className="self-center sm:self-auto">
                 <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                   {certificate.issuer}
                 </p>
@@ -178,7 +147,7 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
                 </h3>
               </div>
 
-              <div className="mt-3 flex flex-wrap content-start items-baseline gap-x-2.5 gap-y-0.5 rounded-xl border border-line-subtle bg-cell px-3.5 py-2.5">
+              <div className="col-span-2 mt-3 flex flex-wrap content-start items-baseline gap-x-2.5 gap-y-0.5 rounded-xl border border-line-subtle bg-cell px-3.5 py-2.5 sm:col-span-1">
                 <span className="stat-value text-2xl font-semibold leading-none tracking-tight tabular-nums text-ink md:text-3xl">
                   {certificate.metric.value}
                 </span>
@@ -191,7 +160,7 @@ export default function CertificateGrid({ certificates }: CertificateGridProps) 
                 <TagChips items={certificate.tags} compact />
               </div>
 
-              <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4">
+              <div className="col-span-2 mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 sm:col-span-1">
                 {/* As tall as the 驗證 link (min-height 1.5rem), so link rows line up across cards. */}
                 <span className="link-arrow pointer-events-none min-h-6">
                   查看 <Arrow />

@@ -6,6 +6,7 @@ import Arrow from "../arrow-icon";
 import Breadcrumb from "../components/breadcrumb";
 import SectionHeader from "../components/section-header";
 import StatStrip, { type StatStripItem } from "../components/stat-strip";
+import { words } from "../components/words";
 import ImageLightboxGallery from "../image-lightbox-gallery";
 import { awardTitle, llamaAwards, medalTones, type LlamaAward } from "../llama-awards";
 import presentationPhotoOne from "../image/67C8471D-8089-417B-B3A5-A69F0B04C706.jpg";
@@ -20,7 +21,7 @@ import bestPaperCertificate from "./2025-11-29-ciie2025-best-paper-award-llama3-
 import presentationCertificate from "./2025-11-29-ciie2025-presentation-proof-llama3-marketing-copy.png";
 import { pageMetadata } from "../site-config";
 
-type Proof = { title: string; image: StaticImageData; alt: string; description?: string; originalHref?: string };
+type Proof = { title: string; image: StaticImageData; alt: string; paper?: boolean; originalHref?: string };
 
 // Evidence for each award in llamaAwards, keyed by rank; the anchor ids are linked from the homepage.
 const evidence: Record<(typeof llamaAwards)[number]["rank"], { id: string; note?: string; proofs: Proof[] }> = {
@@ -29,6 +30,7 @@ const evidence: Record<(typeof llamaAwards)[number]["rank"], { id: string; note?
     proofs: [
       {
         title: "第一名獎狀",
+        paper: true,
         image: industrialEngineeringCompetitionAward,
         alt: "2026 全國工業工程與管理大學生專題論文與技術報告競賽第一名獎狀",
         originalHref: "/file/industrial-engineering-competition-award-2026.pdf",
@@ -44,19 +46,20 @@ const evidence: Record<(typeof llamaAwards)[number]["rank"], { id: string; note?
     id: "best-paper",
     note: `研討會論文版本之生成評估：BLEU-3 ${generation.bleu3.ours}、BLEU-4 ${generation.bleu4.ours}、METEOR ${generation.meteor.ours}。`,
     proofs: [
-      { title: "最佳論文獎狀", image: bestPaperCertificate, alt: "CIIE 2025 最佳論文獎狀" },
-      { title: "論文發表證明", image: presentationCertificate, alt: "CIIE 2025 論文發表證明" },
+      { title: "最佳論文獎狀", paper: true, image: bestPaperCertificate, alt: "CIIE 2025 最佳論文獎狀" },
+      { title: "論文發表證明", paper: true, image: presentationCertificate, alt: "CIIE 2025 論文發表證明" },
     ],
   },
   第二名: {
     id: "graduation-project",
-    proofs: [{ title: "畢業專題獎狀", image: graduateProjectAward, alt: "逢甲大學工工系 114 學年度畢業專題第二名獎狀" }],
+    proofs: [{ title: "畢業專題獎狀", paper: true, image: graduateProjectAward, alt: "逢甲大學工工系 114 學年度畢業專題第二名獎狀" }],
   },
   第三名: {
     id: "or-competition",
     proofs: [
       {
         title: "第三名獎狀",
+        paper: true,
         image: orCompetitionAward,
         alt: "2026 台灣作業研究學會大專校院專題競賽第三名獎狀",
         originalHref: "/file/or-competition-award-2026.pdf",
@@ -69,6 +72,7 @@ const evidence: Record<(typeof llamaAwards)[number]["rank"], { id: string; note?
     proofs: [
       {
         title: "佳作獎狀",
+        paper: true,
         image: cieHonorableAward,
         alt: "中國工程師學會學生分會 115 年度工程論文競賽工業工程組佳作獎狀",
         originalHref: "/file/cie-student-paper-honorable-award-2026.pdf",
@@ -80,13 +84,13 @@ const evidence: Record<(typeof llamaAwards)[number]["rank"], { id: string; note?
 const presentationPhotos = [
   {
     title: "研究成果發表",
-    description: "說明研究流程、資料分析方法與個人化文案生成結果。",
+    description: words("說明研究流程、資料分析方法與個人化文案生成結果。"),
     image: presentationPhotoOne,
     alt: "2025 中國工業工程學會年會上台報告照片一",
   },
   {
     title: "口頭簡報與答詢",
-    description: "針對 LLaMA 3 結合消費者偏好的研究設計進行口頭發表與答詢。",
+    description: words("針對 LLaMA 3 結合消費者偏好的研究設計進行口頭發表與答詢。"),
     image: presentationPhotoTwo,
     alt: "2025 中國工業工程學會年會上台報告照片二",
   },
@@ -105,6 +109,17 @@ const toneTopAccent: Record<LlamaAward["tone"], string> = {
   emerald: "bg-gradient-to-r from-emerald-300/60 via-emerald-200/25 to-transparent",
 };
 
+/**
+ * Columns for an award's proofs. A certificate's frame is 3:4 and a photo's 4:3, so side by side at 9:16
+ * they are equally tall; from lg every certificate is 20rem wide, and a photo takes the rest.
+ */
+function proofColumns(proofs: Proof[]) {
+  if (proofs.length === 1) return "sm:max-w-80";
+  return proofs.every((proof) => proof.paper)
+    ? "sm:grid-cols-2 lg:grid-cols-[20rem_20rem]"
+    : "sm:grid-cols-[minmax(0,9fr)_minmax(0,16fr)] lg:grid-cols-[20rem_minmax(0,1fr)]";
+}
+
 const conferenceNavItems = [
   { label: "Overview", href: "#overview" },
   { label: "Awards", href: "#awards" },
@@ -122,7 +137,7 @@ export default function ConferencePage() {
       next={["llama", "icccm"]}
     >
       <section id="overview" className="pb-14 md:pb-16">
-        <div className="hero-intro">
+        <div>
           <Breadcrumb
             items={[
               { label: "Home", href: "/" },
@@ -135,10 +150,10 @@ export default function ConferencePage() {
             <span>Awards &amp; proof</span>
           </p>
           <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">
-            {awardTitle}
+            {words(awardTitle)}
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
-            「基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式」在 2025–2026 年間獲得的獎項與發表證明。
+            {words("「基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式」在 2025–2026 年間獲得的獎項與發表證明。")}
           </p>
         </div>
 
@@ -150,7 +165,7 @@ export default function ConferencePage() {
                 Case study &amp; poster
               </p>
               <p className="mt-2 text-sm leading-7 text-ink-secondary">
-                研究動機、方法與三個實驗的完整內容，整理在案例頁。
+                {words("研究動機、方法與三個實驗的完整內容，整理在案例頁。")}
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link href="/llama-marketing-system" className="btn btn-primary btn-sm">
@@ -168,12 +183,12 @@ export default function ConferencePage() {
             </div>
           </div>
 
-          <div className="surface-panel hero-panel overflow-hidden rounded-2xl">
-            <div className="flex items-center justify-between border-b border-line-subtle px-4 py-3 sm:px-5">
-              <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
+          <div className="surface-panel overflow-hidden rounded-2xl">
+            <div className="flex items-center justify-between gap-4 border-b border-line-subtle px-4 py-3 sm:px-5">
+              <span className="text-balance font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
                 Quick jump · Awards index
               </span>
-              <span className="font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent)/0.92)] tabular-nums">
+              <span className="whitespace-nowrap font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent)/0.92)] tabular-nums">
                 2025–2026
               </span>
             </div>
@@ -194,7 +209,7 @@ export default function ConferencePage() {
                       </span>
                       <span className="min-w-0">
                         <span className={`block text-sm font-semibold ${tone.rank}`}>{award.rank}</span>
-                        <span className="block text-sm leading-6 text-ink">{award.name}</span>
+                        <span className="block text-sm leading-6 text-ink">{words(award.name)}</span>
                       </span>
                       <span className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.16em] text-ink-muted tabular-nums">
                         {award.year}
@@ -230,10 +245,11 @@ export default function ConferencePage() {
                   >
                     {award.medal}
                   </span>
-                  <div className="min-w-0 flex-1">
+                  {/* On phones it fills the line beside the medal, so the level and year go under it. */}
+                  <div className="min-w-0 flex-1 basis-[calc(100%-3.5rem)] sm:basis-0">
                     <p className={`text-base font-semibold tracking-tight ${tone.rank}`}>{award.rank}</p>
-                    <h3 className="mt-0.5 text-lg font-semibold leading-7 tracking-tight text-ink md:text-xl">{award.name}</h3>
-                    <p className="mt-0.5 text-sm text-ink-muted">{award.category}</p>
+                    <h3 className="mt-0.5 text-lg font-semibold leading-7 tracking-tight text-ink md:text-xl">{words(award.name)}</h3>
+                    <p className="mt-0.5 text-sm text-ink-muted">{words(award.category)}</p>
                   </div>
                   <p className="tag-chip ml-14 font-mono font-medium text-ink-secondary tabular-nums sm:ml-0">
                     {award.level} · {award.year}
@@ -241,20 +257,17 @@ export default function ConferencePage() {
                 </header>
                 {item.note ? (
                   <p className="surface-inset mt-4 border-l-2 border-l-[rgb(var(--accent)/0.6)] px-4 py-3 text-sm leading-6 text-ink">
-                    {item.note}
+                    {words(item.note)}
                   </p>
                 ) : null}
                 {item.proofs.length ? (
                   <ImageLightboxGallery
                     items={item.proofs}
                     actionLabel="放大查看"
-                    cardClassName="surface-card-interactive group flex h-full flex-col overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)]"
-                    gridClassName={`mt-5 grid gap-4 ${item.proofs.length > 1 ? "sm:grid-cols-2" : "sm:max-w-md"}`}
-                    imageClassName="h-full w-full rounded-lg object-contain transition duration-200 ease-out group-hover:scale-[1.02]"
-                    imageSizes="(min-width: 640px) 50vw, 100vw"
-                    imageWrapperClassName="flex h-[300px] w-full items-center justify-center bg-cell p-3 md:h-[360px] md:p-4"
-                    showTitle
-                    titleClassName="text-sm font-semibold text-ink"
+                    cardClassName=""
+                    gridClassName={`mt-5 grid gap-4 ${proofColumns(item.proofs)}`}
+                    photoSizes="(min-width: 1024px) 720px, (min-width: 640px) 55vw, 88vw"
+                    titleClassName="text-sm font-semibold leading-[1.65] text-ink"
                     variant="emerald"
                   />
                 ) : null}
@@ -275,12 +288,7 @@ export default function ConferencePage() {
             items={presentationPhotos}
             actionLabel="放大照片"
             gridClassName="mt-8 grid gap-6 md:grid-cols-2"
-            imageClassName="aspect-[4/3] w-full object-cover object-center transition duration-200 ease-out group-hover:scale-[1.02]"
-            imageSizes="(min-width: 768px) 50vw, 100vw"
-            imageWrapperClassName="w-full bg-cell"
-            showDescription
-            showTitle
-            titleClassName="text-base font-semibold tracking-tight text-ink md:text-lg"
+            photoSizes="(min-width: 768px) 50vw, 100vw"
             variant="emerald"
           />
         </div>

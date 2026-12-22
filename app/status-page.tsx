@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import PageBackdrop from "./components/page-backdrop";
+import { copyright } from "./site-config";
 import BrandLogo from "@/components/BrandLogo";
 
 /** The frame of the error and not-found pages: the site's header, one centred column and a footer. */
@@ -25,7 +26,7 @@ export default function StatusPage({ children }: { children: ReactNode }) {
       </div>
 
       <footer className="relative z-10 border-t border-line-subtle px-6 py-8 text-center text-sm text-ink-secondary">
-        © 2026 Kevin Huang | Kai-Chun Huang. All rights reserved.
+        {copyright}
       </footer>
     </main>
   );

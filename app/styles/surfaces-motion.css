@@ -300,6 +300,34 @@
       inset 0 0 24px rgb(9 9 11 / 0.16);
   }
 
+  /* Certificates, letters and score reports are white paper on a dark page. Behind one lies a mat in
+     a faint mist, with a soft hairline inside its edge, instead of black; the paper itself is dimmed
+     until its card is hovered or focused with the keyboard. */
+  .paper-mat {
+    background:
+      radial-gradient(115% 85% at 50% 0%, rgb(255 255 255 / 0.085), transparent 78%),
+      rgb(255 255 255 / 0.04);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  }
+
+  .paper {
+    filter: brightness(0.9) saturate(0.95);
+    transition:
+      filter var(--duration-slow) var(--ease-out),
+      scale var(--duration-slow) var(--ease-out);
+  }
+
+  .group:focus-visible .paper,
+  .group:has(> button:focus-visible) .paper {
+    filter: none;
+  }
+
+  @media (hover: hover) {
+    .group:hover .paper {
+      filter: none;
+    }
+  }
+
   .surface-inset {
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);

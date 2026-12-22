@@ -60,7 +60,7 @@ export default function LightboxImage({ alt, className, priority, sizes, src, su
             <Image
               src={src}
               alt={alt}
-              className={`motion-reduce-transform ${className}`}
+              className={`motion-reduce-transform ${surface === "paper" ? "paper " : ""}${className}`}
               preload={priority}
               sizes={sizes}
             />

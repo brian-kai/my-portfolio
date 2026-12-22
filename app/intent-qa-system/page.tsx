@@ -8,6 +8,7 @@ import PipelineFlow, { type PipelineStep } from "../components/pipeline-flow";
 import SectionHeader from "../components/section-header";
 import StatStrip, { type StatStripItem } from "../components/stat-strip";
 import TagList from "../components/tag-list";
+import { words } from "../components/words";
 import ImageLightboxGallery from "../image-lightbox-gallery";
 import bestPaperCertificate from "./images/2026-11-14-ciie2026-best-paper-award.png";
 import { pageMetadata } from "../site-config";
@@ -149,12 +150,12 @@ export default function IntentQaSystemPage() {
         </div>
 
         <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl lg:text-[3.4rem]">
-          知識蒸餾 × 意圖辨識問答系統
+          {words("知識蒸餾 × 意圖辨識問答系統")}
         </h1>
 
         <div className="surface-inset mt-5 max-w-3xl p-4 md:p-5">
           <p className="text-base font-semibold leading-7 text-ink md:text-lg">
-            論文｜{paper.titleZh}
+            {words(`論文｜${paper.titleZh}`)}
           </p>
           <p lang="en" className="mt-1 text-sm leading-6 text-ink-muted">
             {paper.titleEn}
@@ -162,7 +163,7 @@ export default function IntentQaSystemPage() {
         </div>
 
         <p className="mt-5 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
-          先辨識使用者問題的意圖，再生成回答。意圖辨識以知識蒸餾把大型模型壓成輕量的 BiLSTM，答案生成則微調 Gemma 4-E4B。
+          {words("先辨識使用者問題的意圖，再生成回答。意圖辨識以知識蒸餾把大型模型壓成輕量的 BiLSTM，答案生成則微調 Gemma 4-E4B。")}
         </p>
 
         <StatStrip items={heroStats} columns={4} className="mt-8" />
@@ -182,15 +183,15 @@ export default function IntentQaSystemPage() {
               <p className="font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
                 MODULE {module.index}
               </p>
-              <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{module.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-ink-secondary">{module.summary}</p>
+              <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{words(module.title)}</h3>
+              <p className="mt-2 text-sm leading-6 text-ink-secondary">{words(module.summary)}</p>
               <ol className="mt-5 grid gap-3 border-t border-line-subtle pt-4">
                 {module.steps.map((step, index) => (
                   <li key={step} className="flex gap-3 text-sm leading-6 text-ink">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.38)] bg-[rgb(var(--accent)/0.08)] font-mono text-xs font-medium text-emerald-200">
                       {index + 1}
                     </span>
-                    <span>{step}</span>
+                    <span>{words(step)}</span>
                   </li>
                 ))}
               </ol>
@@ -232,7 +233,7 @@ export default function IntentQaSystemPage() {
               </li>
             </ul>
             <p className="mt-5 border-l-2 border-[rgb(var(--accent)/0.45)] pl-3.5 text-sm leading-6 text-ink">
-              {`以微調後的 GPT-OSS-20B 為 ${accuracy.sentences} 個句子產生 soft label，蒸餾到輕量的 BiLSTM 後，意圖分類準確率由 ${accuracy.before}% 提升至 ${accuracy.after}%。`}
+              {words(`以微調後的 GPT-OSS-20B 為 ${accuracy.sentences} 個句子產生 soft label，蒸餾到輕量的 BiLSTM 後，意圖分類準確率由 ${accuracy.before}% 提升至 ${accuracy.after}%。`)}
             </p>
           </figure>
 
@@ -250,25 +251,22 @@ export default function IntentQaSystemPage() {
         <SectionHeader eyebrow="03 · Award" title="CIIE 2026 最佳論文獎" />
 
         <div
-          className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-8"
+          className="mt-8 grid items-start gap-6 md:grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8"
           data-reveal-group
         >
           <ImageLightboxGallery
             items={[
               {
                 title: "最佳論文獎狀",
+                paper: true,
                 image: bestPaperCertificate,
                 alt: `${paper.conference}最佳論文獎狀：${paper.titleZh}`,
                 originalHref: paper.certificateHref,
               },
             ]}
             actionLabel="放大查看"
-            gridClassName="grid"
-            imageClassName="h-auto max-h-full w-auto max-w-full rounded-lg bg-white object-contain shadow-[var(--shadow-card)] transition duration-200 ease-out group-hover:scale-[1.02]"
-            imageSizes="(min-width: 1024px) 40vw, 100vw"
-            imageWrapperClassName="flex h-[320px] items-center justify-center border-b border-line-subtle bg-cell p-4 md:h-[400px]"
-            showTitle
-            titleClassName="text-sm font-semibold text-ink"
+            gridClassName="grid sm:max-w-80"
+            titleClassName="text-sm font-semibold leading-[1.65] text-ink"
             variant="amber"
           />
 
@@ -283,7 +281,7 @@ export default function IntentQaSystemPage() {
               <div className="min-w-0">
                 <p className="text-lg font-semibold tracking-tight text-amber-300">{paper.award}</p>
                 <h3 className="text-lg font-semibold leading-7 tracking-tight text-ink md:text-xl">
-                  {paper.conference}
+                  {words(paper.conference)}
                 </h3>
               </div>
             </div>
@@ -295,7 +293,7 @@ export default function IntentQaSystemPage() {
                   論文題目
                 </dt>
                 <dd className="mt-1 text-base font-semibold leading-7 text-ink">
-                  {paper.titleZh}
+                  {words(paper.titleZh)}
                 </dd>
                 <dd lang="en" className="mt-1 text-sm leading-6 text-ink-muted">
                   {paper.titleEn}
@@ -307,11 +305,11 @@ export default function IntentQaSystemPage() {
                 </dt>
                 <dd className="mt-1 text-base leading-7 text-ink-secondary">
                   {paper.authors.map((author, index) => (
-                    <span key={author}>
-                      {index > 0 ? "、" : ""}
+                    <span key={author} className="whitespace-nowrap">
                       <span className={author === paper.me ? "font-semibold text-ink" : undefined}>
                         {author}
                       </span>
+                      {index < paper.authors.length - 1 ? "、" : ""}
                     </span>
                   ))}
                 </dd>
@@ -333,7 +331,7 @@ export default function IntentQaSystemPage() {
             </dl>
 
             <p className="mt-6 max-w-[42em] border-l-2 border-amber-300/50 pl-3.5 text-sm leading-7 text-ink-secondary">
-              研討會與{paper.coEvent}合併舉行，本論文經大會評選為最佳論文。
+              {words(`研討會與${paper.coEvent}合併舉行，本論文經大會評選為最佳論文。`)}
             </p>
             <a
               href={paper.certificateHref}
@@ -354,7 +352,7 @@ export default function IntentQaSystemPage() {
           <div className="max-w-[42em] border-l-2 border-[rgb(var(--accent)/0.5)] pl-4">
             <p className="font-semibold text-ink">持續進行中</p>
             <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">
-              專案自 2025.09 開始、仍在進行中。目前已完成意圖辨識的蒸餾、Gemma 4-E4B 的微調，以及比較生成答案的評估流程；論文已於 CIIE 2026 經大會評選為最佳論文。
+              {words("專案自 2025.09 開始、仍在進行中。目前已完成意圖辨識的蒸餾、Gemma 4-E4B 的微調，以及比較生成答案的評估流程；論文已於 CIIE 2026 經大會評選為最佳論文。")}
             </p>
           </div>
         </div>

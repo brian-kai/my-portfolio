@@ -1,3 +1,5 @@
+import { words } from "./words";
+
 export type StatStripItem = {
   value: string;
   label: string;
@@ -37,15 +39,15 @@ export default function StatStrip({ items, columns, className }: StatStripProps)
           className="flex flex-col justify-center bg-cell px-5 py-4 md:px-6 md:py-5"
         >
           <dt className="order-last mt-1.5 text-sm leading-6 text-ink-secondary">
-            <span>{item.label}</span>
+            {words(item.label)}
             {item.note ? (
               <span className="mt-0.5 block text-sm leading-6 text-ink-muted">{item.note}</span>
             ) : null}
           </dt>
           <dd
-            className={`stat-value text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl md:text-4xl ${
-              item.highlight ? "text-[var(--gold-text)]" : "text-ink"
-            }`}
+            className={`stat-value whitespace-nowrap text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl ${
+              resolvedColumns === 4 ? "lg:text-4xl" : "md:text-4xl"
+            } ${item.highlight ? "text-[var(--gold-text)]" : "text-ink"}`}
           >
             {item.value}
           </dd>
