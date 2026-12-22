@@ -61,10 +61,23 @@ export async function fetchText(baseUrl, path, init = {}) {
   return { response, text: await response.text() };
 }
 
+/**
+ * HTML without the marks that only say where a line may break: <wbr>, and the spans of
+ * app/components/words.tsx. They cut a sentence up in the markup but not on the page, so a rule
+ * reading the text around them would miss what it looks for.
+ */
+export function withoutBreakMarks(html) {
+  const open = []; // for each open <span>, whether it is such a mark
+  return html.replace(/<wbr\b[^>]*>|<(\/?)span\b([^>]*)>/g, (tag, closing, attributes) => {
+    if (closing === undefined) return "";
+    if (!closing) open.push(/\sclass="(?:whitespace-nowrap|text-words\b[^"]*)"/.test(attributes));
+    return (closing ? open.pop() : open.at(-1)) ? "" : tag;
+  });
+}
+
 /** Visible text of an HTML document: no scripts, styles or tags; entities decoded; spaces collapsed. */
 export function visibleText(html) {
-  return html
-    .replace(/<(script|style|noscript|template)[^>]*>[\s\S]*?<\/\1>/gi, " ")
+  return withoutBreakMarks(html.replace(/<(script|style|noscript|template)[^>]*>[\s\S]*?<\/\1>/gi, " "))
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")

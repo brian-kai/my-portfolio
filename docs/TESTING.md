@@ -7,19 +7,21 @@ browser, never against one hand-picked example.
 | Suite | Command | Checks |
 | --- | --- | --- |
 | Unit and property | `npm test` | `tests/*.test.ts`, `tests/properties/*.test.ts` (fast-check) |
-| End-to-end | `npm run build && npm run test:e2e` | `tests/e2e-server.mjs` (HTTP and security headers), `tests/e2e/content.e2e.mjs` (every page's content and metadata), `tests/e2e/http.e2e.mjs` (every method on every path), `tests/e2e/browser.e2e.mjs` (Chromium, phone and desktop) |
+| End-to-end | `npm run build && npm run test:e2e` | `tests/e2e-server.mjs` (HTTP and security headers), `tests/e2e/content.e2e.mjs` (every page's content and metadata), `tests/e2e/http.e2e.mjs` (every method on every path), `tests/e2e/browser.e2e.mjs` (Chromium, phone and desktop), `tests/e2e/line-breaks.e2e.mjs` (where Chinese text wraps, every page at 21 widths from 320px to 1920px), `tests/e2e/skeleton.e2e.mjs` (the loading skeletons against their pages) |
 
 - **Replay a failure:** fast-check prints a seed when a property fails. Run
   `FC_SEED=<seed> npm test` to reproduce it, or set `FC_NUM_RUNS=10000` for a deeper search
   (the default is 300 cases per property; some properties ask for 1000–3000).
 - **Browser suite:** after `npm ci`, run `npx playwright install chromium` or set
   `CHROMIUM_PATH` to a compatible local Chromium executable. Each suite starts its own `next start` on its own port (3099, 3101, 3102,
-  3103, 3104, 3105; override them with `E2E_PORT`, `E2E_BROWSER_PORT`, `E2E_CONTENT_PORT`,
-  `E2E_HTTP_PORT`, `E2E_INTERACTIONS_PORT` and `E2E_PAGES_PORT`). Requests use
+  3103, 3104, 3105, 3106, 3107; override them with `E2E_PORT`, `E2E_BROWSER_PORT`, `E2E_CONTENT_PORT`,
+  `E2E_HTTP_PORT`, `E2E_INTERACTIONS_PORT`, `E2E_PAGES_PORT`, `E2E_LINE_BREAKS_PORT` and
+  `E2E_SKELETON_PORT`). Requests use
   documentation-range client IPs, one per request, so the proxy's rate limiter never interferes.
 - **Pure logic is kept out of components.** Rules for links, arrows, section highlighting,
-  back-to-top and the image viewer live in `lib/ui.ts`; the request filters, CSP and rate
-  limiter live in `lib/security.ts`. Components measure the DOM and call them.
+  back-to-top and the image viewer live in `lib/ui.ts`, where Chinese lines may break in
+  `lib/word-breaks.ts`; the request filters, CSP and rate limiter live in `lib/security.ts`.
+  Components measure the DOM and call them.
 - **Invariants:** the rules the code relies on beyond these bug classes, and how each is proved
   or which counterexample refuted it, are listed in [INVARIANTS.md](INVARIANTS.md).
 - **Benchmarks:** `npm run bench` (every critical HTTP path), `npm run bench:gate` (the proxy, the
@@ -52,7 +54,10 @@ browser, never against one hand-picked example.
 | Hero fading in (#13) | nothing on the first screen starts transparent (browser) |
 | Accessibility (#13, #14) | axe finds no WCAG 2.2 A/AA violation on any page at phone or desktop size; the first Tab reaches the skip link (browser) |
 | Third-party requests, CSP violations (#15, #16) | no console error, CSP violation or request to another origin on any page (browser) |
-| Two or three Chinese characters alone on a last line (「解法。」「聯繫。」) | no Chinese text on the homepage ends on a line of three characters or fewer from 320px to 1920px (titles broken at their space on purpose aside), nor does any section description or other phrase-set intro on any page (browser) |
+| Chinese lines that split a word (「生 / 成」), open on one character and a comma (「授，」) or end on two or three (「解法。」) | in `lib/word-breaks.ts`, for any text: no break inside the site's names, figures or terms, before closing or after opening punctuation, or within two characters of the next one, and at least four characters stay on the last line; on every page at 21 widths from 320px to 1920px, with every fold open and under every tab, each line starts where those rules allow, no text ends on three characters or fewer (titles broken at their space on purpose aside), and none runs past its block (browser) |
+| A short intro broken inside a phrase | the About lead keeps each of its phrases on one line at every width, on two even lines on a desktop (browser) |
+| A loading skeleton laid out unlike its page | without JavaScript a page stays on its skeleton as sent: eleven boxes of the homepage's, from the sidebar to the first cards, are where the page puts them (within 0.5px) in nine window sizes from 320 × 640 to 1920 × 1080; every detail page's has its bar, column and colours; a link inside the site shows the skeleton of the page it opens (browser) |
+| The section nav running through every section after a click, two rows looking current at once | a click moves the highlight once, from the old section to the clicked one, with smooth scrolling, on the homepage's sidebar and a detail page's bar, and the reader's next scroll gives it back to the reading line (browser); a scroll has arrived where its link lands or the page ends (model); a sidebar row changes whole and goes out no slower than the next lights up (browser) |
 | Contact address wrapping (#13) | the address stays on one line at every width from 360px (browser) |
 | Skill chips jumping (#14) | tapping a skill moves no chip and brings every matching work into view (browser) |
 | Harvestable contact address (#15) | no page's HTML contains an email address or `mailto:` (content) |
@@ -75,6 +80,12 @@ browser, never against one hand-picked example.
 | A long Work & activities list | under 全部 the four newest entries show, the internship and the 國科會 role among them, and the rest stay in the page, hidden behind 展開全部（7 項）(content); 展開全部 and 收合 open and fold the one list, 收合 keeps its button in view, and a group filter shows its whole group, at phone and desktop size (browser) |
 | Back to a folded timeline | Back after following a link in an entry past the first four, opened by 展開全部 or by 教學與分享, returns to the same place with that entry in view; a reload shows the default four (browser) |
 | Certificate sheets glaring on the dark page | at rest every sheet is dimmed (brightness at most 0.95); hovering its card, or focusing its button with the keyboard, restores its own colours, over 150–200ms; the viewer's image is never filtered (browser) |
+| A certificate or award with a magnifier, a 查看 and an image to click, all at once | every image that opens in the viewer has exactly one cue at rest, on every page at 375, 768 and 1440px; hovering or keyboard-focusing a certificate or award shows its magnifier and hovering grows its image by at most 5% (browser) |
+| White paper in a wide black frame | a certificate or award leaves at most 20% of its frame's width empty at the sides (browser) |
+| An award card that opens nothing but looks as if it did | in Honors & awards the cards that open a page change under the pointer and end in an arrow; the one that states a fact does neither (browser) |
+| A résumé button named two ways, with and without its arrow | every page's bar, menu drawer and closing panel, and the homepage's sidebar, say Resume with the ↗ arrow, which cuts nothing off the name beside it at 320px (browser) |
+| Half-width brackets beside Chinese | none on any page, in its descriptions, alt or aria text, or in its diagrams (content) |
+| A diagram label with one word on its own line | the LLaMA diagram names Amazon · Walmart · eBay in one line of text (content) |
 | Certificate tags on two lines | every card's tags stay on one line from 640px to 1920px (browser) |
 | An uneven More research & projects row | every card below the featured one has one ruled note, and the cards sharing a row end within one line (24px) of each other above their links, 640px to 1920px (browser) |
 | Interleaved interactions (#13, #23, #26) | `interactions.e2e.mjs` generates sequences of skill, reset, Esc, group and fold actions and checks both sections against an independent model after every action. A real pointer drag at maximum zoom must pan without toggling zoom. Reset, Escape and reopening recover the original view. |
