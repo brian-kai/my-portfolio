@@ -1,7 +1,7 @@
 // Page-load benchmark in Chromium against a production server (`npm run build` first).
 //
 //   node bench/browser.mjs [--root <project dir>] [--against <project dir>] [--runs 5] [--port 3196]
-//                          [--json <file>] [--vitals] [--only /path]...
+//                          [--json <file>] [--vitals] [--phone] [--only /path]...
 //
 // Loads every page in the sitemap `runs` times in a fresh desktop context (no cache) and reports
 // the medians of what the browser did on its main thread until the page was idle: time to first
@@ -11,8 +11,13 @@
 // alternates the loads between the two, so both are measured on the same machine at the same
 // time. Run apart, a few minutes of a busier machine can pass for a regression, or hide one.
 //
-// --vitals adds what a first visit transfers (JS, CSS, images, fonts, all of it; KiB), LCP, CLS, and
-// INP over a short script of clicks and keys: the page's filters or tabs, and its first image viewer.
+// --vitals adds what a first visit transfers (JS, CSS, images, fonts, all of it; KiB), FCP, LCP, CLS, for
+// how long the main thread was blocked (each task's time beyond 50 ms, also before the first paint, which
+// is where Lighthouse's TBT starts), and INP over a short script of clicks and keys: the page's filters or
+// tabs, and its first image viewer.
+//
+// --phone loads the pages on a phone with a processor a quarter as fast, over slow 4G: what Lighthouse
+// simulates from a fast load, here slow in fact.
 import { parseArgs } from "node:util";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -28,6 +33,7 @@ const { values: options } = parseArgs({
     port: { type: "string", default: "3196" },
     json: { type: "string" },
     vitals: { type: "boolean" },
+    phone: { type: "boolean" },
     only: { type: "string", multiple: true },
   },
 });
@@ -54,6 +60,7 @@ async function measure(page) {
     };
   });
   const initial = await payload();
+  const blockedMs = await page.evaluate(() => window.longTasks.reduce((total, { duration }) => total + duration - 50, 0));
   await page.evaluate(() => Promise.all(Array.from(document.images, img => {
     img.loading = "eager";
     return img.decode();
@@ -78,22 +85,31 @@ async function measure(page) {
     await page.waitForFunction(() => window.samples.INP !== undefined);
   }
   await page.waitForFunction(() => window.samples.LCP !== undefined && window.samples.CLS !== undefined);
-  return { ...initial, allImages: full.images, ...await page.evaluate(() => window.samples) };
+  return { ...initial, allImages: full.images, blockedMs, ...await page.evaluate(() => window.samples) };
 }
 
 async function load(browser, baseUrl, path) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const context = await browser.newContext(
+    options.phone ? { viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } },
+  );
   try {
     const page = await context.newPage();
     if (options.vitals) await page.addInitScript({ content: vitalsSource + `
       performance.setResourceTimingBufferSize(2000);
       window.samples = {};
-      for (const observer of [webVitals.onCLS, webVitals.onLCP, webVitals.onINP]) {
+      window.longTasks = [];
+      new PerformanceObserver(list => window.longTasks.push(...list.getEntries())).observe({ type: "longtask", buffered: true });
+      for (const observer of [webVitals.onFCP, webVitals.onCLS, webVitals.onLCP, webVitals.onINP]) {
         observer(metric => window.samples[metric.name] = metric.value, { reportAllChanges: true });
       }
     ` });
     const cdp = await context.newCDPSession(page);
     await cdp.send("Performance.enable");
+    if (options.phone) {
+      await cdp.send("Network.enable");
+      await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 });
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    }
     let scriptBytes = 0;
     page.on("response", async (response) => {
       if (response.request().resourceType() !== "script") return;
