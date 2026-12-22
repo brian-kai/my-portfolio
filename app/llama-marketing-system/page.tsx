@@ -9,13 +9,12 @@ import SectionHeader from "../components/section-header";
 import StatStrip, { type StatStripItem } from "../components/stat-strip";
 import TagList from "../components/tag-list";
 import { phrases, words } from "../components/words";
-import LightboxImage from "../lightbox-image";
 import { llamaAwards, medalTones } from "../llama-awards";
 import ExperimentTabs, {
   type HumanExperiment,
   type MetricExperiment,
 } from "./experiment-tabs";
-import systemDiagram from "./images/llama-system-diagram.svg";
+import SystemDiagram from "./system-diagram";
 import { pageMetadata } from "../site-config";
 import { files, type SectionLink } from "../site-links";
 
@@ -269,14 +268,7 @@ export default function LlamaMarketingSystemPage() {
 
         <figure className="mt-8" data-reveal>
           <div className="surface-panel rounded-2xl p-2 md:p-3">
-            <LightboxImage
-              src={systemDiagram}
-              alt="LLaMA 3 個人化產品行銷文案生成系統架構圖"
-              sizes="(min-width: 1152px) 1104px, 100vw"
-              surface="dark"
-              roundedClassName="rounded-xl"
-              className="h-auto w-full"
-            />
+            <SystemDiagram />
           </div>
           <figcaption className="mt-3 text-sm text-ink-muted">
             {words("點圖可放大。資料 → 兩個偏好分析模組 → LLaMA 3 生成 → 評估。")}

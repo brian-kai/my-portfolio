@@ -53,11 +53,11 @@ export default function HomeSkeleton() {
             <div className="grid">
               {homeSections.map((item, index) => (
                 <div key={item.href}>
-                  <span className={sideNavLink}>
+                  {/* The page opens with its first section marked (app/side-nav.tsx). */}
+                  <span className={`${sideNavLink} ${index === 0 ? "[--rule:4.5]" : ""}`}>
                     <TextLines text={String(index + 1).padStart(2, "0")} className="side-nav-index" />
-                    {/* The page opens with its first section marked (app/side-nav.tsx). */}
-                    <span className={`side-nav-rule ${index === 0 ? "w-[4.5rem]" : ""}`} />
-                    <TextLines text={item.label} />
+                    <span className="side-nav-rule" />
+                    <TextLines text={item.label} className="side-nav-label" />
                   </span>
                 </div>
               ))}

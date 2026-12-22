@@ -30,7 +30,7 @@ export default function SideNav({ items }: { items: readonly SectionLink[] }) {
             >
               <span className="side-nav-index">{String(index + 1).padStart(2, "0")}</span>
               <span className="side-nav-rule" aria-hidden="true" />
-              <span>{item.label}</span>
+              <span className="side-nav-label">{item.label}</span>
             </a>
           </li>
         ))}

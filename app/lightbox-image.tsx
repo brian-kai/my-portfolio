@@ -1,21 +1,36 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import ProofViewer, { ZoomIcon } from "./viewer";
 
 type LightboxImageProps = {
   alt: string;
   className: string;
   priority?: boolean;
-  sizes: string;
+  /** Unless the image is an SVG, which comes in one size. */
+  sizes?: string;
   src: StaticImageData;
+  /** Shown on the page in place of `src`, which the viewer opens. */
+  preview?: StaticImageData;
+  /** Laid over the image on the page. */
+  children?: ReactNode;
   surface: "dark" | "paper" | "diagram";
   roundedClassName: string;
 };
 
 /** An image that opens in the viewer when clicked. */
-export default function LightboxImage({ alt, className, priority, sizes, src, surface, roundedClassName }: LightboxImageProps) {
+export default function LightboxImage({
+  alt,
+  className,
+  priority,
+  sizes,
+  src,
+  preview = src,
+  surface,
+  roundedClassName,
+  children,
+}: LightboxImageProps) {
   const [isOpen, setIsOpen] = useState(false);
   const isDiagram = surface === "diagram";
   const surfaceClass = surface === "paper" ? "bg-white" : "bg-cell";
@@ -58,12 +73,14 @@ export default function LightboxImage({ alt, className, priority, sizes, src, su
         ) : (
           <>
             <Image
-              src={src}
+              src={preview}
               alt={alt}
               className={`motion-reduce-transform ${surface === "paper" ? "paper " : ""}${className}`}
               preload={priority}
               sizes={sizes}
+              unoptimized={preview.src.includes(".svg")}
             />
+            {children}
             {zoomBadge}
           </>
         )}

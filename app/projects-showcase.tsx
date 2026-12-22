@@ -10,10 +10,9 @@ import SectionHeader from "./components/section-header";
 import TagList from "./components/tag-list";
 import { words } from "./components/words";
 import WorkflowPreview, { ZoomHint, type WorkflowStage } from "./components/workflow-preview";
-import LightboxImage from "./lightbox-image";
 import MoreProjects, { type MoreProject, type MoreProjectPaper } from "./more-projects";
 
-import llamaSystemDiagram from "./llama-marketing-system/images/llama-system-diagram.svg";
+import SystemDiagram from "./llama-marketing-system/system-diagram";
 import workflowOverview from "./marketing-automation/images/hreasy-n8n-workflow-overview.webp";
 
 const llamaShowcase = {
@@ -173,14 +172,7 @@ export default function ProjectsShowcase() {
         >
           <figure className="mb-1 min-w-0">
             <div className="overflow-hidden rounded-xl border border-line-subtle bg-cell shadow-[var(--shadow-card)]">
-              <LightboxImage
-                src={llamaSystemDiagram}
-                alt="LLaMA 3 個人化產品行銷文案生成系統架構圖"
-                sizes="(min-width: 1280px) 860px, (min-width: 1024px) 700px, 100vw"
-                surface="dark"
-                roundedClassName="rounded-xl"
-                className="h-auto w-full"
-              />
+              <SystemDiagram />
             </div>
             <figcaption className="mt-3 text-sm text-ink-muted">
               {words("系統架構：資料 → 偏好分析 → LLaMA 3 → 評估（點圖可放大）")}

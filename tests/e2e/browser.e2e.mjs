@@ -517,13 +517,16 @@ test("the sidebar nav's rows change whole, and one goes out no slower than the n
     const longest = (element) => Math.max(...getComputedStyle(element).transitionDuration.split(",").map((time) => parseFloat(time) * (time.trim().endsWith("ms") ? 1 : 1000)));
     return Array.from(document.querySelectorAll(".side-nav a"), (link) => ({
       current: link.getAttribute("aria-current") === "true",
-      times: [link, link.querySelector(".side-nav-index"), link.querySelector(".side-nav-rule")].map(longest),
+      times: [link, ...link.querySelectorAll(".side-nav-index, .side-nav-rule, .side-nav-label")].map(longest),
     }));
   });
   await context.close();
   const lit = rows.filter((row) => row.current);
   assert.equal(lit.length, 1);
-  for (const { times } of rows) assert.equal(new Set(times).size, 1, `a row's label, number and rule take ${times}ms`);
+  for (const { times } of rows) {
+    assert.equal(times.length, 4);
+    assert.equal(new Set(times).size, 1, `a row's colour, number, rule and label take ${times}ms`);
+  }
   for (const { times } of rows.filter((row) => !row.current)) assert.ok(times[0] > 0 && times[0] <= lit[0].times[0], `${times[0]}ms to go out, ${lit[0].times[0]}ms to light up`);
 });
 

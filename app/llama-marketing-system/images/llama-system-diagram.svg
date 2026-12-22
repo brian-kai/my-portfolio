@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" id="still" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
   <title id="title">LLaMA 3 個人化產品行銷文案生成系統架構</title>
   <desc id="desc">產品描述、消費者評論與行銷文案資料，經消費者偏好分析（TextRank、LDA、K-Means）與語義偏好分析（SBERT、UMAP、HDBSCAN、OpenAI 資料增強），匯入以 QLoRA 微調的 LLaMA 3 8B 生成個人化文案，評估結果 BLEU-3 18.92、BLEU-4 14.44、METEOR 23.62。</desc>
   <defs>
@@ -35,6 +35,8 @@
       @keyframes flow { to { stroke-dashoffset: -24; } }
       @keyframes pulse { 0%, 100% { opacity: 0.75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
       @media (prefers-reduced-motion: reduce) { .flow, .pulse { animation: none; } }
+      /* llama-system-diagram.svg#still: on the page these two are layers over the picture (../system-diagram.tsx). */
+      @media (prefers-reduced-motion: no-preference) { :target .flow, :target .pulse { display: none; } }
     </style>
   </defs>
 

@@ -34,16 +34,10 @@
   outline-offset: 2px;
 }
 
+/* The ring of .status-dot: from the dot's own 8px to 20px across, 6px beyond it on every side. */
 @keyframes status-breathe {
-  0% {
-    box-shadow: 0 0 0 0 rgb(var(--accent) / 0.5);
-  }
-  65% {
-    box-shadow: 0 0 0 6px rgb(var(--accent) / 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgb(var(--accent) / 0);
-  }
+  0% { transform: scale(0.4); opacity: 0.5; }
+  65%, 100% { transform: none; opacity: 0; }
 }
 
 /* Shared buttons. Variants: btn-primary / btn-secondary / btn-ghost; sizes: btn-sm / btn-lg / btn-icon.
@@ -167,22 +161,30 @@
     padding: 0;
   }
 
-  /* Neutral obsidian-graphite status pill with a box-shadow-only breathing accent dot. */
+  /* Neutral obsidian-graphite status pill; its accent dot breathes a ring that fades as it grows. The
+     ring stays inside the pill, and `contain` tells the browser so: what comes after the pill needs
+     no layer of its own above the animation. */
   .status-pill {
+    contain: paint;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-pill);
     background: var(--bg-elevated);
     box-shadow: inset 0 1px 0 var(--surface-highlight);
   }
   .status-dot {
+    position: relative;
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 9999px;
     background: rgb(var(--accent));
-    box-shadow: 0 0 0 0 rgb(var(--accent) / 0.45);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .status-dot {
+    .status-dot::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: inherit;
+      background: inherit;
       animation: status-breathe 2.6s var(--ease-out) infinite;
     }
   }
@@ -238,8 +240,10 @@
   /* The homepage sidebar's section nav (app/side-nav.tsx): number, rule, label. The section being
      read gets the long bright rule, white text and an emerald number; hover half-lengthens the rule.
      A row's text and rule change together, and a row goes out faster than the next one lights up, so
-     two never look current at once. */
+     two never look current at once. The rule is as long as it gets, drawn at --rule rem of that, with
+     the label moved up to it: both glide on the compositor instead of laying the page out again. */
   .side-nav-link {
+    --rule: 2;
     display: inline-flex;
     align-items: center;
     gap: 0.875rem;
@@ -258,33 +262,41 @@
     transition: color var(--duration-fast) var(--ease-out);
   }
   .side-nav-rule {
-    width: 2rem;
+    width: 4.5rem;
     height: 1px;
     flex: none;
+    transform: scaleX(calc(var(--rule) / 4.5));
+    transform-origin: left;
     background-color: var(--border-strong);
     transition:
-      width var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out),
       background-color var(--duration-fast) var(--ease-out);
+  }
+  .side-nav-label {
+    --shift: calc((var(--rule) - 4.5) * 1rem);
+    margin-right: var(--shift); /* so the row, its focus ring too, ends where the label does */
+    transform: translateX(var(--shift));
+    transition: transform var(--duration-fast) var(--ease-out);
   }
   .side-nav-link[aria-current="true"],
   .side-nav-link[aria-current="true"] > * {
     transition-duration: var(--duration-base);
   }
   .side-nav-link:hover {
+    --rule: 3;
     color: var(--text-primary);
   }
   .side-nav-link:hover .side-nav-rule {
-    width: 3rem;
     background-color: var(--text-secondary);
   }
   .side-nav-link[aria-current="true"] {
+    --rule: 4.5;
     color: var(--text-primary);
   }
   .side-nav-link[aria-current="true"] .side-nav-index {
     color: rgb(var(--accent));
   }
   .side-nav-link[aria-current="true"] .side-nav-rule {
-    width: 4.5rem;
     background-color: var(--text-primary);
   }
   .side-nav-link:focus-visible {

@@ -300,6 +300,31 @@
       inset 0 0 24px rgb(9 9 11 / 0.16);
   }
 
+  /* What moves in the LLaMA 3 system diagram (app/llama-marketing-system/system-diagram.tsx), in the
+     picture's own units. Without motion the picture shows its own dots and glow, standing still. */
+  .diagram-motion {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    fill: none;
+    stroke: #a7f3d0;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 2 22;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .diagram-motion { display: none; }
+  }
+  .diagram-row { animation: diagram-row 1.6s linear infinite; }
+  .diagram-dot { animation: diagram-curve 6.4s linear infinite; }
+  .diagram-glow {
+    stroke: none;
+    transform-origin: 849px 318px;
+    animation: diagram-glow 3.2s ease-in-out infinite;
+  }
+
   /* Certificates, letters and score reports are white paper on a dark page. Behind one lies a mat in
      a faint mist, with a soft hairline inside its edge, instead of black; the paper itself is dimmed
      until its card is hovered or focused with the keyboard. */
@@ -385,6 +410,29 @@
       opacity: 0;
     }
   }
+}
+
+@keyframes diagram-row {
+  to { transform: translateX(24px); }
+}
+
+/* Along the curve C 18 0 18 70 40 70 at the rows' speed, 15 units a second, which takes 88% of the time. */
+@keyframes diagram-curve {
+  0% { transform: translate(0px, 0px) rotate(0deg); }
+  3% { transform: translate(2.8px, 0.6px) rotate(24deg); }
+  9% { transform: translate(7.1px, 4.4px) rotate(53deg); }
+  20% { transform: translate(11.9px, 13.8px) rotate(69deg); }
+  44% { transform: translate(18.8px, 36px) rotate(74deg); }
+  68% { transform: translate(26.4px, 57.8px) rotate(64deg); }
+  79% { transform: translate(32.3px, 66.6px) rotate(44deg); }
+  85% { transform: translate(37.1px, 69.6px) rotate(17deg); }
+  88% { transform: translate(40px, 70px) rotate(0deg); opacity: 1; }
+  88.01%, 100% { transform: translate(40px, 70px) rotate(0deg); opacity: 0; }
+}
+
+@keyframes diagram-glow {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
 }
 
 @layer utilities {
