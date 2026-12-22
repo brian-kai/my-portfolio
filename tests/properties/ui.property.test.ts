@@ -17,6 +17,7 @@ import {
   isExternalHref,
   nextBackToTop,
   openingZoom,
+  reachedSection,
   readingProgress,
   sectionAtReadingLine,
   splitLastCharacters,
@@ -177,6 +178,39 @@ test("scrolling down never moves the highlight back to an earlier section", () =
         previous = index;
       }
     }),
+    { numRuns: 1000 },
+  );
+});
+
+test("a scroll to a section has arrived where its link lands or the page ends; stopped elsewhere, only if the reader is in it", () => {
+  fc.assert(
+    fc.property(
+      pageLayout,
+      fc.nat(),
+      fc.double({ min: 0, max: READING_LINE, noNaN: true }),
+      fc.double({ min: 0, max: 1, noNaN: true }),
+      (layout, pick, share, position) => {
+        const index = pick % layout.starts.length;
+        const landing = share * layout.viewportHeight; // scroll-padding-top, above the reading line
+        fc.pre(layout.starts[index] >= landing);
+        const at = (scrollY: number) => {
+          const { tops, view } = viewAt(layout, scrollY);
+          const section = { top: tops[index], bottom: tops[index] + layout.sectionHeights[index] };
+          return { section, reached: reachedSection(section, landing, view), reading: sectionAtReadingLine(tops, view) };
+        };
+        assert.ok(at(Math.min(layout.starts[index] - landing, layout.maxScroll)).reached, "not there after the scroll its link makes");
+
+        const scrollY = Math.round(position * layout.maxScroll);
+        const stopped = at(scrollY);
+        const landed = Math.abs(stopped.section.top - landing) <= 2;
+        const atEnd = scrollY + layout.viewportHeight >= layout.pageHeight - PAGE_END_SLACK;
+        if (!landed && !atEnd) {
+          const inFooter = stopped.section.bottom <= layout.viewportHeight * READING_LINE; // past the last section
+          assert.equal(stopped.reached, stopped.reading === index && !inFooter);
+        }
+        if (atEnd && stopped.section.top >= layout.viewportHeight) assert.ok(!stopped.reached, "out of view below the window");
+      },
+    ),
     { numRuns: 1000 },
   );
 });

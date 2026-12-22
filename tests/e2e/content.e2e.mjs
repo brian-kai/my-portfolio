@@ -8,7 +8,7 @@
 // - the contact address, which must never be harvestable from the HTML (b46c7a0)
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fetchText, nextClientIp, sitemapPaths, startServer, visibleText } from "./harness.mjs";
+import { fetchText, nextClientIp, sitemapPaths, startServer, visibleText, withoutBreakMarks } from "./harness.mjs";
 
 const PORT = Number(process.env.E2E_CONTENT_PORT ?? 3102);
 
@@ -36,8 +36,7 @@ const decodeEntities = (value) =>
 /** Text of each element on its own line, so a rule can look at one statement at a time. */
 function textBlocks(html) {
   return decodeEntities(
-    html
-      .replace(/<(script|style|noscript|template)[^>]*>[\s\S]*?<\/\1>/gi, "\n")
+    withoutBreakMarks(html.replace(/<(script|style|noscript|template)[^>]*>[\s\S]*?<\/\1>/gi, "\n"))
       .replace(/<[^>]+>/g, "\n")
       .replace(/&nbsp;/g, " "),
   )
@@ -248,6 +247,24 @@ test("the Google Data Analytics certificate is never credited with R", () => {
       const items = listed.split(/[、,，/]/).map((item) => item.trim().split(/\s/)[0]);
       assert.ok(!items.includes("R"), `${path}: "${block}" lists R`);
     }
+  }
+});
+
+// Chinese copy takes full-width brackets（…）like the rest of its punctuation; the diagram had half-width ones.
+test("brackets beside Chinese are full-width on every page, in its descriptions and alt texts, and in its diagrams", async () => {
+  const halfWidth = /[(][^()]*\p{Script=Han}|\p{Script=Han}[^()]*[)]|\p{Script=Han}\s*[(]|[)]\s*\p{Script=Han}/u;
+  for (const [path, { html }] of pages) {
+    const attributes = Array.from(html.matchAll(/\s(?:alt|title|content|aria-label)="([^"]*)"/g), ([, value]) => decodeEntities(value));
+    const diagrams = (await svgTexts(html)).flatMap((text) => text.split("\n"));
+    for (const text of [...textBlocks(html), ...attributes, ...diagrams]) assert.doesNotMatch(text, halfWidth, `${path}: half-width brackets in "${text}"`);
+  }
+});
+
+test("the LLaMA diagram names its three marketplaces in one line of text", async () => {
+  for (const path of ["/", "/llama-marketing-system"]) {
+    const lines = (await svgTexts(pages.get(path).html)).flatMap((text) => text.split("\n"));
+    const named = lines.filter((line) => /Amazon|Walmart|eBay/.test(line));
+    assert.deepEqual(named, ["Amazon · Walmart · eBay"], path);
   }
 });
 

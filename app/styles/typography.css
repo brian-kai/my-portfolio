@@ -46,9 +46,9 @@ figcaption {
 
 /* Short Chinese intros (a section's description, the About lead, Contact). Chromium's `pretty`
    only keeps a single character off the last line, so these could still end on two or three:
-   their phrases are inline blocks (phrases() in app/components/line-breaks.tsx), so lines break
-   between phrases, and these even the lines out. Body text keeps `pretty`, its last characters held
-   together by keepTail. Unlayered, like the rules above, so they override them. */
+   their phrases are inline blocks (phrases() in app/components/words.tsx), so lines break between
+   phrases, and these even the lines out. Body text keeps `pretty`. Unlayered, like the rules above,
+   so they override them. */
 .text-phrase {
   text-wrap: balance;
 }
@@ -58,6 +58,15 @@ figcaption {
   .text-phrase-md {
     text-wrap: balance;
   }
+}
+
+/* Chinese set word by word (words() in app/components/words.tsx): a line breaks at a space, after
+   punctuation or at a <wbr>, which sit between words, never between two characters of one. Without
+   the subpages' `overflow-wrap: anywhere`, which would let `balance` cut a word to even out a
+   heading; tests/e2e/line-breaks.e2e.mjs checks that every stretch fits its line from 320px. */
+.text-words {
+  word-break: keep-all;
+  overflow-wrap: normal;
 }
 
 @layer base {

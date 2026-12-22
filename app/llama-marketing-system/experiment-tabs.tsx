@@ -1,20 +1,21 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import BarMetric from "../components/bar-metric";
 
+/** `setup`, `finding` and the metrics' labels come as nodes, their line breaks set on the server (app/components/words.tsx). */
 export type MetricExperiment = {
   title: string;
-  setup: string;
-  metrics: [string, string][];
-  finding: string;
+  setup: ReactNode;
+  metrics: [value: string, label: ReactNode][];
+  finding: ReactNode;
 };
 
 export type HumanExperiment = {
   title: string;
-  setup: string;
+  setup: ReactNode;
   scores: [string, number][];
-  finding: string;
+  finding: ReactNode;
 };
 
 type ExperimentTabsProps = {
@@ -36,7 +37,7 @@ function MetricGrid({
   metrics,
   expanded,
 }: {
-  metrics: [string, string][];
+  metrics: MetricExperiment["metrics"];
   expanded: boolean;
 }) {
   return (
@@ -46,7 +47,7 @@ function MetricGrid({
       }`}
     >
       {metrics.map(([value, label]) => (
-        <div key={label} className="flex flex-col bg-cell px-4 py-3.5">
+        <div key={value} className="flex flex-col bg-cell px-4 py-3.5">
           <dt className="order-last mt-1 text-sm leading-5 text-ink-muted">{label}</dt>
           <dd
             className={`stat-value font-semibold tracking-tight text-ink ${

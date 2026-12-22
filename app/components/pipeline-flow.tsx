@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { words } from "./words";
 
 export type PipelineStep = {
   index?: string;
@@ -62,13 +63,13 @@ export default function PipelineFlow({ label, steps, className }: PipelineFlowPr
                   {step.index}
                 </span>
               ) : null}
-              <p className="font-semibold leading-snug tracking-tight text-ink">{step.title}</p>
+              <p className="font-semibold leading-snug tracking-tight text-ink">{words(step.title)}</p>
               <p
                 className={`mt-1 text-sm leading-6 ${
                   step.accent ? "text-ink" : "text-ink-secondary"
                 }`}
               >
-                {step.detail}
+                {words(step.detail)}
               </p>
             </div>
           </Fragment>

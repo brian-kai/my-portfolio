@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { findActiveSection, scrollToSection } from "./scroll-to-section";
+import { findActiveSection, scrollToSection, watchClickedSection } from "./scroll-to-section";
 
 type NavItem = {
   label: string;
@@ -10,7 +10,8 @@ type NavItem = {
 
 /** Inline section nav from lg up (below that the MobileMenu drawer takes over). Colours come from the page's --accent. */
 export default function ActiveSectionNav({ items }: { items: NavItem[] }) {
-  // Same rule as the drawer: the section under the reading line, none while on a hero.
+  // Same rule as the drawer: the section just clicked, else the one under the reading line, none while
+  // on a hero.
   const [activeHref, setActiveHref] = useState<string | null>(null);
 
   useEffect(() => {
@@ -27,10 +28,12 @@ export default function ActiveSectionNav({ items }: { items: NavItem[] }) {
     update();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
+    const unwatch = watchClickedSection(update);
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
+      unwatch();
     };
   }, [items]);
 

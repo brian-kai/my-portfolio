@@ -2,12 +2,13 @@ import { automation, minutes, accuracy, gain, generation, relativeGain, human, e
 import { seoDemoUrl } from "./site-config";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
-import { joined, keepTail } from "./components/line-breaks";
+import { joined } from "./components/line-breaks";
 import { llamaAwards, medalTones } from "./llama-awards";
 import { workflowInternship } from "./resume-highlights";
 
 import SectionHeader from "./components/section-header";
 import TagList from "./components/tag-list";
+import { words } from "./components/words";
 import WorkflowPreview, { ZoomHint, type WorkflowStage } from "./components/workflow-preview";
 import LightboxImage from "./lightbox-image";
 import MoreProjects, { type MoreProject, type MoreProjectPaper } from "./more-projects";
@@ -112,7 +113,7 @@ const moreProjects: MoreProject[] = [
     title: "用電趨勢分析",
     summary: "整理 2020–2023 年每日用電資料，以 Python 進行趨勢分析、異常檢測與模型訓練。",
     // From the poster: daily kWh of sites A, C, E, G and I; a next-day forecast per site, more accurate
-    // for A and C; anomalies located with box plots and Z-scores. LSTM as in app/page.tsx and app/honor-student.
+    // for A and C; anomalies located with box plots and Z-scores. LSTM as in app/(home)/page.tsx and app/honor-student.
     scope: {
       label: "範圍",
       title: "5 個廠域 · 每日用電（kWh）",
@@ -134,7 +135,7 @@ function ProjectSteps({ steps, className = "mt-5" }: { steps: string[][]; classN
           <dt className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
             {label}
           </dt>
-          <dd className="mt-1 text-[15px] leading-7 text-ink">{keepTail(value)}</dd>
+          <dd className="mt-1 text-[15px] leading-7 text-ink">{words(value)}</dd>
         </div>
       ))}
     </dl>
@@ -146,12 +147,12 @@ function PaperLine({ paper, className = "" }: { paper: MoreProjectPaper; classNa
   return (
     <p className={`max-w-[42em] border-l-2 border-line-default pl-3 text-sm leading-6 text-ink-secondary ${className}`}>
       <span className="font-semibold text-ink">論文｜{paper.venue}</span>
-      <span className="block">{keepTail(paper.title)}</span>
+      <span className="block">{words(paper.title)}</span>
     </p>
   );
 }
 
-/** Everything inside the homepage's #projects section; the section itself (anchor, spacing) stays in app/page.tsx. */
+/** Everything inside the homepage's #projects section; the section itself (anchor, spacing) stays in app/(home)/page.tsx. */
 export default function ProjectsShowcase() {
   return (
     <>
@@ -182,7 +183,7 @@ export default function ProjectsShowcase() {
               />
             </div>
             <figcaption className="mt-3 text-sm text-ink-muted">
-              系統架構：資料 → 偏好分析 → LLaMA 3 → 評估（點圖可放大）
+              {words("系統架構：資料 → 偏好分析 → LLaMA 3 → 評估（點圖可放大）")}
             </figcaption>
           </figure>
 
@@ -195,8 +196,8 @@ export default function ProjectsShowcase() {
                 ★ {llamaShowcase.award}
               </span>
             </div>
-            <h3 className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-ink md:text-3xl">{llamaShowcase.title}</h3>
-            <p className="mt-3 text-sm leading-6 text-ink-secondary">{keepTail(llamaShowcase.role)}</p>
+            <h3 className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-ink md:text-3xl">{words(llamaShowcase.title)}</h3>
+            <p className="mt-3 text-sm leading-6 text-ink-secondary">{words(llamaShowcase.role)}</p>
             <PaperLine paper={llamaShowcase.paper} className="mt-4" />
             <ProjectSteps steps={llamaShowcase.steps} />
             <TagList items={llamaShowcase.tags} className="mt-5" />

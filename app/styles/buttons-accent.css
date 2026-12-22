@@ -236,7 +236,9 @@
   }
 
   /* The homepage sidebar's section nav (app/side-nav.tsx): number, rule, label. The section being
-     read gets the long bright rule, white text and an emerald number; hover half-lengthens the rule. */
+     read gets the long bright rule, white text and an emerald number; hover half-lengthens the rule.
+     A row's text and rule change together, and a row goes out faster than the next one lights up, so
+     two never look current at once. */
   .side-nav-link {
     display: inline-flex;
     align-items: center;
@@ -261,8 +263,12 @@
     flex: none;
     background-color: var(--border-strong);
     transition:
-      width var(--duration-slow) var(--ease-out),
-      background-color var(--duration-slow) var(--ease-out);
+      width var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+  .side-nav-link[aria-current="true"],
+  .side-nav-link[aria-current="true"] > * {
+    transition-duration: var(--duration-base);
   }
   .side-nav-link:hover {
     color: var(--text-primary);

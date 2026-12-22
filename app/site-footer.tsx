@@ -1,6 +1,6 @@
 import Arrow from "./arrow-icon";
 import { container } from "./home-layout";
-import { githubUrl, linkedinUrl, resumeHref } from "./site-config";
+import { copyright, githubUrl, linkedinUrl, resumeHref } from "./site-config";
 import BrandLogo from "@/components/BrandLogo";
 import SmartLink from "./smart-link";
 
@@ -31,7 +31,7 @@ export default function SiteFooter({ items, className = "" }: SiteFooterProps) {
       <div className={`${container} flex flex-col gap-6 px-5 pb-21 pt-10 text-sm text-ink-muted sm:px-6 md:px-8 md:pb-24 lg:flex-row lg:items-center lg:justify-between`}>
         <div>
           <BrandLogo />
-          <p className="mt-3 text-xs text-ink-muted">© 2026 Kevin Huang | Kai-Chun Huang. All rights reserved.</p>
+          <p className="mt-3 text-xs text-ink-muted">{copyright}</p>
         </div>
         <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {items.map((item) => (

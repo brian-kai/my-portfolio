@@ -36,6 +36,21 @@ function Pending({ onClose }: Pick<ProofViewerProps, "onClose">) {
   );
 }
 
+/**
+ * The magnifier in the corner of a card's image while the card is hovered or focused. The card says
+ * in words that it opens (查看, 放大查看), on touch screens too, so this only confirms it.
+ */
+export function ZoomCue() {
+  return (
+    <span
+      aria-hidden="true"
+      className="motion-reduce-transform pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 scale-90 items-center justify-center rounded-lg border border-[rgb(var(--accent)/0.6)] bg-[var(--bg-nav)] text-[rgb(var(--accent-strong))] opacity-0 shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 group-has-[>button:focus-visible]:scale-100 group-has-[>button:focus-visible]:opacity-100"
+    >
+      <ZoomIcon className="h-4 w-4" />
+    </span>
+  );
+}
+
 /** The magnifier on images that open in the viewer. */
 export function ZoomIcon({ className }: { className: string }) {
   return (

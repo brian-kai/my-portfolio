@@ -1,54 +1,53 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import ProofViewer, { ZoomIcon, type ProofViewerItem } from "./viewer";
+import { useState, type ReactNode } from "react";
+import Arrow from "./arrow-icon";
+import ProofViewer, { ZoomCue, type ProofViewerItem } from "./viewer";
 
-type LightboxItem = ProofViewerItem & { description?: string };
+type LightboxItem = ProofViewerItem & {
+  /** A certificate or letter, shown whole on its mat; anything else is a photo, which fills its frame. */
+  paper?: boolean;
+  /** Text under the title, as a node: its line breaks are set on the server (app/components/words.tsx). */
+  description?: ReactNode;
+};
 
 type ImageLightboxGalleryProps = {
   items: LightboxItem[];
-  actionLabel?: string;
-  cardClassName?: string;
+  /** The card's one visible cue that it opens, e.g. "放大照片". */
+  actionLabel: string;
   gridClassName: string;
-  imageClassName: string;
-  imageSizes: string;
-  imageWrapperClassName: string;
-  showDescription?: boolean;
-  showTitle?: boolean;
+  /** The photos' frame, its shape above all, and the `sizes` they load at. */
+  photoClassName?: string;
+  photoSizes?: string;
+  cardClassName?: string;
   titleClassName?: string;
   variant: "emerald" | "amber";
 };
 
 const variantClasses = {
-  emerald: {
-    focus: "focus-visible:outline-[rgb(var(--accent))]",
-    hoverBorder: "hover:border-line-strong",
-    zoomHover: "group-hover:border-[rgb(var(--accent)/0.65)] group-hover:text-[rgb(var(--accent-strong))]",
-  },
-  amber: {
-    focus: "focus-visible:outline-amber-300",
-    hoverBorder: "hover:border-amber-300/45",
-    zoomHover: "group-hover:border-amber-300/65 group-hover:text-amber-200",
-  },
+  emerald: "focus-visible:outline-[rgb(var(--accent))] hover:border-line-strong",
+  amber: "focus-visible:outline-amber-300 hover:border-amber-300/45",
 };
 
+/**
+ * Images that open in the viewer, a card each. A certificate gets a 3:4 frame, just wider than an A4
+ * page, so its mat is an even margin with no empty sides. A photo beside one is as tall as it is
+ * from sm up, whatever the photo's own shape.
+ */
 export default function ImageLightboxGallery({
   items,
   actionLabel,
-  cardClassName,
   gridClassName,
-  imageClassName,
-  imageSizes,
-  imageWrapperClassName,
-  showDescription = false,
-  showTitle = false,
-  titleClassName = "text-lg font-semibold tracking-tight text-ink md:text-xl",
+  photoClassName = "aspect-[4/3]",
+  photoSizes,
+  cardClassName = "rounded-2xl",
+  titleClassName = "text-base font-semibold tracking-tight text-ink md:text-lg",
   variant,
 }: ImageLightboxGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const styles = variantClasses[variant];
-  const interactiveCardClassName = "pressable motion-reduce-transform cursor-zoom-in";
+  const hasPaper = items.some((item) => item.paper);
+
   return (
     <>
       <div className={gridClassName}>
@@ -57,57 +56,53 @@ export default function ImageLightboxGallery({
             key={item.title}
             type="button"
             onClick={() => setSelectedIndex(index)}
-            aria-label={showTitle || showDescription || actionLabel ? undefined : `放大檢視：${item.title}`}
             data-tone={variant === "amber" ? "amber" : undefined}
-            className={
-              cardClassName
-                ? `${interactiveCardClassName} ${cardClassName}`
-                : `${interactiveCardClassName} surface-card-interactive group flex h-full flex-col overflow-hidden rounded-2xl text-left ${styles.hoverBorder} ${styles.focus}`
-            }
+            className={`pressable motion-reduce-transform surface-card-interactive group flex h-full cursor-zoom-in flex-col overflow-hidden text-left ${variantClasses[variant]} ${cardClassName}`}
           >
-            <div className={`relative overflow-hidden ${imageWrapperClassName}`}>
-              <Image
-                src={item.image}
-                alt={item.alt ?? item.title}
-                className={`motion-reduce-transform ${imageClassName}`}
-                sizes={imageSizes}
-              />
-              {/* Subtle zoom badge so gallery items read as zoomable without hovering. */}
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:bg-elevated ${styles.zoomHover}`}
+            {item.paper ? (
+              <div className="paper-mat relative aspect-[3/4] w-full border-b border-line-subtle">
+                {/* An absolute box has a definite size for the page to fit into, whichever way it is tighter. */}
+                <div className="absolute inset-3 flex items-center justify-center md:inset-3.5">
+                  <Image
+                    src={item.image}
+                    alt={item.alt ?? item.title}
+                    sizes="(min-width: 1024px) 280px, (min-width: 640px) 40vw, 80vw"
+                    className="paper motion-reduce-transform h-auto max-h-full w-auto max-w-full rounded-md shadow-[0_8px_24px_rgb(0_0_0/0.32)] motion-safe:group-hover:scale-[1.02]"
+                  />
+                </div>
+                <ZoomCue />
+              </div>
+            ) : (
+              <div
+                className={`relative w-full overflow-hidden border-b border-line-subtle bg-cell ${
+                  hasPaper ? "aspect-[4/3] sm:aspect-auto sm:flex-1" : photoClassName
+                }`}
               >
-                <ZoomIcon className="h-4 w-4" />
-              </span>
-            </div>
+                <Image
+                  src={item.image}
+                  alt={item.alt ?? item.title}
+                  sizes={photoSizes}
+                  className="motion-reduce-transform absolute inset-0 h-full w-full object-cover transition duration-200 ease-out motion-safe:group-hover:scale-[1.02]"
+                />
+                <ZoomCue />
+              </div>
+            )}
 
-            {showTitle || showDescription || actionLabel ? (
-              <div className="flex flex-1 flex-col border-t border-line-subtle p-4 md:p-5">
-                {showTitle ? (
-                  <h3
-                    className={`${titleClassName} ${
-                      actionLabel && !showDescription ? "mb-6" : ""
-                    }`}
-                  >
-                    {item.title}
-                  </h3>
-                ) : null}
-
-                {showDescription && item.description ? (
-                  <p className="mb-6 mt-2 text-[15px] leading-7 text-ink-secondary md:text-base">
-                    {item.description}
-                  </p>
-                ) : null}
-
-                {actionLabel ? (
-                  <div
-                    className="btn btn-secondary btn-sm btn-in-card mt-auto w-fit rounded-xl"
-                  >
-                    {actionLabel}
-                  </div>
+            <div
+              className={`flex w-full gap-x-4 p-4 md:p-5 ${item.paper || !hasPaper ? "flex-1" : ""} ${
+                item.description ? "flex-col gap-y-5" : "flex-wrap items-end justify-between gap-y-1"
+              }`}
+            >
+              <div className="min-w-0">
+                <h3 className={titleClassName}>{item.title}</h3>
+                {item.description ? (
+                  <p className="mt-2 text-[15px] leading-7 text-ink-secondary md:text-base">{item.description}</p>
                 ) : null}
               </div>
-            ) : null}
+              <span className={`link-arrow shrink-0 ${item.description ? "mt-auto" : "ml-auto"}`}>
+                {actionLabel} <Arrow />
+              </span>
+            </div>
           </button>
         ))}
       </div>

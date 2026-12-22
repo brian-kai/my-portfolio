@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Arrow, { arrowFor } from "../arrow-icon";
+import { words } from "./words";
 
 export type HeroProofItem = {
   label: string;
@@ -45,7 +46,7 @@ export default function ProofGrid({ items }: { items: HeroProofItem[] }) {
                 >
                   {proof.value}
                 </span>
-                <span className="mt-2 text-sm leading-6 text-ink-secondary">{proof.detail}</span>
+                <span className="mt-2 text-sm leading-6 text-ink-secondary">{words(proof.detail)}</span>
                 <span className="link-arrow mt-auto pt-3">
                   {proof.action} <Arrow kind={arrowFor(proof.href)} />
                 </span>

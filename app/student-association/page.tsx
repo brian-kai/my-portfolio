@@ -3,6 +3,7 @@ import SubpageFrame from "../subpage-frame";
 import SectionHeader from "../components/section-header";
 import StatStrip from "../components/stat-strip";
 import TagList from "../components/tag-list";
+import { words } from "../components/words";
 import ImageLightboxGallery from "../image-lightbox-gallery";
 import LightboxImage from "../lightbox-image";
 
@@ -49,17 +50,17 @@ const stats = [
 const photos = [
   {
     title: "捌零重逢文化季",
-    description: "擔任攤販長：攤位規劃、人員排班與現場管理。",
+    description: words("擔任攤販長：攤位規劃、人員排班與現場管理。"),
     image: cultureFestivalImage,
   },
   {
     title: "耶誕晚會",
-    description: "工作人員：前期準備、場地布置與現場秩序維持。",
+    description: words("工作人員：前期準備、場地布置與現場秩序維持。"),
     image: christmasPartyImage,
   },
   {
     title: "工工之夜",
-    description: "工作人員：現場流程執行與人員協調。",
+    description: words("工作人員：現場流程執行與人員協調。"),
     image: departmentNightImage,
   },
 ];
@@ -94,7 +95,7 @@ export default function StudentAssociationPage() {
         />
 
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
-          <div className="hero-intro min-w-0">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
                 <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
@@ -105,15 +106,14 @@ export default function StudentAssociationPage() {
               </span>
             </div>
             <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">系學會活動組長</h1>
-            <p className="mt-2 text-lg font-semibold text-amber-200">逢甲大學工業工程與系統管理學系系學會</p>
+            <p className="mt-2 text-lg font-semibold text-amber-200">{words("逢甲大學工業工程與系統管理學系系學會")}</p>
             <p className="mt-5 text-base leading-[1.8] text-ink-secondary">
-              大三起加入系學會擔任活動組長，從活動企劃、表單與流程設計到當天的人員調度與突發狀況處理，
-              在有限時間內把活動從規劃帶到落地。
+              {words("大三起加入系學會擔任活動組長，從活動企劃、表單與流程設計到當天的人員調度與突發狀況處理，在有限時間內把活動從規劃帶到落地。")}
             </p>
             <StatStrip items={stats} columns={3} className="mt-8" />
           </div>
 
-          <figure className="hero-panel surface-panel relative overflow-hidden rounded-2xl border-amber-200/20 bg-cell">
+          <figure className="surface-panel relative overflow-hidden rounded-2xl border-amber-200/20 bg-cell">
             <LightboxImage
               src={cultureFestivalImage}
               alt="捌零重逢文化季活動照片"
@@ -138,9 +138,9 @@ export default function StudentAssociationPage() {
               <span className="w-fit rounded-lg border border-amber-300/35 bg-amber-300/[0.1] px-3 py-1 text-sm font-semibold text-amber-200">
                 {event.role}
               </span>
-              <h3 className="mt-4 text-xl font-semibold leading-snug tracking-tight text-ink">{event.title}</h3>
+              <h3 className="mt-4 text-xl font-semibold leading-snug tracking-tight text-ink">{words(event.title)}</h3>
               <p className="mt-0.5 text-sm font-semibold text-amber-200">{event.subtitle}</p>
-              <p className="mt-3 text-sm leading-[1.75] text-ink-secondary">{event.description}</p>
+              <p className="mt-3 text-sm leading-[1.75] text-ink-secondary">{words(event.description)}</p>
               <TagList items={event.skills} className="mt-auto pt-5" />
             </li>
           ))}
@@ -154,7 +154,7 @@ export default function StudentAssociationPage() {
           </p>
           <TagList items={supportedEvents} variant="accent" />
           <p className="text-sm leading-6 text-ink-secondary md:ml-auto md:text-right">
-            前期準備、場地布置、流程執行與秩序維持
+            {words("前期準備、場地布置、流程執行與秩序維持")}
           </p>
         </div>
       </section>
@@ -166,11 +166,7 @@ export default function StudentAssociationPage() {
             items={photos}
             actionLabel="放大照片"
             gridClassName="grid gap-5 md:grid-cols-3"
-            imageClassName="aspect-[4/3] w-full object-cover object-center transition duration-200 ease-out group-hover:scale-[1.02]"
-            imageWrapperClassName="w-full overflow-hidden border-b border-line-subtle"
-            imageSizes="(min-width: 768px) 33vw, 100vw"
-            showDescription
-            showTitle
+            photoSizes="(min-width: 768px) 33vw, 100vw"
             titleClassName="text-lg font-semibold tracking-tight text-ink md:text-xl"
             variant="amber"
           />
@@ -181,10 +177,10 @@ export default function StudentAssociationPage() {
         <SectionHeader eyebrow="Official proof" title="系學會服務獎狀" />
         <div
           data-reveal
-          className="surface-panel mt-8 grid overflow-hidden rounded-2xl md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+          className="surface-panel mt-8 grid overflow-hidden rounded-2xl md:grid-cols-[20rem_minmax(0,1fr)]"
         >
-          <div className="flex items-center justify-center border-b border-line-subtle bg-cell p-5 md:border-b-0 md:border-r md:p-7">
-            <div className="w-full max-w-[340px] shadow-[var(--shadow-panel)]">
+          <div className="paper-mat flex items-center justify-center border-b border-line-subtle p-4 md:border-b-0 md:border-r md:p-5">
+            <div className="w-full max-w-[340px] shadow-[0_8px_24px_rgb(0_0_0/0.32)]">
               <LightboxImage
                 src={studentAssociationAward}
                 alt="系學會服務獎狀"
@@ -201,7 +197,7 @@ export default function StudentAssociationPage() {
             </p>
             <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">系學會活動組長 服務獎狀</h3>
             <p className="mt-3 text-[15px] leading-[1.75] text-ink-secondary">
-              系學會正式核發的服務獎狀，肯定擔任活動組長期間在活動規劃、團隊協作與現場執行上的貢獻。
+              {words("系學會正式核發的服務獎狀，肯定擔任活動組長期間在活動規劃、團隊協作與現場執行上的貢獻。")}
             </p>
             <p className="mt-4 text-sm text-ink-muted">點獎狀可放大檢視。</p>
           </div>

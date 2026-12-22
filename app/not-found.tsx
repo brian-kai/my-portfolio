@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
+import { words } from "./components/words";
 import StatusPage from "./status-page";
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export default function NotFound() {
         找不到這個頁面
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-[1.8] text-ink-secondary md:text-lg">
-        網址可能打錯了，或是這個頁面已經搬家。可以回到首頁，或從下面的入口繼續看。
+        {words("網址可能打錯了，或是這個頁面已經搬家。可以回到首頁，或從下面的入口繼續看。")}
       </p>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -50,7 +51,7 @@ export default function NotFound() {
                   0{index + 1}
                 </span>
                 <span className="mt-1 block text-base font-semibold tracking-tight text-ink">{destination.label}</span>
-                <span className="mt-0.5 block text-sm leading-6 text-ink-secondary">{destination.note}</span>
+                <span className="mt-0.5 block text-sm leading-6 text-ink-secondary">{words(destination.note)}</span>
               </span>
               <Arrow className="arrow-accent shrink-0" />
             </Link>

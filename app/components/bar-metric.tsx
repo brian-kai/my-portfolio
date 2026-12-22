@@ -1,11 +1,13 @@
+import type { ReactNode } from "react";
+
 type BarAccent = "emerald" | "amber" | "muted";
 
 type BarMetricProps = {
-  label: string;
+  label: ReactNode;
   valueText: string;
   percent: number;
   secondaryPercent?: number;
-  secondaryText?: string;
+  secondaryText?: ReactNode;
   deltaText?: string;
   accent?: BarAccent;
   className?: string;

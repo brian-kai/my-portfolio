@@ -110,7 +110,7 @@ html {
   }
 }
 
-/* The homepage's sticky sidebar (app/page.tsx) is one window tall. On shorter desktop windows its
+/* The homepage's sticky sidebar (app/(home)/page.tsx) is one window tall. On shorter desktop windows its
    spacing tightens in two steps, so the nav and the contact row stay in view down to about 650px
    (1024px wide), 640px (1280px) or 620px (1440px and up); below that the sidebar scrolls on its
    own. Registered after the breakpoints, so lg-short:/lg-shorter: utilities override lg: and xl:
@@ -163,9 +163,34 @@ section[tabindex="-1"]:focus {
   }
 }
 
+/* Loading placeholders (app/skeletons). */
 .skeleton-shimmer {
   position: relative;
   overflow: hidden;
+}
+
+/* A bar on each line of a text, from the text itself (data-text): generated content, so it is not in
+   the page's text, set in the element's own type but not painted. Each bar is a rule between two
+   round caps, all in one opaque tint of the text's colour, so where they overlap does not show. */
+.skeleton-text::before {
+  --bar: 0.62em;
+  --tint: color-mix(in srgb, currentColor 13%, var(--bg-canvas));
+  --cap: radial-gradient(closest-side, var(--tint) 96%, transparent);
+  content: attr(data-text);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background:
+    var(--cap) left center / var(--bar) var(--bar) no-repeat,
+    var(--cap) right center / var(--bar) var(--bar) no-repeat,
+    linear-gradient(var(--tint), var(--tint)) center / calc(100% - var(--bar)) var(--bar) no-repeat;
+  word-break: keep-all;
+  -webkit-text-fill-color: transparent;
+}
+
+/* A button's label, for its width only. */
+.skeleton-label::before {
+  content: attr(data-text);
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -184,17 +209,6 @@ section[tabindex="-1"]:focus {
     animation: skeleton-sweep 1.8s var(--ease-out) infinite;
   }
 
-  /* Slide only, never fade: text that starts at opacity 0 is not painted until the
-     animation runs, which delayed the largest contentful paint by ~0.8s. */
-  .hero-intro > *, .hero-panel {
-    animation: hero-enter 550ms var(--ease-out) backwards;
-  }
-  .hero-intro > :nth-child(2) { animation-delay: 70ms; }
-  .hero-intro > :nth-child(3) { animation-delay: 140ms; }
-  .hero-intro > :nth-child(4) { animation-delay: 210ms; }
-  .hero-intro > :nth-child(5) { animation-delay: 280ms; }
-  .hero-panel { animation-delay: 180ms; }
-  .hero-intro > :focus-within, .hero-panel:focus-within { animation: none; }
   .drawer-panel { animation: drawer-enter 180ms var(--ease-out); }
 }
 
@@ -208,11 +222,6 @@ section[tabindex="-1"]:focus {
   to { translate: 0 0; opacity: 1; }
 }
 
-@keyframes hero-enter {
-  from { translate: 0 14px; }
-  to { translate: 0 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -220,7 +229,9 @@ section[tabindex="-1"]:focus {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    /* None, not a very short one, which would also run on the sizes a breakpoint changes and hold the
+       old ones for a frame (from lg the homepage's right column would start 0px wide). */
+    transition: none !important;
   }
 }
 

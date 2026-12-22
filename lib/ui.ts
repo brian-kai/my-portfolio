@@ -30,6 +30,9 @@ export const READING_LINE = 0.35;
 /** Within this distance (px) of the bottom of the page, the last section is the current one. */
 export const PAGE_END_SLACK = 24;
 
+/** Where the page is scrolled to, in px. */
+export type PageView = { scrollY: number; viewportHeight: number; pageHeight: number };
+
 /**
  * Index of the section being read: the last one whose top has reached the reading line, the last
  * one at the end of the page, and none while the reader is still above the first section.
@@ -37,10 +40,10 @@ export const PAGE_END_SLACK = 24;
  */
 export function sectionAtReadingLine(
   tops: readonly number[],
-  view: { scrollY: number; viewportHeight: number; pageHeight: number },
+  view: PageView,
 ): number | null {
   if (tops.length === 0) return null;
-  if (view.scrollY + view.viewportHeight >= view.pageHeight - PAGE_END_SLACK) return tops.length - 1;
+  if (atPageEnd(view)) return tops.length - 1;
   let current: number | null = null;
   tops.forEach((top, index) => {
     if (top <= view.viewportHeight * READING_LINE) current = index;
@@ -48,8 +51,21 @@ export function sectionAtReadingLine(
   return current;
 }
 
+const atPageEnd = (view: PageView) => view.scrollY + view.viewportHeight >= view.pageHeight - PAGE_END_SLACK;
+
+/**
+ * Whether a scroll to a section got there: its top is at `landing`, where a link puts it, or it is
+ * under the reading line, or in view where the page ends. Not if the reader stopped on the way.
+ */
+export function reachedSection(section: { top: number; bottom: number }, landing: number, view: PageView): boolean {
+  if (Math.abs(section.top - landing) <= 2) return true;
+  const line = view.viewportHeight * READING_LINE;
+  if (section.top <= line && section.bottom > line) return true;
+  return atPageEnd(view) && section.top < view.viewportHeight && section.bottom > 0;
+}
+
 /** Share of the page scrolled past, for the reading-progress bar. */
-export function readingProgress(view: { scrollY: number; viewportHeight: number; pageHeight: number }): number {
+export function readingProgress(view: PageView): number {
   const max = view.pageHeight - view.viewportHeight;
   // iOS reports a negative scrollY (or one past the end) while the page bounces.
   return max > 0 ? Math.min(Math.max(view.scrollY / max, 0), 1) : 0;
@@ -66,7 +82,7 @@ export type BackToTopState = { visible: boolean; anchorY: number };
  */
 export function nextBackToTop(
   state: BackToTopState,
-  view: { scrollY: number; viewportHeight: number; pageHeight: number },
+  view: PageView,
 ): BackToTopState {
   const { scrollY, viewportHeight, pageHeight } = view;
   const delta = scrollY - state.anchorY;

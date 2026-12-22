@@ -63,7 +63,7 @@ const certificates: Certificate[] = [
   },
 ];
 
-/** Everything inside the homepage's #certificates section; the section itself (anchor, spacing) stays in app/page.tsx. */
+/** Everything inside the homepage's #certificates section; the section itself (anchor, spacing) stays in app/(home)/page.tsx. */
 export default function CertificatesSection() {
   return (
     <>

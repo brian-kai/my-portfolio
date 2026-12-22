@@ -3,8 +3,8 @@ import { awardTitle } from "./llama-awards";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
 import BackToTop from "./back-to-top";
-import { phrases } from "./components/line-breaks";
-import { resumeHref } from "./site-config";
+import { phrases, words } from "./components/words";
+import ResumeButton from "./resume-button";
 
 // One entry per detail page, so every page can point at the next thing worth reading.
 const pages = {
@@ -85,8 +85,8 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
                   <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
                     {page.kind}
                   </span>
-                  <span className="mt-2.5 text-lg font-semibold leading-snug tracking-tight text-ink md:text-xl">{page.title}</span>
-                  <span className="mt-2 text-sm leading-6 text-ink-secondary">{page.note}</span>
+                  <span className="mt-2.5 text-lg font-semibold leading-snug tracking-tight text-ink md:text-xl">{words(page.title)}</span>
+                  <span className="mt-2 text-sm leading-6 text-ink-secondary">{words(page.note)}</span>
                   <span className="link-arrow mt-auto pt-5">
                     查看 <Arrow />
                   </span>
@@ -109,9 +109,7 @@ export default function SubpageFooter({ next }: { next: SubpageKey[] }) {
             <Link href="/#contact" className="btn btn-primary">
               聯絡我
             </Link>
-            <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
-              履歷 <Arrow kind="external" />
-            </a>
+            <ResumeButton className="btn-secondary" />
             <Link href="/" className="btn btn-ghost">
               回首頁 <Arrow />
             </Link>

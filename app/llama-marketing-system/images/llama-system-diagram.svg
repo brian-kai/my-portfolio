@@ -55,8 +55,7 @@
     <rect class="card" x="36" y="384" width="204" height="66" rx="10"/>
     <text x="58" y="425">行銷文案</text>
   </g>
-  <text x="138" y="484" text-anchor="middle" font-size="19" class="muted">Amazon · Walmart</text>
-  <text x="138" y="510" text-anchor="middle" font-size="19" class="muted">eBay</text>
+  <text x="138" y="484" text-anchor="middle" font-size="17" class="muted">Amazon · Walmart · eBay</text>
 
   <!-- Bus from sources to modules -->
   <path class="link" d="M240 221H262M240 319H262M240 417H262M262 221V417"/>
@@ -93,7 +92,7 @@
     <rect class="pill" x="566" y="406" width="112" height="44" rx="8"/>
     <text x="622" y="434" text-anchor="middle" class="pill-text">HDBSCAN</text>
   </g>
-  <text x="306" y="486" font-size="19" class="muted">+ OpenAI 資料增強(語氣 · 族群 · 主題)</text>
+  <text x="306" y="486" font-size="19" class="muted">+ OpenAI 資料增強（語氣 · 族群 · 主題）</text>
 
   <!-- Modules into core -->
   <path class="link" d="M698 215C716 215 716 285 732 285" marker-end="url(#arrow)"/>

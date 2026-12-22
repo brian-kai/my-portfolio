@@ -202,15 +202,6 @@ export function useToast(): { toast: (options: ToastOptions) => void } {
   return useContext(ToastContext);
 }
 
-export function Skeleton({ className }: { className?: string }): React.ReactElement {
-  return (
-    <div
-      aria-hidden="true"
-      className={`skeleton-shimmer rounded-lg border border-line-subtle bg-elevated/90 ${className ?? ""}`.trim()}
-    />
-  );
-}
-
 export function Spinner({ label, className }: { label?: string; className?: string }): React.ReactElement {
   return (
     <span

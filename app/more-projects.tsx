@@ -1,6 +1,7 @@
 import Arrow from "./arrow-icon";
 import BarMetric from "./components/bar-metric";
-import { joined, keepTail } from "./components/line-breaks";
+import { joined } from "./components/line-breaks";
+import { words } from "./components/words";
 import { isExternalHref } from "../lib/ui";
 import SmartLink from "./smart-link";
 
@@ -56,7 +57,7 @@ function NoteBox({ lead, detail }: { lead: string; detail: string }) {
   return (
     <p className="mt-4 max-w-[42em] border-l-2 border-line-default pl-3 text-sm leading-6 text-ink-muted">
       {joined(lead.split(" · "), "font-semibold text-ink")}
-      <span className="block">{keepTail(detail)}</span>
+      <span className="block">{words(detail)}</span>
     </p>
   );
 }
@@ -94,10 +95,10 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
                   project.featured ? "text-xl md:text-2xl" : "text-lg"
                 }`}
               >
-                {project.title}
+                {words(project.title)}
               </h4>
 
-              <p className="mt-2 max-w-[44em] text-sm leading-6 text-ink-secondary">{keepTail(project.summary)}</p>
+              <p className="mt-2 max-w-[44em] text-sm leading-6 text-ink-secondary">{words(project.summary)}</p>
 
               {project.paper ? <NoteBox lead={`論文｜${project.paper.venue}`} detail={project.paper.title} /> : null}
 
@@ -143,7 +144,7 @@ export default function MoreProjects({ heading, items }: MoreProjectsProps) {
                   <p className="stat-value text-4xl font-semibold tracking-tight tabular-nums text-[var(--gold-text)] md:text-5xl">
                     {project.stat.value}
                   </p>
-                  <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{keepTail(project.stat.label)}</p>
+                  <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{words(project.stat.label)}</p>
                   {project.comparison ? (
                     <BarMetric
                       label={project.comparison.label}

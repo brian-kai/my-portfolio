@@ -45,6 +45,13 @@ split layout, About Me opens it, and its portrait is the LCP element at 1440 × 
 768 × 1024 and 375 × 812 (on a 375 × 667 phone the hero text still is), so it is preloaded like
 the detail pages' hero photos. The figures above predate that layout.
 
+Line breaks between words and a skeleton per route, December 2026, against `3ad6d78`: the homepage's
+first paint went from 1,301 to 1,372 ms (nine alternating cold loads each, 375 × 812, 4 Mbps, CPU
+slowed four times). The difference is layout, 474 → 562 ms, for 336 places where a line may break and
+a skeleton that lays out the page's own text. Compressed, the homepage's HTML went from 67 to 81 KB
+(the skeleton is in it as markup and as data), its scripts stayed at 188 KB, and the skeletons that
+links in view fetch ahead added 20 KB after load.
+
 The lab homepage INP estimate from web-vitals fell from 168 to 136 ms for selecting an
 experience group, choosing a skill, opening the panorama and pressing Escape. It is a
 short scripted sample. Field p75 INP requires real visitor data.

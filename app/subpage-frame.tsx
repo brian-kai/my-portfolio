@@ -7,7 +7,7 @@ import MobileMenu from "./mobile-menu";
 import PageReveal from "./page-reveal";
 import ScrollProgress from "./scroll-progress";
 import BrandLogo from "@/components/BrandLogo";
-import { resumeHref } from "./site-config";
+import ResumeButton from "./resume-button";
 import SubpageFooter, { type SubpageKey } from "./subpage-footer";
 
 type SubpageFrameProps = {
@@ -67,9 +67,7 @@ export default function SubpageFrame({
             <Link href={backHref} className="btn btn-secondary btn-sm shrink-0">
               ← {backLabel}
             </Link>
-            <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm shrink-0">
-              Resume
-            </a>
+            <ResumeButton className="btn-primary btn-sm shrink-0" />
           </div>
         </div>
         <ScrollProgress />

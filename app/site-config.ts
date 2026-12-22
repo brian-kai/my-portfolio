@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const siteUrl = "https://my-portfolio-three-sooty-77.vercel.app";
 export const siteName = "Kevin Huang | Kai-Chun Huang";
 export const siteTitle = `${siteName} | AI Engineer`;
+export const copyright = `© 2026 ${siteName}. All rights reserved.`;
 /** Appended to every subpage title. */
 export const titleSuffix = " | Kevin Huang";
 export const siteDescription =

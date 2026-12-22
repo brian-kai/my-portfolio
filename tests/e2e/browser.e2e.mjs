@@ -457,6 +457,76 @@ test("section nav: highlights the section under the reading line (none on the he
   assert.deepEqual(failures, []);
 });
 
+// A click scrolls past the sections in between. The highlight used to run through them after the page,
+// and two rows of the sidebar looked current at once, the old one's long rule still shrinking.
+test("section nav: a click moves the highlight once, straight to its section, and the next scroll gives it back to the reading line", async () => {
+  const failures = [];
+  await Promise.all(
+    ["/", "/llama-marketing-system"].map(async (path) => {
+      const { page, context } = await open(path, DESKTOP, { reducedMotion: "no-preference" });
+      const links = page.locator(".nav-track a, .side-nav a");
+      const last = (await links.count()) - 1;
+      await page.evaluate(() => {
+        const links = Array.from(document.querySelectorAll(".nav-track a, .side-nav a"));
+        const current = () => links.flatMap((link, index) => (link.getAttribute("aria-current") === "true" ? [index] : [])).join("+") || "none";
+        window.__highlights = [current()];
+        new MutationObserver(() => current() !== window.__highlights.at(-1) && window.__highlights.push(current())).observe(document.querySelector("main"), {
+          attributes: true,
+          attributeFilter: ["aria-current"],
+          subtree: true,
+        });
+      });
+      for (const index of [last, 0, Math.ceil(last / 2)]) {
+        await page.evaluate(() => (window.__highlights = window.__highlights.slice(-1)));
+        await links.nth(index).click();
+        await page.waitForFunction((href) => {
+          const { top } = document.querySelector(href).getBoundingClientRect();
+          const landing = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+          return Math.abs(top - landing) < 2 || window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+        }, await links.nth(index).getAttribute("href"));
+        await settle(page);
+        await page.waitForTimeout(250);
+        const highlights = await page.evaluate(() => window.__highlights);
+        if (highlights.length !== 2 || highlights[1] !== String(index)) failures.push(`${path}: a click on link ${index} moved the highlight ${highlights.join(" → ")}`);
+      }
+
+      await page.mouse.move(1000, 450);
+      await page.mouse.wheel(0, 1400);
+      await page.waitForTimeout(150);
+      await settle(page);
+      await page.waitForTimeout(150);
+      const { found, expected } = await page.evaluate(() => {
+        const links = Array.from(document.querySelectorAll(".nav-track a, .side-nav a"));
+        const tops = links.map((link) => document.querySelector(link.getAttribute("href")).getBoundingClientRect().top);
+        const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24;
+        return {
+          found: links.findIndex((link) => link.getAttribute("aria-current") === "true"),
+          expected: atEnd ? links.length - 1 : tops.findLastIndex((top) => top <= window.innerHeight * 0.35),
+        };
+      });
+      if (found !== expected) failures.push(`${path}: scrolled by hand after a click, the nav highlights ${found}, the reader is in ${expected}`);
+      await context.close();
+    }),
+  );
+  assert.deepEqual(failures, []);
+});
+
+test("the sidebar nav's rows change whole, and one goes out no slower than the next lights up", async () => {
+  const { page, context } = await open("/", DESKTOP, { reducedMotion: "no-preference" });
+  const rows = await page.evaluate(() => {
+    const longest = (element) => Math.max(...getComputedStyle(element).transitionDuration.split(",").map((time) => parseFloat(time) * (time.trim().endsWith("ms") ? 1 : 1000)));
+    return Array.from(document.querySelectorAll(".side-nav a"), (link) => ({
+      current: link.getAttribute("aria-current") === "true",
+      times: [link, link.querySelector(".side-nav-index"), link.querySelector(".side-nav-rule")].map(longest),
+    }));
+  });
+  await context.close();
+  const lit = rows.filter((row) => row.current);
+  assert.equal(lit.length, 1);
+  for (const { times } of rows) assert.equal(new Set(times).size, 1, `a row's label, number and rule take ${times}ms`);
+  for (const { times } of rows.filter((row) => !row.current)) assert.ok(times[0] > 0 && times[0] <= lit[0].times[0], `${times[0]}ms to go out, ${lit[0].times[0]}ms to light up`);
+});
+
 // The homepage's split layout: from lg the identity column is sticky and one window tall. On
 // windows from 1024 × 768 (and 1366 × 657, a laptop's browser window) its nav, its social row and
 // its copyright must stay whole in the window, wherever the page is scrolled.
@@ -1147,6 +1217,35 @@ test("Honors & awards: cards that share a row end on one line, the middle one wi
   assert.deepEqual(failures, []);
 });
 
+test("Honors & awards: the cards that open a page answer the pointer and end in an arrow; the one that states a fact does neither", async () => {
+  const failures = [];
+  const { page, context } = await open("/", DESKTOP, { reducedMotion: "no-preference" });
+  const cards = page.locator("#experience h3", { hasText: /honors\s*&\s*awards/i }).locator("xpath=following-sibling::ul[1]/li/*");
+  const look = (card) =>
+    card.evaluate((element) => {
+      const { borderColor, backgroundColor, backgroundImage, transform, translate, boxShadow } = getComputedStyle(element);
+      return JSON.stringify({ borderColor, backgroundColor, backgroundImage, transform, translate, boxShadow });
+    });
+  assert.equal(await cards.count(), 3);
+  for (const card of await cards.all()) {
+    const [title, link, arrow] = await card.evaluate((element) => [
+      element.querySelector("p + p, h4, div + p")?.textContent.trim(),
+      element.matches("a[href]"),
+      element.lastElementChild.querySelector(".arrow-icon") !== null,
+    ]);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(300);
+    const rest = await look(card);
+    await card.hover();
+    await page.waitForTimeout(300);
+    const answers = (await look(card)) !== rest;
+    if (answers !== link) failures.push(`"${title}" ${link ? "opens a page but looks the same" : "opens nothing but changes"} under the pointer`);
+    if (arrow !== link) failures.push(`"${title}" ${link ? "opens a page but has no arrow" : "opens nothing but has an arrow"}`);
+  }
+  await context.close();
+  assert.deepEqual(failures, []);
+});
+
 /**
  * How many lines the text inside each rendered element takes (text nodes only, so an inline icon
  * is no line). Elements hidden at this width (display: none) are left out.
@@ -1179,73 +1278,6 @@ test("the hero's AI Engineer headline and both of its actions keep to one line a
     if (runs.length !== 3) failures.push(`@${width}px: ${runs.length} headline and action runs, not 3`);
     for (const { text, lines } of runs) if (lines !== 1) failures.push(`@${width}px "${text}" takes ${lines} lines`);
     await context.close();
-  }
-  assert.deepEqual(failures, []);
-});
-
-/**
- * Blocks of Chinese text (in `scope`) whose last line holds three characters or fewer, e.g. 「解法。」.
- * A block is a paragraph, list item, term or caption laid out as one run of inline text (inline
- * blocks included); a title broken at its space on purpose (.break-keep) is left out.
- */
-function shortLastLines(page, scope) {
-  return page.evaluate((scope) => {
-    const blocks = "p, li, dd, dt, figcaption, h1, h2, h3, h4";
-    const inlineOnly = (element) =>
-      Array.from(element.querySelectorAll("*")).every((child) => getComputedStyle(child).display.startsWith("inline"));
-    return Array.from(document.querySelectorAll(scope))
-      .filter(
-        (element) =>
-          element.matches(blocks) &&
-          !element.closest(".break-keep") &&
-          !element.querySelector(blocks) &&
-          element.getClientRects().length > 0 &&
-          /[\u4e00-\u9fff]/.test(element.textContent) &&
-          inlineOnly(element),
-      )
-      .flatMap((element) => {
-        // One entry per visible character, grouped into lines by its vertical middle.
-        const lines = [];
-        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-          for (let index = 0; index < node.textContent.length; index += 1) {
-            if (/\s/.test(node.textContent[index])) continue;
-            const range = document.createRange();
-            range.setStart(node, index);
-            range.setEnd(node, index + 1);
-            const box = range.getBoundingClientRect();
-            if (box.width === 0) continue;
-            const middle = box.top + box.height / 2;
-            const line = lines.at(-1);
-            if (line && Math.abs(middle - line.middle) < box.height / 2) line.text += node.textContent[index];
-            else lines.push({ middle, text: node.textContent[index] });
-          }
-        }
-        const last = lines.at(-1)?.text ?? "";
-        return lines.length > 1 && Array.from(last).length <= 3 && /[\u4e00-\u9fff]/.test(last)
-          ? [`「${last}」 ends "${element.textContent.replace(/\s+/g, " ").trim().slice(0, 24)}…"`]
-          : [];
-      });
-  }, scope);
-}
-
-// Chromium's text-wrap: pretty only keeps a single character off a paragraph's last line. Intros are
-// set phrase by phrase (.text-phrase) and body text keeps its last four characters together
-// (keepTail, app/components/line-breaks.tsx), so on the homepage no Chinese text ends on two or
-// three; on every page, neither does a section's description (SectionHeader) or other intro.
-test("no Chinese text on the homepage, and no intro on any page, ends on a line of three characters or fewer", async () => {
-  const failures = [];
-  for (const width of [320, 375, 414, 768, 1024, 1180, 1280, 1440, 1920]) {
-    const { page, context } = await open("/", { width, height: 900 });
-    for (const line of await shortLastLines(page, "main *")) failures.push(`/ @${width}px: ${line}`);
-    await context.close();
-  }
-  for (const path of paths.filter((path) => path !== "/")) {
-    for (const width of [375, 1024, 1440]) {
-      const { page, context } = await open(path, { width, height: 900 });
-      for (const line of await shortLastLines(page, "main :is(.text-phrase, .text-phrase-md)")) failures.push(`${path} @${width}px: ${line}`);
-      await context.close();
-    }
   }
   assert.deepEqual(failures, []);
 });
@@ -1392,6 +1424,118 @@ test("certificate sheets: dimmed at rest, in their own colours on hover and on k
   if (viewer.length) failures.push(`the viewer's image is filtered: ${viewer.join(", ")}`);
   await page.keyboard.press("Escape");
   failures.push(...problems);
+  await context.close();
+  assert.deepEqual(failures, []);
+});
+
+/**
+ * What opens the viewer in <main>, each with its cues: the magnifiers that show, and the words with an
+ * arrow (查看 →). For a certificate or award, also the share of its frame its sheet leaves at the sides.
+ */
+function imageTriggers(page) {
+  return page.evaluate(async () => {
+    const images = Array.from(document.querySelectorAll("main img"));
+    for (const image of images) image.loading = "eager";
+    await Promise.all(images.map((image) => image.decode().catch(() => {})));
+    const shown = (element) => {
+      for (let node = element; node; node = node.parentElement) if (Number(getComputedStyle(node).opacity) < 0.05) return false;
+      return element.checkVisibility();
+    };
+    const magnifier = 'path[d^="M13.2 13.2"]';
+    return Array.from(document.querySelectorAll("main .group"))
+      .filter((card) => card.querySelector(magnifier) && !card.querySelector(".group"))
+      .map((card) => {
+        const mat = card.querySelector(".paper-mat")?.getBoundingClientRect();
+        const sheet = card.querySelector(".paper")?.getBoundingClientRect();
+        return {
+          name: card.querySelector("h3")?.textContent.trim() ?? card.querySelector("img")?.alt ?? card.getAttribute("aria-label"),
+          magnifiers: Array.from(card.querySelectorAll(magnifier)).filter(shown).length,
+          words: Array.from(card.querySelectorAll(".link-arrow"), (cue) => cue.textContent.trim()).filter((text) => /^(查看|放大)/.test(text)),
+          sides: mat && sheet ? (mat.width - sheet.width) / mat.width : 0,
+        };
+      });
+  });
+}
+
+// A certificate card had a magnifier in its corner, a 查看 or 放大查看 and an image to click, all at once,
+// and showed its white sheet in a wide black frame.
+test("every image that opens in the viewer has one cue at rest, and a certificate or award fills its frame but for an even mat", async () => {
+  const failures = [];
+  let sheets = 0;
+  for (const path of paths) {
+    await Promise.all(
+      [DESKTOP, { width: 768, height: 1024 }, PHONE].map(async (viewport) => {
+        const { page, context } = await open(path, viewport);
+        for (const { name, magnifiers, words, sides } of await imageTriggers(page)) {
+          const where = `${path} @${viewport.width}px "${name}"`;
+          if (magnifiers + words.length !== 1) failures.push(`${where}: ${magnifiers} magnifiers and ${words.length} labels (${words})`);
+          if (sides > 0.2) failures.push(`${where}: ${Math.round(sides * 100)}% of the frame is empty at the sides`);
+          if (sides > 0) sheets += 1;
+        }
+        await context.close();
+      }),
+    );
+  }
+  assert.deepEqual(failures, []);
+  assert.ok(sheets >= 3 * 8, `only ${sheets} certificates and awards seen`);
+});
+
+test("a certificate or award card's magnifier shows and its image grows a little on hover, and shows on keyboard focus", async () => {
+  const failures = [];
+  await Promise.all(
+    [["/", "#certificates li:has(h3)"], ["/conference", "#first-place button.group"]].map(async ([path, selector]) => {
+      const { page, context } = await open(path, DESKTOP, { reducedMotion: "no-preference" });
+      const cards = page.locator(selector);
+      const state = (card) =>
+        card.evaluate((element) => ({
+          magnifier: Number(getComputedStyle(element.querySelector('path[d^="M13.2 13.2"]').closest("span")).opacity),
+          scale: Math.max(...Array.from(element.querySelectorAll("img, .paper"), (image) => Number(getComputedStyle(image).scale.split(" ")[0]) || 1)),
+        }));
+      for (const card of await cards.all()) {
+        await card.hover();
+        await page.waitForTimeout(350);
+        const { magnifier, scale } = await state(card);
+        if (magnifier !== 1 || scale <= 1 || scale > 1.05) failures.push(`${path}: hovered, magnifier at ${magnifier} and image at ${scale}`);
+      }
+      await page.mouse.move(0, 0);
+      const button = cards.first().locator("xpath=descendant-or-self::button").first();
+      await button.focus();
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Shift+Tab");
+      await page.waitForTimeout(350);
+      const { magnifier } = await state(cards.first());
+      if (magnifier !== 1) failures.push(`${path}: focused with the keyboard, magnifier at ${magnifier}`);
+      await context.close();
+    }),
+  );
+  assert.deepEqual(failures, []);
+});
+
+test("the résumé button reads Resume ↗ on every page: in the bar, the homepage's sidebar, the menu drawer and the footer", async () => {
+  const failures = [];
+  for (const path of paths) {
+    const { page, context } = await open(path, PHONE);
+    await page.locator('button[aria-label="開啟導覽選單"]').click();
+    await page.locator('[role="dialog"]').waitFor();
+    const buttons = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('a[href$="Resume.pdf"]:not([download])'), (link) => ({
+        text: link.textContent.replace(/\s+/g, " ").trim(),
+        arrow: link.querySelector(".arrow-icon")?.dataset.kind ?? "none",
+        drawer: Boolean(link.closest('[role="dialog"]')),
+      })),
+    );
+    if (buttons.length < 3 || !buttons.some(({ drawer }) => drawer)) failures.push(`${path}: ${buttons.length} résumé buttons, expected the bar's, the drawer's and the footer's`);
+    for (const { text, arrow } of buttons) if (text !== "Resume" || arrow !== "external") failures.push(`${path}: "${text}" with arrow ${arrow}`);
+    await context.close();
+  }
+  // On the narrowest phones the arrow must not cost the homepage's bar the end of the name beside it.
+  const { page, context } = await open("/", { width: 320, height: 640 });
+  const cut = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('main > nav a[href="/"] .truncate'))
+      .filter((line) => line.scrollWidth > line.clientWidth)
+      .map((line) => line.textContent),
+  );
+  if (cut.length) failures.push(`/ @320px: cut off in the bar: ${cut.join(", ")}`);
   await context.close();
   assert.deepEqual(failures, []);
 });
