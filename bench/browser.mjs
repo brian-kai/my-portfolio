@@ -59,6 +59,10 @@ async function measure(page) {
       fonts: kib(resources.filter(r => r.name.includes(".woff2"))),
     };
   });
+  // LCP as it is once the page is idle. Below, a script scrolls, and LCP, which ends with a reader's first
+  // scroll, would go on to count the larger things further down.
+  await page.waitForFunction(() => window.samples.LCP !== undefined);
+  const { LCP } = await page.evaluate(() => window.samples);
   const initial = await payload();
   const blockedMs = await page.evaluate(() => window.longTasks.reduce((total, { duration }) => total + duration - 50, 0));
   await page.evaluate(() => Promise.all(Array.from(document.images, img => {
@@ -66,26 +70,35 @@ async function measure(page) {
     return img.decode();
   })));
   const full = await payload();
+  // Half a second after what is clicked has come into view. Nobody clicks what is not there yet, and what the
+  // page still had to paint would count as time the click took.
+  const pause = () => page.waitForTimeout(500);
+  const click = async (target) => {
+    await target.scrollIntoViewIfNeeded();
+    await pause();
+    await target.click();
+  };
   for (const chips of ["#experience button[aria-pressed]", "#skills button[aria-pressed]", '[role="tab"]']) {
     const chip = page.locator(chips).last();
-    if (await chip.count()) await chip.click();
+    if (await chip.count()) await click(chip);
   }
   const viewer = page.locator('main button[aria-label^="放大檢視"], main button.surface-card-interactive').first();
   if (await viewer.count()) {
-    await viewer.click();
+    await click(viewer);
     // ResizeObserver replaces the provisional 100vw source after measuring the stage (an SVG has one source).
     await page.waitForFunction(() => {
       const img = document.querySelector('[role="dialog"] img');
       return img && !img.sizes.endsWith("vw") && img.complete && img.naturalWidth > 0;
     });
+    await pause();
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "detached" });
     // web-vitals schedules Event Timing processing at idle.
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestIdleCallback(() => resolve()))));
     await page.waitForFunction(() => window.samples.INP !== undefined);
   }
-  await page.waitForFunction(() => window.samples.LCP !== undefined && window.samples.CLS !== undefined);
-  return { ...initial, allImages: full.images, blockedMs, ...await page.evaluate(() => window.samples) };
+  await page.waitForFunction(() => window.samples.CLS !== undefined);
+  return { ...initial, allImages: full.images, blockedMs, ...await page.evaluate(() => window.samples), LCP };
 }
 
 async function load(browser, baseUrl, path) {
