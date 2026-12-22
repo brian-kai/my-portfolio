@@ -18,3 +18,13 @@ test("every image in app/ is stored in at most half a byte a pixel, so a photo o
   assert.ok(names.length > 20);
   assert.deepEqual(bytesPerPixel.filter(({ share }) => !(share <= 0.5)), []);
 });
+
+// The browser measures an SVG's text for the size it is shown at: once when the file is there, at the drawing's own
+// size, and again when it is first painted, which held up a slow phone for 60 ms. This way it measures it once.
+test("a drawing has its labels measured once, whatever the size it is shown at", async () => {
+  const names = (await readdir(app, { recursive: true })).filter((name) => name.endsWith(".svg"));
+  const drawings = await Promise.all(names.map(async (name) => ({ name, source: await readFile(new URL(name, app), "utf8") })));
+  const labelled = drawings.filter(({ source }) => source.includes("<text"));
+  assert.ok(labelled.length > 0);
+  for (const { name, source } of labelled) assert.match(source, /\stext \{[^}]*\btext-rendering: geometricPrecision;/, name);
+});
