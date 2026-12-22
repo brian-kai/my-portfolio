@@ -141,10 +141,11 @@ Each historical bug was put back into the code and the suites were run against i
 
 ## Local fonts
 
-The build reads the two Geist Latin variable fonts from the locked Fontsource packages and
-preloads the checked-in Traditional Chinese variable subset. There are no font network requests
-during the build. If the character coverage test fails after editing copy, use Python 3 with
-`fonttools==4.61.1` and `brotli==1.2.1`, run `python3 scripts/subset-font.py` and commit both
-the updated WOFF2 and character manifest. The script checks the upstream font digest before
-subsetting. See app/fonts/OFL.txt for the license. A character the upstream font lacks would come from
-the system's fonts, different on each: `pages.e2e.mjs` fails on one, and an icon takes its place.
+Geist, Geist Mono and Noto Sans TC are in `app/fonts`, cut to the characters, weights (400 to 700)
+and OpenType features the site uses, so the build asks the network for none. If `font.test.ts` fails
+after a new character or weight, use Python 3 with `fonttools==4.61.1` and `brotli==1.2.1`, run
+`python3 scripts/subset-font.py` and commit the fonts together with `characters.txt`. It reads the two
+Geist fonts from the locked Fontsource packages (so run `npm ci` first), downloads Noto Sans TC and
+checks its digest; from the same text it writes the same files. See `app/fonts/OFL.txt` for the license.
+A character the upstream font lacks would come from the system's fonts, different on each:
+`pages.e2e.mjs` fails on one, and an icon takes its place.

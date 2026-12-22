@@ -7,28 +7,28 @@ import { ToastProvider } from "./components/toast";
 import { siteDescription, siteTitle, siteUrl } from "./site-config";
 import { sites } from "./site-links";
 
+// Each font has only the characters, weights and features that the site uses: scripts/subset-font.py.
 // The fallbacks stand in for each while it is on its way: app/styles/typography.css.
 const geistSans = localFont({
-  src: "../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
-  weight: "100 900",
+  src: "./fonts/Geist.woff2",
+  weight: "400 700",
   variable: "--font-geist-sans",
   display: "swap",
   fallback: ["Geist Fallback"],
 });
 
 const geistMono = localFont({
-  src: "../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
-  weight: "100 900",
+  src: "./fonts/GeistMono.woff2",
+  weight: "400 700",
   variable: "--font-geist-mono",
   display: "swap",
   adjustFontFallback: false,
   fallback: ["Geist Mono Fallback"],
 });
 
-// One variable subset covers all current Traditional Chinese copy, including the LCP paragraph.
 const Noto_Sans_TC = localFont({
   src: "./fonts/NotoSansTC.woff2",
-  weight: "100 900",
+  weight: "400 700",
   variable: "--font-noto-sans-tc",
   display: "swap",
   adjustFontFallback: false,

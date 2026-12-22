@@ -42,7 +42,7 @@ The UI follows a Linear / Vercel minimalist dark engineering aesthetic organized
 
 ## Dependencies, Environment & Commands
 
-Run `npm ci` with Node 24. Geist and Playwright are pinned in the lockfile. The Noto Sans TC subset ships in app/fonts. Run `npx playwright install chromium` or set `CHROMIUM_PATH` to an installed Chromium executable for the browser checks.
+Run `npm ci` with Node 24. The three fonts ship in app/fonts, cut to the characters and weights the site uses ([docs/TESTING.md](docs/TESTING.md#local-fonts) says how to cut them again). Run `npx playwright install chromium` or set `CHROMIUM_PATH` to an installed Chromium executable for the browser checks.
 
 ```bash
 npm install
