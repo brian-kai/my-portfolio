@@ -312,8 +312,8 @@ test("once they are here, the site's own fonts draw every character of every pag
 });
 
 // Next.js fetches a page ahead when a link to it comes near the window, and a reader may press the link before that is
-// done. React could then miss that the page had come (app/components/page-arrival.tsx). On a phone, a quarter of a second
-// after the link had come into view, a third to four fifths of the taps on the homepage's first place led to an empty window.
+// done. The React in Next.js 16.2 could then miss that the page had come: on a phone, a quarter of a second after the link
+// had come into view, a third to four fifths of the taps on the homepage's first place led to an empty window.
 test("a link brings its page whenever it is pressed, also while that page is still being fetched ahead", async () => {
   const failures = [];
   const anyLink = (await sitemapPaths(server.baseUrl)).flatMap(path => [100, 200, 300].map((wait, nth) => ({ path, wait, nth })));
