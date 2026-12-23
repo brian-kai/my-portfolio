@@ -6,8 +6,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
-import { chromium } from "playwright";
-import { laidOut, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
+import { laidOut, launchBrowser, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
 
 const PORT = Number(process.env.E2E_BROWSER_PORT ?? 3101);
 const PHONE = { width: 375, height: 844 };
@@ -21,7 +20,7 @@ let paths = [];
 
 before(async () => {
   server = await startServer(PORT);
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  browser = await launchBrowser();
   paths = await sitemapPaths(server.baseUrl);
   assert.ok(paths.length >= 9, `sitemap lists ${paths.length} pages`);
 });

@@ -3,15 +3,14 @@
 // cards, on a homepage with a sidebar and one column.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright";
-import { laidOut, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
+import { laidOut, launchBrowser, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
 
 let server;
 let browser;
 
 before(async () => {
   server = await startServer(Number(process.env.E2E_SKELETON_PORT ?? 3107));
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  browser = await launchBrowser();
 });
 
 after(async () => {

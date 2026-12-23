@@ -3,6 +3,7 @@
 // listed in the sitemap.
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
+import { chromium } from "playwright";
 
 const HOST = "127.0.0.1";
 
@@ -45,6 +46,24 @@ export async function startServer(port, cwd = process.cwd()) {
       await new Promise((resolve) => (server.exitCode === null ? server.once("exit", resolve) : resolve()));
     },
   };
+}
+
+/** How long a page may stay open, in ms: several times what the longest test needs. */
+const PAGE_LIMIT = 180_000;
+
+/**
+ * Chromium, for a suite. What runs in a page has no time limit of its own, and Chromium can lock a page up:
+ * without a graphics card version 159 loses a drawing job on about one page in a thousand, of any build of the
+ * site, and waits for it forever. A page that stays open too long is closed, so its test fails and the others go on.
+ */
+export async function launchBrowser(options) {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, ...options });
+  browser.on("context", (context) => {
+    const reason = `The page was still open after ${PAGE_LIMIT / 1000} s: Chromium has locked it up, or the machine is very slow.`;
+    const limit = setTimeout(() => context.close({ reason }), PAGE_LIMIT);
+    context.once("close", () => clearTimeout(limit));
+  });
+  return browser;
 }
 
 /** Until the page is laid out whole: at first the sections below the first screen take a guessed height (app/opening.ts). */

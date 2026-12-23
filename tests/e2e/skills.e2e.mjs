@@ -6,9 +6,8 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
-import { chromium } from "playwright";
 import "../setup/register.mjs";
-import { openPage, startServer } from "./harness.mjs";
+import { launchBrowser, openPage, startServer } from "./harness.mjs";
 
 const { categories, defaultSkill } = await import("../../app/skill-work-data.ts");
 const skills = categories.flatMap(({ groups }) => groups.flatMap((group) => group.skills));
@@ -16,7 +15,7 @@ const skills = categories.flatMap(({ groups }) => groups.flatMap((group) => grou
 let server, browser;
 before(async () => {
   server = await startServer(Number(process.env.E2E_SKILLS_PORT ?? 3108));
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  browser = await launchBrowser();
 });
 after(async () => {
   await browser?.close();

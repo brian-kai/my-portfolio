@@ -7,8 +7,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright";
-import { forEachOf, openPage, sitemapPaths, startServer } from "./harness.mjs";
+import { forEachOf, launchBrowser, openPage, sitemapPaths, startServer } from "./harness.mjs";
 
 const PORT = Number(process.env.E2E_MOTION_PORT || 3113);
 /**
@@ -19,14 +18,17 @@ const PORT = Number(process.env.E2E_MOTION_PORT || 3113);
 const WATCH = 800;
 const FRAMES = 16;
 let server;
+let browser;
 let directory;
 
 before(async () => {
   server = await startServer(PORT);
+  browser = await launchBrowser();
   directory = await mkdtemp(path.join(tmpdir(), "motion-"));
 });
 
 after(async () => {
+  await browser?.close();
   await server?.stop();
   if (directory) await rm(directory, { recursive: true });
 });
@@ -36,18 +38,20 @@ test("at rest a page leaves the main thread alone, whichever part of it is in vi
   const cases = (await sitemapPaths(server.baseUrl)).flatMap((route) => [375, 1440].map((width) => ({ route, width })));
   await forEachOf(cases, async ({ route, width }) => {
     // A browser each: a trace takes in all of a browser's pages.
-    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
-    const page = await openPage(browser, server.baseUrl + route, { width, reducedMotion: "no-preference" });
-    // A window as tall as the page has all of it in view at once.
-    await page.setViewportSize({ width, height: await page.evaluate(() => document.documentElement.scrollHeight) });
-    await page.evaluate(() => Promise.all(Array.from(document.images, (image) => image.decode().catch(() => {}))));
-    await page.waitForTimeout(700);
-
+    const own = await launchBrowser();
     const file = path.join(directory, `${route.replaceAll("/", "_")}-${width}.json`);
-    await browser.startTracing(page, { path: file, categories: ["devtools.timeline"] });
-    await page.waitForTimeout(WATCH);
-    await browser.stopTracing();
-    await browser.close();
+    try {
+      const page = await openPage(own, server.baseUrl + route, { width, reducedMotion: "no-preference" });
+      // A window as tall as the page has all of it in view at once.
+      await page.setViewportSize({ width, height: await page.evaluate(() => document.documentElement.scrollHeight) });
+      await page.evaluate(() => Promise.all(Array.from(document.images, (image) => image.decode().catch(() => {}))));
+      await page.waitForTimeout(700);
+      await own.startTracing(page, { path: file, categories: ["devtools.timeline"] });
+      await page.waitForTimeout(WATCH);
+      await own.stopTracing();
+    } finally {
+      await own.close();
+    }
 
     const { traceEvents } = JSON.parse(await readFile(file, "utf8"));
     const frames = traceEvents.filter(({ name }) => name === "Layerize").length; // once a frame
@@ -57,7 +61,6 @@ test("at rest a page leaves the main thread alone, whichever part of it is in vi
 });
 
 test("nothing around what moves by itself has the compositor draw it twice: no mask, no filter, no clip but a box", async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   const failures = new Set();
   let moving = 0;
   await forEachOf(await sitemapPaths(server.baseUrl), async (route) => {
@@ -79,7 +82,6 @@ test("nothing around what moves by itself has the compositor draw it twice: no m
     for (const { name, around } of found) for (const what of around) failures.add(`${route}: ${name} in ${what}`);
     await page.context().close();
   });
-  await browser.close();
   assert.ok(moving > 25, `${moving} things that move`);
   assert.deepEqual([...failures], []);
 });
@@ -94,7 +96,6 @@ const ownMotion = (page) =>
   });
 
 test("behind an open viewer or drawer nothing moves, and once it is closed all of it moves on", async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   const failures = [];
   let withMotion = 0;
   const cases = (await sitemapPaths(server.baseUrl)).flatMap((route) => [375, 1440].map((width) => ({ route, width })));
@@ -118,13 +119,11 @@ test("behind an open viewer or drawer nothing moves, and once it is closed all o
     }
     await page.context().close();
   });
-  await browser.close();
   assert.ok(withMotion >= 4, `${withMotion} pages with something that moves by itself`);
   assert.deepEqual(failures, []);
 });
 
 test("with reduced motion nothing animates, at the top of a page or on the way down", async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   const moving = [];
   await forEachOf(await sitemapPaths(server.baseUrl), async (route) => {
     const page = await openPage(browser, server.baseUrl + route, { width: 1440 });
@@ -140,7 +139,6 @@ test("with reduced motion nothing animates, at the top of a page or on the way d
     moving.push(...seen.map((what) => `${route}: ${what}`));
     await page.context().close();
   });
-  await browser.close();
   assert.deepEqual(moving, []);
 });
 
@@ -178,21 +176,19 @@ async function movedByPointer(page) {
 }
 
 test("with reduced motion nothing moves under the pointer or when pressed", async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   const free = await openPage(browser, server.baseUrl, { width: 1440, reducedMotion: "no-preference" });
   assert.ok((await movedByPointer(free)).length > 10, "the check sees what moves when motion is welcome");
+  await free.context().close();
   const moved = [];
   await forEachOf(await sitemapPaths(server.baseUrl), async (route) => {
     const page = await openPage(browser, server.baseUrl + route, { width: 1440 });
     moved.push(...(await movedByPointer(page)).map((what) => `${route} ${what}`));
     await page.context().close();
   });
-  await browser.close();
   assert.deepEqual(moved, []);
 });
 
 test("what is on screen when a page loads never fades in; the rest does, once, when scrolled to", async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   const wrong = [];
   await forEachOf(await sitemapPaths(server.baseUrl), async (route) => {
     const page = await openPage(browser, server.baseUrl + route, {
@@ -236,12 +232,10 @@ test("what is on screen when a page loads never fades in; the rest does, once, w
     if (missed || twice || faint) wrong.push(`${route}: of ${targets} below the window ${missed} never faded in, ${twice} did twice, ${faint} stayed faint`);
     await page.context().close();
   });
-  await browser.close();
   assert.deepEqual(wrong, []);
 });
 
 test("the light on a card follows the mouse, and only the card under it is lit", async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   const page = await openPage(browser, server.baseUrl, { width: 1440, reducedMotion: "no-preference" });
   const cards = page.locator(".proof-cell");
   await cards.first().scrollIntoViewIfNeeded();
@@ -260,5 +254,4 @@ test("the light on a card follows the mouse, and only the card under it is lit",
     assert.equal(lit[0].place, index);
     assert.ok(Math.abs(lit[0].x - x) <= 1 && Math.abs(lit[0].y - y) <= 1, `lit at ${lit[0].x}, ${lit[0].y}, not under the mouse at ${x}, ${y}`);
   }
-  await browser.close();
 });

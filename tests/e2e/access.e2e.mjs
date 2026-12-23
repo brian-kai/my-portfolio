@@ -6,15 +6,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright";
-import { forEachOf, openPage, sitemapPaths, startServer } from "./harness.mjs";
+import { forEachOf, launchBrowser, openPage, sitemapPaths, startServer } from "./harness.mjs";
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
 let server, browser, cases;
 before(async () => {
   server = await startServer(Number(process.env.E2E_ACCESS_PORT ?? 3112));
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  browser = await launchBrowser();
   cases = (await sitemapPaths(server.baseUrl)).flatMap((path) => [375, 1440].map((width) => ({ path, width })));
 });
 after(async () => {

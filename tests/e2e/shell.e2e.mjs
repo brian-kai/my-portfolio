@@ -4,14 +4,13 @@
 // Run `npm run build` first; `npm run test:e2e` runs this file.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright";
-import { fetchText, forEachOf, nextClientIp, openPage, sitemapPaths, startServer } from "./harness.mjs";
+import { fetchText, forEachOf, launchBrowser, nextClientIp, openPage, sitemapPaths, startServer } from "./harness.mjs";
 
 const NOT_FOUND = "/no-such-page";
 let server, browser, paths;
 before(async () => {
   server = await startServer(Number(process.env.E2E_SHELL_PORT ?? 3111));
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  browser = await launchBrowser();
   paths = [...(await sitemapPaths(server.baseUrl)), NOT_FOUND];
 });
 after(async () => {

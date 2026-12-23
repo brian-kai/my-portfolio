@@ -3,8 +3,7 @@
 // then stays as it is when it is first painted.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright";
-import { forEachOf, laidOut, openPage, sitemapPaths, startServer } from "./harness.mjs";
+import { forEachOf, laidOut, launchBrowser, openPage, sitemapPaths, startServer } from "./harness.mjs";
 
 const SIZES = [{ width: 375, height: 812 }, { width: 1440, height: 900 }];
 let server;
@@ -12,7 +11,7 @@ let browser;
 
 before(async () => {
   server = await startServer(Number(process.env.E2E_OPENING_PORT ?? 3114));
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  browser = await launchBrowser();
 });
 
 after(async () => {

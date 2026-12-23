@@ -5,13 +5,12 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
-import { chromium } from "playwright";
-import { forEachOf, openPage, sitemapPaths, startServer } from "./harness.mjs";
+import { forEachOf, launchBrowser, openPage, sitemapPaths, startServer } from "./harness.mjs";
 
 let server, browser, paths;
 before(async () => {
   server = await startServer(Number(process.env.E2E_SECTION_NAV_PORT ?? 3109));
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  browser = await launchBrowser();
   paths = await sitemapPaths(server.baseUrl);
 });
 after(async () => {

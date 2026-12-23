@@ -3,13 +3,12 @@ import { mkdir } from "node:fs/promises";
 import test, { after, before } from "node:test";
 import { gzipSync } from "node:zlib";
 import { imageConfigDefault } from "next/dist/shared/lib/image-config.js";
-import { chromium } from "playwright";
-import { fetchText, forEachOf, laidOut, nextClientIp, openPage, sitemapPaths, startServer } from "./harness.mjs";
+import { fetchText, forEachOf, laidOut, launchBrowser, nextClientIp, openPage, sitemapPaths, startServer } from "./harness.mjs";
 
 let server, browser;
 before(async () => {
   server = await startServer(Number(process.env.E2E_PAGES_PORT ?? 3105));
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  browser = await launchBrowser();
 });
 after(async () => {
   await browser?.close();
@@ -18,9 +17,7 @@ after(async () => {
 
 test("every public page fits, hydrates and decodes its images at both target sizes", async t => {
   // Chromium uses the process setting for animations inside SVG images.
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH, args: ["--force-prefers-reduced-motion"],
-  });
+  const browser = await launchBrowser({ args: ["--force-prefers-reduced-motion"] });
   t.after(() => browser.close());
   const output = process.env.CAPTURE_DIR;
   if (output) await mkdir(output, { recursive: true });

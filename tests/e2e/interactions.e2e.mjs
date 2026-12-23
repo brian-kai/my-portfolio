@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
-import { chromium } from "playwright";
-import { laidOut, nextClientIp, startServer } from "./harness.mjs";
+import { laidOut, launchBrowser, nextClientIp, startServer } from "./harness.mjs";
 
 let server, browser;
 before(async () => {
   server = await startServer(Number(process.env.E2E_INTERACTIONS_PORT ?? 3104));
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  browser = await launchBrowser();
 });
 after(async () => {
   await browser?.close();

@@ -30,7 +30,8 @@ browser, never against one hand-picked example.
   (3099 and 3101 to 3114; the variable at the top of each file, e.g. `E2E_BROWSER_PORT`, overrides it), so
   suites, and parts of one picked with `--test-name-pattern`, can run side by side. `npm run test:e2e` first makes
   every image in every size (`make-images.mjs`, half a minute after a new checkout): the server of Next.js 16.2 never
-  answers for a size again if the first browser to ask for it left meanwhile. Requests use
+  answers for a size again if the first browser to ask for it left meanwhile. A page still open after three
+  minutes is closed and fails its test ("Chromium has locked it up"); if that happens, run the test again. Requests use
   documentation-range client IPs, one per request, so the proxy's rate limiter never interferes.
 - **Pure logic is kept out of components.** Rules for links, arrows, section highlighting,
   back-to-top and the image viewer live in `lib/ui.ts`, where Chinese lines may break in
