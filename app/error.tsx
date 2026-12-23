@@ -8,26 +8,18 @@ import StatusPage from "./status-page";
 
 type ErrorProps = {
   error: Error & { digest?: string };
-  reset: () => void;
-  unstable_retry?: () => void;
+  /** Fetches the page again and shows it. */
+  retry: () => void;
 };
 
 /** Route-level error boundary matching the obsidian portfolio aesthetic without exposing internal stack traces. */
-export default function Error({ error, reset, unstable_retry }: ErrorProps) {
+export default function Error({ error, retry }: ErrorProps) {
   useEffect(() => {
     // Log only the opaque digest (if any) rather than raw details on the client.
     if (error.digest) {
       console.error(`Application error digest: ${error.digest}`);
     }
   }, [error]);
-
-  const handleRetry = () => {
-    if (typeof unstable_retry === "function") {
-      unstable_retry();
-      return;
-    }
-    reset();
-  };
 
   return (
     <StatusPage>
@@ -56,7 +48,7 @@ export default function Error({ error, reset, unstable_retry }: ErrorProps) {
         </div>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <button type="button" onClick={handleRetry} className="btn btn-primary btn-lg rounded-xl">
+          <button type="button" onClick={() => retry()} className="btn btn-primary btn-lg rounded-xl">
             重新嘗試
           </button>
           <Link href="/" className="btn btn-secondary btn-lg rounded-xl">

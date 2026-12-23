@@ -251,6 +251,31 @@ test("a malformed fragment cannot break hydration", async t => {
   assert.equal(await page.locator("#projects").isVisible(), true);
 });
 
+test("重新嘗試 on the error page fetches the page again and shows it", async () => {
+  const page = await browser.newPage({ extraHTTPHeaders: { "x-forwarded-for": nextClientIp() } });
+  // The page asks the browser whether it has a mouse (card-spotlight.tsx), which fails while `broken` is set.
+  await page.addInitScript(() => {
+    const { matchMedia } = window;
+    window.broken = true;
+    window.matchMedia = (query) => {
+      if (window.broken) throw new Error("broken");
+      return matchMedia(query);
+    };
+  });
+  await page.goto(server.baseUrl);
+  const retry = page.getByRole("button", { name: "重新嘗試" });
+  await retry.waitFor();
+
+  await page.evaluate(() => { window.broken = false; });
+  const fetchedAgain = page.waitForRequest(
+    (request) => new URL(request.url()).searchParams.has("_rsc") && !request.headers()["next-router-prefetch"],
+    { timeout: 5000 },
+  );
+  await Promise.all([fetchedAgain, retry.click()]);
+  await page.locator("#contact").waitFor();
+  await page.close();
+});
+
 test("keyboard focus is visible and reduced motion disables animated transitions", async t => {
   const page = await home(t, 1440);
   await page.keyboard.press("Tab");

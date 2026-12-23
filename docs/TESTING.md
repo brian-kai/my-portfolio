@@ -28,9 +28,7 @@ browser, never against one hand-picked example.
 - **Browser suite:** after `npm ci`, run `npx playwright install chromium` or set
   `CHROMIUM_PATH` to a compatible local Chromium executable. Each suite starts its own `next start` on its own port
   (3099 and 3101 to 3114; the variable at the top of each file, e.g. `E2E_BROWSER_PORT`, overrides it), so
-  suites, and parts of one picked with `--test-name-pattern`, can run side by side. `npm run test:e2e` first makes
-  every image in every size (`make-images.mjs`, half a minute after a new checkout): the server of Next.js 16.2 never
-  answers for a size again if the first browser to ask for it left meanwhile. A page still open after three
+  suites, and parts of one picked with `--test-name-pattern`, can run side by side. A page still open after three
   minutes is closed and fails its test ("Chromium has locked it up"); if that happens, run the test again. Requests use
   documentation-range client IPs, one per request, so the proxy's rate limiter never interferes.
 - **Pure logic is kept out of components.** Rules for links, arrows, section highlighting,
@@ -84,7 +82,7 @@ browser, never against one hand-picked example.
 | Timeline order and dates (26edd7f, 24b1b87, #23) | newest first, filter counts equal to the entries and 全部 = 工作與研究 + 教學與分享, every date a real month, every range running forwards (content and data) |
 | Skill matrix (9d7a472, cb9edfd) | every listed skill highlights a work, every work's skills are listed, keys and ids are unique (data) |
 | Skill selected on load (#23) | the default skill is in the server-rendered page, loading never scrolls the page, and the Esc that closes a drawer or viewer keeps it (browser); `defaultSkill` is listed on one card and highlights a work (data) |
-| Links into another page's section landing at the top (#23) | a link to another page's section lands on it, followed or opened directly, and Back after reading down returns to the same place (browser) |
+| Links into another page's section landing at the top (#23) | a link to another page's section lands on it, followed or opened directly, also after the skip link, and Back after reading down returns to the same place (browser) |
 | Back-to-top crowding the end of a page (#23) | at the end of the homepage it keeps 24px from every footer link and line of text (from 1024px, where the sidebar replaces the footer, from those of the Contact section and the sidebar), and at the end of a detail page from the Next step panel and its links, 320–1440px (browser) |
 | Zoom badge covering diagram labels (#23) | the LLaMA diagram's zoom badge covers none of its SVG text from 375px to 1440px, on both pages that show it (browser) |
 | A bright panorama unreadable on a dark card (#23) | the n8n card shows four stages on a dark card with no picture, and its viewer zooms to a source at least 1920px wide; at fit the whole panorama shows in its frame, which keeps the white page off the dark dialog (browser) |
@@ -116,6 +114,7 @@ browser, never against one hand-picked example.
 | A skill marking no work or not all of them, or a selection with no way out (9d7a472, #14, #23) | for any matrix and any order of clicks, keys and mouse moves, what is selected, counted and marked agrees and one press clears it (model); the page agrees with the data after every step (browser) |
 | Two items of a nav looking current (73ebd39) | under any mix of clicks and scrolling never two marked, and at rest one look per state (browser) |
 | An empty window after a link was pressed while its page was still being fetched ahead | on a phone, links of every page pressed 100 to 300 ms after they come into view bring their page (browser) |
+| 重新嘗試 on the error page not asking for the page again, after Next.js had renamed what it calls | on a page whose script fails once, the button fetches the page again and shows it (browser) |
 | Content moving as it loads (#13, #23) | layout shift stays below 0.001 while a page streams in over a slow connection and is read to its end; every image has its room before it arrives; below 0.1 when the fonts come last, at four widths (browser) |
 | Images asked for late, larger than they are drawn, or kept as files far larger than they need be (bec19f1) | the photo that is the largest thing on a first screen is requested with high priority, and those far below only when the reader comes near; every image of every page is requested at about the width it is drawn at, in 21 combinations of window and screen (browser); no image in `app/` takes more than half a byte a pixel (files) |
 | A first screen that waits for the whole page (bec19f1) | with the scripts held back, only the first screen is laid out when it is painted; the rest follows with nothing moving and ends at the same height as after a reload; a key, a click, the wheel or assistive technology gets the whole page at once (browser) |

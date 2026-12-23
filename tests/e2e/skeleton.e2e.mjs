@@ -187,10 +187,12 @@ test("a link opens the next page at its top, or at the section it names, behind 
         }
       };
 
-      for (const path of paths) {
+      for (const [nth, path] of paths.entries()) {
         await follow(path);
         await follow("/");
         await follow(path);
+        // A link within the page fires popstate, as Back does. It must not pass for one.
+        if (nth % 2) await page.locator(".skip-link").press("Enter");
         await follow("/#contact");
       }
       await page.close();
