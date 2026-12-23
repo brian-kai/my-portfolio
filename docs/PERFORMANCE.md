@@ -16,8 +16,8 @@ wide with a processor a quarter as fast, on slow 4G, slowed down for real and no
 
 | | `/` | `/conference` | `/llama-marketing-system` |
 | --- | ---: | ---: | ---: |
-| **Download on a desktop, KiB** | 596.5 → **527.9** | 624.5 → **567.3** | 536.5 → **481.9** |
-| JavaScript | 181.3 → 176.1 | 170.3 → 165.4 | 171.7 → 167.5 |
+| **Download on a desktop, KiB** | 596.5 → **528.1** | 624.5 → **567.5** | 536.5 → **482.1** |
+| JavaScript | 181.3 → 176.3 | 170.3 → 165.5 | 171.7 → 167.7 |
 | CSS | 19.8 → 20.7 | 19.8 → 20.7 | 19.8 → 20.7 |
 | Fonts | 281.7 → 232.9 | 281.7 → 232.9 | 281.7 → 232.9 |
 | Images until the page is idle | 26.3 → 11.1 | 96.7 → 96.6 | 3.1 → 3.2 |
@@ -34,6 +34,12 @@ wide with a processor a quarter as fast, on slow 4G, slowed down for real and no
 
 INP is the slowest of a few clicks and keys (a filter or a tab, then the image viewer, open and closed), in steps
 of 8 ms and drawn without a graphics card: two steps more or less are noise.
+
+The times are from the build of `5e4cd38`. The site has changed once since, by `page-arrival.tsx` (N31): 0.2 KiB,
+in the sizes above. Fifteen loads of `/conference` with and without it on the slow phone came out alike (main
+thread blocked for 383 and 407 ms, INP 136 ms both times). A second whole series, on that last build and with the
+machine a quarter to two thirds slower, showed the same gains: LCP on the slow phone from 2,056 to 1,440, 1,472 to
+1,172 and 1,756 to 1,184 ms, and Lighthouse's mobile Performance from 88 to 95, 100 to 99 and 96 to 97.
 
 ### Lighthouse
 
