@@ -314,6 +314,43 @@ test("once they are here, the site's own fonts draw every character of every pag
   assert.deepEqual([...new Set(failures)], []);
 });
 
+// Next.js fetches a page ahead when a link to it comes near the window, and a reader may press the link before that is
+// done. React could then miss that the page had come (app/components/page-arrival.tsx). On a phone, a quarter of a second
+// after the link had come into view, a third to four fifths of the taps on the homepage's first place led to an empty window.
+test("a link brings its page whenever it is pressed, also while that page is still being fetched ahead", async () => {
+  const failures = [];
+  const anyLink = (await sitemapPaths(server.baseUrl)).flatMap(path => [100, 200, 300].map((wait, nth) => ({ path, wait, nth })));
+  const firstPlace = [150, 175, 200, 200, 225, 250].map(wait => ({ path: "/", wait, href: "/conference#first-place" }));
+  await forEachOf([...anyLink, ...firstPlace], async ({ path, wait, nth, href }) => {
+    const page = await openPage(browser, server.baseUrl + path, { width: 390 });
+    const phone = await page.context().newCDPSession(page);
+    await phone.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await phone.send("Network.enable");
+    await phone.send("Network.emulateNetworkConditions", { offline: false, latency: 100, downloadThroughput: 1_200_000, uploadThroughput: 400_000 });
+    const link = await page.evaluateHandle(({ nth, href }) => {
+      // The pages behind the links further up are here by now.
+      const below = Array.from(document.querySelectorAll('main a[href^="/"]:not([target], [download])'))
+        .filter(link => link.pathname !== location.pathname && link.getBoundingClientRect().top > innerHeight + 200);
+      const link = href ? below.find(link => link.getAttribute("href") === href) : below[nth % below.length];
+      link.scrollIntoView({ block: "center", behavior: "instant" });
+      window.left = document.querySelector("main");
+      return link;
+    }, { nth, href });
+    const to = await link.evaluate(link => link.pathname);
+    await page.waitForTimeout(wait);
+    await link.tap();
+    await page.waitForFunction(to => {
+      const main = document.querySelector("main:not([aria-busy])");
+      return location.pathname === to && main && main !== window.left;
+    }, to, { timeout: 8000 }).catch(async () => {
+      const shown = await page.evaluate(() => (document.querySelector("main") ? document.querySelector("main").innerText.trim().slice(0, 30) || "a skeleton" : "nothing"));
+      failures.push(`${path} → ${to}, pressed ${wait} ms after the link came into view: the window shows ${shown}`);
+    });
+    await page.context().close();
+  });
+  assert.deepEqual(failures, []);
+});
+
 // The bundler makes a file for each set of parts that pages have in common, but in the order of a page's imports:
 // the same parts in another order are another file, which the reader downloads again.
 test("a reader who has the scripts of one page needs hardly any more for the others", async () => {
