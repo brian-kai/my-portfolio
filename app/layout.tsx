@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import "./globals.css";
 import { safeJsonLdStringify } from "../lib/security";
 import PageArrival from "./components/page-arrival";
+import { OpenAtTop } from "./components/scroll-to-hash";
 import { ToastProvider } from "./components/toast";
 import { openingScript } from "./opening";
 import { siteDescription, siteTitle, siteUrl } from "./site-config";
@@ -94,6 +95,7 @@ export default async function RootLayout({
         </a>
         <ToastProvider>{children}</ToastProvider>
         <PageArrival />
+        <OpenAtTop />
       </body>
     </html>
   );

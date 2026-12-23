@@ -13,9 +13,9 @@ type PageSkeletonProps = {
  * What a page shows while it streams in: placeholders in its own layout, so nothing moves when it
  * arrives. Each route has its own (its loading.tsx), which a link to it has already fetched.
  *
- * Server components only, down to the last placeholder. For a client component Next.js puts its
- * script first in the fallback and then takes that, which has no box, for the page's first element:
- * it scrolls to nothing, and the page opens as far down as the last one was left.
+ * Server components only, down to the last placeholder: it needs no script. Next.js 16.2 also took the
+ * script of a client component, which has no box, for the page's first element: it scrolled to nothing,
+ * and the page opened as far down as the last one was left. 16.5.3 no longer does.
  */
 export default function PageSkeleton({ amber, navLine = "always", children }: PageSkeletonProps) {
   return (
