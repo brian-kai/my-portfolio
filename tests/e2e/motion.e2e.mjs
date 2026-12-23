@@ -56,6 +56,73 @@ test("at rest a page leaves the main thread alone, whichever part of it is in vi
   assert.deepEqual(busy, []);
 });
 
+test("nothing around what moves by itself has the compositor draw it twice: no mask, no filter, no clip but a box", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const failures = new Set();
+  let moving = 0;
+  await forEachOf(await sitemapPaths(server.baseUrl), async (route) => {
+    const page = await openPage(browser, server.baseUrl + route, { width: 1440, reducedMotion: "no-preference" });
+    const found = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter(({ effect }) => effect.getComputedTiming().iterations === Infinity)
+        .map(({ effect: { target } }) => {
+          const around = [];
+          for (let element = target; element; element = element.parentElement) {
+            const { clipPath, maskImage, filter } = getComputedStyle(element);
+            for (const value of [clipPath, maskImage, filter]) if (value !== "none") around.push(`${element.tagName.toLowerCase()}: ${value}`);
+          }
+          return { name: target.getAttribute("class"), around };
+        }),
+    );
+    moving += found.length;
+    for (const { name, around } of found) for (const what of around) failures.add(`${route}: ${name} in ${what}`);
+    await page.context().close();
+  });
+  await browser.close();
+  assert.ok(moving > 25, `${moving} things that move`);
+  assert.deepEqual([...failures], []);
+});
+
+/** What moves by itself outside a dialog, and how much of it is moving now. */
+const ownMotion = (page) =>
+  page.evaluate(() => {
+    const animations = document
+      .getAnimations()
+      .filter(({ effect }) => effect.getComputedTiming().iterations === Infinity && !effect.target.closest('[aria-modal="true"]'));
+    return { all: animations.length, moving: animations.filter(({ playState }) => playState === "running").length };
+  });
+
+test("behind an open viewer or drawer nothing moves, and once it is closed all of it moves on", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const failures = [];
+  let withMotion = 0;
+  const cases = (await sitemapPaths(server.baseUrl)).flatMap((route) => [375, 1440].map((width) => ({ route, width })));
+  await forEachOf(cases, async ({ route, width }) => {
+    const page = await openPage(browser, server.baseUrl + route, { width, reducedMotion: "no-preference" });
+    const { all } = await ownMotion(page);
+    if (all) withMotion += 1;
+    const triggers = ['[aria-label="開啟導覽選單"]', 'main button[aria-label^="放大檢視"]', 'main button[aria-label^="檢視"], main button.surface-card-interactive'];
+    // The second time the viewer's code is there already, and it opens without the dialog that waits for it.
+    for (const selector of [...triggers, ...triggers]) {
+      const trigger = page.locator(selector).filter({ visible: true }).first();
+      if (!(await trigger.count())) continue;
+      await trigger.click();
+      await page.waitForFunction(() => document.activeElement?.closest('[aria-modal="true"]') && !document.querySelector('[role="dialog"] [role="status"]'));
+      const open = await ownMotion(page);
+      if (open.moving) failures.push(`${route} @${width}: ${open.moving} of ${open.all} still move behind what ${selector} opens`);
+      await page.keyboard.press("Escape");
+      await page.getByRole("dialog").waitFor({ state: "detached" });
+      const closed = await ownMotion(page);
+      if (closed.moving !== all) failures.push(`${route} @${width}: ${closed.moving} of ${all} move once what ${selector} opens is closed`);
+    }
+    await page.context().close();
+  });
+  await browser.close();
+  assert.ok(withMotion >= 4, `${withMotion} pages with something that moves by itself`);
+  assert.deepEqual(failures, []);
+});
+
 test("with reduced motion nothing animates, at the top of a page or on the way down", async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   const moving = [];

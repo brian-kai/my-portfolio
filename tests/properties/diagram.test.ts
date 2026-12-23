@@ -1,15 +1,17 @@
-// The system diagram moves in two places: in its own file, which the viewer opens, and in the layer
-// app/llama-marketing-system/system-diagram.tsx lays over it on the page. A link moved in one and
-// not in the other would leave dots running beside it.
+// The system diagram moves in two places: in its own file, which the viewer opens, and in the layers
+// app/llama-marketing-system/system-diagram.tsx puts under and over it on the page. A link moved in one
+// and not in the other would leave dots running beside it.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import fc from "fast-check";
-import { cards, curves, straights } from "../../app/llama-marketing-system/diagram-motion";
+import { curves, glow, straights } from "../../app/llama-marketing-system/diagram-motion";
 
 const root = new URL("../../", import.meta.url);
-const [picture, styles] = await Promise.all(
-  ["app/llama-marketing-system/images/llama-system-diagram.svg", "app/styles/surfaces-motion.css"].map((file) => readFile(new URL(file, root), "utf8")),
+const [picture, styles, layers] = await Promise.all(
+  ["app/llama-marketing-system/images/llama-system-diagram.svg", "app/styles/surfaces-motion.css", "app/llama-marketing-system/system-diagram.tsx"].map((file) =>
+    readFile(new URL(file, root), "utf8"),
+  ),
 );
 
 type Point = [x: number, y: number];
@@ -84,16 +86,30 @@ test("a dot on a curve stays on it, within half a unit, all the way and at an ev
   );
 });
 
-test("the glow over the picture leaves out the cards it lies behind", () => {
-  // Every card in the picture that the glow reaches, in front of it.
-  const glow = picture.match(/<circle class="pulse" cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/)?.slice(1).map(Number) ?? [];
-  const attribute = (tag: string, name: string) => Number(tag.match(new RegExp(` ${name}="([\\d.]+)"`))?.[1]);
-  const inFront = Array.from(picture.slice(picture.indexOf('class="pulse"')).matchAll(/<rect [^>]*>/g), ([tag]) => ({
-    x: attribute(tag, "x"), y: attribute(tag, "y"), width: attribute(tag, "width"), height: attribute(tag, "height"), radius: attribute(tag, "rx"),
-  })).filter(({ x, y, width, height }) => {
-    const [cx, cy, r] = glow;
-    return width > 150 && Math.hypot(cx - Math.min(Math.max(cx, x), x + width), cy - Math.min(Math.max(cy, y), y + height)) < r * 1.06;
+test("the glow under the picture is the picture's own, and shows through it where it did", () => {
+  const attribute = (tag: string, name: string) => tag.match(new RegExp(` ${name}="([^"]+)"`))?.[1];
+  const shapes = Array.from(picture.slice(picture.indexOf("</defs>")).matchAll(/<(?:rect|circle) [^>]*>/g), ([tag]) => tag);
+  const [ground, , pulse, ...rest] = shapes; // the second is the grid
+
+  // The picture leaves out its ground and glow on the page, and the layer under it has both.
+  assert.match(picture, /\(prefers-reduced-motion: no-preference\) \{ :target \.ground, :target \.pulse, :target \.flow \{ display: none; \} \}/);
+  assert.deepEqual([ground, pulse].map((tag) => attribute(tag, "class")), ["ground", "pulse"]);
+  assert.ok(layers.includes(`-z-10 bg-[${attribute(ground, "fill")}]`), `the ground is ${attribute(ground, "fill")}`);
+  assert.deepEqual(glow, { cx: Number(attribute(pulse, "cx")), cy: Number(attribute(pulse, "cy")), r: Number(attribute(pulse, "r")) });
+  const stops = (source: string) => Array.from(source.replaceAll("stop-", "stop").matchAll(/<stop offset="([^"]+)" stopcolor="([^"]+)" stopopacity="([^"]+)"/gi), ([, ...stop]) => stop);
+  assert.deepEqual(stops(layers), stops(picture.slice(picture.indexOf('id="coreGlow"'), picture.indexOf('id="coreFill"'))));
+
+  // The cards it reaches cover it: each has a fill, and one that lets nothing through.
+  const cards = rest.filter((tag) => {
+    const [x, y, width, height] = ["x", "y", "width", "height"].map((name) => Number(attribute(tag, name)));
+    const reach = Math.hypot(glow.cx - Math.min(Math.max(glow.cx, x), x + width), glow.cy - Math.min(Math.max(glow.cy, y), y + height));
+    return width > 150 && reach < glow.r * 1.06;
   });
-  const sorted = (list: typeof cards) => [...list].sort((a, b) => a.x - b.x || a.y - b.y);
-  assert.deepEqual(sorted(cards), sorted(inFront));
+  assert.equal(cards.length, 5);
+  for (const card of cards) {
+    const fill = attribute(card, "fill") ?? picture.match(new RegExp(`\\.${attribute(card, "class")} \\{ fill: ([^;]+);`))?.[1] ?? "";
+    const colours = fill.startsWith("url(") ? (picture.split(`id="${fill.slice(5, -1)}"`)[1]?.split("</linearGradient>")[0] ?? "").match(/<stop [^>]*>/g) : [fill];
+    assert.ok(!/fill-opacity/.test(card) && colours?.length, `${card} has no fill`);
+    for (const colour of colours) assert.match(colour, /#[0-9a-f]{6}(?![0-9a-f])(?!.*stop-opacity)/, card);
+  }
 });

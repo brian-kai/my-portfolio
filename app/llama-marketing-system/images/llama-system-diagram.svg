@@ -35,12 +35,12 @@
       @keyframes flow { to { stroke-dashoffset: -24; } }
       @keyframes pulse { 0%, 100% { opacity: 0.75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
       @media (prefers-reduced-motion: reduce) { .flow, .pulse { animation: none; } }
-      /* llama-system-diagram.svg#still: on the page these two are layers over the picture (../system-diagram.tsx). */
-      @media (prefers-reduced-motion: no-preference) { :target .flow, :target .pulse { display: none; } }
+      /* llama-system-diagram.svg#still: on the page these are layers under and over the picture (../system-diagram.tsx). */
+      @media (prefers-reduced-motion: no-preference) { :target .ground, :target .pulse, :target .flow { display: none; } }
     </style>
   </defs>
 
-  <rect width="1200" height="640" fill="#070a0d"/>
+  <rect class="ground" width="1200" height="640" fill="#070a0d"/>
   <rect width="1200" height="640" fill="url(#grid)"/>
   <circle class="pulse" cx="849" cy="318" r="230" fill="url(#coreGlow)"/>
 

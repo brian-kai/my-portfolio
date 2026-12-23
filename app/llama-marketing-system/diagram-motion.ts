@@ -1,5 +1,5 @@
 // Where things move in images/llama-system-diagram.svg, in that picture's own units (1200 × 640), for
-// the layer system-diagram.tsx lays over it. tests/properties/diagram.test.ts holds the two together.
+// the layers system-diagram.tsx puts under and over it. tests/properties/diagram.test.ts holds them together.
 
 /**
  * The straight stretches of its links: where each starts, the way it goes from there (degrees), how
@@ -20,11 +20,5 @@ export const curves = [
   { x: 698, y: 425, flip: -1 },
 ];
 
-/** The cards in front of the glow; LLaMA 3 also covers where the curves end. */
-export const cards = [
-  { x: 738, y: 200, width: 222, height: 236, radius: 20 },
-  { x: 284, y: 128, width: 414, height: 174, radius: 14 },
-  { x: 284, y: 338, width: 414, height: 174, radius: 14 },
-  { x: 1006, y: 206, width: 158, height: 224, radius: 14 },
-  { x: 284, y: 532, width: 880, height: 76, radius: 14 },
-];
+/** The glow behind LLaMA 3. */
+export const glow = { cx: 849, cy: 318, r: 230 };

@@ -59,7 +59,7 @@ type LightboxImageProps = {
   priority?: boolean;
   /** Unless the image is an SVG, which comes in one size. */
   sizes?: string;
-  /** Laid over the image on the page. */
+  /** Laid over the image on the page, or under it with a negative z-index. */
   children?: ReactNode;
 };
 
@@ -87,7 +87,7 @@ export default function LightboxImage({ image, preview = image, alt, look, round
     <ZoomButton
       image={image}
       alt={alt}
-      className={`pressable-subtle group relative block w-full transition duration-150 ease-out ${
+      className={`pressable-subtle group relative isolate block w-full transition duration-150 ease-out ${
         framed ? "rounded-[var(--radius-card)]" : `overflow-hidden ${rounded} ${look === "paper" ? "bg-white" : "bg-cell"}`
       }`}
     >

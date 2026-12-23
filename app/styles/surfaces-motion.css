@@ -271,7 +271,7 @@
   }
 
   /* What moves in the LLaMA 3 system diagram (app/llama-marketing-system/system-diagram.tsx), in the
-     picture's own units. Without motion the picture shows its own dots and glow, standing still. */
+     picture's own units. Without motion the picture shows its own glow and dots, standing still. */
   .diagram-motion {
     position: absolute;
     inset: 0;
