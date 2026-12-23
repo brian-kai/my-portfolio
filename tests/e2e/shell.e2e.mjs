@@ -104,6 +104,7 @@ test("one shell: header, drawer and closing panel have the same parts, looking t
       if (width < 1024) {
         await page.locator('[aria-label="開啟導覽選單"]').click();
         await page.getByRole("dialog").waitFor();
+        await page.mouse.move(0, 0); // Off the button: hovered, it looks different.
       }
       const parts = await page.evaluate((source) => {
         const look = eval(source);
