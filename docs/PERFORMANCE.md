@@ -35,11 +35,16 @@ wide with a processor a quarter as fast, on slow 4G, slowed down for real and no
 INP is the slowest of a few clicks and keys (a filter or a tab, then the image viewer, open and closed), in steps
 of 8 ms and drawn without a graphics card: two steps more or less are noise.
 
-The times are from the build of `5e4cd38`. The site has changed once since, by `page-arrival.tsx` (N31): 0.2 KiB,
+The times are from the build of `5e4cd38`. After it came a component for a bug in Next.js 16.2 (N31): 0.2 KiB,
 in the sizes above. Fifteen loads of `/conference` with and without it on the slow phone came out alike (main
 thread blocked for 383 and 407 ms, INP 136 ms both times). A second whole series, on that last build and with the
 machine a quarter to two thirds slower, showed the same gains: LCP on the slow phone from 2,056 to 1,440, 1,472 to
 1,172 and 1,756 to 1,184 ms, and Lighthouse's mobile Performance from 88 to 95, 100 to 99 and 96 to 97.
+
+The upgrade to Next.js 16.5.3, which took that component out again, made the three pages lighter once more: 490.3,
+543.0 and 457.6 KiB, of which 167.0, 156.3 and 158.4 KiB are JavaScript. Measured in turns with the build before it,
+LCP on the slow phone went from 1,252 to 1,140 ms on `/` and from 948 to 932 ms on `/conference` (five loads of each),
+and on a desktop from 152 to 148, 136 to 136 and 124 to 120 ms (three loads).
 
 ### Lighthouse
 
