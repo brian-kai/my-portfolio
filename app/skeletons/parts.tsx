@@ -45,7 +45,7 @@ export function Brand() {
         <span className="block truncate text-base font-semibold tracking-tight text-ink">
           <TextLines text="Kevin Huang" />
         </span>
-        <span className="block truncate font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink-muted sm:tracking-[0.16em]">
+        <span className="mono-label block truncate tracking-[0.14em] sm:tracking-[0.16em]">
           <TextLines text="AI Engineer" />
         </span>
       </span>
@@ -57,11 +57,10 @@ export function Brand() {
 export function Heading({ eyebrow, title, className }: { eyebrow: string; title: string; className?: string }) {
   return (
     <div className={className}>
-      <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-        <span className="h-px w-4 shrink-0 bg-line-strong" />
+      <p className="eyebrow text-ink-muted">
         <TextLines text={eyebrow} />
       </p>
-      <div className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-ink md:text-3xl">
+      <div className="section-title mt-3 bg-none">
         <TextLines text={title} />
       </div>
     </div>

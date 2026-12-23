@@ -5,18 +5,23 @@ import Arrow from "../arrow-icon";
 import { projectLeadership } from "../academic-experiences";
 import BarMetric from "../components/bar-metric";
 import Breadcrumb from "../components/breadcrumb";
+import FigurePanel from "../components/figure-panel";
+import LabelCards from "../components/label-cards";
+import Medal from "../components/medal";
+import ModuleCards from "../components/module-cards";
 import SectionHeader from "../components/section-header";
 import StatStrip, { type StatStripItem } from "../components/stat-strip";
 import TagList from "../components/tag-list";
 import { phrases, words } from "../components/words";
-import LightboxImage from "../lightbox-image";
 import { llamaAwards, medalTones } from "../llama-awards";
 import ExperimentTabs, {
   type HumanExperiment,
   type MetricExperiment,
 } from "./experiment-tabs";
-import systemDiagram from "./images/llama-system-diagram.svg";
+import SystemDiagram from "./system-diagram";
 import { pageMetadata } from "../site-config";
+import { files, type SectionLink } from "../site-links";
+import SmartLink from "../smart-link";
 
 // Sources: 2025-12 graduation thesis 「基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式」;
 // the baseline comparison is the CIIE 2025 paper version, as printed on the research poster (public/file).
@@ -30,17 +35,17 @@ const heroStats: StatStripItem[] = [
 
 const problems = [
   {
-    index: "01",
+    label: "01",
     title: "沒有反映實際需求",
     text: "傳統行銷文案多針對目標族群撰寫，未能反映消費者的實際需求，難以精準觸及每位消費者的關注點。",
   },
   {
-    index: "02",
+    label: "02",
     title: "模板化、難以因應情境",
     text: "固定模板與通用語句限制了文案依情境調整的能力，無法滿足產品比較或特定使用場景等多樣需求。",
   },
   {
-    index: "03",
+    label: "03",
     title: "忽略情感特徵",
     text: "現有生成技術多聚焦語意一致性與主題相關性，較少整合情感分析，使文案難以引起情感共鳴。",
   },
@@ -54,7 +59,6 @@ const goals: [string, string][] = [
 
 const modules = [
   {
-    index: "01",
     title: "產品消費者偏好分析",
     summary: "蒐集產品描述與消費者評論，擷取關鍵字、分析主題，並依情感偏好進行分群。",
     steps: [
@@ -66,7 +70,6 @@ const modules = [
     methods: ["TextRank", "LDA", "K-Means", "PCA", "Sentiment Vector"],
   },
   {
-    index: "02",
     title: "行銷文案語意偏好分析",
     summary: "以 SBERT 將行銷文案與評論轉為語意向量，透過密度分群找出文案的語意與語氣偏好。",
     steps: [
@@ -78,7 +81,6 @@ const modules = [
     methods: ["SBERT", "UMAP", "HDBSCAN", "GPT-4o API", "Prompt Design"],
   },
   {
-    index: "03",
     title: "個人化產品行銷文案生成",
     summary: "合併產品描述、評論偏好與增強文案，以 QLoRA 微調 LLaMA 3 8B 生成個人化文案。",
     steps: [
@@ -151,7 +153,7 @@ const techStack = [
   "SQL Server",
 ];
 
-const llamaNavItems = [
+const llamaNavItems: SectionLink[] = [
   { label: "Overview", href: "#overview" },
   { label: "Problem", href: "#problem" },
   { label: "Approach", href: "#approach" },
@@ -164,52 +166,33 @@ export const metadata = pageMetadata("/llama-marketing-system", "LLaMA 3 個人�
 
 export default function LlamaMarketingSystemPage() {
   return (
-    <SubpageFrame
-      items={llamaNavItems}
-      backHref="/#projects"
-      backLabel="Projects"
-      next={["awards", "automation"]}
-    >
+    <SubpageFrame path="/llama-marketing-system" items={llamaNavItems}>
       <section id="overview" className="pb-12 md:pb-16">
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Projects", href: "/#projects" },
-            { label: "LLaMA 3 行銷文案系統" },
-          ]}
-        />
+        <Breadcrumb path="/llama-marketing-system" />
 
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
-            <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
-            <span>Case study · Graduation research</span>
-          </p>
+          <p className="eyebrow">Case study · Graduation research</p>
           <Link
             href="#awards"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-3 py-1 text-sm font-semibold text-amber-200 transition-colors duration-150 ease-out hover:border-amber-300/65 hover:bg-amber-300/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+            className="pill pill-gold px-3 py-1 text-sm font-semibold"
           >
             {`★ CIIE 2025 最佳論文 · ${llamaAwards.length} 項獎項`}
           </Link>
         </div>
 
-        <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl lg:text-[3.4rem]">
+        <h1 className="page-title mt-4 lg:text-[3.4rem]">
           {words("LLaMA 3 個人化產品行銷文案生成系統")}
         </h1>
-        <p className="text-phrase mt-5 max-w-3xl text-base leading-[1.8] text-ink-secondary md:text-lg">
+        <p className="lead text-phrase mt-5 max-w-3xl">
           {phrases("解析消費者評論中的偏好，結合語意與情感特徵，以 QLoRA 微調 LLaMA 3 8B，為不同消費者生成更貼近需求的產品行銷文案。")}
         </p>
 
-        <StatStrip items={heroStats} columns={4} className="mt-8" />
+        <StatStrip items={heroStats} className="mt-8" />
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <a
-            href="/file/graduation-project-poster.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary"
-          >
+          <SmartLink href={files.graduationPoster} className="btn btn-primary">
             研究海報 <Arrow kind="external" />
-          </a>
+          </SmartLink>
           <Link href="/conference" className="btn btn-secondary">
             研討會發表與獲獎證明 <Arrow />
           </Link>
@@ -219,52 +202,30 @@ export default function LlamaMarketingSystemPage() {
       <section id="problem" className="section-divider py-12 md:py-16">
         <SectionHeader eyebrow="01 · Problem" title="傳統行銷文案的三個痛點" />
 
-        <div className="mt-8 grid gap-4 md:grid-cols-3" data-reveal-group>
-          {problems.map((problem) => (
-            <article key={problem.title} className="surface-card p-5 md:p-6">
-              <p className="font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent))]">
-                {problem.index}
-              </p>
-              <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">{problem.title}</h3>
-              <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">{words(problem.text)}</p>
-            </article>
-          ))}
-        </div>
+        <LabelCards items={problems} className="mt-8" />
 
-        <div
-          data-reveal
-          data-spotlight
-          className="surface-panel mt-5 grid gap-5 rounded-2xl p-5 md:p-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center"
+        <FigurePanel
+          value="約 30%"
+          bar={{
+            label: "購買意圖受影響比例",
+            valueText: "約 30%",
+            percent: 30,
+            accent: "muted",
+            secondaryText: "因資訊不足或需求相關性低",
+          }}
+          className="mt-5"
         >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-7">
-            <p className="stat-value shrink-0 text-4xl font-semibold tracking-tight text-ink md:text-5xl">
-              約 30%
-            </p>
-            <p className="text-[15px] leading-[1.75] text-ink">
-              {words("的消費者會因文案中的產品資訊不足、或與自身需求相關性低，而降低購買意圖。")}
-              <span className="mt-1 block text-sm text-ink-muted">
-                {words("資料來源：Amsl 等人（2023），引自論文第一章")}
-              </span>
-            </p>
-          </div>
-          <div className="surface-inset p-4">
-            <BarMetric
-              label="購買意圖受影響比例"
-              valueText="約 30%"
-              percent={30}
-              accent="muted"
-              secondaryText="因資訊不足或需求相關性低"
-            />
-          </div>
-        </div>
+          {words("的消費者會因文案中的產品資訊不足、或與自身需求相關性低，而降低購買意圖。")}
+          <span className="mt-1 block text-sm text-ink-muted">
+            {words("資料來源：Amsl 等人（2023），引自論文第一章")}
+          </span>
+        </FigurePanel>
 
-        <h3 className="mt-10 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-          Research goals
-        </h3>
+        <h3 className="mono-label mt-10">Research goals</h3>
         <ol className="mt-4 grid gap-4 md:grid-cols-3" data-reveal-group>
           {goals.map(([title, text], index) => (
             <li key={title} className="surface-card p-5">
-              <span className="inline-flex h-6 items-center rounded-md border border-[rgb(var(--accent)/0.22)] bg-[rgb(var(--accent)/0.035)] px-2 font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent))]">
+              <span className="mono-label inline-flex h-6 items-center rounded-md border border-[rgb(var(--accent)/0.22)] bg-[rgb(var(--accent)/0.035)] px-2 text-accent">
                 0{index + 1}
               </span>
               <p className="mt-3 font-semibold tracking-tight text-ink">{title}</p>
@@ -278,46 +239,15 @@ export default function LlamaMarketingSystemPage() {
         <SectionHeader eyebrow="02 · Approach" title="系統架構：三個模組串成一條生成流程" />
 
         <figure className="mt-8" data-reveal>
-          <div className="surface-panel rounded-2xl p-2 md:p-3">
-            <LightboxImage
-              src={systemDiagram}
-              alt="LLaMA 3 個人化產品行銷文案生成系統架構圖"
-              sizes="(min-width: 1152px) 1104px, 100vw"
-              surface="dark"
-              roundedClassName="rounded-xl"
-              className="h-auto w-full"
-            />
+          <div className="surface-panel p-2 md:p-3">
+            <SystemDiagram />
           </div>
           <figcaption className="mt-3 text-sm text-ink-muted">
             {words("點圖可放大。資料 → 兩個偏好分析模組 → LLaMA 3 生成 → 評估。")}
           </figcaption>
         </figure>
 
-        <div className="mt-8 grid gap-4 lg:grid-cols-3" data-reveal-group>
-          {modules.map((module) => (
-            <article
-              key={module.title}
-              className="surface-card flex flex-col p-5 md:p-6"
-            >
-              <p className="font-mono text-xs font-medium tracking-[0.16em] text-[rgb(var(--accent))]">
-                MODULE {module.index}
-              </p>
-              <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{words(module.title)}</h3>
-              <p className="mt-2 text-sm leading-6 text-ink-secondary">{words(module.summary)}</p>
-              <ol className="mt-5 grid gap-3 border-t border-line-subtle pt-4">
-                {module.steps.map((step, index) => (
-                  <li key={step} className="flex gap-3 text-sm leading-6 text-ink">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--accent)/0.24)] bg-[rgb(var(--accent)/0.045)] font-mono text-xs font-medium text-[rgb(var(--accent))]">
-                      {index + 1}
-                    </span>
-                    <span>{words(step)}</span>
-                  </li>
-                ))}
-              </ol>
-              <TagList items={module.methods} className="mt-auto pt-5" />
-            </article>
-          ))}
-        </div>
+        <ModuleCards modules={modules} className="mt-8" />
       </section>
 
       <section id="results" className="section-divider py-12 md:py-16">
@@ -326,10 +256,10 @@ export default function LlamaMarketingSystemPage() {
         <div
           data-reveal
           data-spotlight
-          className="surface-panel mt-8 rounded-2xl border-[rgb(var(--accent)/0.22)] bg-[linear-gradient(120deg,rgb(var(--accent)/0.045),transparent_60%)] p-5 md:p-6"
+          className="surface-panel mt-8 border-[rgb(var(--accent)/0.22)] bg-[linear-gradient(120deg,rgb(var(--accent)/0.045),transparent_60%)] p-5 md:p-6"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h3 className="text-lg font-semibold tracking-tight text-ink">{words("生成品質：與已發表的基準比較")}</h3>
+            <h3 className="card-title">{words("生成品質：與已發表的基準比較")}</h3>
             <p className="text-sm leading-6 text-ink-muted">
               {words("CIIE 2025 研討會論文版 · 基準為 Guo 等人（2022）")}
             </p>
@@ -344,14 +274,13 @@ export default function LlamaMarketingSystemPage() {
                   secondaryPercent={(item.base / baselineScale) * 100}
                   secondaryText={`基準 ${item.base.toFixed(2)}`}
                   deltaText={`+${relativeGain(item)}`}
-                  accent="emerald"
                 />
               </li>
             ))}
           </ul>
           <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-secondary">
             <span className="inline-flex items-center gap-2">
-              <span className="h-2 w-4 rounded-full bg-[rgb(var(--accent))]" aria-hidden="true" />
+              <span className="h-2 w-4 rounded-full bg-accent" aria-hidden="true" />
               本研究（CIIE 2025）
             </span>
             <span className="inline-flex items-center gap-2">
@@ -361,9 +290,7 @@ export default function LlamaMarketingSystemPage() {
           </p>
         </div>
 
-        <h3 className="mt-10 font-mono text-sm font-medium uppercase tracking-[0.16em] text-ink-muted">
-          論文終版（2025.12）的三個實驗
-        </h3>
+        <h3 className="mono-label mt-10 text-sm">論文終版（2025.12）的三個實驗</h3>
         <ExperimentTabs
           generation={experiments.generation}
           clustering={experiments.clustering}
@@ -399,7 +326,7 @@ export default function LlamaMarketingSystemPage() {
       <section id="awards" className="section-divider py-12 md:py-16">
         <SectionHeader eyebrow="05 · Awards" title={`同一份研究，獲得 ${llamaAwards.length} 項肯定`} />
 
-        <ol className="surface-panel mt-8 divide-y divide-line-subtle overflow-hidden rounded-2xl" data-reveal>
+        <ol className="surface-panel mt-8 divide-y divide-line-subtle overflow-hidden" data-reveal>
           {llamaAwards.map((award) => {
             const tone = medalTones[award.tone];
             return (
@@ -408,19 +335,14 @@ export default function LlamaMarketingSystemPage() {
                 className={`grid gap-2 p-4 transition-colors duration-150 ease-out hover:bg-surface-hover/70 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:px-6 ${tone.row}`}
               >
                 <div className="flex items-center gap-3">
-                  <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${tone.medal}`}
-                    aria-hidden="true"
-                  >
-                    {award.medal}
-                  </span>
+                  <Medal {...award} className="h-9 w-9 text-sm" />
                   <span className={`text-base font-bold ${tone.rank}`}>{award.rank}</span>
                 </div>
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold leading-6 text-ink">{words(award.name)}</p>
                   <p className="text-sm leading-6 text-ink-muted">{words(award.category)}</p>
                 </div>
-                <p className="stat-value font-mono text-sm font-semibold text-ink-muted sm:text-right">
+                <p className="font-mono text-sm font-semibold tabular-nums text-ink-muted sm:text-right">
                   {award.level}
                   <span className="ml-2 text-ink-secondary sm:ml-0 sm:mt-1 sm:block">{award.year}</span>
                 </p>

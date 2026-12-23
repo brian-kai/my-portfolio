@@ -1,5 +1,6 @@
 import CertificateGrid, { type Certificate } from "./certificate-grid";
 import SectionHeader from "./components/section-header";
+import { files } from "./site-links";
 
 import aiatclCertificate from "./image/AIATCL.jpg";
 // The portrait page cropped to 22:17 from its title to its recognition line, with equal room above
@@ -32,7 +33,7 @@ const certificates: Certificate[] = [
     // The viewer and the PDF show the whole certificate; the card shows its title, logo and recipient.
     image: aiatclCertificate,
     thumbnail: aiatclThumbnail,
-    href: "/file/AIATCL.pdf",
+    href: files.aiatcl,
     issued: "Apr 18, 2026",
     expires: "Apr 18, 2028",
     validity: "Valid 2 years",
@@ -56,7 +57,7 @@ const certificates: Certificate[] = [
     // The viewer and the PDF show the redacted report; the card shows its score panel.
     image: toeicCertificate,
     thumbnail: toeicThumbnail,
-    href: "/file/toeic-score-report.pdf",
+    href: files.toeic,
     issued: "Apr 26, 2026",
     metric: { value: "845", label: "L465 · R380" },
     tags: ["English", "Listening", "Reading"],

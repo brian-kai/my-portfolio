@@ -1,7 +1,8 @@
 import StatusBadge from "../components/status-badge";
-import { aboutIntro, heroIntro, navItems, place, workingTraits } from "../home-content";
+import { aboutIntro, heroIntro, place, workingTraits } from "../home-content";
 import { homeLayout as layout, sideNavLink } from "../home-layout";
 import { copyright } from "../site-config";
+import { homeSections } from "../site-links";
 import PageSkeleton from "./page-skeleton";
 import { Block, Brand, Button, Heading, TextLines } from "./parts";
 
@@ -50,13 +51,13 @@ export default function HomeSkeleton() {
 
           <div className="relative hidden lg:block" data-skeleton="nav">
             <div className="grid">
-              {navItems.map((item, index) => (
+              {homeSections.map((item, index) => (
                 <div key={item.href}>
-                  <span className={sideNavLink}>
+                  {/* The page opens with its first section marked (app/side-nav.tsx). */}
+                  <span className={`${sideNavLink} ${index === 0 ? "[--rule:4.5]" : ""}`}>
                     <TextLines text={String(index + 1).padStart(2, "0")} className="side-nav-index" />
-                    {/* The page opens with its first section marked (app/side-nav.tsx). */}
-                    <span className={`side-nav-rule ${index === 0 ? "w-[4.5rem]" : ""}`} />
-                    <TextLines text={item.label} />
+                    <span className="side-nav-rule" />
+                    <TextLines text={item.label} className="side-nav-label" />
                   </span>
                 </div>
               ))}

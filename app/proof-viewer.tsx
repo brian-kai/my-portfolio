@@ -5,7 +5,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import { isSafeHref } from "../lib/security";
 import { MAX_ZOOM, ZOOM_STEP, clampZoom, fitWidth as fitWidthFor, openingZoom as openingZoomFor } from "../lib/ui";
-import { Spinner } from "./components/ui-feedback";
+import Icon from "./components/icons";
+import Spinner from "./components/spinner";
 import { useDialog } from "./use-dialog";
 
 export type ProofViewerItem = {
@@ -25,34 +26,6 @@ export type ProofViewerProps = {
 /** Zoom is relative to "fit": at 1 the whole image is visible. */
 const SWIPE_DISTANCE = 56;
 const DRAG_THRESHOLD = 4;
-
-const iconPaths = {
-  prev: "M12.5 4.5 7 10l5.5 5.5",
-  next: "M7.5 4.5 13 10l-5.5 5.5",
-  zoomIn: "M13.2 13.2 17 17M9 6.6v4.8M6.6 9h4.8",
-  zoomOut: "M13.2 13.2 17 17M6.6 9h4.8",
-  fit: "M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4",
-  external: "M6.5 13.5 14 6m-6 0h6v6",
-  close: "M5 5l10 10M15 5 5 15",
-};
-
-function Icon({ name }: { name: keyof typeof iconPaths }) {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="h-5 w-5"
-    >
-      {name === "zoomIn" || name === "zoomOut" ? <circle cx="9" cy="9" r="5.6" /> : null}
-      <path d={iconPaths[name]} />
-    </svg>
-  );
-}
 
 const toolButtonClass =
   "btn btn-ghost btn-icon h-9 w-9 min-h-9 rounded-lg border-transparent bg-transparent text-ink-secondary shadow-none hover:border-line-default hover:bg-surface-hover hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed";
@@ -336,9 +309,7 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-subtle bg-subtle/85 px-3 py-2.5 sm:px-5 sm:py-3">
           <div className="min-w-0 flex-1 basis-48">
             <div className="flex items-center gap-2">
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-                Proof viewer
-              </p>
+              <p className="mono-label text-[rgb(var(--accent)/0.92)]">Proof viewer</p>
               {pageLabel ? (
                 <span className="inline-flex items-center rounded-md border border-line-subtle bg-elevated px-2 py-0.5 font-mono text-xs font-medium tabular-nums text-ink-secondary">
                   {pageLabel}
@@ -361,7 +332,7 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
                   aria-label="上一張"
                   title="上一張（←）"
                 >
-                  <Icon name="prev" />
+                  <Icon name="previous" />
                 </button>
                 <button
                   type="button"
@@ -449,9 +420,18 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
           {/* Clicking the empty area around the image closes the viewer, like the backdrop does. */}
           <div
             ref={stageRef}
-            className={`flex min-h-0 flex-1 overflow-auto overscroll-contain p-2 sm:p-4 ${
+            className={`flex min-h-0 flex-1 overflow-auto overscroll-contain p-2 -outline-offset-2 sm:p-4 ${
               activelyDragging ? "cursor-grabbing" : ""
             }`}
+            // Larger than the stage, the image can be panned from the keyboard too: Tab reaches the
+            // stage, and there the arrow keys scroll it, as they do in any page, instead of changing
+            // image (useDialog's listener is further up, on the window). A mouse drags, and leaves the
+            // focus, and the arrow keys, where they were.
+            {...(activeZoom > 1 ? { tabIndex: 0, role: "group", "aria-label": "放大後的圖片，可用方向鍵平移" } : {})}
+            onKeyDown={(event) => {
+              if (activeZoom > 1 && event.key.startsWith("Arrow")) event.stopPropagation();
+            }}
+            onMouseDown={(event) => event.preventDefault()}
             onPointerDown={handleStagePointerDown}
             onClick={(event) => {
               if (suppressNextClickRef.current) {
@@ -491,7 +471,7 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
               // quarter white over the dialog (a step between its darkness and white paper, in either
               // theme), rounded, with a hairline border. Its padding and border lie inside the width
               // set here, so the fit maths count them (stage.inset).
-              className={`m-auto block h-auto max-w-none select-none rounded-lg border border-line-default bg-white/25 p-2 ${
+              className={`m-auto block h-auto max-w-none shrink-0 select-none rounded-lg border border-line-default bg-white/25 p-2 ${
                 activeZoom > 1
                   ? activelyDragging
                     ? "cursor-grabbing"

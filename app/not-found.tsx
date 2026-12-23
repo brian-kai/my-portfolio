@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import Link from "next/link";
 import Arrow from "./arrow-icon";
 import { words } from "./components/words";
+import PageReveal from "./page-reveal";
 import StatusPage from "./status-page";
 
 export const metadata: Metadata = {
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 // Where a lost visitor most likely wanted to go.
-const destinations = [
+const destinations: { href: Route; label: string; note: string }[] = [
   { href: "/#projects", label: "Projects", note: "LLM 微調、研究論文與 AI 自動化專案" },
   { href: "/#experience", label: "Experience", note: "學歷、實習、助教經歷與證照" },
   { href: "/#skills", label: "Skills", note: "技術與實際用到它的作品" },
@@ -20,10 +21,9 @@ const destinations = [
 export default function NotFound() {
   return (
     <StatusPage>
-      <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-        Error 404
-      </p>
-      <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">
+      <PageReveal />
+      <p className="mono-label text-[rgb(var(--accent)/0.92)]">Error 404</p>
+      <h1 className="page-title mt-4">
         找不到這個頁面
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-[1.8] text-ink-secondary md:text-lg">
@@ -44,16 +44,14 @@ export default function NotFound() {
           <li key={destination.href}>
             <Link
               href={destination.href}
-              className="surface-card-interactive pressable motion-reduce-transform group flex h-full items-center justify-between gap-4 rounded-xl px-5 py-4"
+              className="surface-card-interactive pressable group flex h-full items-center justify-between gap-4 rounded-xl px-5 py-4"
             >
               <span className="min-w-0">
-                <span className="block font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                  0{index + 1}
-                </span>
+                <span className="mono-label block">0{index + 1}</span>
                 <span className="mt-1 block text-base font-semibold tracking-tight text-ink">{destination.label}</span>
                 <span className="mt-0.5 block text-sm leading-6 text-ink-secondary">{words(destination.note)}</span>
               </span>
-              <Arrow className="arrow-accent shrink-0" />
+              <Arrow className="text-accent shrink-0" />
             </Link>
           </li>
         ))}

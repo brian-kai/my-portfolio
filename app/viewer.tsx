@@ -2,7 +2,8 @@
 
 import { lazy, Suspense, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Spinner } from "./components/ui-feedback";
+import Icon from "./components/icons";
+import Spinner from "./components/spinner";
 import type { ProofViewerProps } from "./proof-viewer";
 import { useDialog } from "./use-dialog";
 
@@ -44,19 +45,9 @@ export function ZoomCue() {
   return (
     <span
       aria-hidden="true"
-      className="motion-reduce-transform pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 scale-90 items-center justify-center rounded-lg border border-[rgb(var(--accent)/0.6)] bg-[var(--bg-nav)] text-[rgb(var(--accent-strong))] opacity-0 shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 group-has-[>button:focus-visible]:scale-100 group-has-[>button:focus-visible]:opacity-100"
+      className="pointer-events-none absolute right-2.5 top-2.5 flex h-8 w-8 motion-safe:scale-90 items-center justify-center rounded-lg border border-[rgb(var(--accent)/0.6)] bg-[var(--bg-nav)] text-accent-strong opacity-0 shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 group-has-[>button:focus-visible]:scale-100 group-has-[>button:focus-visible]:opacity-100"
     >
-      <ZoomIcon className="h-4 w-4" />
+      <Icon name="zoomIn" className="h-4 w-4" />
     </span>
-  );
-}
-
-/** The magnifier on images that open in the viewer. */
-export function ZoomIcon({ className }: { className: string }) {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <circle cx="9" cy="9" r="5.6" />
-      <path d="M13.2 13.2 17 17M9 6.6v4.8M6.6 9h4.8" />
-    </svg>
   );
 }

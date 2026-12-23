@@ -2,19 +2,15 @@
 
 import { sideNavLink } from "./home-layout";
 import { scrollToSection } from "./scroll-to-section";
+import type { SectionLink } from "./site-links";
 import { useActiveSection } from "./use-active-section";
-
-type NavItem = {
-  label: string;
-  href: string;
-};
 
 /**
  * The homepage's section nav from lg up, in the sticky sidebar (below lg the MobileMenu drawer
  * lists the same sections): numbered, one per line. The section being read gets a longer rule and
  * bright text; a click marks its section at once and scrolls to it, the way the drawer does.
  */
-export default function SideNav({ items }: { items: NavItem[] }) {
+export default function SideNav({ items }: { items: readonly SectionLink[] }) {
   // From lg the page opens on its first section, so that one is marked in the server's HTML already.
   const activeHref = useActiveSection(items.map((item) => item.href), items[0]?.href);
 
@@ -34,7 +30,7 @@ export default function SideNav({ items }: { items: NavItem[] }) {
             >
               <span className="side-nav-index">{String(index + 1).padStart(2, "0")}</span>
               <span className="side-nav-rule" aria-hidden="true" />
-              <span>{item.label}</span>
+              <span className="side-nav-label">{item.label}</span>
             </a>
           </li>
         ))}

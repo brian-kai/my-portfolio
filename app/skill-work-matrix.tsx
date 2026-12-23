@@ -1,69 +1,46 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useReducer, type ReactNode } from "react";
 import Arrow from "./arrow-icon";
+import { cardOf, firstSkillView, markedSkill, nextSkillView, worksUsing, type SkillAction, type SkillView } from "../lib/skills";
 import { isExternalHref } from "../lib/ui";
 import { categories, defaultSkill, skillHints, type SkillCategory } from "./skill-work-data";
 import SmartLink from "./smart-link";
 
 const worksIdFor = (category: SkillCategory) => `skill-works-${category.key.slice(0, 2)}`;
-const categoryOf = (skill: string) =>
-  categories.find((category) => category.groups.some((group) => group.skills.includes(skill)));
-const worksUsing = (skill: string) =>
-  categories.reduce((total, category) => total + category.works.filter((work) => work.skills.includes(skill)).length, 0);
-
-/** The selected skill, and whether the reader chose it (false for the one selected on load). */
-type Selection = { skill: typeof defaultSkill; byReader: false } | { skill: string | null; byReader: true };
+const nextView = (view: SkillView, action: SkillAction) => nextSkillView(categories, view, action);
 
 /** `wrapped` has each of `matrixTexts` with its line breaks, which are set on the server (app/components/words.tsx). */
 export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, ReactNode> }) {
-  // A clicked skill stays selected; hovering with a mouse previews another one. `defaultSkill` is
-  // selected from the first (server) render, so its works are marked without a flash.
-  const [selection, setSelection] = useState<Selection>({ skill: defaultSkill, byReader: false });
-  const pinned = selection.skill;
-  const [hovered, setHovered] = useState<string | null>(null);
-  const active = hovered ?? pinned;
-  // Below lg the cards stack and each "Used in" list starts collapsed, except the one holding the
-  // skill selected on load. Selecting a skill opens its card's list, and the list stays open when
-  // the selection moves on: closing it would pull up everything below it, including a chip just
-  // tapped in a later card.
-  const [expanded, setExpanded] = useState<string[]>(() => {
-    const category = categoryOf(defaultSkill);
-    return category ? [category.key] : [];
-  });
-  const toggleWorks = (key: string) =>
-    setExpanded((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]));
-
-  const select = (skill: string | null) => {
-    setSelection({ skill, byReader: true });
-    const category = skill ? categoryOf(skill) : undefined;
-    if (category) setExpanded((current) => (current.includes(category.key) ? current : [...current, category.key]));
-  };
-
-  const matchedCount = pinned ? worksUsing(pinned) : 0;
+  // `defaultSkill` is selected from the first (server) render, so its works are marked without a flash.
+  const [view, act] = useReducer(nextView, firstSkillView(categories, defaultSkill));
+  const { selected, byReader } = view;
+  const marked = markedSkill(view);
+  const selectedCount = selected ? worksUsing(selected, ...categories).length : 0;
 
   useEffect(() => {
-    if (!pinned) return;
+    if (!selected) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+      // The Escape that ends an input method's composition is not the page's.
+      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
       // That Esc closes the menu drawer or an image viewer (app/use-dialog.ts). Their listener is
       // added when they open, after this one, so it runs later and its preventDefault() comes too
       // late to see here: leave the selection alone while a modal dialog is open.
       if (document.querySelector('[aria-modal="true"]')) return;
-      setSelection({ skill: null, byReader: true });
+      act("clear");
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [pinned]);
+  }, [selected]);
 
   // Picking a skill answers "where was it used?" in the list at the bottom of its card. On a phone
   // that list is usually below the screen, so bring it into view; nothing moves if it already is.
   // Only for the reader's own picks: the skill selected on load must never scroll the page.
   useEffect(() => {
-    if (!selection.byReader || !selection.skill) return;
-    const category = categoryOf(selection.skill);
+    if (!byReader || !selected) return;
+    const category = cardOf(categories, selected);
     const list = category ? document.getElementById(worksIdFor(category)) : null;
     if (!list) return;
 
@@ -71,28 +48,25 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
     if (top >= 0 && bottom <= window.innerHeight) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     list.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
-  }, [selection]);
+  }, [selected, byReader]);
 
   return (
     <div>
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-            <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.65)]" aria-hidden="true" />
-            <span>Skills in use</span>
-          </p>
-          <h2 className="heading-gradient mt-3 text-2xl font-semibold leading-tight tracking-tight md:text-3xl">Skills &amp; Tools</h2>
+          <p className="eyebrow">Skills in use</p>
+          <h2 className="section-title mt-3">Skills &amp; Tools</h2>
           {/* Two lines are reserved on phones (every wording fits in two from 320px), so a new
               wording never pushes the chips down. */}
           <p aria-live="polite" className="mt-3 min-h-14 max-w-2xl text-sm leading-7 text-ink-secondary md:min-h-0 md:text-[15px]">
-            {pinned ? (
+            {selected ? (
               <>
-                {selection.byReader ? "" : "示範："}已選取 <span className="font-semibold text-ink">{pinned}</span>，標出{" "}
-                <span className="font-semibold tabular-nums text-[rgb(var(--accent-strong))]">{matchedCount}</span> 件
+                {byReader ? "" : "示範："}已選取 <span className="font-semibold text-ink">{selected}</span>，標出{" "}
+                <span className="font-semibold tabular-nums text-accent-strong">{selectedCount}</span> 件
                 <span className="whitespace-nowrap">
-                  相關作品{selection.byReader ? <span className="hidden md:inline">（按 Esc 可清除）</span> : null}。
+                  相關作品{byReader ? <span className="hidden md:inline">（按 Esc 可清除）</span> : null}。
                 </span>
-                {selection.byReader ? null : wrapped[skillHints.another]}
+                {byReader ? null : wrapped[skillHints.another]}
               </>
             ) : (
               wrapped[skillHints.none]
@@ -102,10 +76,10 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
         {/* Always laid out (hidden until a skill is picked), so it never pushes the chips down. */}
         <button
           type="button"
-          onClick={() => select(null)}
-          disabled={!pinned}
-          aria-label={pinned ? `清除選取：${pinned}` : undefined}
-          className={`btn btn-secondary btn-sm w-fit shrink-0 rounded-xl ${pinned ? "" : "invisible"}`}
+          onClick={() => act("clear")}
+          disabled={!selected}
+          aria-label={selected ? `清除選取：${selected}` : undefined}
+          className={`btn btn-secondary btn-sm w-fit shrink-0 rounded-xl ${selected ? "" : "invisible"}`}
         >
           清除選取
         </button>
@@ -116,12 +90,9 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
           chips wrap. */}
       <div className="grid gap-4 md:grid-cols-2 lg:gap-y-0">
         {categories.map((category, index) => {
-          const categorySkills = category.groups.flatMap((group) => group.skills);
-          const activeHere = active !== null && categorySkills.includes(active);
-          const matchedWorksCount = activeHere
-            ? category.works.filter((work) => work.skills.includes(active)).length
-            : 0;
-          const worksOpen = expanded.includes(category.key);
+          const markedWorks = marked ? worksUsing(marked, category) : [];
+          const activeHere = markedWorks.length > 0;
+          const worksOpen = view.open.includes(category.key);
           const worksId = worksIdFor(category);
           // A last card on its own spans the row. From lg the list's rows have no gap (they are the
           // cards' subgrid tracks), so that card, in a row of its own, brings its own gap.
@@ -131,7 +102,7 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
             <article
               key={category.key}
               data-spotlight
-              className={`surface-panel flex flex-col rounded-2xl p-5 transition duration-200 ease-out md:p-6 lg:row-span-3 lg:p-5 lg:grid lg:grid-rows-subgrid ${
+              className={`surface-panel flex flex-col p-5 transition duration-200 ease-out md:p-6 lg:row-span-3 lg:p-5 lg:grid lg:grid-rows-subgrid ${
                 spansRow ? "md:col-span-2 lg:mt-4" : ""
               } ${
                 activeHere
@@ -141,16 +112,14 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
             >
               <div>
                 <div className="flex min-h-7 items-center justify-between gap-2">
-                  <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                    {category.key}
-                  </p>
-                  {activeHere && matchedWorksCount > 0 ? (
-                    <span className="inline-flex items-center rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 text-sm font-semibold tabular-nums text-[rgb(var(--accent-strong))]">
-                      {matchedWorksCount} 件相關
+                  <p className="mono-label">{category.key}</p>
+                  {activeHere ? (
+                    <span className="inline-flex items-center rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 text-sm font-semibold tabular-nums text-accent-strong">
+                      {markedWorks.length} 件相關
                     </span>
                   ) : null}
                 </div>
-                <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{category.title}</h3>
+                <h3 className="card-title mt-2 text-xl">{category.title}</h3>
                 <p className="mt-1 text-sm text-ink-secondary">{wrapped[category.description]}</p>
               </div>
 
@@ -158,22 +127,20 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
               <div className={`mt-5 ${spansRow ? "grid gap-5 md:grid-cols-2 md:gap-x-8" : "flex flex-col gap-5"}`}>
                 {category.groups.map((group) => (
                   <div key={group.label}>
-                    <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                      {group.label}
-                    </p>
+                    <p className="mono-label">{group.label}</p>
                     <div className="mt-2.5 flex flex-wrap gap-x-1.5 gap-y-2">
                       {group.skills.map((skill) => {
-                        const isPinned = pinned === skill;
+                        const isSelected = selected === skill;
                         return (
                           <button
                             key={skill}
                             type="button"
-                            aria-pressed={isPinned}
-                            onClick={() => select(isPinned ? null : skill)}
-                            onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(skill)}
-                            onPointerLeave={(event) => event.pointerType === "mouse" && setHovered(null)}
-                            className={`group/chip inline-flex min-h-8 items-center gap-1 rounded-lg border py-1.5 pl-1.5 pr-2 text-sm font-medium tracking-tight transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 ${
-                              isPinned
+                            aria-pressed={isSelected}
+                            onClick={() => act({ press: skill })}
+                            onPointerEnter={(event) => event.pointerType === "mouse" && act({ preview: skill })}
+                            onPointerLeave={(event) => event.pointerType === "mouse" && act({ preview: null })}
+                            className={`group/chip inline-flex min-h-8 items-center gap-1 rounded-lg border py-1.5 pl-1.5 pr-2 text-sm font-medium tracking-tight transition duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 ${
+                              isSelected
                                 ? "border-[rgb(var(--accent)/0.6)] bg-[rgb(var(--accent)/0.14)] text-ink shadow-[inset_0_0_0_1px_rgb(var(--accent)/0.18),0_0_16px_-6px_rgb(var(--accent)/0.5)]"
                                 : "border-line-default bg-elevated text-ink-secondary shadow-[inset_0_1px_0_var(--surface-highlight)] hover:border-[var(--accent-border)] hover:bg-[rgb(var(--accent)/0.06)] hover:text-ink"
                             }`}
@@ -182,9 +149,9 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
                             <span
                               aria-hidden="true"
                               className={`h-1.5 w-1.5 shrink-0 rounded-full border-[1.5px] transition-colors duration-150 ease-out ${
-                                isPinned
-                                  ? "border-[rgb(var(--accent))] bg-[rgb(var(--accent))] shadow-[0_0_0_3px_rgb(var(--accent)/0.2)]"
-                                  : "border-ink-muted group-hover/chip:border-[rgb(var(--accent))]"
+                                isSelected
+                                  ? "border-accent bg-accent shadow-[0_0_0_3px_rgb(var(--accent)/0.2)]"
+                                  : "border-ink-muted group-hover/chip:border-accent"
                               }`}
                             />
                             {skill}
@@ -199,41 +166,38 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
               {/* From lg every card's list spans the same height (the longest list's), its rows
                   sharing the room, so no card ends in a gap and the lists end on one line. */}
               <div className="mt-6 border-t border-line-subtle pt-2 lg:flex lg:flex-col lg:pt-4">
-                <p className="hidden font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted lg:block">
-                  Used in
-                </p>
+                <p className="mono-label hidden lg:block">Used in</p>
                 <button
                   type="button"
                   aria-expanded={worksOpen}
                   aria-controls={worksId}
-                  onClick={() => toggleWorks(category.key)}
-                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] lg:hidden"
+                  onClick={() => act({ toggleList: category.key })}
+                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left transition-colors duration-150 ease-out lg:hidden"
                 >
                   <span className="text-sm font-semibold text-ink-secondary">用在 {category.works.length} 件作品</span>
                   <Arrow
                     kind="down"
-                    className={`arrow-accent motion-reduce-transform transition-transform duration-150 ease-out ${worksOpen ? "rotate-180" : ""}`}
+                    className={`text-accent transition-transform duration-150 ease-out ${worksOpen ? "rotate-180" : ""}`}
                   />
                 </button>
                 <ul id={worksId} className={`mt-2 scroll-mb-6 lg:flex lg:flex-1 lg:flex-col ${worksOpen ? "block" : "hidden"}`}>
                   {category.works.map((work) => {
-                    const matched = activeHere && work.skills.includes(active);
-                    const dimmed = activeHere && !matched;
+                    const matched = markedWorks.includes(work);
                     const external = isExternalHref(work.href);
                     return (
                       <li key={work.title} className="border-b border-dashed border-line-subtle last:border-b-0 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
                         <SmartLink
                           href={work.href}
-                          className={`flex items-baseline justify-between gap-3 rounded-md py-2 text-sm leading-6 transition-colors duration-150 ease-out hover:text-[rgb(var(--accent-strong))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent))] ${
+                          className={`flex items-baseline justify-between gap-3 rounded-md py-2 text-sm leading-6 transition-colors duration-150 ease-out hover:text-accent-strong ${
                             matched
                               ? "rounded-r-lg border-l-2 border-[rgb(var(--accent)/0.8)] bg-[var(--accent-soft)] pl-2.5 pr-2 text-ink"
-                              : dimmed
+                              : activeHere
                                 ? "text-ink-muted"
                                 : "text-ink-secondary"
                           }`}
                         >
                           <span>{wrapped[work.title]}</span>
-                          <Arrow kind={external ? "external" : "right"} className="arrow-accent self-center" />
+                          <Arrow kind={external ? "external" : "right"} className="text-accent self-center" />
                         </SmartLink>
                       </li>
                     );

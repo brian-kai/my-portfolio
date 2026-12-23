@@ -4,7 +4,7 @@ import { automation, minutes } from "./project-facts";
 // Figures are the outcomes recorded in the resume, not live service counters.
 export const honorMonth = "2026.06";
 export const graduation = "預計 2027.07 畢業";
-export type EducationItem = {
+type EducationItem = {
   degree: string;
   school: string;
   period: string;
@@ -35,7 +35,7 @@ export const workflowInternship = {
   period: "2026.07–2026.09",
   description:
     `建置並部署 ${automation.workflows} 個 n8n 工作流程，串接 AI 生成、LLM 品質檢查與 ${automation.platforms} 個發布平台；每篇內容處理時間由 ${automation.before} 分鐘縮短為 ${automation.after} 分鐘，執行成功率達 ${automation.success}%，累計發布 ${automation.posts} 篇內容。結合 GA4 漏斗分析、統計檢定與人工核准，持續改善行銷自動化流程。`,
-  href: "/marketing-automation",
+  href: "/marketing-automation" as const,
   action: "看案例研究",
 };
 
@@ -45,7 +45,7 @@ export const honorSharing = {
   badge: "Invited Student Speaker",
   description:
     "以榮譽學生身分，向約 100 位大一新生分享課程規劃、競賽經驗與研究專題入門方法，協助新生認識大學學習與研究參與的方向。",
-  href: "/honor-student#sharing-session",
+  href: "/honor-student#sharing-session" as const,
   action: "看分享會",
 };
 

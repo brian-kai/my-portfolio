@@ -1,17 +1,20 @@
 import { minutes } from "../project-facts";
+import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Arrow, { arrowFor } from "../arrow-icon";
 import { honorMonth, courseHonors, education, honorSharing, workflowInternship } from "../resume-highlights";
-import { contactEmailDomain, contactEmailUser, copyright, githubUrl, linkedinUrl, pageMetadata, resumeHref, siteDescription, siteTitle } from "../site-config";
-import { aboutIntro, heroIntro, navItems, place, workingTraits } from "../home-content";
+import { contactEmailDomain, contactEmailUser, copyright, pageMetadata, siteDescription, siteTitle } from "../site-config";
+import { homeSections } from "../site-links";
+import { aboutIntro, heroIntro, place, workingTraits } from "../home-content";
 import { homeLayout as layout } from "../home-layout";
 
 import BackToTop from "../back-to-top";
 import CertificatesSection from "../certificates-section";
 import DateRange from "../components/date-range";
 import PageBackdrop from "../components/page-backdrop";
+import PageEnd from "../components/page-end";
 import ProofGrid, { type HeroProofItem } from "../components/proof-grid";
 import ScrollToHash from "../components/scroll-to-hash";
 import SectionHeader from "../components/section-header";
@@ -116,7 +119,7 @@ const recognitions: {
   /** Text breaks between words (words()); a node sets its own line breaks. */
   detail: string | ReactNode;
   date: string;
-  href?: string;
+  href?: Route;
   /** For an award with no page: a static label where the linked cards show 查看. */
   note?: string;
   featured: boolean;
@@ -215,7 +218,7 @@ export default function Home() {
       {/* Below lg: a compact bar with the menu, the brand and the résumé. From lg the sidebar holds them. */}
       <nav className={layout.bar}>
         <div className={layout.barRow}>
-          <MobileMenu items={navItems} />
+          <MobileMenu items={homeSections} />
 
           <BrandLogo />
 
@@ -266,16 +269,11 @@ export default function Home() {
             </div>
           </div>
 
-          <SideNav items={navItems} />
+          <SideNav items={homeSections} />
 
           <div className={layout.sidebarEnd}>
             <div className={layout.sidebarEndRow}>
-              <SidebarSocial
-                emailUser={contactEmailUser}
-                emailDomain={contactEmailDomain}
-                github={githubUrl}
-                linkedin={linkedinUrl || undefined}
-              />
+              <SidebarSocial emailUser={contactEmailUser} emailDomain={contactEmailDomain} />
               <p className={layout.place}>{place}</p>
             </div>
             <p className={layout.copyright}>{copyright}</p>
@@ -302,18 +300,18 @@ export default function Home() {
                     src={aboutPortrait}
                     alt="Kevin Huang 畢業照"
                     preload
-                    sizes="(min-width: 1280px) 240px, (min-width: 1024px) 208px, 100vw"
+                    fetchPriority="high"
+                    // On a desktop it is 238px wide: asked for a little larger, a screen with one pixel to a point gets a sharper file.
+                    sizes="(min-width: 1280px) 300px, (min-width: 1024px) 208px, calc(100vw - 42px)"
                     className="h-full w-full object-cover object-[50%_18%] saturate-[0.82] contrast-[1.03] brightness-[0.94] transition-[filter] duration-300 ease-out group-hover:saturate-[0.94] group-hover:brightness-[0.98]"
                   />
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/45 via-transparent to-zinc-950/15 shadow-[inset_0_0_28px_rgb(9_9_11/0.42)] transition-opacity duration-300 ease-out group-hover:opacity-75"
                   />
-                  <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[var(--bg-canvas)] via-[rgb(9_9_11/0.72)] to-transparent px-5 pb-4 pt-16 lg:px-4">
-                    <span className="block text-lg font-semibold tracking-tight text-ink lg:text-base xl:text-lg">Kevin Huang | 黃凱浚</span>
-                    <span className="mt-1 block font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-secondary">
-                      AI Engineer
-                    </span>
+                  <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-canvas via-canvas/72 to-transparent px-5 pb-4 pt-16 lg:px-4">
+                    <span className="card-title block lg:text-base xl:text-lg">Kevin Huang | 黃凱浚</span>
+                    <span className="mono-label mt-1 block text-ink-secondary">AI Engineer</span>
                   </figcaption>
                 </figure>
 
@@ -347,7 +345,7 @@ export default function Home() {
                     <ul className={layout.workPoints}>
                       {card.points.map(([principle, support]) => (
                         <li key={principle} className={layout.workPoint}>
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[rgb(var(--accent))]" aria-hidden="true" />
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
                           <span>
                             <span className="font-semibold text-ink">{words(principle)}</span>
                             <span className="block">{words(support)}</span>
@@ -394,9 +392,7 @@ export default function Home() {
               className="mb-8"
             />
 
-            <h3 className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-              Education
-            </h3>
+            <h3 className="mono-label mb-4">Education</h3>
             <ul data-reveal-group className="mb-10 grid gap-4 md:grid-cols-2">
               {education.map((item) => (
                 <li
@@ -410,13 +406,11 @@ export default function Home() {
                     </span>
                   </div>
                   {/* A degree too long for its card breaks at its space: department, then program. */}
-                  <p className="mt-3 break-keep text-lg font-semibold leading-snug tracking-tight text-ink">{item.degree}</p>
+                  <p className="card-title mt-3 break-keep leading-snug">{item.degree}</p>
                   <p className="mt-1.5 text-sm font-medium text-ink">{words(item.detail)}</p>
                   {item.coursework ? (
                     <div className="mt-3">
-                      <p className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
-                        Relevant coursework
-                      </p>
+                      <p className="mono-label tracking-[0.12em]">Relevant coursework</p>
                       <ul className="mt-2 flex flex-wrap gap-1.5">
                         {item.coursework.map((course) => (
                           <li
@@ -435,23 +429,21 @@ export default function Home() {
               ))}
             </ul>
 
-            <h3 className="mb-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-              Honors &amp; awards
-            </h3>
+            <h3 className="mono-label mb-4">Honors &amp; awards</h3>
             {/* Two to a row from md: the featured honor across the row, the other two beside each other. */}
             <ul data-reveal-group className="grid gap-4 md:grid-cols-2">
               {recognitions.map((item) => {
                 const body = (
                   <>
                     <div className="flex items-center justify-between gap-3">
-                      <span className={`font-mono text-xs font-medium uppercase tracking-[0.16em] ${item.featured ? "text-amber-300" : "text-ink-muted"}`}>
+                      <span className={`mono-label ${item.featured ? "text-amber-300" : "text-ink-muted"}`}>
                         {item.kind}
                       </span>
                       <span className="font-mono text-xs font-medium tabular-nums text-ink-muted">
                         <DateRange value={item.date} />
                       </span>
                     </div>
-                    <p className="mt-3 text-lg font-semibold leading-snug tracking-tight text-ink">{item.title}</p>
+                    <p className="card-title mt-3 leading-snug">{item.title}</p>
                     <p className="mt-1.5 text-sm leading-6 text-ink-secondary">
                       {typeof item.detail === "string" ? words(item.detail) : item.detail}
                     </p>
@@ -481,7 +473,7 @@ export default function Home() {
                       <Link
                         href={item.href}
                         data-tone={item.featured ? "amber" : undefined}
-                        className={`${cardClass} pressable motion-reduce-transform group`}
+                        className={`${cardClass} pressable group`}
                       >
                         {body}
                       </Link>
@@ -512,17 +504,14 @@ export default function Home() {
           <section id="contact" className={`relative px-5 pb-16 pt-12 sm:px-6 md:px-8 md:pb-24 md:pt-16 lg:px-0 lg:pt-10 ${ruledClass}`}>
             <div
               data-reveal
-              className="surface-panel grid grid-cols-[minmax(0,1fr)] items-center gap-10 rounded-2xl bg-[linear-gradient(135deg,rgb(var(--accent)/0.055),var(--bg-surface)_55%)] p-6 md:p-10"
+              className="surface-panel grid grid-cols-[minmax(0,1fr)] items-center gap-10 bg-[linear-gradient(135deg,rgb(var(--accent)/0.055),var(--bg-surface)_55%)] p-6 md:p-10"
             >
               <div className="min-w-0">
-                <p className="inline-flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
-                  <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
-                  <span>Contact</span>
-                </p>
-                <h2 className="heading-gradient mt-3 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">Let&apos;s Connect</h2>
+                <p className="eyebrow">Contact</p>
+                <h2 className="section-title mt-3 text-3xl md:text-4xl">Let&apos;s Connect</h2>
                 {/* Phrase by phrase from md (.text-phrase-md); on a phone it fills its lines. The role
                     names never break. */}
-                <p className="text-phrase-md mt-5 max-w-[65ch] text-base leading-[1.8] text-ink-secondary md:text-lg">
+                <p className="lead text-phrase-md mt-5 max-w-measure">
                   {phrases(
                     "我正在尋找 AI Engineer / AI Product Associate 相關職位，也歡迎專題合作與研究交流。如果你對我的作品、研究或技術背景有興趣，歡迎與我聯繫。",
                     "md:inline-block",
@@ -534,13 +523,7 @@ export default function Home() {
                 </p>
               </div>
 
-              <ContactLinks
-                emailUser={contactEmailUser}
-                emailDomain={contactEmailDomain}
-                github={githubUrl}
-                linkedin={linkedinUrl || undefined}
-                resumeHref={resumeHref}
-              />
+              <ContactLinks emailUser={contactEmailUser} emailDomain={contactEmailDomain} />
             </div>
           </section>
         </div>
@@ -549,10 +532,8 @@ export default function Home() {
       <BackToTop />
       <ScrollToHash />
 
-      <SiteFooter items={navItems} className="lg:hidden" />
-      {/* PAGE_END_SLACK (lib/ui.ts) above the end of the page: the sidebar nav marks the last section
-          from the moment this enters the window (app/use-active-section.ts). */}
-      <span data-page-end aria-hidden="true" className="pointer-events-none absolute bottom-6 left-0 h-0 w-px" />
+      <SiteFooter className="lg:hidden" />
+      <PageEnd />
     </main>
   );
 }

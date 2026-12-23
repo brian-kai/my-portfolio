@@ -1,10 +1,5 @@
-import { reachedSection, sectionAtReadingLine, type PageView } from "../lib/ui";
-
-const pageView = (): PageView => ({
-  scrollY: window.scrollY,
-  viewportHeight: window.innerHeight,
-  pageHeight: document.documentElement.scrollHeight,
-});
+import { reachedSection, sectionAtReadingLine } from "../lib/ui";
+import { pageView } from "./use-page-view";
 
 // The section whose nav link was clicked. It is the current one from the click on, in every nav
 // (findActiveSection), so the highlight moves once, to where the reader is going, instead of running

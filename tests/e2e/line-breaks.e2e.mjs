@@ -3,9 +3,8 @@
 // (tests/properties/word-breaks.property.test.ts); this checks that no text on a page escapes them.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { chromium } from "playwright";
 import { wordBreaks } from "../../lib/word-breaks.ts";
-import { nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
+import { laidOut, launchBrowser, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
 
 const WIDTHS = [320, 360, 375, 414, 430, 500, 560, 640, 700, 768, 834, 900, 1024, 1100, 1180, 1280, 1366, 1440, 1536, 1680, 1920];
 
@@ -14,7 +13,7 @@ let browser;
 
 before(async () => {
   server = await startServer(Number(process.env.E2E_LINE_BREAKS_PORT ?? 3106));
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  browser = await launchBrowser();
 });
 
 after(async () => {
@@ -30,6 +29,7 @@ async function atEveryWidth(path, check) {
     extraHTTPHeaders: { "x-forwarded-for": nextClientIp() },
   });
   await page.goto(server.baseUrl + path, { waitUntil: "networkidle" });
+  await laidOut(page);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const folded = page.locator('main section button[aria-expanded="false"]');
   while (await folded.count()) await folded.first().click();

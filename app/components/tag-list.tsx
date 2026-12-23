@@ -1,45 +1,25 @@
-type TagListProps = {
-  items: string[];
-  label?: string;
-  variant?: "default" | "accent";
-  className?: string;
-};
+type TagsProps = { items: string[]; accent?: boolean };
 
-export function TagChips({ items, compact, accent }: {
-  items: string[];
-  compact?: boolean;
-  accent?: boolean;
-}) {
+export function TagChips({ items, accent, compact }: TagsProps & { compact?: boolean }) {
   const color = accent
-    ? " border-[rgb(var(--accent)/0.26)] bg-[rgb(var(--accent)/0.1)] text-[rgb(var(--accent-strong))]"
+    ? "border-[rgb(var(--accent)/0.26)] bg-[rgb(var(--accent)/0.1)] text-accent-strong"
     : "";
   return (
     <ul className={compact ? "pointer-events-none flex flex-wrap gap-1.5" : "flex flex-wrap gap-2"}>
-      {items.map((item, index) => (
-        <li key={`${item}-${index}`} className={`tag-chip${color}`}>{item}</li>
+      {items.map((item) => (
+        <li key={item} className={`tag-chip ${color}`}>{item}</li>
       ))}
     </ul>
   );
 }
 
-export default function TagList({
-  items,
-  label,
-  variant = "default",
-  className,
-}: TagListProps) {
-  if (items.length === 0) {
-    return null;
-  }
-
+export default function TagList({ label, className, ...tags }: TagsProps & { label?: string; className?: string }) {
   return (
     <div className={className}>
       {label ? (
-        <p className="mb-3 font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-          {label}
-        </p>
+        <p className="mono-label mb-3">{label}</p>
       ) : null}
-      <TagChips items={items} accent={variant === "accent"} />
+      <TagChips {...tags} />
     </div>
   );
 }

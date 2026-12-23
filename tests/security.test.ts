@@ -336,7 +336,7 @@ test("getStaticSecurityHeaders includes all hardened static headers", () => {
   assert.equal(map.get("Referrer-Policy"), "strict-origin-when-cross-origin");
   assert.equal(
     map.get("Permissions-Policy"),
-    "camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=(), browsing-topics=()",
+    "camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
   );
   assert.equal(map.get("X-DNS-Prefetch-Control"), "off");
   assert.equal(map.get("X-Permitted-Cross-Domain-Policies"), "none");

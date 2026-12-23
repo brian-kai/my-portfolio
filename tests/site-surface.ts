@@ -16,6 +16,12 @@ async function walk(directory: string): Promise<string[]> {
 
 const toPosix = (from: string, file: string) => path.relative(from, file).split(path.sep).join("/");
 
+/** The app's own TypeScript, e.g. "app/layout.tsx" and "lib/ui.ts". */
+export async function sourceFiles(): Promise<string[]> {
+  const nested = await Promise.all(["app", "components", "lib"].map((directory) => walk(path.join(root, directory))));
+  return nested.flat().map((file) => toPosix(root, file)).filter((file) => /\.tsx?$/.test(file)).sort();
+}
+
 /** Page routes of the App Router, e.g. "/" and "/conference". */
 export async function pageRoutes(): Promise<string[]> {
   const appDirectory = path.join(root, "app");

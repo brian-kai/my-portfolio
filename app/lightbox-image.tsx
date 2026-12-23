@@ -1,82 +1,103 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import { useState } from "react";
-import ProofViewer, { ZoomIcon } from "./viewer";
+import { useState, type ReactNode } from "react";
+import Icon from "./components/icons";
+import ProofViewer from "./viewer";
 
-type LightboxImageProps = {
+/** The magnifier on a picture that opens in the viewer: always visible, so that it reads as zoomable on touch screens too. */
+export function ZoomBadge() {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:border-[rgb(var(--accent)/0.65)] group-hover:bg-elevated group-hover:text-accent-strong"
+    >
+      <Icon name="zoomIn" />
+    </span>
+  );
+}
+
+type ZoomButtonProps = {
+  /** What the viewer shows. */
+  image: StaticImageData;
   alt: string;
   className: string;
+  children: ReactNode;
+};
+
+/** A button that opens one image in the viewer. */
+export function ZoomButton({ image, alt, className, children }: ZoomButtonProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setIsOpen(true)} aria-label={`放大檢視：${alt}`} className={`cursor-zoom-in ${className}`}>
+        {children}
+      </button>
+      {isOpen ? <ProofViewer currentIndex={0} items={[{ title: alt, image, alt }]} onClose={() => setIsOpen(false)} /> : null}
+    </>
+  );
+}
+
+const looks = {
+  /** Fills a 4:3 frame. */
+  photo: "aspect-[4/3] object-cover transition duration-200 ease-out motion-safe:group-hover:scale-[1.02]",
+  /** A certificate, shown whole. */
+  paper: "paper",
+  /** A bright drawing, toned down and set in a frame (.media-diagram-*). */
+  diagram: "media-diagram-img",
+  /** A drawing made for the dark page. */
+  plain: "",
+};
+
+type LightboxImageProps = {
+  image: StaticImageData;
+  /** Shown on the page in place of `image`, which the viewer opens. */
+  preview?: StaticImageData;
+  alt: string;
+  look: keyof typeof looks;
+  rounded?: string;
   priority?: boolean;
-  sizes: string;
-  src: StaticImageData;
-  surface: "dark" | "paper" | "diagram";
-  roundedClassName: string;
+  /** Unless the image is an SVG, which comes in one size. */
+  sizes?: string;
+  /** Laid over the image on the page, or under it with a negative z-index. */
+  children?: ReactNode;
 };
 
 /** An image that opens in the viewer when clicked. */
-export default function LightboxImage({ alt, className, priority, sizes, src, surface, roundedClassName }: LightboxImageProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const isDiagram = surface === "diagram";
-  const surfaceClass = surface === "paper" ? "bg-white" : "bg-cell";
-  const zoomBadge = (
-    /* Always visible, so the image reads as zoomable without hovering (and on touch screens). */
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:border-[rgb(var(--accent)/0.65)] group-hover:bg-elevated group-hover:text-[rgb(var(--accent-strong))]"
-    >
-      <ZoomIcon className="h-5 w-5" />
-    </span>
+export default function LightboxImage({ image, preview = image, alt, look, rounded = "rounded-xl", priority, sizes, children }: LightboxImageProps) {
+  const framed = look === "diagram";
+  const picture = (
+    <>
+      <Image
+        src={preview}
+        alt={alt}
+        className={`h-auto w-full ${looks[look]}`}
+        preload={priority}
+        fetchPriority={priority ? "high" : undefined}
+        sizes={sizes}
+        unoptimized={preview.src.includes(".svg")}
+      />
+      {children}
+      {framed ? <span aria-hidden="true" className="media-diagram-vignette" /> : null}
+      <ZoomBadge />
+    </>
   );
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        className={
-          isDiagram
-            ? "pressable-subtle group relative block w-full cursor-zoom-in rounded-[var(--radius-card)] text-left transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)]"
-            : `pressable-subtle group relative block w-full cursor-zoom-in overflow-hidden text-left transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent)/0.75)] ${roundedClassName} ${surfaceClass}`
-        }
-        aria-label={`放大檢視：${alt}`}
-      >
-        {isDiagram ? (
-          <div className="media-diagram-frame">
-            <div className="media-diagram-viewport">
-              <Image
-                src={src}
-                alt={alt}
-                className={`motion-reduce-transform media-diagram-img ${className}`}
-                preload={priority}
-                sizes={sizes}
-              />
-              <span aria-hidden="true" className="media-diagram-vignette" />
-              {zoomBadge}
-            </div>
-          </div>
-        ) : (
-          <>
-            <Image
-              src={src}
-              alt={alt}
-              className={`motion-reduce-transform ${surface === "paper" ? "paper " : ""}${className}`}
-              preload={priority}
-              sizes={sizes}
-            />
-            {zoomBadge}
-          </>
-        )}
-        <span className="sr-only">放大檢視</span>
-      </button>
-
-      {isOpen ? (
-        <ProofViewer
-          currentIndex={0}
-          items={[{ title: alt, image: src, alt }]}
-          onClose={() => setIsOpen(false)}
-        />
-      ) : null}
-    </>
+    <ZoomButton
+      image={image}
+      alt={alt}
+      className={`pressable-subtle group relative isolate block w-full transition duration-150 ease-out ${
+        framed ? "rounded-[var(--radius-card)]" : `overflow-hidden ${rounded} ${look === "paper" ? "bg-white" : "bg-cell"}`
+      }`}
+    >
+      {framed ? (
+        <div className="media-diagram-frame">
+          <div className="media-diagram-viewport">{picture}</div>
+        </div>
+      ) : (
+        picture
+      )}
+    </ZoomButton>
   );
 }

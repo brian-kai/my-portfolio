@@ -16,19 +16,38 @@ type ImageLightboxGalleryProps = {
   items: LightboxItem[];
   /** The card's one visible cue that it opens, e.g. "放大照片". */
   actionLabel: string;
-  gridClassName: string;
-  /** The photos' frame, its shape above all, and the `sizes` they load at. */
+  /** The room above it and, for photos, the columns. Certificates and letters stand as proofGrid() says. */
+  className?: string;
+  /** The photos' frame, its shape above all, and the width each is drawn at. */
   photoClassName?: string;
   photoSizes?: string;
-  cardClassName?: string;
   titleClassName?: string;
-  variant: "emerald" | "amber";
+  /** On a panel, where a card's corners are smaller than the panel's own. */
+  nested?: boolean;
+  amber?: boolean;
 };
 
-const variantClasses = {
-  emerald: "focus-visible:outline-[rgb(var(--accent))] hover:border-line-strong",
-  amber: "focus-visible:outline-amber-300 hover:border-amber-300/45",
-};
+/**
+ * The columns of certificates and letters, and the widths they are drawn at there. A certificate's
+ * frame is 3:4 and a photo's 4:3, so side by side at 9:16 they are equally tall; from lg every
+ * certificate is 20rem wide, and a photo takes the rest.
+ */
+function proofGrid(items: LightboxItem[]) {
+  if (items.length === 1) {
+    return { columns: "sm:max-w-80", paperSizes: "(min-width: 640px) 290px, calc(100vw - 80px)" };
+  }
+  if (items.every((item) => item.paper)) {
+    return {
+      columns: "sm:grid-cols-2 lg:grid-cols-[20rem_20rem]",
+      paperSizes: "(min-width: 1024px) 290px, (min-width: 640px) calc(50vw - 78px), calc(100vw - 80px)",
+    };
+  }
+  return {
+    columns: "sm:grid-cols-[minmax(0,9fr)_minmax(0,16fr)] lg:grid-cols-[20rem_minmax(0,1fr)]",
+    paperSizes: "(min-width: 1024px) 290px, (min-width: 640px) calc(36vw - 72px), calc(100vw - 80px)",
+    photoSizes: "(min-width: 1024px) 750px, (min-width: 640px) 60vw, calc(100vw - 42px)",
+  };
+}
 
 /**
  * Images that open in the viewer, a card each. A certificate gets a 3:4 frame, just wider than an A4
@@ -38,36 +57,42 @@ const variantClasses = {
 export default function ImageLightboxGallery({
   items,
   actionLabel,
-  gridClassName,
+  className = "",
   photoClassName = "aspect-[4/3]",
   photoSizes,
-  cardClassName = "rounded-2xl",
-  titleClassName = "text-base font-semibold tracking-tight text-ink md:text-lg",
-  variant,
+  titleClassName,
+  nested = false,
+  amber = false,
 }: ImageLightboxGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const hasPaper = items.some((item) => item.paper);
+  const proofs = hasPaper ? proofGrid(items) : undefined;
+  const titleClass = titleClassName ?? (hasPaper ? "text-sm font-semibold leading-[1.65] text-ink" : "card-title text-base md:text-lg");
 
   return (
     <>
-      <div className={gridClassName}>
+      <div className={`grid ${proofs ? `gap-4 ${proofs.columns}` : ""} ${className}`}>
         {items.map((item, index) => (
           <button
             key={item.title}
             type="button"
             onClick={() => setSelectedIndex(index)}
-            data-tone={variant === "amber" ? "amber" : undefined}
-            className={`pressable motion-reduce-transform surface-card-interactive group flex h-full cursor-zoom-in flex-col overflow-hidden text-left ${variantClasses[variant]} ${cardClassName}`}
+            data-tone={amber ? "amber" : undefined}
+            className={`pressable surface-card-interactive group flex h-full cursor-zoom-in flex-col overflow-hidden text-left ${
+              amber ? "outline-amber-300 hover:border-amber-300/45" : ""
+            } ${nested ? "" : "rounded-2xl"}`}
           >
             {item.paper ? (
               <div className="paper-mat relative aspect-[3/4] w-full border-b border-line-subtle">
-                {/* An absolute box has a definite size for the page to fit into, whichever way it is tighter. */}
-                <div className="absolute inset-3 flex items-center justify-center md:inset-3.5">
+                {/* The page as large as its box allows, whichever way it is tighter. That follows from the
+                    box and the page's shape, so its room is there before the file is. */}
+                <div className="absolute inset-3 flex items-center justify-center [container-type:size] md:inset-3.5">
                   <Image
                     src={item.image}
                     alt={item.alt ?? item.title}
-                    sizes="(min-width: 1024px) 280px, (min-width: 640px) 40vw, 80vw"
-                    className="paper motion-reduce-transform h-auto max-h-full w-auto max-w-full rounded-md shadow-[0_8px_24px_rgb(0_0_0/0.32)] motion-safe:group-hover:scale-[1.02]"
+                    sizes={proofs?.paperSizes}
+                    style={{ width: `min(100cqw, ${item.image.width / item.image.height} * 100cqh)` }}
+                    className="paper h-auto rounded-md shadow-[0_8px_24px_rgb(0_0_0/0.32)] motion-safe:group-hover:scale-[1.02]"
                   />
                 </div>
                 <ZoomCue />
@@ -81,8 +106,8 @@ export default function ImageLightboxGallery({
                 <Image
                   src={item.image}
                   alt={item.alt ?? item.title}
-                  sizes={photoSizes}
-                  className="motion-reduce-transform absolute inset-0 h-full w-full object-cover transition duration-200 ease-out motion-safe:group-hover:scale-[1.02]"
+                  sizes={proofs?.photoSizes ?? photoSizes}
+                  className="absolute inset-0 h-full w-full object-cover transition duration-200 ease-out motion-safe:group-hover:scale-[1.02]"
                 />
                 <ZoomCue />
               </div>
@@ -94,7 +119,7 @@ export default function ImageLightboxGallery({
               }`}
             >
               <div className="min-w-0">
-                <h3 className={titleClassName}>{item.title}</h3>
+                <h3 className={titleClass}>{item.title}</h3>
                 {item.description ? (
                   <p className="mt-2 text-[15px] leading-7 text-ink-secondary md:text-base">{item.description}</p>
                 ) : null}

@@ -1,6 +1,116 @@
 # Performance
 
-## Portfolio loading and interaction
+Three studies, the newest first: the key pages in December 2026, loading and interaction since
+`bec19f1`, and the server and proxy.
+
+## The key pages, December 2026
+
+*Before* is `1dd9a60`. Both are production builds under `next start` on one machine (4 shared vCPU,
+Linux, Node 22.24.0, Next 16.2.6, Chromium 159), loaded in turns. Every figure is a median. These are lab
+results: they do not include Vercel's network, and field INP needs real visitors.
+
+### What a first visit downloads, and how soon it shows
+
+`bench/browser.mjs --vitals`, nine loads of each page per build. The slow phone (`--phone`) is 412px
+wide with a processor a quarter as fast, on slow 4G, slowed down for real and not in a model.
+
+| | `/` | `/conference` | `/llama-marketing-system` |
+| --- | ---: | ---: | ---: |
+| **Download on a desktop, KiB** | 596.5 → **528.1** | 624.5 → **567.5** | 536.5 → **482.1** |
+| JavaScript | 181.3 → 176.3 | 170.3 → 165.5 | 171.7 → 167.7 |
+| CSS | 19.8 → 20.7 | 19.8 → 20.7 | 19.8 → 20.7 |
+| Fonts | 281.7 → 232.9 | 281.7 → 232.9 | 281.7 → 232.9 |
+| Images until the page is idle | 26.3 → 11.1 | 96.7 → 96.6 | 3.1 → 3.2 |
+| All images, down to the end of the page | 108.1 → 93.2 | 234.5 → 224.0 | 3.1 → 3.2 |
+| Scripts to go on there from the homepage | – | 15.4 → 0 | 16.8 → 1.8 |
+| **Slow phone: LCP, ms** | 1,768 → **1,296** | 1,308 → **1,020** | 1,420 → **988** |
+| First contentful paint, ms | 1,640 → 1,264 | 1,308 → 1,020 | 1,420 → 988 |
+| Main thread blocked, ms | 570 → 338 | 265 → 206 | 393 → 183 |
+| CLS | 0 → 0 | 0.063 → 0 | 0 → 0 |
+| INP, ms | 88 → 80 | 96 → 96 | 64 → 64 |
+| **Desktop: LCP, ms** | 224 → **168** | 184 → 172 | 164 → 152 |
+| CLS | 0 → 0 | 0 → 0 | 0 → 0 |
+| INP, ms | 96 → 88 | 96 → 104 | 88 → 88 |
+
+INP is the slowest of a few clicks and keys (a filter or a tab, then the image viewer, open and closed), in steps
+of 8 ms and drawn without a graphics card: two steps more or less are noise.
+
+The times are from the build of `5e4cd38`. The site has changed once since, by `page-arrival.tsx` (N31): 0.2 KiB,
+in the sizes above. Fifteen loads of `/conference` with and without it on the slow phone came out alike (main
+thread blocked for 383 and 407 ms, INP 136 ms both times). A second whole series, on that last build and with the
+machine a quarter to two thirds slower, showed the same gains: LCP on the slow phone from 2,056 to 1,440, 1,472 to
+1,172 and 1,756 to 1,184 ms, and Lighthouse's mobile Performance from 88 to 95, 100 to 99 and 96 to 97.
+
+### Lighthouse
+
+`bench/lighthouse.mjs`, Lighthouse 13.8.0: eighteen audits of the homepage per build, five of the other two,
+seven of each on a desktop.
+
+| Mobile | `/` | `/conference` | `/llama-marketing-system` |
+| --- | ---: | ---: | ---: |
+| Performance | 93 → **99** | 100 → 100 | 99 → 99 |
+| Accessibility, Best Practices, SEO | 100 → 100 | 100 → 100 | 100 → 100 |
+| LCP, ms | 3,012 → **2,108** | 913 → 912 | 1,063 → 909 |
+| CLS | 0 → 0 | 0 → 0 | 0 → 0 |
+| Total blocking time, ms | 118 → 89 | 65 → 53 | 113 → 97 |
+| Speed Index, ms | 1,213 → 1,208 | 918 → 912 | 1,063 → 911 |
+| Bytes, KiB | 618 → 565 | 745 → 690 | 554 → 499 |
+
+On a desktop all four scores were 100 on all three pages and still are. LCP there went from 639 to 352,
+259 to 255 and 306 to 254 ms.
+
+Lighthouse works its mobile times out from a fast load, so it sees little of what the slow phone gains. The
+homepage's LCP comes out at about 2.1 or 3.1s, depending on whether the portrait makes it into the first
+frame: ten of eighteen audits took the slower one before, one does now.
+
+### What made the difference
+
+- **Fonts.** Geist, Geist Mono and Noto Sans TC are cut to the characters, weights and features in use
+  (`scripts/subset-font.py`): 49 KiB less on every first visit.
+- **Images.** The photo that is the largest thing on a first screen is asked for first, and every `sizes`
+  says the width drawn (N26). Six award scans kept as PNG are JPEG now, which cuts the repository's copies from
+  24.7 to 5.4 MB and the time of a scan's first resize by up to a quarter.
+- **Rendering.** A page lays out its first screen, paints it, and then does the rest in idle time (N27). On
+  a slowed phone the homepage's longest task went from 340 to 160 ms. The work in all stays about the same; on a
+  desktop `/llama-marketing-system` takes 16 ms more, after it shows.
+- **The system diagram.** Its labels were measured twice, the second time as it was first painted: 60 ms on a
+  slowed phone as the reader got there, now 5 (N29).
+- **Scripts.** The parts that all pages share are one file for all of them (N28). React and Next.js are 143
+  of the homepage's 172 KiB, without HTTP headers.
+- **At rest and while scrolling (N22).** The homepage did 60 style updates and 120 paints a second for as long as
+  it was open, and the system diagram, while in view, half a second of drawing a second. Both now move on the
+  compositor. Scrolling the homepage on a desktop takes 0.4 ms of drawing a frame instead of 7.8.
+- **Behind a dialog (N30).** For every frame of the status dot's pulse the whole window behind an open certificate
+  was blurred again: without a graphics card, 920 ms of drawing a second, and 120 ms to close it. Now 0, and 40.
+- **Layout shift (N23).** With the fonts last, text moved by up to 0.20; now by 0.03 at most.
+
+### Tried and left
+
+- **AVIF.** 11% smaller than WebP over 51 images at phone and desktop widths, but the first request for each took
+  four times as long, and a page that few people visit often meets an empty cache.
+- **The Chinese font without a preload.** On the slow phone something shows 0.3s sooner, but it is the skeleton.
+  The page itself comes 0.1s later, its text then changes its font, and Lighthouse has the first paint 60 to
+  95 ms later on all three pages.
+- **Smaller steps than a section** when laying out the rest: the same blocking time.
+- **Shorter HTML.** Class names are 60% of the homepage's markup, but repeat so much that they add only 8 of its
+  22 KiB compressed.
+- **Inlined CSS** (`experimental.inlineCss`), **the Chinese font in parts, and `content-visibility` for good.** No
+  faster, or something moved while scrolling.
+
+### Repeat
+
+```bash
+git worktree add --detach ../before 1dd9a60
+cp -al node_modules ../before/   # Turbopack refuses a node_modules symlinked from outside the project
+(cd ../before && npm run build) && npm run build
+pages="--only / --only /conference --only /llama-marketing-system"
+node bench/browser.mjs --vitals --against ../before --runs 9 $pages
+node bench/browser.mjs --vitals --phone --against ../before --runs 9 $pages
+node bench/lighthouse.mjs --against ../before --runs 9 $pages
+node bench/lighthouse.mjs --against ../before --preset desktop --runs 7 $pages
+```
+
+## Loading and interaction since `bec19f1`
 
 Production builds served by Next 16.2.6 on loopback, Node 24.22.3, Linux, Chromium 156.
 The baseline is the pre-optimization commit `bec19f1`. Google Fonts blocked the original

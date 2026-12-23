@@ -11,6 +11,7 @@ import ImageLightboxGallery from "../image-lightbox-gallery";
 import proofPage1 from "../image/icccm-2026-acceptance-notification-page-1.png";
 import proofPage2 from "../image/icccm-2026-acceptance-notification-page-2.png";
 import { pageMetadata } from "../site-config";
+import type { SectionLink } from "../site-links";
 
 const paper = {
   title: "An Objective Essay Scoring and Commentary Generation System with LSTM Model",
@@ -95,7 +96,7 @@ const proofs = [
   { title: "ICCCM 2026 Acceptance Notification — Page 2", paper: true, image: proofPage2 },
 ];
 
-const icccmNavItems = [
+const icccmNavItems: SectionLink[] = [
   { label: "Overview", href: "#overview" },
   { label: "Approach", href: "#approach" },
   { label: "Results", href: "#results" },
@@ -106,54 +107,37 @@ export const metadata = pageMetadata("/icccm", "ICCCM 2026 · LSTM Essay Scoring
 
 export default function IcccmPage() {
   return (
-    <SubpageFrame
-      items={icccmNavItems}
-      backHref="/#projects"
-      backLabel="Projects"
-      next={["awards", "intentQa"]}
-    >
+    <SubpageFrame path="/icccm" items={icccmNavItems}>
       <section id="overview" className="pb-14 md:pb-16">
-        <div>
-          <Breadcrumb
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Projects", href: "/#projects" },
-              { label: "ICCCM 2026" },
-            ]}
-          />
-          <p className="mt-5 inline-flex items-center rounded-lg border border-[rgb(var(--accent)/0.3)] bg-[rgb(var(--accent)/0.08)] px-3 py-1.5 font-mono text-xs font-medium tracking-[0.16em] text-emerald-200">
-            Accepted for Presentation · ICCCM 2026
-          </p>
-          <h1 className="heading-gradient mt-5 max-w-5xl text-3xl font-semibold leading-[1.14] tracking-tight md:text-5xl">
-            {paper.title}
-          </h1>
-          <p className="mt-3 text-lg font-medium text-ink-secondary">{words(paper.titleZh)}</p>
-        </div>
+        <Breadcrumb path="/icccm" />
+        <p className="mono-label pill pill-accent mt-5 px-3 py-1.5 normal-case">
+          Accepted for Presentation · ICCCM 2026
+        </p>
+        <h1 className="page-title mt-5 max-w-5xl leading-[1.14]">
+          {paper.title}
+        </h1>
+        <p className="mt-3 text-lg font-medium text-ink-secondary">{words(paper.titleZh)}</p>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-stretch">
           {/* A dl may only hold dt/dd groups wrapped in one level of div. */}
-          <dl className="surface-panel grid content-start gap-4 rounded-2xl p-5 sm:grid-cols-2 md:p-6">
+          <dl className="surface-panel grid content-start gap-4 p-5 sm:grid-cols-2 md:p-6">
             <div className="border-b border-line-subtle pb-4 sm:col-span-2">
-              <dt className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                Conference
-              </dt>
+              <dt className="mono-label">Conference</dt>
               <dd className="mt-1 text-[15px] font-semibold leading-6 text-ink">{paper.conference}</dd>
             </div>
             <div>
-              <dt className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">Date</dt>
-              <dd className="stat-value mt-1 text-[15px] font-semibold leading-6 text-ink tabular-nums">
+              <dt className="mono-label">Date</dt>
+              <dd className="mt-1 text-[15px] font-semibold leading-6 tabular-nums text-ink">
                 {paper.date}
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
-                Location
-              </dt>
+              <dt className="mono-label">Location</dt>
               <dd className="mt-1 text-[15px] font-semibold leading-6 text-ink">{paper.location}</dd>
             </div>
           </dl>
 
-          <StatStrip items={headlineStats} columns={3} className="h-full" />
+          <StatStrip items={headlineStats} className="h-full" />
         </div>
       </section>
 
@@ -161,17 +145,17 @@ export default function IcccmPage() {
         <SectionHeader eyebrow="Problem → Approach" title="不只給分數，也要給回饋" />
 
         <div data-reveal className="surface-inset mt-6 max-w-4xl border-l-2 border-l-line-strong p-4 md:p-5">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">Problem</p>
+          <p className="mono-label">Problem</p>
           <p className="mt-1.5 text-[15px] leading-[1.75] text-ink md:text-base md:leading-[1.8]">{words(problem)}</p>
         </div>
 
         <ol data-reveal-group className="mt-8 grid gap-4 md:grid-cols-3">
           {approach.map((step) => (
             <li key={step.title} className="surface-card flex flex-col p-5 md:p-6">
-              <p className="w-fit rounded-md border border-[rgb(var(--accent)/0.28)] bg-[rgb(var(--accent)/0.08)] px-2 py-0.5 font-mono text-xs font-medium tracking-[0.16em] text-emerald-200 tabular-nums">
+              <p className="mono-label pill pill-accent rounded-md px-2">
                 STEP {step.index}
               </p>
-              <h3 className="mt-3 text-xl font-semibold tracking-tight text-ink">{step.title}</h3>
+              <h3 className="card-title mt-3 text-xl">{step.title}</h3>
               <p className="mt-2 text-sm leading-7 text-ink-secondary">{words(step.text)}</p>
               <TagList items={step.methods} className="mt-auto pt-5" />
             </li>
@@ -188,12 +172,10 @@ export default function IcccmPage() {
 
         <div data-reveal-group className="mt-8 grid gap-5 md:grid-cols-3">
           {experiments.map((experiment) => (
-            <article key={experiment.title} className="surface-panel flex flex-col rounded-2xl p-5 md:p-6">
+            <article key={experiment.title} className="surface-panel flex flex-col p-5 md:p-6">
               <div className="flex items-baseline justify-between gap-3 border-b border-line-subtle pb-3">
-                <h3 className="text-lg font-semibold tracking-tight text-ink">{words(experiment.title)}</h3>
-                <span className="font-mono text-xs font-medium tracking-[0.16em] text-ink-muted tabular-nums">
-                  {experiment.code}
-                </span>
+                <h3 className="card-title">{words(experiment.title)}</h3>
+                <span className="mono-label">{experiment.code}</span>
               </div>
               <div className="mt-5 grid gap-4">
                 {experiment.metrics.map((metric) =>
@@ -203,7 +185,6 @@ export default function IcccmPage() {
                       label={words(metric.label)}
                       valueText={metric.valueText}
                       percent={metric.percent}
-                      accent="emerald"
                     />
                   ) : (
                     <div
@@ -211,7 +192,7 @@ export default function IcccmPage() {
                       className="surface-inset flex items-baseline justify-between gap-4 px-4 py-3"
                     >
                       <span className="text-sm font-medium text-ink-secondary">{words(metric.label)}</span>
-                      <span className="stat-value text-xl font-semibold tracking-tight text-[rgb(var(--accent))] tabular-nums">
+                      <span className="stat-value text-xl text-accent">
                         {metric.valueText}
                       </span>
                     </div>
@@ -222,19 +203,13 @@ export default function IcccmPage() {
           ))}
         </div>
 
-        <TagList label="Applications" items={applications} variant="accent" className="mt-7" />
+        <TagList label="Applications" items={applications} accent className="mt-7" />
       </section>
 
       <section id="proof" className="section-divider py-14 md:py-16">
         <SectionHeader eyebrow="Official proof" title="接受通知函" />
         <div data-reveal>
-          <ImageLightboxGallery
-            items={proofs}
-            actionLabel="放大文件"
-            gridClassName="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-[20rem_20rem]"
-            titleClassName="text-sm font-semibold leading-[1.65] text-ink"
-            variant="emerald"
-          />
+          <ImageLightboxGallery items={proofs} actionLabel="放大文件" className="mt-8" />
         </div>
       </section>
     </SubpageFrame>

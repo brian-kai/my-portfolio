@@ -1,15 +1,15 @@
 "use client";
 
+import type { Route } from "next";
 import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useReducer, type ReactNode } from "react";
 import { nextView, type ExperienceGroup, type TimelineView } from "../lib/timeline";
 import Arrow, { arrowFor } from "./arrow-icon";
 import DateRange from "./components/date-range";
 import { joined } from "./components/line-breaks";
-import { EmptyState } from "./components/ui-feedback";
 import FilterChips from "./filter-chips";
 
-export const experienceKinds = {
+const experienceKinds = {
   Work: {
     label: "Work",
     badge: "border-line-default bg-white/[0.045] text-ink",
@@ -52,7 +52,7 @@ export type ExperienceItemData = {
   term?: string;
   /** A node, its line breaks set on the server (app/components/words.tsx). */
   description: ReactNode;
-  href?: string;
+  href?: Route;
   action?: string;
   /** The entry that carries the most weight: an emerald hairline, a soft tint and a "Featured" label. */
   featured?: boolean;
@@ -156,18 +156,15 @@ function ExperienceItem({
           }`}
         >
           {experience.featured ? (
-            <p className="mb-3 flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent))]">
-              <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
-              Featured
-            </p>
+            <p className="eyebrow mb-3 flex">Featured</p>
           ) : null}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span
-              className={`rounded-md border px-2 py-0.5 font-mono text-xs font-medium uppercase tracking-[0.16em] ${kind.badge}`}
+              className={`mono-label rounded-md border px-2 py-0.5 ${kind.badge}`}
             >
               {kind.label}
             </span>
-            <h4 className="text-lg font-semibold leading-7 tracking-tight text-ink md:text-xl">{experience.heading ?? experience.title}</h4>
+            <h4 className="card-title leading-7 md:text-xl">{experience.heading ?? experience.title}</h4>
           </div>
           {/* A term moves down whole after a long organisation, its bar hidden at the start of the line. */}
           <p className="mt-1.5 text-sm leading-6 text-ink-muted">
@@ -240,48 +237,37 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
         kindOf={groupOf}
       />
 
-      {filtered.length === 0 ? (
-        <EmptyState
-          title="目前沒有符合條件的經歷"
-          description="可以切換其他篩選分類，或重設回全部經歷。"
-          actionLabel={selectedGroup !== "all" ? "顯示全部" : undefined}
-          onAction={selectedGroup !== "all" ? () => dispatch("all") : undefined}
-        />
-      ) : (
-        <>
-          <ol id={listId} className="relative">
-            {filtered.map((experience, index) => (
-              <ExperienceItem
-                key={experience.title}
-                experience={experience}
-                first={index === 0}
-                last={index === shownCount - 1}
-                hidden={index >= shownCount}
-              />
-            ))}
-          </ol>
+      <ol id={listId} className="relative">
+        {filtered.map((experience, index) => (
+          <ExperienceItem
+            key={experience.title}
+            experience={experience}
+            first={index === 0}
+            last={index === shownCount - 1}
+            hidden={index >= shownCount}
+          />
+        ))}
+      </ol>
 
-          {collapsible ? (
-            // In the cards' column (as wide as the cards on phones, its own width from md), so it
-            // reads as the end of the timeline, not a page-wide bar.
-            <div className={`${rowColumns} mt-5 md:mt-6`}>
-              <div className="md:col-start-2 md:pl-4">
-                <button
-                  ref={toggleRef}
-                  type="button"
-                  aria-expanded={expanded}
-                  aria-controls={listId}
-                  onClick={toggle}
-                  className="btn btn-secondary w-full rounded-xl md:w-auto"
-                >
-                  {expanded ? "收合" : `展開全部（${filtered.length} 項）`}
-                  <Arrow kind="down" className={`transition-transform duration-150 ease-out ${expanded ? "rotate-180" : ""}`} />
-                </button>
-              </div>
-            </div>
-          ) : null}
-        </>
-      )}
+      {collapsible ? (
+        // In the cards' column (as wide as the cards on phones, its own width from md), so it
+        // reads as the end of the timeline, not a page-wide bar.
+        <div className={`${rowColumns} mt-5 md:mt-6`}>
+          <div className="md:col-start-2 md:pl-4">
+            <button
+              ref={toggleRef}
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={listId}
+              onClick={toggle}
+              className="btn btn-secondary w-full rounded-xl md:w-auto"
+            >
+              {expanded ? "收合" : `展開全部（${filtered.length} 項）`}
+              <Arrow kind="down" className={`transition-transform duration-150 ease-out ${expanded ? "rotate-180" : ""}`} />
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

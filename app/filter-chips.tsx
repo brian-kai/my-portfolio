@@ -19,12 +19,12 @@ export default function FilterChips<Item, Kind extends string>({
 }) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <h3 className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">{heading}</h3>
+      <h3 className="mono-label">{heading}</h3>
 
       <div
         role="group"
         aria-label={label}
-        className="inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-xl border border-line-subtle bg-elevated p-1"
+        className="segments"
       >
         {options.map((option) => {
           const isActive = selected === option.id;
@@ -34,18 +34,10 @@ export default function FilterChips<Item, Kind extends string>({
               type="button"
               aria-pressed={isActive}
               onClick={() => onSelect(option.id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent))] ${
-                isActive
-                  ? "bg-[rgb(var(--accent)/0.1)] text-ink shadow-[inset_0_0_0_1px_rgb(var(--accent)/0.26)]"
-                  : "text-ink-secondary hover:bg-white/[0.05] hover:text-ink"
-              }`}
+              className="segment"
             >
               <span>{option.label}</span>
-              <span
-                className={`font-mono text-xs font-medium tabular-nums ${
-                  isActive ? "text-[rgb(var(--accent-strong))]" : "text-ink-muted"
-                }`}
-              >
+              <span className={`font-mono text-xs font-medium tabular-nums ${isActive ? "text-accent-strong" : "text-ink-muted"}`}>
                 {option.id === "all" ? items.length : items.filter((item) => kindOf(item) === option.id).length}
               </span>
             </button>

@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
-import { chromium } from "playwright";
-import { nextClientIp, startServer } from "./harness.mjs";
+import { laidOut, launchBrowser, nextClientIp, startServer } from "./harness.mjs";
 
 let server, browser;
 before(async () => {
   server = await startServer(Number(process.env.E2E_INTERACTIONS_PORT ?? 3104));
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  browser = await launchBrowser();
 });
 after(async () => {
   await browser?.close();
@@ -28,6 +27,7 @@ async function home(t, width) {
     assert.deepEqual(errors, []);
   });
   await page.goto(server.baseUrl, { waitUntil: "networkidle" });
+  await laidOut(page);
   // Network idle can precede hydration. Contact installs this link on the frame
   // after mount, once the homepage effects (including Escape) are registered.
   await page.locator('#contact a[href^="mailto:"]').waitFor({ state: "attached" });
@@ -156,6 +156,76 @@ test("only the latest clipboard attempt can announce a result, and feedback expi
   await button.click(); // A pending permission prompt must not pin an earlier result.
   await notices.first().waitFor({ state: "detached", timeout: 5000 });
   assert.equal(await button.textContent(), idle);
+});
+
+test("without a working clipboard, both copy buttons say so, recover, and leave the address one click away", async t => {
+  const page = await home(t, 1440);
+  const contact = page.locator("#contact button[aria-live]");
+  const sidebar = page.getByRole("button", { name: "複製 Email 地址", exact: true });
+  const notices = page.getByRole("button", { name: "關閉通知" });
+  const idle = await contact.textContent();
+  const icon = await sidebar.innerHTML();
+  // Not there at all (an http: page, an old browser), or there and refused.
+  for (const clipboard of ["undefined", "{}", "{ writeText: () => Promise.reject(new DOMException('no', 'NotAllowedError')) }", "{ writeText() { throw new TypeError('no') } }"]) {
+    await page.evaluate(`Object.defineProperty(navigator, "clipboard", { configurable: true, value: ${clipboard} })`);
+    for (const button of [contact, sidebar]) {
+      await button.click();
+      await page.getByText("無法複製，請直接點擊 Email 寄信").waitFor();
+      if (button === contact) assert.match(await contact.textContent(), /失敗/, clipboard);
+      else assert.equal(await sidebar.innerHTML(), icon, `${clipboard}: the sidebar shows a tick`);
+      await notices.click();
+    }
+  }
+  assert.match(await page.locator('#contact a[href*="@"]').getAttribute("href"), /^mailto:/);
+  await page.waitForFunction(text => document.querySelector("#contact button[aria-live]").textContent === text, idle);
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: text => { window.copied = text; return Promise.resolve(); } } }));
+  await sidebar.click();
+  await page.getByText("已複製 Email 地址").waitFor();
+  assert.equal(`mailto:${await page.evaluate(() => window.copied)}`, await page.locator('#contact a[href*="@"]').getAttribute("href"));
+});
+
+test("a zoomed image can be panned from the keyboard, and the arrow keys change image everywhere else", async t => {
+  const page = await home(t, 1440);
+  await page.goto(`${server.baseUrl}/conference`, { waitUntil: "networkidle" });
+  await laidOut(page);
+  await page.locator("main button.surface-card-interactive").first().click();
+  const dialog = page.getByRole("dialog");
+  const stage = dialog.locator('[class*="overflow-auto"]');
+  const place = () => stage.evaluate(el => ({ focused: el === document.activeElement, left: el.scrollLeft, top: el.scrollTop }));
+  const title = () => dialog.locator("h2").textContent();
+  await page.waitForFunction(() => document.querySelector('[role="dialog"] img')?.sizes.endsWith("px") && !document.querySelector('[role="dialog"] [role="status"]'));
+  const first = await title();
+  const tabs = async () => {
+    for (let step = 0; step < 14; step++) {
+      await page.keyboard.press("Tab");
+      if ((await place()).focused) return true;
+    }
+    return false;
+  };
+  assert.equal(await tabs(), false, "at fit there is nothing to pan, so nothing to stop at");
+  for (let step = 0; step < 4; step++) await page.keyboard.press("=");
+  assert.equal(await tabs(), true, "Tab never reaches the zoomed image");
+  assert.ok(await stage.evaluate(el => getComputedStyle(el).outlineStyle !== "none"), "no focus ring on the stage");
+  for (const [key, side] of [["ArrowDown", "top"], ["ArrowRight", "left"], ["ArrowUp", "top"], ["ArrowLeft", "left"]]) {
+    const before = (await place())[side];
+    await page.keyboard.press(key);
+    const forward = key === "ArrowDown" || key === "ArrowRight";
+    await page.waitForFunction(([side, before, forward]) => {
+      const el = document.activeElement;
+      const now = side === "top" ? el.scrollTop : el.scrollLeft;
+      return forward ? now > before : now < before;
+    }, [side, before, forward], { timeout: 2000 });
+  }
+  assert.equal(await title(), first, "panning changed the image");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("ArrowRight");
+  assert.notEqual(await title(), first, "off the stage, → is the next image");
+  // A click on the image zooms it; it must not take the arrow keys with it.
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"] [role="status"]'));
+  const second = await title();
+  await dialog.locator("img").click();
+  await page.keyboard.press("ArrowRight");
+  assert.notEqual(await title(), second, "after a click, → is still the next image");
 });
 
 test("Back preserves an expanded timeline even without session storage", async t => {

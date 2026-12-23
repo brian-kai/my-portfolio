@@ -3,6 +3,7 @@
 // listed in the sitemap.
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
+import { chromium } from "playwright";
 
 const HOST = "127.0.0.1";
 
@@ -45,6 +46,58 @@ export async function startServer(port, cwd = process.cwd()) {
       await new Promise((resolve) => (server.exitCode === null ? server.once("exit", resolve) : resolve()));
     },
   };
+}
+
+/** How long a page may stay open, in ms: several times what the longest test needs. */
+const PAGE_LIMIT = 180_000;
+
+/**
+ * Chromium, for a suite. What runs in a page has no time limit of its own, and Chromium can lock a page up:
+ * without a graphics card version 159 loses a drawing job on about one page in a thousand, of any build of the
+ * site, and waits for it forever. A page that stays open too long is closed, so its test fails and the others go on.
+ */
+export async function launchBrowser(options) {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, ...options });
+  browser.on("context", (context) => {
+    const reason = `The page was still open after ${PAGE_LIMIT / 1000} s: Chromium has locked it up, or the machine is very slow.`;
+    const limit = setTimeout(() => context.close({ reason }), PAGE_LIMIT);
+    context.once("close", () => clearTimeout(limit));
+  });
+  return browser;
+}
+
+/** Until the page is laid out whole: at first the sections below the first screen take a guessed height (app/opening.ts). */
+export const laidOut = (page) => page.locator("html:not([data-opening])").waitFor();
+
+/**
+ * A loaded page in a context, and with a client IP, of its own. Below 768px wide it is a phone: touch, mobile
+ * layout. `init` runs in it before the page's own scripts.
+ */
+export async function openPage(browser, url, { width, reducedMotion = "reduce", init, ...options }) {
+  const phone = width < 768;
+  const context = await browser.newContext({
+    viewport: { width, height: phone ? 844 : 900 },
+    hasTouch: phone,
+    isMobile: phone,
+    reducedMotion,
+    extraHTTPHeaders: { "x-forwarded-for": nextClientIp() },
+    ...options,
+  });
+  const page = await context.newPage();
+  if (init) await page.addInitScript(init);
+  await page.goto(url, { waitUntil: "networkidle" });
+  await laidOut(page);
+  return page;
+}
+
+/** Runs `check` on every item, three at a time: more pages at once would starve each other of frames. */
+export async function forEachOf(items, check) {
+  const queue = [...items];
+  await Promise.all(
+    Array.from({ length: 3 }, async () => {
+      while (queue.length > 0) await check(queue.shift());
+    }),
+  );
 }
 
 /** Paths of the HTML pages listed in the sitemap, e.g. "/" and "/conference". */

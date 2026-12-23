@@ -2,16 +2,17 @@ import Link from "next/link";
 import SubpageFrame from "../subpage-frame";
 import Arrow from "../arrow-icon";
 import Breadcrumb from "../components/breadcrumb";
+import HeroPhoto from "../components/hero-photo";
 import SectionHeader from "../components/section-header";
 import StatStrip from "../components/stat-strip";
 import TagList from "../components/tag-list";
 import { words } from "../components/words";
 import ImageLightboxGallery from "../image-lightbox-gallery";
-import LightboxImage from "../lightbox-image";
 
 import tutoringPhotoOne from "../image/6BD131C2-112B-48C8-B90B-FD36B7C5F348.jpg";
 import tutoringPhotoTwo from "../image/96339D99-F8F2-4006-966F-1B68C750CA3C.jpg";
 import { pageMetadata } from "../site-config";
+import type { SectionLink } from "../site-links";
 
 // Sources: the autobiography (2026-03: 100 分、單科第一、系友獎學金; TA duties) and the homepage experience entry.
 
@@ -86,7 +87,7 @@ const work = [
   },
 ];
 
-const tutoringNavItems = [
+const tutoringNavItems: SectionLink[] = [
   { label: "Overview", href: "#overview" },
   { label: "Journey", href: "#journey" },
   { label: "Work", href: "#work" },
@@ -97,55 +98,31 @@ export const metadata = pageMetadata("/database-design-tutoring", "資料庫設�
 
 export default function DatabaseDesignTutoringPage() {
   return (
-    <SubpageFrame
-      items={tutoringNavItems}
-      backHref="/#experience"
-      backLabel="Experience"
-      next={["honor", "association"]}
-    >
+    <SubpageFrame path="/database-design-tutoring" items={tutoringNavItems}>
       <section id="overview" className="pb-14 md:pb-20">
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Experience", href: "/#experience" },
-            { label: "資料庫設計課程助教" },
-          ]}
-          className="mb-6"
-        />
+        <Breadcrumb path="/database-design-tutoring" className="mb-6" />
 
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
           <div className="min-w-0">
-            <p className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[rgb(var(--accent)/0.92)]">
-              <span className="h-px w-4 shrink-0 bg-[rgb(var(--accent)/0.6)]" aria-hidden="true" />
-              <span>Teaching Assistant</span>
+            <p className="eyebrow flex-wrap gap-y-1">
+              Teaching Assistant
               <span className="font-sans text-sm font-medium normal-case tracking-normal text-ink-secondary">
                 · 逢甲大學工業工程與系統管理學系
               </span>
             </p>
-            <h1 className="heading-gradient mt-4 text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl">
+            <h1 className="page-title mt-4">
               {words("資料庫設計課程助教")}
             </h1>
-            <p className="mt-5 text-base leading-[1.8] text-ink-secondary md:text-lg">
+            <p className="lead mt-5">
               以 <span className="whitespace-nowrap font-semibold text-amber-200">100 分、單科第一</span>{" "}
               {words("修畢這門課後，回到課堂擔任助教，把 SQL 查詢、資料表設計與上機考流程，拆解成學生能一步步照做的學習步驟。")}
             </p>
-            <StatStrip items={stats} columns={3} className="mt-8" />
+            <StatStrip items={stats} className="mt-8" />
           </div>
 
-          <figure className="surface-panel relative overflow-hidden rounded-2xl bg-cell">
-            <LightboxImage
-              src={tutoringPhotoOne}
-              alt="資料庫設計夜間輔導課堂講解照片"
-              priority
-              surface="dark"
-              roundedClassName="rounded-2xl"
-              sizes="(min-width: 1024px) 480px, 100vw"
-              className="aspect-[4/3] h-auto w-full object-cover transition duration-200 ease-out group-hover:scale-[1.02]"
-            />
-            <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-2xl bg-gradient-to-t from-[var(--bg-canvas)] via-[rgb(9_9_11/0.68)] to-transparent px-5 pb-3.5 pt-12 text-sm font-semibold text-ink">
-              {words("夜間輔導：拆解 SQL 題目條件與查詢邏輯")}
-            </figcaption>
-          </figure>
+          <HeroPhoto image={tutoringPhotoOne} alt="資料庫設計夜間輔導課堂講解照片">
+            {words("夜間輔導：拆解 SQL 題目條件與查詢邏輯")}
+          </HeroPhoto>
         </div>
       </section>
 
@@ -162,18 +139,10 @@ export default function DatabaseDesignTutoringPage() {
               }`}
             >
               <div className="flex items-center justify-between gap-3">
-                <span className="stat-value font-mono text-sm font-medium text-ink-secondary">{step.date}</span>
-                <span
-                  className={`rounded-lg border px-2.5 py-0.5 font-mono text-xs font-medium uppercase tracking-[0.16em] ${
-                    index === 0
-                      ? "border-amber-300/40 bg-amber-300/[0.1] text-amber-200"
-                      : "border-[rgb(var(--accent)/0.38)] bg-[rgb(var(--accent)/0.08)] text-emerald-200"
-                  }`}
-                >
-                  {step.tag}
-                </span>
+                <span className="font-mono text-sm font-medium tabular-nums text-ink-secondary">{step.date}</span>
+                <span className={`mono-label pill ${index === 0 ? "pill-gold" : "pill-accent"}`}>{step.tag}</span>
               </div>
-              <h3 className="mt-4 text-lg font-semibold leading-7 tracking-tight text-ink">{words(step.title)}</h3>
+              <h3 className="card-title mt-4 leading-7">{words(step.title)}</h3>
               <p className="mt-2 text-sm leading-6 text-ink-secondary">{words(step.text)}</p>
             </li>
           ))}
@@ -186,8 +155,8 @@ export default function DatabaseDesignTutoringPage() {
         <div data-reveal-group className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {work.map((item) => (
             <article key={item.title} className="surface-card flex flex-col p-5">
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">{item.en}</p>
-              <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink">{item.title}</h3>
+              <p className="mono-label">{item.en}</p>
+              <h3 className="card-title mt-2">{item.title}</h3>
               <p className="mt-2 text-sm leading-6 text-ink-secondary">{words(item.text)}</p>
               <ul className="mt-4 grid gap-2 border-t border-line-subtle pt-4">
                 {item.points.map((point) => (
@@ -207,22 +176,19 @@ export default function DatabaseDesignTutoringPage() {
           <ImageLightboxGallery
             items={photos}
             actionLabel="放大照片"
-            titleClassName="text-lg font-semibold tracking-tight text-ink md:text-xl"
-            variant="emerald"
-            gridClassName="grid gap-5 md:grid-cols-2 md:gap-6"
-            photoSizes="(min-width: 768px) 50vw, 100vw"
+            titleClassName="card-title md:text-xl"
+            className="gap-5 md:grid-cols-2 md:gap-6"
+            photoSizes="(min-width: 1152px) 538px, (min-width: 768px) calc(50vw - 38px), calc(100vw - 42px)"
           />
         </div>
 
         <aside
           data-reveal
-          className="surface-panel mt-10 flex flex-col gap-4 rounded-2xl p-5 md:flex-row md:items-center md:justify-between md:p-6"
+          className="surface-panel mt-10 flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between md:p-6"
         >
           <div className="min-w-0">
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-sky-300">
-              Also teaching · 114-1
-            </p>
-            <h3 className="mt-1.5 text-lg font-semibold tracking-tight text-ink">決策與數據分析 課程助教</h3>
+            <p className="mono-label text-sky-300">Also teaching · 114-1</p>
+            <h3 className="card-title mt-1.5">決策與數據分析 課程助教</h3>
             <p className="mt-1.5 text-sm leading-6 text-ink-secondary">
               {words("同樣以 100 分修畢後擔任助教，指導學生以 R 進行資料前處理、探索性分析與模型建構。")}
             </p>

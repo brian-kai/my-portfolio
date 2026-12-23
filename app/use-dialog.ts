@@ -16,9 +16,9 @@ function isVisibleFocusable(element: HTMLElement): boolean {
 
 /**
  * Modal behaviour shared by the menu drawer and the image viewer, while `open`: the page behind
- * does not scroll, focus starts on `initialFocus` and cannot Tab out of `dialog`, Escape calls
- * `onClose`, `keys` maps other keys to actions, and on close focus goes back to `returnFocus` (by
- * default, whatever had it when the dialog opened).
+ * neither scrolls nor moves, focus starts on `initialFocus` and cannot Tab out of `dialog`, Escape
+ * calls `onClose`, `keys` maps other keys to actions, and on close focus goes back to `returnFocus`
+ * (by default, whatever had it when the dialog opened).
  */
 export function useDialog({
   open = true,
@@ -53,9 +53,18 @@ export function useDialog({
         : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // For each frame of an animation behind it, the browser would blur the whole window again.
+    const moving = document.getAnimations().filter(({ effect }) => {
+      const target = effect instanceof KeyframeEffect ? effect.target : null;
+      return effect?.getTiming().iterations === Infinity && !dialog.current?.contains(target);
+    });
+    for (const animation of moving) animation.pause();
     const focusFrame = window.requestAnimationFrame(() => initialFocus.current?.focus());
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      // While an input method composes (typing Chinese, say), its keys are its own: its Escape ends
+      // the composition, not the dialog.
+      if (event.isComposing) return;
       if (event.key === "Escape") {
         event.preventDefault();
         onCloseRef.current();
@@ -115,6 +124,7 @@ export function useDialog({
     return () => {
       window.cancelAnimationFrame(focusFrame);
       document.body.style.overflow = previousOverflow;
+      for (const animation of moving) animation.play();
       window.removeEventListener("keydown", handleKeyDown);
       if (returnTo && returnTo.isConnected) {
         returnTo.focus();

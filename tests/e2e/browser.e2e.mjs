@@ -6,8 +6,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
-import { chromium } from "playwright";
-import { nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
+import { laidOut, launchBrowser, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
 
 const PORT = Number(process.env.E2E_BROWSER_PORT ?? 3101);
 const PHONE = { width: 375, height: 844 };
@@ -21,7 +20,7 @@ let paths = [];
 
 before(async () => {
   server = await startServer(PORT);
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  browser = await launchBrowser();
   paths = await sitemapPaths(server.baseUrl);
   assert.ok(paths.length >= 9, `sitemap lists ${paths.length} pages`);
 });
@@ -44,7 +43,7 @@ async function open(path, viewport, { reducedMotion = "reduce", waitUntil = "net
   const page = await context.newPage();
   const problems = [];
   const requests = [];
-  page.on("console", (message) => message.type() === "error" && problems.push(`console: ${message.text()}`));
+  page.on("console", (message) => ["error", "warning"].includes(message.type()) && problems.push(`console: ${message.text()}`));
   page.on("pageerror", (error) => problems.push(`uncaught: ${error.message}`));
   page.on("request", (request) => requests.push(request.url()));
   await page.addInitScript(() => {
@@ -54,6 +53,7 @@ async function open(path, viewport, { reducedMotion = "reduce", waitUntil = "net
     );
   });
   await page.goto(`${server.baseUrl}${path}`, { waitUntil });
+  if (waitUntil === "networkidle") await laidOut(page);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   return { page, context, problems, requests };
 }
@@ -517,13 +517,16 @@ test("the sidebar nav's rows change whole, and one goes out no slower than the n
     const longest = (element) => Math.max(...getComputedStyle(element).transitionDuration.split(",").map((time) => parseFloat(time) * (time.trim().endsWith("ms") ? 1 : 1000)));
     return Array.from(document.querySelectorAll(".side-nav a"), (link) => ({
       current: link.getAttribute("aria-current") === "true",
-      times: [link, link.querySelector(".side-nav-index"), link.querySelector(".side-nav-rule")].map(longest),
+      times: [link, ...link.querySelectorAll(".side-nav-index, .side-nav-rule, .side-nav-label")].map(longest),
     }));
   });
   await context.close();
   const lit = rows.filter((row) => row.current);
   assert.equal(lit.length, 1);
-  for (const { times } of rows) assert.equal(new Set(times).size, 1, `a row's label, number and rule take ${times}ms`);
+  for (const { times } of rows) {
+    assert.equal(times.length, 4);
+    assert.equal(new Set(times).size, 1, `a row's colour, number, rule and label take ${times}ms`);
+  }
   for (const { times } of rows.filter((row) => !row.current)) assert.ok(times[0] > 0 && times[0] <= lit[0].times[0], `${times[0]}ms to go out, ${lit[0].times[0]}ms to light up`);
 });
 
@@ -801,7 +804,7 @@ test("a skill is selected in the server-rendered page, its works counted, and lo
   if (!count || count[1] !== served.pressed[0] || Number(count[2]) < 1) failures.push(`server HTML: helper "${served.helper}" does not name the pressed skill and its works`);
   else if (served.badge !== count[2]) failures.push(`server HTML: its card counts ${served.badge} works, the helper ${count[2]}`);
   // The email row is a button until the address is assembled in the browser; mailto: leaves the page, so ↗ from the start.
-  const maskedArrow = await html.locator('#contact button[aria-label="顯示 Email 地址"] svg[data-kind]').getAttribute("data-kind");
+  const maskedArrow = await html.locator('#contact button[aria-label="顯示 Email 地址"] .arrow-icon').getAttribute("data-icon");
   if (maskedArrow !== "external") failures.push(`server HTML: the email row's arrow is "${maskedArrow}", expected "external"`);
   await noScript.close();
 
@@ -812,7 +815,7 @@ test("a skill is selected in the server-rendered page, its works counted, and lo
   if (scrollY !== 0) failures.push(`the page scrolled to ${scrollY}px on load`);
   const hydrated = await skillSelection(page);
   if (hydrated.pressed.join() !== served.pressed.join()) failures.push(`after hydration "${hydrated.pressed}" is pressed, the server sent "${served.pressed}"`);
-  const emailArrow = await page.locator('#contact a[href^="mailto:"] svg[data-kind]').getAttribute("data-kind");
+  const emailArrow = await page.locator('#contact a[href^="mailto:"] .arrow-icon').getAttribute("data-icon");
   if (emailArrow !== "external") failures.push(`the email link's arrow is "${emailArrow}", expected "external"`);
   await context.close();
   assert.deepEqual(failures, []);
@@ -1441,7 +1444,7 @@ function imageTriggers(page) {
       for (let node = element; node; node = node.parentElement) if (Number(getComputedStyle(node).opacity) < 0.05) return false;
       return element.checkVisibility();
     };
-    const magnifier = 'path[d^="M13.2 13.2"]';
+    const magnifier = '[data-icon="zoomIn"]';
     return Array.from(document.querySelectorAll("main .group"))
       .filter((card) => card.querySelector(magnifier) && !card.querySelector(".group"))
       .map((card) => {
@@ -1488,7 +1491,7 @@ test("a certificate or award card's magnifier shows and its image grows a little
       const cards = page.locator(selector);
       const state = (card) =>
         card.evaluate((element) => ({
-          magnifier: Number(getComputedStyle(element.querySelector('path[d^="M13.2 13.2"]').closest("span")).opacity),
+          magnifier: Number(getComputedStyle(element.querySelector('[data-icon="zoomIn"]').closest("span")).opacity),
           scale: Math.max(...Array.from(element.querySelectorAll("img, .paper"), (image) => Number(getComputedStyle(image).scale.split(" ")[0]) || 1)),
         }));
       for (const card of await cards.all()) {
@@ -1520,7 +1523,7 @@ test("the résumé button reads Resume ↗ on every page: in the bar, the homepa
     const buttons = await page.evaluate(() =>
       Array.from(document.querySelectorAll('a[href$="Resume.pdf"]:not([download])'), (link) => ({
         text: link.textContent.replace(/\s+/g, " ").trim(),
-        arrow: link.querySelector(".arrow-icon")?.dataset.kind ?? "none",
+        arrow: link.querySelector(".arrow-icon")?.dataset.icon ?? "none",
         drawer: Boolean(link.closest('[role="dialog"]')),
       })),
     );

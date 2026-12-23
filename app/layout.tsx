@@ -3,27 +3,39 @@ import localFont from "next/font/local";
 import { headers } from "next/headers";
 import "./globals.css";
 import { safeJsonLdStringify } from "../lib/security";
-import { ToastProvider } from "./components/ui-feedback";
-import { githubUrl, linkedinUrl, siteDescription, siteTitle, siteUrl } from "./site-config";
+import PageArrival from "./components/page-arrival";
+import { ToastProvider } from "./components/toast";
+import { openingScript } from "./opening";
+import { siteDescription, siteTitle, siteUrl } from "./site-config";
+import { sites } from "./site-links";
+// Not used here. What the root layout imports is one file for all pages; the parts that they share would
+// otherwise be in a file of each page's own, in the order of its imports, and be downloaded again and again.
+import "./image-lightbox-gallery";
+import "./lightbox-image";
+import "./subpage-frame";
 
+// Each font has only the characters, weights and features that the site uses: scripts/subset-font.py.
+// The fallbacks stand in for each while it is on its way: app/styles/typography.css.
 const geistSans = localFont({
-  src: "../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
-  weight: "100 900",
+  src: "./fonts/Geist.woff2",
+  weight: "400 700",
   variable: "--font-geist-sans",
   display: "swap",
+  fallback: ["Geist Fallback"],
 });
 
 const geistMono = localFont({
-  src: "../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
-  weight: "100 900",
+  src: "./fonts/GeistMono.woff2",
+  weight: "400 700",
   variable: "--font-geist-mono",
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Geist Mono Fallback"],
 });
 
-// One variable subset covers all current Traditional Chinese copy, including the LCP paragraph.
 const Noto_Sans_TC = localFont({
   src: "./fonts/NotoSansTC.woff2",
-  weight: "100 900",
+  weight: "400 700",
   variable: "--font-noto-sans-tc",
   display: "swap",
   adjustFontFallback: false,
@@ -44,7 +56,7 @@ const personJsonLd = {
   url: siteUrl,
   jobTitle: "AI Engineer",
   description: siteDescription,
-  sameAs: [githubUrl, linkedinUrl].filter(Boolean),
+  sameAs: [sites.github, sites.linkedin],
   knowsAbout: [
     "Natural Language Processing",
     "Large Language Models",
@@ -64,9 +76,12 @@ export default async function RootLayout({
   return (
     <html
       lang="zh-Hant"
+      // The script in the head adds an attribute that React did not render.
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${Noto_Sans_TC.variable} h-full antialiased`}
     >
       <head>
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: openingScript }} />
         <script
           type="application/ld+json"
           nonce={nonce}
@@ -78,6 +93,7 @@ export default async function RootLayout({
           跳到主要內容
         </a>
         <ToastProvider>{children}</ToastProvider>
+        <PageArrival />
       </body>
     </html>
   );

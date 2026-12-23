@@ -1,9 +1,11 @@
+import type { Route } from "next";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { isSafeHref } from "../lib/security";
 import { isExternalHref } from "../lib/ui";
+import type { Href } from "./site-links";
 
-type SmartLinkProps = Omit<ComponentProps<"a">, "href"> & { href: string; children: ReactNode };
+type SmartLinkProps = Omit<ComponentProps<"a">, "href"> & { href: Href; children: ReactNode };
 
 /**
  * next/link prefetches whatever it points at, so a PDF behind a <Link> is downloaded
@@ -27,16 +29,8 @@ export default function SmartLink({ href, children, ...rest }: SmartLinkProps) {
     );
   }
 
-  if (/^mailto:/i.test(href)) {
-    return (
-      <a href={href} {...rest}>
-        {children}
-      </a>
-    );
-  }
-
   return (
-    <Link href={href} {...rest}>
+    <Link href={href as Route} {...rest}>
       {children}
     </Link>
   );

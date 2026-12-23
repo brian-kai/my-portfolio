@@ -1,3 +1,30 @@
+/* Stand-ins for Geist and Geist Mono (app/layout.tsx) while those are on their way: faces the system has,
+   on Geist's own line and as wide as it on average, so that next to nothing moves when it comes. They
+   hold Geist's characters only (the Latin subset), so that nothing is still drawn by them after that.
+
+   next/font has one for Geist itself, but from Arial alone. Android and Linux do not have it: there the
+   Chinese face set the line, and every heading then dropped by 5px. These are its numbers for Arial. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Liberation Sans"), local("Roboto"), local("Roboto-Regular");
+  size-adjust: 106.28%;
+  ascent-override: 94.56%;
+  descent-override: 27.76%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Characters 0.6em wide, as Geist Mono's are. next/font would stretch Arial by a third instead, whose
+   letters each have another width. */
+@font-face {
+  font-family: "Geist Mono Fallback";
+  src: local("Menlo"), local("Menlo-Regular"), local("Courier New"), local("CourierNewPSMT"), local("Liberation Mono"), local("DejaVu Sans Mono"), local("Roboto Mono"), local("Droid Sans Mono");
+  ascent-override: 100.5%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   /* Text Contrast Hierarchy (WCAG 2.2 AA verified >= 4.5:1) */
   --text-primary: #f4f4f5;
@@ -77,7 +104,9 @@ figcaption {
 }
 
 @layer components {
-  .heading-gradient {
+  .heading-gradient,
+  .page-title,
+  .section-title {
     color: var(--text-primary);
     background-image: var(--heading-gradient);
     background-clip: text;
@@ -85,7 +114,40 @@ figcaption {
     -webkit-text-fill-color: transparent;
   }
 
+  .page-title {
+    @apply text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl;
+  }
+
+  .section-title {
+    @apply text-2xl font-semibold leading-tight tracking-tight md:text-3xl;
+  }
+
+  .card-title {
+    @apply text-lg font-semibold tracking-tight text-ink;
+  }
+
+  /* The paragraph under a page's title. */
+  .lead {
+    @apply text-base leading-[1.8] text-ink-secondary md:text-lg;
+  }
+
+  /* Labels in small capitals. An eyebrow is the one above a heading, behind a short rule. */
+  .mono-label,
+  .eyebrow {
+    @apply font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 text-[rgb(var(--accent)/0.92)];
+  }
+
+  .eyebrow::before {
+    @apply h-px w-4 shrink-0 bg-current opacity-65;
+    content: "";
+  }
+
+  /* A figure: its digits are all as wide. */
   .stat-value {
-    font-variant-numeric: tabular-nums;
+    @apply font-semibold tracking-tight tabular-nums;
   }
 }
