@@ -34,19 +34,18 @@ export const workflowInternship = {
   title: "AI 工作流程研究實習生",
   period: "2026.07–2026.09",
   description:
-    `建置並部署 ${automation.workflows} 個 n8n 工作流程，串接 AI 生成、LLM 品質檢查與 ${automation.platforms} 個發布平台；每篇內容處理時間由 ${automation.before} 分鐘縮短為 ${automation.after} 分鐘，執行成功率達 ${automation.success}%，累計發布 ${automation.posts} 篇內容。結合 GA4 漏斗分析、統計檢定與人工核准，持續改善行銷自動化流程。`,
+    `在實習期間建置並部署 ${automation.workflows} 個 n8n 自動化流程，串接 AI 生成、LLM 品質檢查與 ${automation.platforms} 個發布平台（${automation.posts} 篇貼文、處理時間 ${minutes} 分鐘、成功率 ${automation.success}%），並建立 GA4 數據回饋機制與完整維運交接文件。`,
   href: "/marketing-automation" as const,
-  action: "看案例研究",
+  action: "檢視案例",
 };
 
 export const honorSharing = {
   title: "榮譽學生經驗分享會受邀講者",
   period: "2026.09",
   badge: "Invited Student Speaker",
-  description:
-    "以榮譽學生身分，向約 100 位大一新生分享課程規劃、競賽經驗與研究專題入門方法，協助新生認識大學學習與研究參與的方向。",
+  description: "受邀向約 100 位大一新生分享修課規劃、競賽準備與進實驗室做專題的經驗。",
   href: "/honor-student#sharing-session" as const,
-  action: "看分享會",
+  action: "查看分享會",
 };
 
 export const courseHonors = [

@@ -55,10 +55,10 @@ function assertShows(view, { selected, marked }, step) {
   assert.deepEqual(view.works, works, `${step}: marked works`);
   assert.deepEqual(view.counts, works.map((titles) => titles.length), `${step}: the cards' counts`);
   if (selected) {
-    const [, name, count] = view.sentence.match(/已選取 (.+?)，標出 (\d+) 件相關作品/) ?? [];
+    const [, name, count] = view.sentence.match(/^目前篩選：(.+?)（(\d+) 件相關作品）· 點擊標籤切換$/) ?? [];
     assert.deepEqual([name, Number(count)], [selected, worksOf(selected).flat().length], `${step}: "${view.sentence}"`);
     assert.ok(view.open[categories.findIndex(({ groups }) => groups.some((group) => group.skills.includes(selected)))], `${step}: the list of works is closed`);
-  } else assert.match(view.sentence, /點選下方任一技術標籤/, `${step}: nothing is selected, yet the sentence says "${view.sentence}"`);
+  } else assert.equal(view.sentence, "尚未篩選 · 點擊標籤查看相關作品", `${step}: nothing is selected, yet the sentence says "${view.sentence}"`);
 }
 
 for (const width of [375, 1440]) {

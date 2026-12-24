@@ -8,7 +8,7 @@ import { graduation } from "./resume-highlights";
 export const heroIntro = {
   status: "Open to AI Engineer / AI Product Associate",
   headline: "AI Engineer",
-  text: `逢甲大學工業工程碩士生（4+1 學碩一貫，${graduation}），結合 LLM 應用與 AI 工作流程自動化：從模型微調與評估，到實際上線運作的自動化系統。`,
+  text: `逢甲大學工工碩士生（4+1，${graduation}）。平時在做 LLM 微調、意圖辨識與 n8n 自動化流程，喜歡把研究做出來、也真的接上線跑。`,
   // Below lg the bar has the résumé, so the first action is the projects; from lg it is the résumé.
   projects: "瀏覽精選專案",
   contact: "與我聯繫",
@@ -19,48 +19,48 @@ export const place = "Taichung, Taiwan";
 export const aboutIntro = {
   eyebrow: "Background",
   title: "About Me",
-  // Its phrases, each kept whole: two even lines where they fit, the first ending on "AI" rather
-  // than on a comma, and else one clause to a line.
-  lead: ["我從工業工程的系統思維出發，", "用資料與 AI ", "把問題拆清楚，", "做出能實際使用的解法。"],
-  // Program, focus and place on a line each, so no separator is left at a line end.
-  facts: { program: "逢甲大學 4+1 碩士班", focus: "NLP · LLM · Automation" },
+  // Its phrases, each kept whole: a line for each half where one fits (up to the semicolon, then the
+  // rest), and else three or four that still end where a reader would pause.
+  lead: ["我念工業工程，", "習慣先", "把流程理清楚", "再動手寫程式；", "現在主要研究", "怎麼讓 LLM ", "變得更準、", "也更省成本。"],
+  // The program and what the research is about now; name, role and place are in the sidebar.
+  facts: { program: "逢甲大學 4+1 碩士班", focus: ["知識蒸餾", "意圖辨識", "n8n 自動化"] },
   paragraphs: [
-    "工業工程讓我習慣從流程與系統的角度看問題。在資料分析、工程統計與決策分析等課程，以及用 LSTM 預測用電趨勢的 AI 課程專題中，我發現自己最享受用資料和模型解決問題的過程，也因此一路投入 NLP 與 LLM 的研究與實作。",
-    "合作時，我最在意溝通與把事情講清楚。擔任畢業專題組長時，模型訓練一度卡關，我主動請教學長姐、查閱文獻，重新調整資料處理與超參數，直到模型穩定；擔任助教的經驗，也讓我習慣把複雜的概念轉成別人聽得懂的說明。",
+    "過去修資料分析、工程統計和做 LSTM 用電預測專題時，發現自己滿喜歡處理資料、追數字變化的過程，後來就往 NLP 和 LLM 發展。",
+    "合作時我比較在意把事情講清楚。當畢業專題組長遇到模型訓練卡關，就直接問學長姐、翻文獻調整前處理跟超參數；當資料庫與數據分析助教，也讓我更常練習把技術概念講得白話一點。",
   ],
 };
 
-// How I work: a principle per point, backed only by facts stated elsewhere on the site (the
-// roles themselves are in Projects and Experience). Each card links to the page that shows them.
-export const workingTraits: { title: string; points: [principle: string, support: string][]; link: { label: string; href: Route } }[] = [
+// How I work: a habit per point and where it was put to use, only from facts stated elsewhere on the
+// site (the roles themselves are in Projects and Experience). Each card links to the page that shows them.
+export const workingTraits: { title: string; points: [habit: string, example: string][]; link: { label: string; href: Route } }[] = [
   {
     title: "合作風格",
     points: [
       // academic-experiences.ts (projectLeadership), shown on /llama-marketing-system#role
-      ["讓進度隨時看得見", "帶領畢業專題時，每週彙整兩次進度報告給指導教授，並安排組員分工。"],
+      ["固定同步進度", "帶畢業專題時每週彙整兩次進度給指導教授，明確拆好組員分工。"],
       // /marketing-automation#handover
-      ["做到別人接得下去", "實習時撰寫交接文件，整理憑證到期日、token 更新方式與待辦事項，讓同事能接手維運。"],
+      ["留好交接文件", "實習時把憑證到期日、token 更新方式與待辦整理成文件，讓同事直接接手維運。"],
     ],
-    link: { label: "看專題分工", href: "/llama-marketing-system#role" },
+    link: { label: "查看分工", href: "/llama-marketing-system#role" },
   },
   {
     title: "工程思維",
     points: [
-      // aboutIntro, and the five stages on /marketing-automation#system
-      ["從流程與系統看問題", "把 AI 行銷內容拆成派工、生成、審核、發布與成效回饋五個階段，再以 n8n 串成工作流程。"],
+      // the five stages on /marketing-automation#system
+      ["先拆流程再串自動化", "把 AI 行銷拆成派工、生成、審核、發布與數據回饋五個階段，用 n8n 串起來跑。"],
       // /marketing-automation#feedback
-      ["改動要有數據支持", "每週分析 GA4 漏斗；通過 Fisher 檢定（BH 校正）且經人工核准的建議，才帶入下一輪生成。"],
+      ["靠統計篩掉無效改動", "每週看 GA4 漏斗，只把通過 Fisher 檢定（BH 校正）且人工確認過的建議帶進下一輪生成。"],
     ],
-    link: { label: "看數據回饋流程", href: "/marketing-automation#feedback" },
+    link: { label: "查看流程", href: "/marketing-automation#feedback" },
   },
   {
     title: "跨領域溝通",
     points: [
       // /database-design-tutoring
-      ["把複雜概念拆成好懂的步驟", "擔任資料庫設計助教，從題目條件拆解到 SQL 語法，帶學生理解查詢邏輯。"],
+      ["把查詢邏輯拆開帶", "當資料庫設計助教時，從題目條件一步步拆到 SQL 語法，幫學生理出寫法。"],
       // /conference#presentation (CIIE 2025)
-      ["讓不同領域的人聽懂 AI 研究", "在中國工業工程學會年會口頭發表 LLaMA 3 行銷文案研究，並現場答詢。"],
+      ["跨領域報告不卡技術詞", "在 CIIE 年會口頭發表 LLaMA 3 行銷文案研究，直接回應不同領域評審的提問。"],
     ],
-    link: { label: "看發表現場", href: "/conference#presentation" },
+    link: { label: "查看現場", href: "/conference#presentation" },
   },
 ];

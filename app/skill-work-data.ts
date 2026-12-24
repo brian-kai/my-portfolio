@@ -22,12 +22,6 @@ export type SkillCategory = {
  */
 export const defaultSkill = "LLaMA 3";
 
-/** What to do next, under the matrix's title: while a skill is selected, and while none is. */
-export const skillHints = {
-  another: "點選其他技術標籤即可切換。",
-  none: "點選下方任一技術標籤，即可標出實際用到它的作品。",
-};
-
 // Every skill maps to at least one work in the same category, and every work's skills are listed
 // in that category (tests/properties/content.property.test.ts).
 export const categories: SkillCategory[] = [
@@ -68,7 +62,7 @@ export const categories: SkillCategory[] = [
   {
     key: "02 · Data",
     title: "資料分析與統計",
-    description: "清理、分群、檢定與洞察",
+    description: "清理、分群與統計檢定",
     groups: [
       { label: "Languages", skills: ["Python", "Pandas", "SQL", "R"] },
       {
@@ -143,7 +137,4 @@ export const categories: SkillCategory[] = [
 ];
 
 /** The matrix's texts that may wrap; app/(home)/page.tsx sets their line breaks for it. */
-export const matrixTexts = [
-  ...Object.values(skillHints),
-  ...categories.flatMap(({ description, works }) => [description, ...works.map(({ title }) => title)]),
-];
+export const matrixTexts = categories.flatMap(({ description, works }) => [description, ...works.map(({ title }) => title)]);

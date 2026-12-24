@@ -13,6 +13,7 @@ import { homeLayout as layout } from "../home-layout";
 import BackToTop from "../back-to-top";
 import CertificatesSection from "../certificates-section";
 import DateRange from "../components/date-range";
+import { joined } from "../components/line-breaks";
 import PageBackdrop from "../components/page-backdrop";
 import PageEnd from "../components/page-end";
 import ProofGrid, { type HeroProofItem } from "../components/proof-grid";
@@ -77,7 +78,7 @@ const experiences: ExperienceItemData[] = [
     title: "國科會研究計畫助理",
     org: words("逢甲大學｜以 LLaMA 3 模型與 Myers 演算法進行程式碼版本差異註解生成模式"),
     description: words(
-      "整合 Myers Diff 演算法、深度學習分類與 LLaMA 3，建立自動化程式碼變更註解流程，支援程式碼審查與軟體維護；以 Python 處理 GitHub 程式碼變更資料，包含修改前後程式碼擷取、diff 區塊辨識與模型訓練資料集整理。並協助研究資料彙整、研究經費報帳與核銷，累積研究行政與協調經驗。",
+      "整合 Myers Diff 演算法、深度學習分類與 LLaMA 3，建立自動化程式碼變更註解流程以輔助 Code Review；用 Python 處理 GitHub 變更資料（前後程式碼擷取、diff 區塊辨識與訓練集整理），同時負責研究資料彙整與經費報帳。",
     ),
   },
   {
@@ -88,7 +89,7 @@ const experiences: ExperienceItemData[] = [
     term: "113-2、114-2 學期",
     description: words("協助課程教學、夜間輔導、作業討論與學生問題釐清，內容涵蓋關聯式綱要設計、SQL 查詢、正規化與資料庫管理。"),
     href: "/database-design-tutoring",
-    action: "看照片",
+    action: "查看現場",
   },
   {
     period: "2024.08–2025.07",
@@ -100,14 +101,14 @@ const experiences: ExperienceItemData[] = [
       "擔任抽直屬、聖誕傳情副召與文化季攤販長，負責活動企劃、表單與流程設計、攤位規劃及人員排班，並協辦運動週、耶誕晚會與工工之夜等系上活動。",
     ),
     href: "/student-association",
-    action: "看社團紀錄",
+    action: "查看現場",
   },
   {
     period: "2024.07–2025.07",
     kind: "Teaching",
     title: "國中補習班理化助教",
     org: words("臺中市私立佳華文理補習班-中科旗艦校"),
-    description: words("協助課堂進行、學生課業輔導與理化概念說明，培養將複雜概念拆解並清楚表達的能力。"),
+    description: words("協助課堂進行、學生課業輔導與理化概念說明。"),
   },
 ];
 
@@ -120,7 +121,7 @@ const recognitions: {
   detail: string | ReactNode;
   date: string;
   href?: Route;
-  /** For an award with no page: a static label where the linked cards show 查看. */
+  /** For an award with no page: a static label where the linked cards show 查看證明. */
   note?: string;
   featured: boolean;
   id?: string;
@@ -128,7 +129,7 @@ const recognitions: {
   {
     kind: "Honor Student",
     title: "校級榮譽學生",
-    detail: "逢甲大學 2026 屆，學業表現、專題參與與校內發展的綜合肯定",
+    detail: "逢甲大學 115 級校級榮譽學生（GPA 3.9 / 4.3，綜合學業與專題表現）",
     date: honorMonth,
     href: "/honor-student",
     featured: true,
@@ -167,7 +168,7 @@ const recognitions: {
   {
     kind: "Service Award",
     title: "系學會服務獎狀",
-    detail: "系學會正式核發，肯定擔任活動組長期間在活動規劃、團隊協作與現場執行上的貢獻",
+    detail: "擔任活動組長期間負責活動規劃、跨組協調與現場執行，獲系學會頒發服務獎狀",
     date: "2024–2025",
     href: "/student-association#award",
     featured: false,
@@ -181,7 +182,7 @@ const heroProof: HeroProofItem[] = [
     value: "1st Place",
     detail: "2026 全國工業工程與管理大學生專題論文競賽",
     href: "/conference#first-place",
-    action: "看證明",
+    action: "查看證明",
     highlight: true,
   },
   {
@@ -189,7 +190,7 @@ const heroProof: HeroProofItem[] = [
     value: "Best Paper",
     detail: "知識蒸餾 × 意圖辨識問答系統",
     href: "/intent-qa-system#award",
-    action: "看證明",
+    action: "查看證明",
     highlight: true,
   },
   {
@@ -197,7 +198,7 @@ const heroProof: HeroProofItem[] = [
     value: "Best Paper",
     detail: "LLaMA 3 個人化行銷文案系統",
     href: "/conference#best-paper",
-    action: "看證明",
+    action: "查看證明",
     highlight: true,
   },
   {
@@ -205,7 +206,7 @@ const heroProof: HeroProofItem[] = [
     value: `${minutes} 分鐘`,
     detail: "n8n 自動化後每篇內容處理時間",
     href: "/marketing-automation",
-    action: "看案例",
+    action: "檢視案例",
   },
 ];
 
@@ -311,13 +312,12 @@ export default function Home() {
                   />
                   <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-canvas via-canvas/72 to-transparent px-5 pb-4 pt-16 lg:px-4">
                     <span className="card-title block lg:text-base xl:text-lg">Kevin Huang | 黃凱浚</span>
-                    <span className="mono-label mt-1 block text-ink-secondary">AI Engineer</span>
                   </figcaption>
                 </figure>
 
                 <div className={layout.facts}>
                   <p className={layout.program}>{aboutIntro.facts.program}</p>
-                  <p className={layout.focus}>{aboutIntro.facts.focus}</p>
+                  <p className={layout.focus}>{joined(aboutIntro.facts.focus)}</p>
                   <p className={layout.factsPlace}>{place}</p>
                 </div>
               </div>
@@ -448,7 +448,7 @@ export default function Home() {
                       {typeof item.detail === "string" ? words(item.detail) : item.detail}
                     </p>
                     {item.href ? (
-                      <span className="link-arrow mt-auto pt-4">查看 <Arrow /></span>
+                      <span className="link-arrow mt-auto pt-4">查看證明 <Arrow /></span>
                     ) : item.note ? (
                       // A quiet label, as tall as the line of .link-arrow (14px on the body's 1.65 line height), so
                       // the cards of a row end on one line.
@@ -510,10 +510,10 @@ export default function Home() {
                 <p className="eyebrow">Contact</p>
                 <h2 className="section-title mt-3 text-3xl md:text-4xl">Let&apos;s Connect</h2>
                 {/* Phrase by phrase from md (.text-phrase-md); on a phone it fills its lines. The role
-                    names never break. */}
-                <p className="lead text-phrase-md mt-5 max-w-measure">
+                    names never break, so the narrowest phones set it a size down for them to fit. */}
+                <p className="lead text-phrase-md mt-5 max-w-measure max-[349px]:text-[15px]">
                   {phrases(
-                    "我正在尋找 AI Engineer / AI Product Associate 相關職位，也歡迎專題合作與研究交流。如果你對我的作品、研究或技術背景有興趣，歡迎與我聯繫。",
+                    "目前正在找 AI Engineer 或 AI Product Associate 的機會。如果想聊聊某個專案的實作細節、研究合作或面試，直接寄信或加 LinkedIn 都可以。",
                     "md:inline-block",
                   )}
                 </p>

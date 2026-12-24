@@ -85,7 +85,8 @@ const groupOf = (item: ExperienceItemData): ExperienceGroup => experienceGroups[
 /**
  * Entries 全部 shows before the reader expands it. The list is newest first, and the first four
  * include the featured internship (AI 工作流程研究實習生) and 國科會研究計畫助理, which must stay
- * visible by default: the Skills section links that project's work to #experience.
+ * visible by default: the Skills section links that project's work to #experience. The entries left
+ * over are teaching and club roles, which is what the button calls them.
  */
 const COLLAPSED_COUNT = 4;
 
@@ -260,9 +261,17 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
               aria-expanded={expanded}
               aria-controls={listId}
               onClick={toggle}
-              className="btn btn-secondary w-full rounded-xl md:w-auto"
+              className="btn btn-secondary w-full rounded-xl px-3 py-2 md:w-auto md:px-5"
             >
-              {expanded ? "收合" : `展開全部（${filtered.length} 項）`}
+              {expanded ? (
+                "收合"
+              ) : (
+                // On a phone too narrow for both, the total moves down whole.
+                <span>
+                  <span className="inline-block">{`展開其餘 ${filtered.length - COLLAPSED_COUNT} 項教學與活動經歷`}</span>
+                  <span className="inline-block">{`（共 ${filtered.length} 項）`}</span>
+                </span>
+              )}
               <Arrow kind="down" className={`transition-transform duration-150 ease-out ${expanded ? "rotate-180" : ""}`} />
             </button>
           </div>

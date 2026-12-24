@@ -13,7 +13,7 @@ import ProjectNote from "./components/project-note";
 import SectionHeader from "./components/section-header";
 import TagList from "./components/tag-list";
 import { words } from "./components/words";
-import WorkflowPreview, { ZoomHint, type WorkflowStage } from "./components/workflow-preview";
+import WorkflowPreview, { type WorkflowStage } from "./components/workflow-preview";
 import MoreProjects, { type MoreProject } from "./more-projects";
 
 import SystemDiagram from "./llama-marketing-system/system-diagram";
@@ -29,13 +29,13 @@ const llamaShowcase = {
     detail: "基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式",
   },
   steps: [
-    ["Problem", "制式化的產品描述，難以貼近不同消費者的偏好。"],
-    ["Method", "以 QLoRA 於 78K 筆行銷文本微調 LLaMA 3 8B，結合 TextRank、情感分析與分群建立偏好特徵。"],
-    ["Outcome", `BLEU-4 ${generation.bleu4.ours}、METEOR ${generation.meteor.ours}，分別比已發表的基準高 ${relativeGain(generation.bleu4)} 與 ${relativeGain(generation.meteor)}；人工評估流暢性 ${human.fluency.toFixed(2)}、相關性 ${human.relevance.toFixed(2)}。`],
+    ["Problem", "同一個商品面對不同買家，原本的模板文案語氣都一樣，很難對上個別偏好。"],
+    ["Method", "用 QLoRA 在 78K 筆行銷文本上微調 LLaMA 3 8B，搭配 TextRank、情感分析與分群抓出消費者偏好特徵。"],
+    ["Outcome", `BLEU-4 ${generation.bleu4.ours}、METEOR ${generation.meteor.ours}，分別高出既有基準 ${relativeGain(generation.bleu4)} 與 ${relativeGain(generation.meteor)}；人工評估流暢性 ${human.fluency.toFixed(2)}、相關性 ${human.relevance.toFixed(2)}。`],
   ],
   tags: ["LLaMA 3", "QLoRA", "TextRank", "K-Means", "HDBSCAN"],
-  primary: { label: "看案例研究", href: "/llama-marketing-system" as const },
-  secondary: { label: "研究海報", href: files.graduationPoster },
+  primary: { label: "檢視案例", href: "/llama-marketing-system" as const },
+  secondary: { label: "查看海報", href: files.graduationPoster },
 };
 
 // The case study's five stages (app/marketing-automation/page.tsx) folded into four, one fact each
@@ -53,9 +53,9 @@ const automationShowcase = {
   role: `${workflowInternship.title} · ${workflowInternship.period}`,
   title: "AI 行銷內容自動化",
   steps: [
-    ["Problem", "人工製作與發布內容耗時，且影像模型產出的輪播圖常有文字與版面錯誤。"],
-    ["Method", "n8n 自動化流程、GA4 漏斗分析、Fisher 精確檢定與 Benjamini–Hochberg 校正、HTML 輪播圖模板。"],
-    ["Outcome", `串接 AI 生成、AI 審核與 ${automation.platforms} 個發布平台，發布 ${automation.posts} 篇，並以 GA4 數據回饋持續改善。`],
+    ["Problem", "人工寫稿與跨平台發布耗時，而且直接用影像模型產出的輪播圖，常出現文字亂碼或版面跑掉的問題。"],
+    ["Method", "用 n8n 串接多路生成與審核流程，輪播圖改用 HTML 模板取代純生圖以穩住排版，並搭配 GA4 漏斗分析與 Fisher 檢定（BH 校正）篩選有效調整。"],
+    ["Outcome", `實際串接 ${automation.platforms} 個平台共發出 ${automation.posts} 篇貼文，每篇處理時間從 ${automation.before} 分鐘降到 ${automation.after} 分鐘（成功率 ${automation.success}%），持續依 GA4 成效回饋迭代下一輪生成。`],
   ],
   metrics: [
     [minutes, "分鐘 / 篇"],
@@ -64,7 +64,7 @@ const automationShowcase = {
     [automation.views, "Threads 30 天瀏覽"],
   ],
   tags: ["n8n", "GA4", "Statistical Testing", "Workflow Automation"],
-  primary: { label: "看案例研究", href: workflowInternship.href },
+  primary: { label: "檢視案例", href: workflowInternship.href },
 };
 
 // Research projects carry their paper here, so the papers need no section of their own.
@@ -85,44 +85,38 @@ const moreProjects: MoreProject[] = [
       deltaText: `+${gain} pp`,
     },
     note: { lead: "論文｜CIIE 2026", detail: "應用知識蒸餾與使用者意圖識別技術之智慧問答模式系統" },
-    link: { label: "看案例研究", href: "/intent-qa-system" },
+    link: { label: "檢視案例", href: "/intent-qa-system" },
   },
   {
     eyebrow: "NLP · Research",
     title: "LSTM 作文評分與評語生成",
-    summary: "以分類模型與 TF-IDF 特徵為英文作文客觀評分，並結合 ELMo、Bi-LSTM 與 LSTM 生成評語。",
+    summary: "用分類模型與 TF-IDF 為英文作文打分，再結合 ELMo、Bi-LSTM 與 LSTM 產出評語。",
     highlight: `F1 ${essay.f1} · SCC ${essay.scc} · PCC ${essay.pcc}`,
     note: {
       lead: "論文｜ICCCM 2026 · 東京 · 獲接受發表",
       detail: "An Objective Essay Scoring and Commentary Generation System with LSTM Model",
     },
     wide: true,
-    link: { label: "看研究細節", href: "/icccm" },
+    link: { label: "查看細節", href: "/icccm" },
   },
   {
     eyebrow: "Live Demo",
     title: "4G SEO Entity Analysis Tool",
-    summary: "串接 SERP API 擷取實體並比較關鍵詞，輸出結構化洞察到 Google Sheets。",
     // Stack as in app/skill-work-data.ts (SERP API, Google Sheets, Node.js, Vercel).
-    note: {
-      lead: "產出｜線上 Demo · Google Sheets",
-      detail: "以 Node.js 開發、部署於 Vercel 的網頁工具，實體分析的資料取自 SERP API 回傳的搜尋結果",
-    },
+    summary: "用 Node.js 開發並部署在 Vercel 的分析小工具，透過 SERP API 抓搜尋結果的實體、比較關鍵詞差異，直接匯出整理好的表格到 Google Sheets。",
+    note: { lead: "產出｜線上 Demo · Google Sheets" },
     highlight: "SERP API → Google Sheets",
     link: { label: "開啟線上 Demo", href: sites.seoDemo },
   },
   {
     eyebrow: "Data Analysis · Poster",
     title: "用電趨勢分析",
-    summary: "整理 2020–2023 年每日用電資料，以 Python 進行趨勢分析、異常檢測與模型訓練。",
     // From the poster: daily kWh of sites A, C, E, G and I; a next-day forecast per site, more accurate
-    // for A and C; anomalies located with box plots and Z-scores. LSTM as in app/(home)/page.tsx and app/honor-student.
-    note: {
-      lead: "範圍｜5 個廠域 · 每日用電（kWh）",
-      detail: "LSTM 依各廠域歷史用電預測次日用電，A、C 廠域準確度較高；異常點以箱型圖與 Z 分數定位",
-    },
+    // for A and C; anomalies located with box plots and Z-scores. LSTM as in app/home-content.ts and app/honor-student.
+    summary: "整理 5 個廠域 2020–2023 年的每日用電資料（kWh），用箱型圖與 Z 分數抓出異常值，再以 LSTM 預測次日用電（A、C 廠域表現較穩）。",
+    note: { lead: "範圍｜廠域 A · C · E · G · I" },
     highlight: "Python · Visualization",
-    link: { label: "看海報", href: files.electricityPoster },
+    link: { label: "查看海報", href: files.electricityPoster },
   },
 ];
 
@@ -147,7 +141,7 @@ export default function ProjectsShowcase() {
       <SectionHeader
         eyebrow="Selected work"
         title="Projects"
-        description="主力專案以系統架構與量化成果呈現完整脈絡，其他研究與作品整理在下方，論文資訊直接寫在各專案上。"
+        description="前兩個是目前最完整的系統實作，下方整理了其他研究論文與工具。"
       />
 
       <div className="mt-8 grid gap-6">
@@ -198,7 +192,7 @@ export default function ProjectsShowcase() {
               ))}
             </ul>
             <Link href="/conference" className="link-arrow mt-3">
-              {`看 ${llamaAwards.length} 項獎項證明`} <Arrow />
+              查看證明 <Arrow />
             </Link>
           </div>
 
@@ -250,7 +244,7 @@ export default function ProjectsShowcase() {
               image={workflowOverview}
               alt="HReasy n8n AI 內容生成、審核、發布與成效回饋全景圖"
             >
-              簡化流程，點 <ZoomHint /> 看完整 n8n 全景圖
+              {words("簡化流程，點擊放大檢視完整 n8n 全景圖")}
             </WorkflowPreview>
           </div>
 

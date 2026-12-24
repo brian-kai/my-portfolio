@@ -4,7 +4,7 @@ import { useEffect, useReducer, type ReactNode } from "react";
 import Arrow from "./arrow-icon";
 import { cardOf, firstSkillView, markedSkill, nextSkillView, worksUsing, type SkillAction, type SkillView } from "../lib/skills";
 import { isExternalHref } from "../lib/ui";
-import { categories, defaultSkill, skillHints, type SkillCategory } from "./skill-work-data";
+import { categories, defaultSkill, type SkillCategory } from "./skill-work-data";
 import SmartLink from "./smart-link";
 
 const worksIdFor = (category: SkillCategory) => `skill-works-${category.key.slice(0, 2)}`;
@@ -56,20 +56,23 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
         <div>
           <p className="eyebrow">Skills in use</p>
           <h2 className="section-title mt-3">Skills &amp; Tools</h2>
-          {/* Two lines are reserved on phones (every wording fits in two from 320px), so a new
-              wording never pushes the chips down. */}
-          <p aria-live="polite" className="mt-3 min-h-14 max-w-2xl text-sm leading-7 text-ink-secondary md:min-h-0 md:text-[15px]">
+          {/* Two lines are reserved on phones (every skill fits in two from 320px), so a new wording
+              never pushes the chips down. The first line is filled (not evened out, as in other text), to
+              keep the count beside its skill, and what to do next moves down whole; the dot before that lies
+              in the room after the bracket or, at the start of a line, left of the paragraph, cut off. */}
+          <p aria-live="polite" className="mt-3 min-h-14 max-w-2xl overflow-hidden text-wrap! text-sm leading-7 text-ink-secondary md:min-h-0 md:text-[15px]">
             {selected ? (
               <>
-                {byReader ? "" : "示範："}已選取 <span className="font-semibold text-ink">{selected}</span>，標出{" "}
-                <span className="font-semibold tabular-nums text-accent-strong">{selectedCount}</span> 件
-                <span className="whitespace-nowrap">
-                  相關作品{byReader ? <span className="hidden md:inline">（按 Esc 可清除）</span> : null}。
+                目前篩選：<span className="font-semibold text-ink">{selected}</span>
+                <span className="whitespace-nowrap pr-[0.5em]">
+                  （<span className="font-semibold tabular-nums text-accent-strong">{selectedCount}</span> 件相關作品）
                 </span>
-                {byReader ? null : wrapped[skillHints.another]}
+                <span className="relative inline-block">
+                  <span className="absolute right-full whitespace-pre">· </span>點擊標籤切換
+                </span>
               </>
             ) : (
-              wrapped[skillHints.none]
+              "尚未篩選 · 點擊標籤查看相關作品"
             )}
           </p>
         </div>

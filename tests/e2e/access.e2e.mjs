@@ -49,7 +49,7 @@ test("a control that shows only an icon has an aria-label, at rest and with the 
     };
     await check("at rest");
     const drawer = page.locator('[aria-label="開啟導覽選單"]').filter({ visible: true });
-    const viewer = page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="檢視"], main button.surface-card-interactive').filter({ visible: true });
+    const viewer = page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="查看證書"], main button.surface-card-interactive').filter({ visible: true });
     for (const [state, trigger] of [["drawer", drawer], ["viewer", viewer.first()]]) {
       if (!(await trigger.count())) continue;
       await trigger.click();
