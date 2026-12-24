@@ -3,15 +3,22 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect } from "react";
 
-/** The path of the page on screen. */
+/** The path of the page on screen, and the state Next.js keeps in the history for it. */
 let shown = "";
+let shownState: unknown = null;
 // Back/Forward restores its own scroll position; the next page to mount must leave it alone.
 let traversed = false;
 if (typeof window !== "undefined") {
   shown = window.location.pathname;
   // Ahead of the router's own listener, which may bring the page at once.
-  window.addEventListener("popstate", () => {
+  window.addEventListener("popstate", (event) => {
     traversed = window.location.pathname !== shown; // A #link within the page fires it too.
+    if (event.state) return;
+    // Next.js ignores Back to an entry without its state: the address would change and the page stay.
+    // The browser makes such an entry for a #link, and leaves one behind if the link is followed
+    // before the scripts are here.
+    if (traversed) window.location.reload();
+    else window.history.replaceState(shownState, ""); // The same page, so the same state.
   }, { capture: true });
 }
 
@@ -60,6 +67,7 @@ export function OpenAtTop() {
   const path = usePathname();
 
   useLayoutEffect(() => {
+    shownState = window.history.state; // Next.js has just written it.
     if (path === shown) return; // A full load is the browser's to place.
     shown = path;
     if (!traversed && window.location.hash && !hashTarget()) window.scrollTo({ top: 0, behavior: "instant" });

@@ -348,6 +348,65 @@ test("a link brings its page whenever it is pressed, also while that page is sti
   assert.deepEqual(failures, []);
 });
 
+// A link within a page has the browser write the history entry, and Next.js ignores Back to an entry without its state:
+// the address changed, and the page on screen stayed until a reload.
+test("Back brings the page that the address names, also after a link within that page", async () => {
+  const failures = [];
+  const paths = await sitemapPaths(server.baseUrl);
+  let followed = 0;
+  await forEachOf(paths, async path => {
+    const page = await openPage(browser, server.baseUrl + path, { width: 390 });
+    const heading = page.locator("main:not([aria-busy]) h1");
+    const own = await heading.textContent();
+    // Back-to-top (#) writes the entry itself, and so do the section navs, which show from 1024px on.
+    const within = page.locator('.skip-link, main a[href^="#"]:not([href="#"])').filter({ visible: true });
+    const links = await within.count();
+    for (let nth = 0; nth < links; nth++) {
+      const hash = await within.nth(nth).getAttribute("href");
+      await within.nth(nth).press("Enter");
+      await page.waitForFunction(hash => location.hash === hash, hash);
+      const on = await page.evaluateHandle(paths => Array.from(document.querySelectorAll('main a[href^="/"]'))
+        .findLast(link => link.checkVisibility() && link.pathname !== location.pathname && paths.includes(link.pathname)), paths);
+      await on.press("Enter");
+      await heading.filter({ hasNotText: own }).waitFor();
+      await page.goBack();
+      followed += 1;
+      const back = await heading.filter({ hasText: own }).waitFor({ timeout: 5000 }).then(() => true, () => false);
+      if (back && page.url() === server.baseUrl + path + hash) continue;
+      failures.push(`${path}${hash}: Back leads to ${page.url().slice(server.baseUrl.length)} and shows ${await heading.textContent()}`);
+      break; // The other links are on the page that did not come.
+    }
+    await page.context().close();
+  });
+  assert.deepEqual(failures, []);
+  assert.ok(followed > paths.length, `${followed} links within ${paths.length} pages`);
+});
+
+test("Back past a link that was pressed before the page's scripts came brings that page, too", async () => {
+  const page = await openPage(browser, "about:blank", { width: 390 });
+  const scripts = Promise.withResolvers();
+  await page.route(/\/_next\/static\/.*\.js/, async route => {
+    await scripts.promise;
+    await route.continue().catch(() => {}); // the page may be gone
+  });
+  await page.goto(server.baseUrl, { waitUntil: "commit" });
+  const heading = page.locator("main:not([aria-busy]) h1");
+  const own = await heading.textContent();
+  await page.getByRole("link", { name: "瀏覽精選專案" }).press("Enter");
+  assert.equal(await page.evaluate(() => history.state), null, "the link was followed without the scripts");
+  scripts.resolve();
+  await page.waitForFunction(() => history.state !== null);
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => { window.sameDocument = true; });
+  await page.locator('main a[href="/llama-marketing-system"]').filter({ visible: true }).first().press("Enter");
+  await heading.filter({ hasNotText: own }).waitFor();
+  assert.ok(await page.evaluate(() => window.sameDocument), "the router brought the next page");
+  await page.evaluate(() => history.go(-2));
+  await heading.filter({ hasText: own }).waitFor({ timeout: 5000 }).catch(() => {});
+  assert.deepEqual([page.url(), await heading.textContent()], [`${server.baseUrl}/`, own]);
+  await page.context().close();
+});
+
 // The bundler makes a file for each set of parts that pages have in common, but in the order of a page's imports:
 // the same parts in another order are another file, which the reader downloads again.
 test("a reader who has the scripts of one page needs hardly any more for the others", async () => {
