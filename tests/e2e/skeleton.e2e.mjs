@@ -158,7 +158,7 @@ test("a link opens the next page at its top, or at the section it names, behind 
         const where = `${new URL(page.url()).pathname} → ${href} @${size[0]}px`;
         const [pathname, section] = href.split("#");
         // The homepage's timeline folds some of its links away.
-        const unfold = page.locator("#experience button", { hasText: "展開全部" });
+        const unfold = page.locator("#experience button", { hasText: "展開其餘" });
         if (await unfold.isVisible()) await unfold.click();
         const link = page.locator(`main a[href="${href}"]:visible`).last();
         await link.scrollIntoViewIfNeeded();

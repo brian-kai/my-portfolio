@@ -1,3 +1,4 @@
+import { joined } from "../components/line-breaks";
 import StatusBadge from "../components/status-badge";
 import { aboutIntro, heroIntro, place, workingTraits } from "../home-content";
 import { homeLayout as layout, sideNavLink } from "../home-layout";
@@ -95,7 +96,7 @@ export default function HomeSkeleton() {
                     <TextLines text={aboutIntro.facts.program} />
                   </p>
                   <p className={layout.focus}>
-                    <TextLines text={aboutIntro.facts.focus} />
+                    {joined(aboutIntro.facts.focus.map((topic) => <TextLines key={topic} text={topic} />), "", "")}
                   </p>
                   <p className={layout.factsPlace}>
                     <TextLines text={place} />

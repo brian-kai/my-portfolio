@@ -1,7 +1,6 @@
 import type { StaticImageData } from "next/image";
 import type { ReactNode } from "react";
 import { ZoomBadge, ZoomButton } from "../lightbox-image";
-import Icon from "./icons";
 import { joined } from "./line-breaks";
 
 export type WorkflowStage = {
@@ -22,21 +21,6 @@ type WorkflowPreviewProps = {
   /** Figure caption. */
   children: ReactNode;
 };
-
-/** The zoom badge's magnifier inside running text ("點 🔍 看…"), named for screen readers. */
-export function ZoomHint() {
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className="mx-0.5 inline-flex h-5 w-5 items-center justify-center rounded-md border border-line-default bg-elevated align-[-0.3em] text-ink-secondary"
-      >
-        <Icon name="zoomIn" className="h-3.5 w-3.5" />
-      </span>
-      <span className="sr-only">放大鏡</span>
-    </>
-  );
-}
 
 /**
  * A dark, readable summary of a dense diagram: the stages as an ordered list (a row from sm up,

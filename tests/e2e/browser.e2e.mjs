@@ -145,7 +145,7 @@ test("no rendered text is below 12px, and no Chinese text below 14px, on any pag
         }
       }
 
-      const viewerButton = page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="檢視"]');
+      const viewerButton = page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="查看證書"]');
       if (await viewerButton.count()) {
         await viewerButton.first().scrollIntoViewIfNeeded();
         await viewerButton.first().click();
@@ -645,7 +645,7 @@ test("image viewer: traps focus, closes on Esc back to its button, and on a phon
   let checkedWide = 0;
   for (const path of paths) {
     const { page, context } = await open(path, PHONE);
-    const buttons = page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="檢視"]');
+    const buttons = page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="查看證書"]');
     const count = await buttons.count();
     for (let index = 0; index < count; index += 1) {
       const trigger = buttons.nth(index);
@@ -800,7 +800,7 @@ test("a skill is selected in the server-rendered page, its works counted, and lo
   await html.goto(`${server.baseUrl}/`, { waitUntil: "load" });
   const served = await skillSelection(html);
   if (served.pressed.length !== 1) failures.push(`server HTML: ${served.pressed.length} skills pressed, expected 1`);
-  const count = served.helper.match(/已選取 (.+?)，標出 (\d+) 件相關作品/);
+  const count = served.helper.match(/目前篩選：(.+?)（(\d+) 件相關作品）/);
   if (!count || count[1] !== served.pressed[0] || Number(count[2]) < 1) failures.push(`server HTML: helper "${served.helper}" does not name the pressed skill and its works`);
   else if (served.badge !== count[2]) failures.push(`server HTML: its card counts ${served.badge} works, the helper ${count[2]}`);
   // The email row is a button until the address is assembled in the browser; mailto: leaves the page, so ↗ from the start.
@@ -840,7 +840,7 @@ test("Esc that closes the menu drawer or an image viewer leaves the selected ski
   await phone.context.close();
 
   const desktop = await open("/", DESKTOP);
-  const trigger = desktop.page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="檢視"]').first();
+  const trigger = desktop.page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="查看證書"]').first();
   await trigger.scrollIntoViewIfNeeded();
   await trigger.click();
   const viewer = desktop.page.locator('[role="dialog"]').first();
@@ -1020,9 +1020,9 @@ test("a link to a section of another page lands on that section, whether followe
 
 test("Back after reading down the homepage returns to the same place, not to a section, with the timeline as the reader left it", async () => {
   const failures = [];
-  // Both links are in entries 全部 folds away: the reader opens them with 展開全部, or with a filter.
+  // Both links are in entries 全部 folds away: the reader opens them with the list's button, or with a filter.
   const cases = [
-    { reveal: "展開全部", href: "/database-design-tutoring" },
+    { reveal: "展開其餘", href: "/database-design-tutoring" },
     { reveal: "教學與分享", href: "/student-association" },
   ];
   for (const [name, viewport] of Object.entries(VIEWPORTS)) {
@@ -1176,8 +1176,28 @@ test("certificate cards: in each row the metric boxes, dates, tags and links sta
   assert.deepEqual(failures, []);
 });
 
+// Everything a card on the homepage can open, and the words for it. One thing went by several (看證明, 查看;
+// 看案例, 看案例研究), and a certificate's links were announced in other words than the ones they show.
+const LINK_WORDS = ["查看證明", "查看證書", "官方驗證", "檢視案例", "查看細節", "查看海報", "開啟線上 Demo", "查看現場", "查看分工", "查看流程", "查看分享會"];
+
+test("the homepage's cards say what they open in one set of words, and assistive technology is given the words shown", async () => {
+  const { page, context } = await open("/", DESKTOP);
+  await page.locator("#experience button", { hasText: "展開其餘" }).click();
+  const links = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("section[id] a.btn, section[id] .link-arrow"), (cue) => {
+      // A certificate's 查看證書 is no control: the button over its card is.
+      const control = cue.closest("a, button") ?? cue.closest("li").querySelector("button");
+      const shown = cue.textContent.trim();
+      return { section: cue.closest("section[id]").id, shown, name: control.getAttribute("aria-label") ?? shown };
+    }),
+  );
+  assert.deepEqual([...new Set(links.map(({ shown }) => shown))].sort(), [...LINK_WORDS].sort());
+  assert.deepEqual(links.filter(({ shown, name }) => !name.startsWith(shown)), [], "announced in other words than the ones shown");
+  await context.close();
+});
+
 // From md the honour student card spans the row and the other two share the next one.
-test("Honors & awards: cards that share a row end on one line, the middle one with a static note in place of 查看", async () => {
+test("Honors & awards: cards that share a row end on one line, the middle one with a static note in place of 查看證明", async () => {
   const failures = [];
   for (const width of [1440, 1280, 1024, 768]) {
     const { page, context } = await open("/", { width, height: 900 });
@@ -1211,7 +1231,7 @@ test("Honors & awards: cards that share a row end on one line, the middle one wi
         }
       }
       const [first, middle, last] = cards;
-      if (!first.text.startsWith("查看") || !last.text.startsWith("查看")) failures.push(`@${width}px: the side cards end with ${first.text} and ${last.text}`);
+      if (first.text !== "查看證明" || last.text !== "查看證明") failures.push(`@${width}px: the side cards end with ${first.text} and ${last.text}`);
       if (!middle.text.includes("佐證")) failures.push(`@${width}px: the middle card ends with ${middle.text}`);
       if (middle.link || middle.cursor === "pointer") failures.push(`@${width}px: the middle card's note is interactive`);
     }
@@ -1285,7 +1305,7 @@ test("the hero's AI Engineer headline and both of its actions keep to one line a
   assert.deepEqual(failures, []);
 });
 
-/** The timeline's entries as shown: visible titles, the 展開全部 / 收合 toggle, and the rail's extent. */
+/** The timeline's entries as shown: visible titles, the 展開其餘… / 收合 toggle, and the rail's extent. */
 function timelineState(page) {
   return page.evaluate(() => {
     const list = document.querySelector("#experience ol");
@@ -1314,7 +1334,7 @@ function timelineState(page) {
   });
 }
 
-test("Work & activities: 全部 shows the four newest entries until 展開全部 opens the rest, and a group filter shows its whole group", async () => {
+test("Work & activities: 全部 shows the four newest entries until its button opens the rest, and a group filter shows its whole group", async () => {
   const failures = [];
   for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     const { page, context, problems } = await open("/", viewport);
@@ -1328,11 +1348,12 @@ test("Work & activities: 全部 shows the four newest entries until 展開全部
 
     const initial = await timelineState(page);
     if (initial.lists !== 1) fail(`the timeline is ${initial.lists} lists`);
-    expect(initial, "on load", 4, `展開全部（${initial.total} 項）`);
+    const unfold = `展開其餘 ${initial.total - 4} 項教學與活動經歷（共 ${initial.total} 項）`;
+    expect(initial, "on load", 4, unfold);
     for (const title of ["AI 工作流程研究實習生", "國科會研究計畫助理"]) if (!initial.titles.includes(title)) fail(`${title} is not shown on load`);
     if (initial.toggle?.expanded !== "false") fail(`on load aria-expanded is ${initial.toggle?.expanded}`);
 
-    const toggle = page.locator("#experience button[aria-controls]", { hasText: /展開全部|收合/ });
+    const toggle = page.locator("#experience button[aria-controls]", { hasText: /展開其餘|收合/ });
     await toggle.click();
     const opened = await timelineState(page);
     expect(opened, "expanded", initial.total, "收合");
@@ -1341,7 +1362,7 @@ test("Work & activities: 全部 shows the four newest entries until 展開全部
     await toggle.click();
     await settle(page);
     const closed = await timelineState(page);
-    expect(closed, "collapsed again", 4, `展開全部（${initial.total} 項）`);
+    expect(closed, "collapsed again", 4, unfold);
     if (!closed.toggle?.inView) fail("collapsed again, the toggle is out of view");
 
     for (const label of ["工作與研究", "教學與分享"]) {
@@ -1351,7 +1372,7 @@ test("Work & activities: 全部 shows the four newest entries until 展開全部
     }
     // While a group is chosen there is no toggle; 全部 brings it back, collapsed.
     await chip("全部").click();
-    expect(await timelineState(page), "全部 again", 4, `展開全部（${initial.total} 項）`);
+    expect(await timelineState(page), "全部 again", 4, unfold);
     failures.push(...problems.map((problem) => `${name}: ${problem}`));
     await context.close();
   }
@@ -1405,8 +1426,8 @@ test("certificate sheets: dimmed at rest, in their own colours on hover and on k
   await page.waitForTimeout(350);
   if ((await certificateSheets(page)).some(original)) failures.push("a sheet stays undimmed once the pointer has left");
 
-  // Keyboard: Tab off the first card's button (to its 驗證 link) and Shift+Tab back onto it.
-  const buttons = page.locator('#certificates button[aria-label^="檢視證書"]');
+  // Keyboard: Tab off the first card's button (to its 官方驗證 link) and Shift+Tab back onto it.
+  const buttons = page.locator('#certificates button[aria-label^="查看證書"]');
   await buttons.first().focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Shift+Tab");
@@ -1433,7 +1454,7 @@ test("certificate sheets: dimmed at rest, in their own colours on hover and on k
 
 /**
  * What opens the viewer in <main>, each with its cues: the magnifiers that show, and the words with an
- * arrow (查看 →). For a certificate or award, also the share of its frame its sheet leaves at the sides.
+ * arrow (查看證書 →). For a certificate or award, also the share of its frame its sheet leaves at the sides.
  */
 function imageTriggers(page) {
   return page.evaluate(async () => {
@@ -1611,7 +1632,7 @@ test("certificates: the TOEIC card loads only its score-panel thumbnail; the vie
   );
   assert.ok(requested(/toeic-score-report-thumb/).length > 0, "the card shows the thumbnail");
   assert.deepEqual(requested(/toeic-score-report-redacted/), [], "the whole report is not requested before the viewer opens");
-  await page.locator('main button[aria-label="檢視證書：TOEIC Listening & Reading"]').click();
+  await page.locator('main button[aria-label="查看證書：TOEIC Listening & Reading"]').click();
   await page.waitForFunction(() => document.querySelector('[role="dialog"] img')?.complete === true);
   const shown = await page.locator('[role="dialog"] img').evaluate((image) => decodeURIComponent(image.currentSrc));
   assert.match(shown, /toeic-score-report-redacted/, "the viewer shows the redacted report");
@@ -1631,7 +1652,7 @@ test("certificates: the TOEIC report in the viewer and the file its 開啟原檔
     "iOS app QR code": [1436, 815, 1561, 940],
   };
   const { page, context } = await open("/", DESKTOP);
-  await page.locator('main button[aria-label="檢視證書：TOEIC Listening & Reading"]').click();
+  await page.locator('main button[aria-label="查看證書：TOEIC Listening & Reading"]').click();
   await page.waitForFunction(() => document.querySelector('[role="dialog"] img')?.complete === true);
   const measured = await page.evaluate(async (areas) => {
     /** The image's size and, 4px in from each area's edges, the spread of luminance there: 0 is one flat colour. */

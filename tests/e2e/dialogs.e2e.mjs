@@ -19,7 +19,7 @@ after(async () => {
 });
 
 const DRAWER = '[aria-label="開啟導覽選單"]';
-const VIEWER = 'main button[aria-label^="放大檢視"], main button[aria-label^="檢視"], main button.surface-card-interactive';
+const VIEWER = 'main button[aria-label^="放大檢視"], main button[aria-label^="查看證書"], main button.surface-card-interactive';
 
 /** The Escape that ends an input method's composition. It belongs to the input method; returns whether the page left it alone. */
 const composingEscape = (page) =>

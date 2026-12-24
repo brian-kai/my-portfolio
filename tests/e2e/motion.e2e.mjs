@@ -103,7 +103,7 @@ test("behind an open viewer or drawer nothing moves, and once it is closed all o
     const page = await openPage(browser, server.baseUrl + route, { width, reducedMotion: "no-preference" });
     const { all } = await ownMotion(page);
     if (all) withMotion += 1;
-    const triggers = ['[aria-label="開啟導覽選單"]', 'main button[aria-label^="放大檢視"]', 'main button[aria-label^="檢視"], main button.surface-card-interactive'];
+    const triggers = ['[aria-label="開啟導覽選單"]', 'main button[aria-label^="放大檢視"]', 'main button[aria-label^="查看證書"], main button.surface-card-interactive'];
     // The second time the viewer's code is there already, and it opens without the dialog that waits for it.
     for (const selector of [...triggers, ...triggers]) {
       const trigger = page.locator(selector).filter({ visible: true }).first();

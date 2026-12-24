@@ -75,7 +75,7 @@ function ViewButton({ title, onClick }: { title: string; onClick: () => void }) 
     <button
       type="button"
       onClick={onClick}
-      aria-label={`檢視證書：${title}`}
+      aria-label={`查看證書：${title}`}
       className="absolute inset-0 z-10 cursor-zoom-in rounded-2xl -outline-offset-2"
     />
   );
@@ -87,10 +87,10 @@ function VerifyLink({ href, title }: { href: string; title: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`驗證證書：${title}`}
+      aria-label={`官方驗證：${title}`}
       className="link-arrow relative z-20"
     >
-      驗證 <Arrow kind="external" />
+      官方驗證 <Arrow kind="external" />
     </a>
   );
 }
@@ -142,9 +142,9 @@ export default function CertificateGrid({ certificates }: { certificates: Certif
               </div>
 
               <div className="col-span-2 mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 sm:col-span-1">
-                {/* As tall as the 驗證 link (min-height 1.5rem), so link rows line up across cards. */}
+                {/* As tall as the 官方驗證 link (min-height 1.5rem), so link rows line up across cards. */}
                 <span className="link-arrow pointer-events-none min-h-6">
-                  查看 <Arrow />
+                  查看證書 <Arrow />
                 </span>
                 {certificate.verifyHref ? (
                   <VerifyLink href={certificate.verifyHref} title={certificate.title} />

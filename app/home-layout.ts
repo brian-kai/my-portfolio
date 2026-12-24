@@ -65,18 +65,18 @@ export const homeLayout = {
   portrait: "relative h-[24rem] overflow-hidden rounded-2xl border border-line-subtle bg-cell sm:h-[30rem] lg:h-auto lg:aspect-[4/5]",
   facts: "surface-inset mt-3 px-4 py-3 text-sm leading-6",
   program: "font-medium text-ink",
-  // In the 13rem column (lg to xl) the focus line needs 13px to stay on one line.
-  focus: "mt-0.5 font-mono text-ink-muted lg:max-xl:text-[13px]",
-  factsPlace: "font-mono text-ink-muted lg:max-xl:text-[13px]",
+  focus: "mt-0.5 text-ink-muted",
+  // From lg the sidebar shows the place.
+  factsPlace: "font-mono text-ink-muted lg:hidden",
   lead: "text-phrase max-w-[34em] text-xl font-semibold leading-9 tracking-tight text-ink md:text-2xl md:leading-10",
   paragraphs: "mt-5 grid gap-4",
   paragraph: "max-w-measure text-base leading-[1.8] text-ink-secondary",
   work: "mt-12 border-t border-line-subtle pt-10",
   workLabel: "mono-label mb-5",
-  // Three across on tablets; from lg, in the narrower right column, one card per row with its two
-  // points side by side.
+  // Three across on tablets, still with the phones' padding: with more, "LLaMA 3" stands alone on a line
+  // at 768px. From lg, in the narrower right column, one card per row with its two points side by side.
   workCards: "grid gap-4 md:grid-cols-3 lg:grid-cols-1",
-  workCard: "surface-card flex h-full flex-col p-5 md:p-6",
+  workCard: "surface-card flex h-full flex-col p-5 lg:p-6",
   workTitle: "card-title",
   workPoints: "mt-4 grid gap-3 lg:grid-cols-2 lg:gap-x-6",
   workPoint: "flex gap-3 text-sm leading-6 text-ink-secondary",

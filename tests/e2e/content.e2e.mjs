@@ -177,10 +177,10 @@ test("every relative gain is the rounded ratio of the figures it compares, where
   }
   assert.ok(comparisons.size >= 3, "the comparison table was found");
 
-  // Summaries elsewhere: "BLEU-4 14.44、METEOR 23.62，分別比已發表的基準高 27% 與 64%".
+  // Summaries elsewhere: "BLEU-4 14.44、METEOR 23.62，分別高出既有基準 27% 與 64%".
   let summaries = 0;
   for (const [path, { text }] of pages) {
-    const pattern = new RegExp(String.raw`(${METRIC}) (\d+\.\d+)、(${METRIC}) (\d+\.\d+)，分別比[^0-9]{0,12}高 (\d+)% 與 (\d+)%`, "g");
+    const pattern = new RegExp(String.raw`(${METRIC}) (\d+\.\d+)、(${METRIC}) (\d+\.\d+)，分別高出[^0-9]{0,12} (\d+)% 與 (\d+)%`, "g");
     for (const [, metricA, valueA, metricB, valueB, gainA, gainB] of text.matchAll(pattern)) {
       summaries += 1;
       for (const [metric, value, gain] of [[metricA, valueA, gainA], [metricB, valueB, gainB]]) {
@@ -218,9 +218,9 @@ test("every percentage-point gain is the difference of two accuracies stated on 
 
 const N8N_WORKFLOWS = "52";
 
-/** "52 個 n8n 工作流程", "（52 個 n8n 流程）", and a stat pair: its label (<dt>) comes before its value
- *  (<dd>) in the HTML, so the text reads "n8n 工作流程 52". Whole numbers are captured: "1,052" is not 52. */
-const N8N_COUNT = /(\d+(?:[.,]\d+)*)\s*個\s*n8n\s*(?:工作)?流程|n8n\s*(?:工作)?流程\s*(\d+(?:[.,]\d+)*)/g;
+/** "52 個 n8n 工作流程", "52 個 n8n 自動化流程", "（52 個 n8n 流程）", and a stat pair: its label (<dt>) comes before
+ *  its value (<dd>) in the HTML, so the text reads "n8n 工作流程 52". Whole numbers are captured: "1,052" is not 52. */
+const N8N_COUNT = /(\d+(?:[.,]\d+)*)\s*個\s*n8n\s*(?:工作|自動化)?流程|n8n\s*(?:工作|自動化)?流程\s*(\d+(?:[.,]\d+)*)/g;
 
 test("every n8n workflow count on any page, in text, description or alt text, is the panorama's 52", () => {
   const stating = new Set();
@@ -327,13 +327,13 @@ test("the experience timeline is newest first and its filter counts match its en
   assert.equal(all, workResearch + teachingSharing, "全部 is not the sum of 工作與研究 and 教學與分享");
 });
 
-// Under 全部 the timeline opens on its newest entries and keeps the rest behind 展開全部（n 項）.
+// Under 全部 the timeline opens on its newest entries and keeps the rest behind 展開其餘 n 項教學與活動經歷（共 m 項）.
 // The Skills section links the 國科會 project's works to #experience, and the internship is the
 // featured entry, so both must be among the entries a reader sees without expanding.
 const TIMELINE_SHOWN = 4;
 const TIMELINE_ALWAYS_SHOWN = ["AI 工作流程研究實習生", "國科會研究計畫助理"];
 
-test("under 全部 the timeline shows its four newest entries, the internship and the 國科會 role among them, and keeps the rest in the page behind 展開全部", () => {
+test("under 全部 the timeline shows its four newest entries, the internship and the 國科會 role among them, and keeps the rest in the page behind a button that says what they are", () => {
   const { html } = pages.get("/");
   const experience = html.slice(html.indexOf('id="experience"'), html.indexOf('id="certificates"'));
   // The timeline is the Experience section's one ordered list; collapsed entries stay in the HTML
@@ -350,7 +350,10 @@ test("under 全部 the timeline shows its four newest entries, the internship an
   for (const title of TIMELINE_ALWAYS_SHOWN) {
     assert.ok(shown.some((item) => item.text.includes(title)), `${title} is not among the entries shown without expanding`);
   }
-  assert.ok(visibleText(experience).includes(`展開全部（${items.length} 項）`), `no 展開全部（${items.length} 項） toggle`);
+  const counts = visibleText(experience).match(/展開其餘 (\d+) 項教學與活動經歷 ?（共 (\d+) 項）/)?.slice(1).map(Number);
+  assert.deepEqual(counts, [items.length - TIMELINE_SHOWN, items.length], "the button does not count the folded entries and all of them");
+  // 教學與活動經歷 is what the button promises, so no job or research project may be folded away behind it.
+  for (const { text } of items.slice(TIMELINE_SHOWN)) assert.match(text, / (?:Teaching|Speaking|Club) /, `"${text}" is neither teaching nor an activity`);
 });
 
 // ---------------------------------------------------------------------------------------------

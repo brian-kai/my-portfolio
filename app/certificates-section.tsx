@@ -71,7 +71,7 @@ export default function CertificatesSection() {
       <SectionHeader
         eyebrow="Credentials"
         title="Certificates"
-        description="點擊卡片可檢視完整證書。"
+        description="點擊卡片查看完整證書。"
         className="mb-8"
       />
       <CertificateGrid certificates={certificates} />

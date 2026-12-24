@@ -120,7 +120,7 @@ test("on every page and at every width, Chinese lines break between words, start
   assert.deepEqual([...failures], []);
 });
 
-test("the About lead keeps each of its phrases on one line at every width, two even lines on a desktop", async () => {
+test("the About lead keeps each of its phrases on one line at every width, on four lines at most and two even ones on a wide desktop", async () => {
   const failures = [];
   await atEveryWidth("/", async (page, width) => {
     const lead = await page.evaluate(() => {
@@ -133,9 +133,10 @@ test("the About lead keeps each of its phrases on one line at every width, two e
         rows: Array.from(rows.values(), (row) => Math.max(...row.map((box) => box.right)) - Math.min(...row.map((box) => box.left))),
       };
     });
-    if (lead.phrases.length !== 4) failures.push(`@${width}px: ${lead.phrases.length} phrases`);
+    if (lead.phrases.length !== 8) failures.push(`@${width}px: ${lead.phrases.length} phrases`);
     if (lead.phrases.some((height) => height > lead.lineHeight * 1.5)) failures.push(`@${width}px: a phrase takes two lines`);
-    if (width >= 1180 && (lead.rows.length !== 2 || Math.abs(lead.rows[0] - lead.rows[1]) > lead.rows[0] * 0.15)) {
+    if (lead.rows.length > 4) failures.push(`@${width}px: ${lead.rows.length} lines`);
+    if (width >= 1366 && (lead.rows.length !== 2 || Math.abs(lead.rows[0] - lead.rows[1]) > lead.rows[0] * 0.15)) {
       failures.push(`@${width}px: lines of ${lead.rows.map(Math.round).join(", ")}px`);
     }
   });

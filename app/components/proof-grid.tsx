@@ -24,7 +24,7 @@ export default function ProofGrid({ items }: { items: HeroProofItem[] }) {
       <aside aria-labelledby="selected-proof" className="surface-panel overflow-hidden">
         <div className="flex items-center justify-between gap-3 border-b border-line-subtle bg-white/[0.02] px-5 py-3.5">
           <p className="mono-label">Verified outcomes</p>
-          <span className="text-sm font-medium text-ink-secondary">點擊看證據</span>
+          <span className="text-sm font-medium text-ink-secondary">點擊查看</span>
         </div>
         <ul className="grid grid-cols-2 gap-px bg-white/[0.08]">
           {items.map((proof) => (
