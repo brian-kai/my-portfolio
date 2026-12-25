@@ -186,7 +186,9 @@
   .surface-card-interactive:hover::before,
   .surface-panel[data-spotlight]:hover::before,
   .proof-cell:hover::before,
-  .group:hover .media-diagram-frame::before {
+  .group:hover .media-diagram-frame::before,
+  .group:focus-visible .media-diagram-frame::before,
+  .group:has(> button:focus-visible) .media-diagram-frame::before {
     background: var(--specular-top-hover);
     opacity: 1;
   }
@@ -239,7 +241,9 @@
       box-shadow var(--duration-base) var(--ease-out);
   }
 
-  .group:hover .media-diagram-frame {
+  .group:hover .media-diagram-frame,
+  .group:focus-visible .media-diagram-frame,
+  .group:has(> button:focus-visible) .media-diagram-frame {
     border-color: var(--border-strong);
     box-shadow: var(--shadow-card-hover);
   }
@@ -256,7 +260,9 @@
     transition: filter var(--duration-base) var(--ease-out);
   }
 
-  .group:hover .media-diagram-img {
+  .group:hover .media-diagram-img,
+  .group:focus-visible .media-diagram-img,
+  .group:has(> button:focus-visible) .media-diagram-img {
     filter: brightness(0.92) contrast(1.04) saturate(0.97);
   }
 

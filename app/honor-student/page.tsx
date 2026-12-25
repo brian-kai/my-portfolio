@@ -254,14 +254,19 @@ export default function HonorStudentPage() {
       <section id="proof" className="section-divider py-14 md:py-20">
         <SectionHeader eyebrow="Official proof" title="官方證書與紀錄照片" />
         <div data-reveal-group className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <figure className="surface-panel p-3 md:p-4">
-            <LightboxImage
-              image={honorStudentCertificate}
-              alt="逢甲大學榮譽學生證書"
-              look="paper"
-              sizes="(min-width: 1280px) 520px, (min-width: 1024px) 42vw, calc(100vw - 48px)"
-            />
-            <figcaption className="mt-3 px-1 text-sm leading-6 text-ink-muted">
+          <figure className="surface-panel overflow-hidden">
+            <div className="paper-mat border-b border-line-subtle">
+              <div className="shadow-[0_8px_24px_rgb(0_0_0/0.32)]">
+                <LightboxImage
+                  image={honorStudentCertificate}
+                  alt="逢甲大學榮譽學生證書"
+                  look="paper"
+                  rounded="rounded-md"
+                  sizes="(min-width: 1280px) 520px, (min-width: 1024px) 42vw, calc(100vw - 74px)"
+                />
+              </div>
+            </div>
+            <figcaption className="px-4 py-3 text-sm leading-6 text-ink-muted md:px-5 md:py-4">
               {words("逢甲大學正式核發之榮譽學生證書（點圖可放大）。")}
             </figcaption>
           </figure>

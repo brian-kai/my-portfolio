@@ -17,6 +17,7 @@ const icons = {
   error: `${ring}M7.5 7.5l5 5m0-5-5 5`,
   email: "M4.2 4.2h11.6a1.7 1.7 0 0 1 1.7 1.7v8.2a1.7 1.7 0 0 1-1.7 1.7H4.2a1.7 1.7 0 0 1-1.7-1.7V5.9a1.7 1.7 0 0 1 1.7-1.7M2.9 5.4l7.1 5.4 7.1-5.4",
   download: "M10 3.3v9.2m0 0L6.7 9.2m3.3 3.3 3.3-3.3m-9.1 6.6h11.6",
+  menu: "M3.5 5.5h13M3.5 10h13M3.5 14.5h13",
 };
 
 export type IconName = keyof typeof icons;
@@ -26,6 +27,15 @@ export default function Icon({ name, className = "h-5 w-5" }: { name: IconName; 
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true" data-icon={name} className={`icon ${className}`}>
       <path d={icons[name]} />
+    </svg>
+  );
+}
+
+/** Filled five-point star for award pills and medals. */
+export function StarIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-icon="star" className={`shrink-0 ${className}`}>
+      <path d="M10 2.2l2.35 4.76 5.25.76-3.8 3.7.9 5.23L10 14.18l-4.7 2.47.9-5.23-3.8-3.7 5.25-.76L10 2.2Z" />
     </svg>
   );
 }
