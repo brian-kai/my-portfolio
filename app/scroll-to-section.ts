@@ -81,10 +81,10 @@ export function scrollToSection(href: string) {
   if (!section) return;
 
   hold(href, section);
-  notify();
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   section.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   window.history.replaceState(null, "", href);
+  notify();
 
   // Move focus along with the scroll, so the next Tab continues inside the section
   // instead of in the nav. Deferred a frame: a closing menu restores focus to its trigger first.

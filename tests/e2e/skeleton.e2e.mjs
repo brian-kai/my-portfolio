@@ -56,6 +56,9 @@ const elements = (selectors) =>
   );
 
 const HOME = {
+  bar: "#portfolio-home > nav > div:first-child",
+  column: ".home-sidebar + div",
+  about: "#about",
   sidebar: ".home-sidebar",
   headline: "h1",
   intro: ".hero-intro > p:last-of-type",
@@ -78,7 +81,9 @@ test("the homepage's skeleton is the page's own layout: from the sidebar to the 
       const drawn = await skeleton.evaluate(placeholders);
       const real = await home.evaluate(elements, HOME);
       for (const [name, box] of Object.entries(real)) {
-        const off = box && drawn[name] ? Math.max(...box.map((value, index) => Math.abs(value - drawn[name][index]))) : Infinity;
+        // The skeleton reserves the first section. The rest of the right column streams in below it.
+        const sides = name === "column" ? 3 : 4;
+        const off = box && drawn[name] ? Math.max(...box.slice(0, sides).map((value, index) => Math.abs(value - drawn[name][index]))) : Infinity;
         if (off > 0.5) failures.push(`@${size.join("x")} ${name}: drawn at ${drawn[name]}, the page has it at ${box}`);
       }
       await Promise.all([skeleton.close(), home.close()]);

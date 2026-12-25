@@ -13,14 +13,12 @@ import TagList from "../components/tag-list";
 import { words } from "../components/words";
 import ImageLightboxGallery from "../image-lightbox-gallery";
 import bestPaperCertificate from "./images/2026-11-14-ciie2026-best-paper-award.png";
+import presentationCertificate from "./images/2026-11-14-ciie2026-presentation-proof.png";
 import { pageMetadata } from "../site-config";
 import { files, type SectionLink } from "../site-links";
 import SmartLink from "../smart-link";
 
-// Sources: Huang_Kai-Chun_Resume.pdf (projects and conference sections) for the method and figures;
-// the CIIE 2026 Best Paper certificate (public/file/ciie-2026-best-paper-award.pdf) for the paper's
-// official title, authors, award and date. The page only states what those two documents record.
-
+// The resume supplies the method and figures. Both CIIE certificates use this title and author order.
 const paper = {
   titleZh: "應用知識蒸餾與使用者意圖識別技術之智慧問答模式系統",
   titleEn:
@@ -31,9 +29,28 @@ const paper = {
   coEvent: "114 年度國科會工程處工業工程與管理學門專題研究計畫成果發表會",
   issuer: "中國工業工程學會",
   award: "最佳論文獎",
-  date: "2026.11.14",
-  certificateHref: files.ciieAward,
+  conferenceDates: "2026.11.13–14",
+  awardDate: "2026.11.14",
 };
+
+const paperProofs = [
+  {
+    title: "最佳論文獎狀",
+    paper: true,
+    pdfLabel: "開啟獎狀 PDF",
+    image: bestPaperCertificate,
+    alt: `${paper.conference}最佳論文獎狀：${paper.titleZh}`,
+    originalHref: files.ciieAward,
+  },
+  {
+    title: "論文發表證明",
+    paper: true,
+    pdfLabel: "開啟發表證明 PDF",
+    image: presentationCertificate,
+    alt: `${paper.conference}論文發表證明：${paper.titleZh}`,
+    originalHref: files.ciiePresentation,
+  },
+];
 
 // The award is the last tile and the only highlighted one, as on the LLaMA 3 case study.
 const heroStats: StatStripItem[] = [
@@ -205,23 +222,16 @@ export default function IntentQaSystemPage() {
       </section>
 
       <section id="award" className="section-divider py-12 md:py-16">
-        <SectionHeader eyebrow="03 · Award" title="CIIE 2026 最佳論文獎" />
+        <SectionHeader
+          eyebrow="03 · Award & presentation"
+          title="CIIE 2026 最佳論文獎與發表證明"
+        />
 
-        <div
-          className="mt-8 grid items-start gap-6 md:grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8"
-          data-reveal-group
-        >
+        <div className="mt-8 grid items-start gap-6 lg:grid-cols-2 lg:gap-8" data-reveal-group>
           <ImageLightboxGallery
-            items={[
-              {
-                title: "最佳論文獎狀",
-                paper: true,
-                image: bestPaperCertificate,
-                alt: `${paper.conference}最佳論文獎狀：${paper.titleZh}`,
-                originalHref: paper.certificateHref,
-              },
-            ]}
+            items={paperProofs}
             actionLabel="放大查看"
+            compact
             amber
           />
 
@@ -265,19 +275,23 @@ export default function IntentQaSystemPage() {
                 <dd className="mt-1 text-base leading-7 text-ink-secondary">{paper.issuer}</dd>
               </div>
               <div>
-                <dt className="mono-label text-sm">頒發日期</dt>
+                <dt className="mono-label text-sm">頒獎日期</dt>
                 <dd className="mt-1 font-mono text-base font-medium leading-7 tabular-nums text-ink-secondary">
-                  {paper.date}
+                  {paper.awardDate}
                 </dd>
               </div>
             </dl>
 
             <p className="mt-6 max-w-[42em] border-l-2 border-amber-300/50 pl-3.5 text-sm leading-7 text-ink-secondary">
-              {words(`研討會與${paper.coEvent}合併舉行，本論文經大會評選為最佳論文。`)}
+              {words(`研討會（${paper.conferenceDates}）與 ${paper.coEvent}合併舉行。本論文於會中發表並獲獎。`)}
             </p>
-            <SmartLink href={paper.certificateHref} className="link-arrow mt-5">
-              開啟獎狀 PDF <Arrow kind="external" />
-            </SmartLink>
+            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-5">
+              {paperProofs.map(({ pdfLabel, originalHref }) => (
+                <SmartLink key={originalHref} href={originalHref} className="link-arrow">
+                  {pdfLabel} <Arrow kind="external" />
+                </SmartLink>
+              ))}
+            </div>
           </div>
         </div>
       </section>

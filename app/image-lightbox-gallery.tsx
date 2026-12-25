@@ -24,6 +24,8 @@ type ImageLightboxGalleryProps = {
   titleClassName?: string;
   /** On a panel, where a card's corners are smaller than the panel's own. */
   nested?: boolean;
+  /** A pair of certificates sharing a column beside the paper details. */
+  compact?: boolean;
   amber?: boolean;
 };
 
@@ -32,7 +34,10 @@ type ImageLightboxGalleryProps = {
  * frame is 3:4 and a photo's 4:3, so side by side at 9:16 they are equally tall; from lg every
  * certificate is 20rem wide, and a photo takes the rest.
  */
-function proofGrid(items: LightboxItem[]) {
+function proofGrid(items: LightboxItem[], compact: boolean) {
+  if (compact) {
+    return { columns: "grid-cols-2", paperSizes: "(min-width: 1024px) 220px, calc(50vw - 58px)" };
+  }
   if (items.length === 1) {
     return { columns: "sm:max-w-80", paperSizes: "(min-width: 640px) 290px, calc(100vw - 80px)" };
   }
@@ -62,11 +67,12 @@ export default function ImageLightboxGallery({
   photoSizes,
   titleClassName,
   nested = false,
+  compact = false,
   amber = false,
 }: ImageLightboxGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const hasPaper = items.some((item) => item.paper);
-  const proofs = hasPaper ? proofGrid(items) : undefined;
+  const proofs = hasPaper ? proofGrid(items, compact) : undefined;
   const titleClass = titleClassName ?? (hasPaper ? "text-sm font-semibold leading-[1.65] text-ink" : "card-title text-base md:text-lg");
 
   return (
@@ -86,7 +92,7 @@ export default function ImageLightboxGallery({
               <div className="paper-mat relative aspect-[3/4] w-full border-b border-line-subtle">
                 {/* The page as large as its box allows, whichever way it is tighter. That follows from the
                     box and the page's shape, so its room is there before the file is. */}
-                <div className="absolute inset-3 flex items-center justify-center [container-type:size] md:inset-3.5">
+                <div className="flex h-full w-full items-center justify-center [container-type:size]">
                   <Image
                     src={item.image}
                     alt={item.alt ?? item.title}

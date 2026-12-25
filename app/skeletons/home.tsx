@@ -16,7 +16,7 @@ export default function HomeSkeleton() {
   return (
     <PageSkeleton navLine="below-lg">
       <div className={layout.bar}>
-        <div className={layout.barRow}>
+        <div className={layout.barRow} data-skeleton="bar">
           <Block className="h-10 w-10 shrink-0 rounded-[var(--radius-md)]" />
           <Brand />
           <Button label="Resume" arrow="external" className={layout.barResume} />
@@ -84,12 +84,12 @@ export default function HomeSkeleton() {
           </div>
         </div>
 
-        <div className={layout.column}>
+        <div className={layout.column} data-skeleton="column">
           <div className={`${layout.section} ${layout.about}`} data-skeleton="about">
             <Heading eyebrow={aboutIntro.eyebrow} title={aboutIntro.title} className="mb-10" />
 
             <div className={layout.aboutGrid}>
-              <div>
+              <div className={layout.portraitColumn}>
                 <div className={`skeleton-shimmer ${layout.portrait}`} data-skeleton="portrait" />
                 <div className={layout.facts} data-skeleton="facts">
                   <p className={layout.program}>

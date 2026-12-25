@@ -13,7 +13,16 @@ if (typeof window !== "undefined") {
   // Ahead of the router's own listener, which may bring the page at once.
   window.addEventListener("popstate", (event) => {
     traversed = window.location.pathname !== shown; // A #link within the page fires it too.
-    if (event.state) return;
+    if (event.state) {
+      // On return to a homepage section, Chrome can follow the fragment a second time
+      // after restoring the saved position. Keep the offset it picked for this traversal.
+      const { location, history } = window;
+      if (traversed && location.pathname === "/" && location.hash && history.scrollRestoration === "auto") {
+        history.scrollRestoration = "manual";
+        requestAnimationFrame(() => { history.scrollRestoration = "auto"; });
+      }
+      return;
+    }
     // Next.js ignores Back to an entry without its state: the address would change and the page stay.
     // The browser makes such an entry for a #link, and leaves one behind if the link is followed
     // before the scripts are here.

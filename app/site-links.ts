@@ -29,6 +29,7 @@ export const files = {
   orAward: "/file/or-competition-award-2026.pdf",
   cieAward: "/file/cie-student-paper-honorable-award-2026.pdf",
   ciieAward: "/file/ciie-2026-best-paper-award.pdf",
+  ciiePresentation: "/file/ciie-2026-presentation-proof.pdf",
   aiatcl: "/file/AIATCL.pdf",
   toeic: "/file/toeic-score-report.pdf",
 } as const;

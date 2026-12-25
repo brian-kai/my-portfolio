@@ -12,7 +12,10 @@ import { useActiveSection } from "./use-active-section";
  */
 export default function SideNav({ items }: { items: readonly SectionLink[] }) {
   // From lg the page opens on its first section, so that one is marked in the server's HTML already.
-  const activeHref = useActiveSection(items.map((item) => item.href), items[0]?.href);
+  const activeHref = useActiveSection(items.map((item) => item.href), {
+    initial: items[0]?.href,
+    syncHash: true,
+  });
 
   return (
     <nav aria-label="章節導覽" className="side-nav relative hidden lg:block">
