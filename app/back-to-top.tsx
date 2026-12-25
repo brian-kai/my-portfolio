@@ -49,7 +49,7 @@ export default function BackToTop() {
       aria-hidden={!visible}
       tabIndex={visible ? undefined : -1}
       className={`pressable z-float fixed bottom-4 right-4 flex h-11 w-11 items-center justify-center rounded-full border border-line-default bg-elevated/92 text-ink shadow-[var(--shadow-panel)] backdrop-blur-md transition duration-150 ease-out motion-safe:hover:-translate-y-0.5 hover:border-[rgb(var(--accent)/0.45)] hover:bg-surface-hover hover:text-accent-strong md:bottom-6 md:right-6 md:h-12 md:w-12 ${
-        visible ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"
+        visible ? "opacity-100" : "pointer-events-none motion-safe:translate-y-2 opacity-0"
       }`}
     >
       <Icon name="up" />

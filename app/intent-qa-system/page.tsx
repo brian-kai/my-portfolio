@@ -4,6 +4,7 @@ import SubpageFrame from "../subpage-frame";
 import Arrow from "../arrow-icon";
 import BarMetric from "../components/bar-metric";
 import Breadcrumb from "../components/breadcrumb";
+import { StarIcon } from "../components/icons";
 import Medal from "../components/medal";
 import ModuleCards from "../components/module-cards";
 import PipelineFlow, { type PipelineStep } from "../components/pipeline-flow";
@@ -143,7 +144,8 @@ export default function IntentQaSystemPage() {
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="eyebrow">Case study · NLP research</p>
           <a href="#award" className="pill pill-gold px-3 py-1 text-sm font-semibold">
-            ★ CIIE 2026 {paper.award}
+            <StarIcon className="h-3.5 w-3.5" />
+            <span>CIIE 2026 {paper.award}</span>
           </a>
           <span className="pill px-3 py-1 font-mono text-sm font-medium text-ink">
             進行中 · 2025.09–

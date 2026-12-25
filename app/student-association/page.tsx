@@ -151,12 +151,13 @@ export default function StudentAssociationPage() {
           data-reveal
           className="surface-panel mt-8 grid overflow-hidden md:grid-cols-[20rem_minmax(0,1fr)]"
         >
-          <div className="paper-mat flex items-center justify-center border-b border-line-subtle p-4 md:border-b-0 md:border-r md:p-5">
+          <div className="paper-mat flex items-center justify-center border-b border-line-subtle md:border-b-0 md:border-r">
             <div className="w-full max-w-[340px] shadow-[0_8px_24px_rgb(0_0_0/0.32)]">
               <LightboxImage
                 image={studentAssociationAward}
                 alt="系學會服務獎狀"
                 look="paper"
+                rounded="rounded-md"
                 sizes="(min-width: 768px) 280px, (min-width: 414px) 340px, calc(100vw - 74px)"
               />
             </div>

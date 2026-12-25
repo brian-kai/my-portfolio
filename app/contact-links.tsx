@@ -55,7 +55,7 @@ function RowBody({ icon, label, value, arrow, email }: RowBodyProps) {
 
 const copyButton = {
   idle: { label: "複製", look: "border-line-default bg-elevated/95 text-ink-secondary hover:border-line-strong hover:text-ink" },
-  copied: { label: "已複製 ✓", look: "border-[rgb(var(--accent)/0.4)] bg-[rgb(var(--accent)/0.14)] text-accent-strong" },
+  copied: { label: "已複製", look: "border-[rgb(var(--accent)/0.4)] bg-[rgb(var(--accent)/0.14)] text-accent-strong" },
   error: { label: "複製失敗", look: "border-rose-400/55 bg-rose-400/15 text-rose-200" },
 };
 
@@ -95,10 +95,11 @@ export default function ContactLinks({ emailUser, emailDomain }: { emailUser: st
               assemble();
               void copyEmail();
             }}
-            className={`pointer-events-auto inline-flex min-h-6 shrink-0 items-center justify-center rounded-md border px-2 text-sm font-medium transition-colors duration-150 ease-out sm:min-h-8 sm:min-w-[5.25rem] sm:rounded-lg sm:px-3 ${look}`}
+            className={`pointer-events-auto inline-flex min-h-6 shrink-0 items-center justify-center gap-1 rounded-md border px-2 text-sm font-medium transition-colors duration-150 ease-out sm:min-h-8 sm:min-w-[5.25rem] sm:rounded-lg sm:px-3 ${look}`}
             aria-live="polite"
           >
             {label}
+            {copyState === "copied" ? <Icon name="check" className="h-3.5 w-3.5" /> : null}
           </button>
         </div>
       </div>

@@ -72,11 +72,7 @@ export default function MobileMenu({ items, title = "Menu", back }: MobileMenuPr
         onClick={openMenu}
         className="btn btn-secondary btn-icon shrink-0 lg:hidden"
       >
-        <span className="flex flex-col gap-1.5" aria-hidden="true">
-          <span className="block h-0.5 w-4 rounded-full bg-current" />
-          <span className="block h-0.5 w-4 rounded-full bg-current" />
-          <span className="block h-0.5 w-4 rounded-full bg-current" />
-        </span>
+        <Icon name="menu" className="h-4 w-4" />
       </button>
 
       {isOpen ? (

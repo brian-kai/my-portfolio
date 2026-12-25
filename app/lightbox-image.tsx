@@ -10,7 +10,7 @@ export function ZoomBadge() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:border-[rgb(var(--accent)/0.65)] group-hover:bg-elevated group-hover:text-accent-strong"
+      className="pointer-events-none absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:border-[rgb(var(--accent)/0.65)] group-hover:bg-elevated group-hover:text-accent-strong group-focus-visible:border-[rgb(var(--accent)/0.65)] group-focus-visible:bg-elevated group-focus-visible:text-accent-strong group-has-[>button:focus-visible]:border-[rgb(var(--accent)/0.65)] group-has-[>button:focus-visible]:bg-elevated group-has-[>button:focus-visible]:text-accent-strong"
     >
       <Icon name="zoomIn" />
     </span>

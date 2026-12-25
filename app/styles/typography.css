@@ -29,7 +29,7 @@
   /* Text Contrast Hierarchy (WCAG 2.2 AA verified >= 4.5:1) */
   --text-primary: #f4f4f5;
   --text-secondary: #a8a8b4;
-  --text-muted: #8f8f9c;
+  --text-muted: #9898a6;
   --text-inverse: #09090b;
   --heading-gradient: linear-gradient(180deg, #ffffff 0%, #f4f4f5 46%, rgb(255 255 255 / 0.72) 100%);
 }

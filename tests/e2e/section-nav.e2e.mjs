@@ -158,3 +158,60 @@ test("a slow navigation wins over the scroll caused by focusing its link", async
     await page.context().close();
   }
 });
+
+test("scrolling detail pages syncs the active hash via replaceState and preserves nested sub-anchors", async () => {
+  for (const [route, ids] of [
+    ["/conference", ["awards", "presentation", "overview"]],
+    ["/llama-marketing-system", ["approach", "results", "role", "overview"]],
+  ]) {
+    const page = await openPage(browser, server.baseUrl + route, { width: 1440 });
+    try {
+      const length = await page.evaluate(() => history.length);
+      for (const id of ids) {
+        const top = await page.evaluate(targetId => {
+          const section = document.getElementById(targetId);
+          scrollTo(0, targetId === "overview" ? 0 : scrollY + section.getBoundingClientRect().top + 45);
+          return scrollY;
+        }, id);
+        await rest(page);
+        const state = await page.evaluate(() => ({
+          hash: location.hash,
+          length: history.length,
+          y: scrollY,
+          active: document.querySelector('.nav-track [aria-current="true"]')?.hash,
+        }));
+        const where = `${route} ${id}`;
+        assert.equal(state.length, length, where);
+        assert.equal(state.y, top, where);
+        if (id === "overview") assert.ok(["", "#overview"].includes(state.hash), where);
+        else assert.equal(state.hash, `#${id}`, where);
+        assert.equal(state.active, `#${id}`, where);
+      }
+    } finally {
+      await page.context().close();
+    }
+  }
+
+  // Nested sub-anchor (#first-place inside #awards) stays intact while scrolling within #awards,
+  // then updates once scrolling into #presentation.
+  const page = await openPage(browser, server.baseUrl + "/conference#first-place", { width: 1440 });
+  try {
+    const length = await page.evaluate(() => history.length);
+    await page.evaluate(() => {
+      const target = document.getElementById("first-place");
+      scrollTo(0, scrollY + target.getBoundingClientRect().top + 20);
+    });
+    await rest(page);
+    assert.equal(new URL(page.url()).hash, "#first-place");
+    assert.equal(await page.evaluate(() => history.length), length);
+    await page.evaluate(() => {
+      const target = document.getElementById("presentation");
+      scrollTo(0, scrollY + target.getBoundingClientRect().top + 45);
+    });
+    await rest(page);
+    assert.equal(new URL(page.url()).hash, "#presentation");
+    assert.equal(await page.evaluate(() => history.length), length);
+  } finally {
+    await page.context().close();
+  }
+});

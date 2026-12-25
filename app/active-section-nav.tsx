@@ -6,7 +6,7 @@ import { useActiveSection } from "./use-active-section";
 
 /** Inline section nav from lg up (below that the MobileMenu drawer takes over). Colours come from the page's --accent. */
 export default function ActiveSectionNav({ items }: { items: readonly SectionLink[] }) {
-  const activeHref = useActiveSection(items.map((item) => item.href));
+  const activeHref = useActiveSection(items.map((item) => item.href), { syncHash: true });
 
   return (
     <div className="nav-track hidden shrink-0 lg:flex">

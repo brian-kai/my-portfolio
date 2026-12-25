@@ -54,9 +54,26 @@ export function useActiveSection(
       window.clearTimeout(pending);
       const { href, hash, pathname, search } = window.location;
       if (current === hash) return;
-      // Above About on phones, only clear a section hash, never e.g. the skip link.
+      let hashTarget: HTMLElement | null = null;
+      if (hash.length > 1) {
+        try {
+          hashTarget = document.getElementById(decodeURIComponent(hash.slice(1)));
+        } catch {
+          hashTarget = null;
+        }
+      }
+      // Keep a more specific anchor inside the active section (e.g. /conference#first-place inside #awards)
+      // until the reader scrolls to another section or back to the top.
+      const currentSection = current?.startsWith("#") ? document.querySelector(current) : null;
+      if (currentSection && hashTarget && window.scrollY > 0 && currentSection.contains(hashTarget)) return;
+
+      // Above the first section (or at scrollY === 0), only clear a section hash or an anchor inside one
+      // of the tracked sections — never an unrelated hash such as #content (skip link).
       const next = current && window.scrollY > 0 ? current : null;
-      if (!next && !list.includes(hash)) return;
+      const hashBelongsToSections =
+        list.includes(hash) ||
+        Boolean(hashTarget && list.some((item) => item.startsWith("#") && document.querySelector(item)?.contains(hashTarget)));
+      if (!next && !hashBelongsToSections) return;
 
       // A keyboard activation can focus (and scroll to) a link just before the click.
       pending = window.setTimeout(() => {

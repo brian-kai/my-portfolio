@@ -14,10 +14,10 @@ if (typeof window !== "undefined") {
   window.addEventListener("popstate", (event) => {
     traversed = window.location.pathname !== shown; // A #link within the page fires it too.
     if (event.state) {
-      // On return to a homepage section, Chrome can follow the fragment a second time
+      // On return to a section hash, Chrome can follow the fragment a second time
       // after restoring the saved position. Keep the offset it picked for this traversal.
       const { location, history } = window;
-      if (traversed && location.pathname === "/" && location.hash && history.scrollRestoration === "auto") {
+      if (traversed && location.hash && history.scrollRestoration === "auto") {
         history.scrollRestoration = "manual";
         requestAnimationFrame(() => { history.scrollRestoration = "auto"; });
       }

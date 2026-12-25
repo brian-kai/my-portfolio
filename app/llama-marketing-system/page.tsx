@@ -6,6 +6,7 @@ import { projectLeadership } from "../academic-experiences";
 import BarMetric from "../components/bar-metric";
 import Breadcrumb from "../components/breadcrumb";
 import FigurePanel from "../components/figure-panel";
+import { StarIcon } from "../components/icons";
 import LabelCards from "../components/label-cards";
 import Medal from "../components/medal";
 import ModuleCards from "../components/module-cards";
@@ -176,7 +177,8 @@ export default function LlamaMarketingSystemPage() {
             href="#awards"
             className="pill pill-gold px-3 py-1 text-sm font-semibold"
           >
-            {`★ CIIE 2025 最佳論文 · ${llamaAwards.length} 項獎項`}
+            <StarIcon className="h-3.5 w-3.5" />
+            <span>{`CIIE 2025 最佳論文 · ${llamaAwards.length} 項獎項`}</span>
           </Link>
         </div>
 
@@ -332,7 +334,7 @@ export default function LlamaMarketingSystemPage() {
             return (
               <li
                 key={award.name}
-                className={`grid gap-2 p-4 transition-colors duration-150 ease-out hover:bg-surface-hover/70 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:px-6 ${tone.row}`}
+                className={`grid gap-2 p-4 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:px-6 ${tone.row}`}
               >
                 <div className="flex items-center gap-3">
                   <Medal {...award} className="h-9 w-9 text-sm" />
