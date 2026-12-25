@@ -1033,6 +1033,8 @@ test("Back after reading down the homepage returns to the same place, not to a s
       const link = page.locator(`#experience a[href="${href}"]`).first();
       await link.scrollIntoViewIfNeeded();
       await settle(page);
+      // Exercise Back with the hash already synced, while the entry itself is well below it.
+      await page.waitForURL(url => url.hash === "#experience", { timeout: 5000 });
       const before = await page.evaluate(() => window.scrollY);
       const linkTop = await link.evaluate((element) => element.getBoundingClientRect().top);
       await link.click();
@@ -1476,6 +1478,8 @@ function imageTriggers(page) {
           magnifiers: Array.from(card.querySelectorAll(magnifier)).filter(shown).length,
           words: Array.from(card.querySelectorAll(".link-arrow"), (cue) => cue.textContent.trim()).filter((text) => /^(查看|放大)/.test(text)),
           sides: mat && sheet ? (mat.width - sheet.width) / mat.width : 0,
+          insets: mat && sheet ? [sheet.top - mat.top, sheet.left - mat.left, mat.bottom - sheet.bottom, mat.right - sheet.right] : null,
+          ratio: sheet && sheet.width / sheet.height,
         };
       });
   });
@@ -1490,10 +1494,17 @@ test("every image that opens in the viewer has one cue at rest, and a certificat
     await Promise.all(
       [DESKTOP, { width: 768, height: 1024 }, PHONE].map(async (viewport) => {
         const { page, context } = await open(path, viewport);
-        for (const { name, magnifiers, words, sides } of await imageTriggers(page)) {
+        for (const { name, magnifiers, words, sides, insets, ratio } of await imageTriggers(page)) {
           const where = `${path} @${viewport.width}px "${name}"`;
           if (magnifiers + words.length !== 1) failures.push(`${where}: ${magnifiers} magnifiers and ${words.length} labels (${words})`);
           if (sides > 0.2) failures.push(`${where}: ${Math.round(sides * 100)}% of the frame is empty at the sides`);
+          if (insets && (path === "/" || path === "/conference")) {
+            const [top, left, bottom, right] = insets;
+            if (Math.min(...insets) < 5 || Math.abs(top - bottom) > 1.5 || Math.abs(left - right) > 1.5) {
+              failures.push(`${where}: uneven or missing padding (${insets})`);
+            }
+            if (path === "/" && Math.abs(ratio - 22 / 17) > 0.01) failures.push(`${where}: sheet ratio ${ratio}`);
+          }
           if (sides > 0) sheets += 1;
         }
         await context.close();

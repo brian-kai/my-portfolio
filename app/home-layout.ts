@@ -62,6 +62,7 @@ export const homeLayout = {
   // everywhere. Shorter windows tighten the sidebar to 40px and 24px, and About's top to match.
   about: "lg-short:pt-4 lg-shorter:pt-0",
   aboutGrid: "grid items-start gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-10",
+  portraitColumn: "lg:sticky lg:top-16",
   portrait: "relative h-[24rem] overflow-hidden rounded-2xl border border-line-subtle bg-cell sm:h-[30rem] lg:h-auto lg:aspect-[4/5]",
   facts: "surface-inset mt-3 px-4 py-3 text-sm leading-6",
   program: "font-medium text-ink",

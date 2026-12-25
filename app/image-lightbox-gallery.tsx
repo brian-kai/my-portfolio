@@ -92,7 +92,7 @@ export default function ImageLightboxGallery({
               <div className="paper-mat relative aspect-[3/4] w-full border-b border-line-subtle">
                 {/* The page as large as its box allows, whichever way it is tighter. That follows from the
                     box and the page's shape, so its room is there before the file is. */}
-                <div className="absolute inset-3 flex items-center justify-center [container-type:size] md:inset-3.5">
+                <div className="flex h-full w-full items-center justify-center [container-type:size]">
                   <Image
                     src={item.image}
                     alt={item.alt ?? item.title}

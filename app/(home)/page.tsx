@@ -292,7 +292,7 @@ export default function Home() {
             />
 
             <div className={layout.aboutGrid}>
-              <div className="lg:sticky lg:top-16">
+              <div className={layout.portraitColumn}>
                 <figure
                   data-reveal
                   className={`group ${layout.portrait} shadow-[var(--shadow-panel)]`}

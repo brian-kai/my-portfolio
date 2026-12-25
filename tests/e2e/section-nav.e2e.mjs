@@ -109,3 +109,52 @@ test("section navs: under any mix of clicks and scrolling, never two items marke
   });
   assert.deepEqual(failures, []);
 });
+
+test("scrolling the homepage replaces the active hash without another scroll or history entry", async () => {
+  for (const width of [1440, 375]) {
+    const page = await openPage(browser, server.baseUrl + "/?source=portfolio", { width });
+    const length = await page.evaluate(() => history.length);
+    if (width < 1024) await page.getByRole("button", { name: "開啟導覽選單" }).click();
+    await page.locator('nav a[href="#certificates"]:visible').first().click();
+    await rest(page);
+    assert.equal(new URL(page.url()).hash, "#certificates");
+
+    for (const id of ["skills", "contact", "experience", "about"]) {
+      const top = await page.evaluate(id => {
+        const section = document.getElementById(id);
+        scrollTo(0, id === "about" ? 0 : scrollY + section.getBoundingClientRect().top + 45);
+        return scrollY;
+      }, id);
+      await rest(page);
+      const state = await page.evaluate(() => ({
+        hash: location.hash, query: location.search, length: history.length, y: scrollY,
+        active: document.querySelector('.side-nav [aria-current="true"]')?.hash,
+      }));
+      const where = width + "px, " + id;
+      assert.equal(state.query, "?source=portfolio", where);
+      assert.equal(state.length, length, where);
+      assert.equal(state.y, top, where);
+      if (id === "about") assert.ok(["", "#about"].includes(state.hash), where);
+      else assert.equal(state.hash, "#" + id, where);
+      if (width >= 1024) assert.equal(state.active, "#" + id, where);
+    }
+    await page.context().close();
+  }
+});
+
+test("a slow navigation wins over the scroll caused by focusing its link", async () => {
+  const page = await openPage(browser, server.baseUrl + "/", { width: 375 });
+  try {
+    // Reaching this link by keyboard scrolls into another section just before Enter.
+    const link = page.locator('main a[href="/icccm"]:visible').last();
+    await page.route(url => url.pathname === "/icccm" && url.searchParams.has("_rsc"), async route => {
+      await new Promise(resolve => setTimeout(resolve, 700));
+      await route.continue();
+    });
+    await link.press("Enter");
+    await page.waitForURL(server.baseUrl + "/icccm", { timeout: 5000 });
+    await page.locator("main:not([aria-busy]) h1").waitFor();
+  } finally {
+    await page.context().close();
+  }
+});

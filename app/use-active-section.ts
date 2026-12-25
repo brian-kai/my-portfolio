@@ -18,13 +18,51 @@ const PAGE_END_MARKER = "[data-page-end]";
  * PAGE_END_SLACK px, and then the end marker enters or leaves the viewport. On each change the rule
  * is computed from the layout as it is, so the observers never have to agree with it to the pixel.
  */
-export function useActiveSection(hrefs: readonly string[], initial: string | null = null): string | null {
+export function useActiveSection(
+  hrefs: readonly string[],
+  { initial = null, syncHash = false }: { initial?: string | null; syncHash?: boolean } = {},
+): string | null {
   const [activeHref, setActiveHref] = useState(initial);
   const key = hrefs.join(" ");
 
   useEffect(() => {
     const list = key.split(" ");
-    const update = () => setActiveHref(findActiveSection(list));
+    let previous: string | null | undefined;
+    let pending = 0;
+    // Next treats a history edit as a new navigation. While a link is waiting for
+    // its destination to load, even a hash edit could cancel that navigation.
+    let leaving = false;
+    const followLink = (event: MouseEvent) => {
+      if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]");
+      if (link && !link.target && !link.hasAttribute("download") && link.origin === window.location.origin) {
+        leaving = link.pathname !== window.location.pathname;
+      }
+    };
+    if (syncHash) document.addEventListener("click", followLink, true);
+
+    const update = () => {
+      const current = findActiveSection(list);
+      if (current === previous) return;
+
+      const first = previous === undefined;
+      previous = current;
+      setActiveHref(current);
+
+      // Leave the initial deep link and the browser's Back/Forward position alone.
+      if (!syncHash || first) return;
+      window.clearTimeout(pending);
+      const { href, hash, pathname, search } = window.location;
+      if (current === hash) return;
+      // Above About on phones, only clear a section hash, never e.g. the skip link.
+      const next = current && window.scrollY > 0 ? current : null;
+      if (!next && !list.includes(hash)) return;
+
+      // A keyboard activation can focus (and scroll to) a link just before the click.
+      pending = window.setTimeout(() => {
+        if (!leaving && window.location.href === href) window.history.replaceState(null, "", next ?? pathname + search);
+      }, 100);
+    };
 
     // Observers report every target once when it is first observed, so this also sets the first value.
     const band = new IntersectionObserver(update, {
@@ -40,11 +78,13 @@ export function useActiveSection(hrefs: readonly string[], initial: string | nul
     const unwatch = watchClickedSection(update);
 
     return () => {
+      window.clearTimeout(pending);
+      if (syncHash) document.removeEventListener("click", followLink, true);
       band.disconnect();
       end.disconnect();
       unwatch();
     };
-  }, [key]);
+  }, [key, syncHash]);
 
   return activeHref;
 }
