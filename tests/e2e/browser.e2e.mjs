@@ -68,6 +68,24 @@ async function settle(page) {
   );
 }
 
+// Flush the new hover/focus style and wait for this card's transitions, even on a busy renderer.
+async function finishTransitions(card) {
+  await card.evaluate(async element => {
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const transitions = element.getAnimations({ subtree: true }).filter(animation => animation instanceof CSSTransition);
+    await Promise.allSettled(transitions.map(transition => transition.finished));
+  });
+}
+
+async function hoverCard(page, card) {
+  // A card can otherwise move out from under the pointer as the page scrolls to it.
+  await card.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+  await settle(page);
+  await card.hover();
+  await finishTransitions(card);
+  assert.ok(await card.evaluate(element => element.matches(":hover")), "pointer left the card");
+}
+
 /** Rendered text runs smaller than `min` px (or `minCjk` px when the run contains Chinese). */
 function smallTextIn(page, scopeSelector = "body") {
   return page.evaluate((selector) => {
@@ -1201,10 +1219,9 @@ test("Honors & awards: the cards that open a page answer the pointer and end in 
       element.lastElementChild.querySelector(".arrow-icon") !== null,
     ]);
     await page.mouse.move(0, 0);
-    await page.waitForTimeout(300);
+    await finishTransitions(card);
     const rest = await look(card);
-    await card.hover();
-    await page.waitForTimeout(300);
+    await hoverCard(page, card);
     const answers = (await look(card)) !== rest;
     if (answers !== link) failures.push(`"${title}" ${link ? "opens a page but looks the same" : "opens nothing but changes"} under the pointer`);
     if (arrow !== link) failures.push(`"${title}" ${link ? "opens a page but has no arrow" : "opens nothing but has an arrow"}`);
@@ -1363,13 +1380,12 @@ test("certificate sheets: dimmed at rest, in their own colours on hover and on k
 
   const cards = page.locator("#certificates li:has(h3)");
   for (let index = 0; index < rest.length; index += 1) {
-    await cards.nth(index).hover();
-    await page.waitForTimeout(350);
+    await hoverCard(page, cards.nth(index));
     const hovered = (await certificateSheets(page))[index];
     if (!original(hovered)) failures.push(`hovered, "${hovered.title}" still has brightness ${hovered.brightness}, saturation ${hovered.saturation}`);
   }
   await page.mouse.move(0, 0);
-  await page.waitForTimeout(350);
+  await finishTransitions(cards.last());
   if ((await certificateSheets(page)).some(original)) failures.push("a sheet stays undimmed once the pointer has left");
 
   // Keyboard: Tab off the first card's button (to its 官方驗證 link) and Shift+Tab back onto it.
@@ -1379,7 +1395,7 @@ test("certificate sheets: dimmed at rest, in their own colours on hover and on k
   await page.keyboard.press("Shift+Tab");
   const focusVisible = await buttons.first().evaluate((button) => document.activeElement === button && button.matches(":focus-visible"));
   if (!focusVisible) failures.push("Shift+Tab did not move keyboard focus onto the first certificate");
-  await page.waitForTimeout(350);
+  await finishTransitions(cards.first());
   const focused = (await certificateSheets(page))[0];
   if (!original(focused)) failures.push(`keyboard-focused, "${focused.title}" still has brightness ${focused.brightness}`);
 
@@ -1471,8 +1487,7 @@ test("a certificate or award card's magnifier shows and its image grows a little
           scale: Math.max(...Array.from(element.querySelectorAll("img, .paper"), (image) => Number(getComputedStyle(image).scale.split(" ")[0]) || 1)),
         }));
       for (const card of await cards.all()) {
-        await card.hover();
-        await page.waitForTimeout(350);
+        await hoverCard(page, card);
         const { magnifier, scale } = await state(card);
         if (magnifier !== 1 || scale <= 1 || scale > 1.05) failures.push(`${path}: hovered, magnifier at ${magnifier} and image at ${scale}`);
       }
@@ -1481,7 +1496,7 @@ test("a certificate or award card's magnifier shows and its image grows a little
       await button.focus();
       await page.keyboard.press("Tab");
       await page.keyboard.press("Shift+Tab");
-      await page.waitForTimeout(350);
+      await finishTransitions(cards.first());
       const { magnifier } = await state(cards.first());
       if (magnifier !== 1) failures.push(`${path}: focused with the keyboard, magnifier at ${magnifier}`);
       await context.close();
