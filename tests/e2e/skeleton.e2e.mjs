@@ -29,7 +29,7 @@ const newWindow = ([width, height], javaScriptEnabled = true) =>
 /** Opens a page; without JavaScript it stays on its skeleton, exactly as the server sends it. */
 async function open(path, size, javaScriptEnabled = true) {
   const page = await newWindow(size, javaScriptEnabled);
-  await page.goto(server.baseUrl + path, { waitUntil: javaScriptEnabled ? "networkidle" : "load" });
+  await page.goto(server.baseUrl + path);
   if (javaScriptEnabled) {
     await laidOut(page);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));

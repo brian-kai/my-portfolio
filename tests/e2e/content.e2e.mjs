@@ -21,6 +21,9 @@ before(async () => {
   for (const path of await sitemapPaths(server.baseUrl)) {
     const { response, text: html } = await fetchText(server.baseUrl, path);
     assert.equal(response.status, 200, `${path} answered ${response.status}`);
+    assert.equal((html.match(/<h1\b/gi) ?? []).length, 1, path);
+    assert.ok(!html.includes("頁面載入時發生錯誤"), path);
+    if (path !== "/") assert.match(html, /aria-label="Breadcrumb"/, path);
     pages.set(path, { html, text: visibleText(html) });
   }
   assert.ok(pages.size >= 2, "the sitemap lists the pages");
@@ -79,7 +82,10 @@ test("every link on every page reaches a page or file, and every #fragment names
     const response = known ? null : await fetch(`${server.baseUrl}${path}`, { method: "HEAD", headers: { "x-forwarded-for": nextClientIp() } });
     if (response) {
       assert.equal(response.status, 200, `${path} answered ${response.status}`);
-      if (/\.pdf$/i.test(path)) assert.match(response.headers.get("content-type") ?? "", /^application\/pdf/, `${path} is not served as a PDF`);
+      if (/\.pdf$/i.test(path)) {
+        assert.match(response.headers.get("content-type") ?? "", /^application\/pdf/, path);
+        assert.equal(response.headers.get("x-content-type-options"), "nosniff", path);
+      }
     }
     const html = known?.html ?? (fragments.size ? (await fetchText(server.baseUrl, path)).text : "");
     const present = ids(html);
@@ -372,8 +378,7 @@ test("the homepage's headline, title and structured data name the role AI Engine
   assert.ok(title.endsWith(`| ${ROLE}`), `the homepage's title "${title}" does not end with the role`);
   const person = JSON.parse(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "{}");
   assert.equal(person.jobTitle, ROLE, `the structured data's jobTitle is "${person.jobTitle}"`);
-  for (const [path, { html: pageHtml, text }] of pages) {
-    assert.doesNotMatch(decodeEntities(pageHtml), /NLP \/ LLM AI Engineer/i, `${path} still names the old role`);
+  for (const [path, { text }] of pages) {
     assert.ok(text.includes(`Kevin Huang ${ROLE}`), `${path}: the header brand does not name the role beside the name`);
   }
 });

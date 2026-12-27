@@ -232,7 +232,7 @@ test("isBlockedProbePath sees through percent-encoding, whatever else the path c
 test("isBlockedProbePath never blocks a page, file or image the site actually serves", async () => {
   const surface = await siteSurfacePaths();
   assert.ok(surface.length > 20, "expected the site surface to be discovered");
-  for (const path of surface) {
+  for (const path of [...surface, "/.WELL-KNOWN/security.txt", "/old-page"]) {
     assert.equal(isBlockedProbePath(path), false, `${path} is part of the site but is blocked`);
   }
 });
@@ -277,6 +277,7 @@ const LEGITIMATE_USER_AGENTS = [
   "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
   "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
   "WhatsApp/2.23.20.0",
+  "Line/14.0.0", "OpenMapClient/1.0",
   "TelegramBot (like TwitterBot)",
   "Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)",
   "Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html)",
@@ -322,6 +323,7 @@ test("hasBlockedInternalHeaders flags a request iff it carries any Next.js inter
       "x-nextjs-data", "next-router-prefetch", "rsc", "cookie"),
     { maxLength: 5 },
   );
+  for (const name of INTERNAL_HEADERS) assert.ok(hasBlockedInternalHeaders(new Headers({ [name]: "1" })), name);
   const internalNames: fc.Arbitrary<string[]> = fc
     .subarray(INTERNAL_HEADERS)
     .chain((names) => fc.tuple(...names.map((name) => fc.mixedCase(fc.constant(name)))))
@@ -429,15 +431,19 @@ test("RateLimiter behaves exactly like its specification on every request sequen
   );
 });
 
-test("a rate-limit window lasts windowMs of elapsed time, even if the wall clock is set back", async (t) => {
+test("a rate-limit window lasts windowMs of elapsed time, even if the wall clock is set back", (t) => {
   // Windows are measured on a monotonic clock. On Date.now() a clock step (NTP, a VM resuming)
   // would keep a client blocked for as long as the clock was set back.
+  let elapsed = 0;
+  t.mock.method(performance, "now", () => elapsed);
   const limiter = new RateLimiter({ maxRequests: 1, windowMs: 40 });
   assert.equal(limiter.check("client").allowed, true);
   assert.equal(limiter.check("client").allowed, false);
   const wallClock = Date.now();
   t.mock.method(Date, "now", () => wallClock - 10 * 60_000);
-  await new Promise((resolve) => setTimeout(resolve, 60));
+  elapsed = 39;
+  assert.equal(limiter.check("client").allowed, false);
+  elapsed = 40;
   assert.equal(limiter.check("client").allowed, true, "still blocked after the window ended");
 });
 
@@ -522,6 +528,12 @@ test("buildContentSecurityPolicy: no nonce value can add, remove or weaken a dir
       assert.equal(scriptSources.includes("'unsafe-eval'"), isDev);
       assert.equal(scriptSources.includes("'unsafe-inline'"), false);
 
+      assert.deepEqual(directives.get("default-src"), ["'self'"]);
+      assert.deepEqual(directives.get("style-src"), ["'self'", "'unsafe-inline'"]);
+      assert.deepEqual(directives.get("img-src"), ["'self'", "data:", "blob:"]);
+      assert.deepEqual(directives.get("font-src"), ["'self'"]);
+      assert.deepEqual(directives.get("connect-src"), isDev ? ["'self'", "ws:", "wss:"] : ["'self'"]);
+      assert.deepEqual(directives.get("frame-src"), ["'none'"]);
       assert.deepEqual(directives.get("object-src"), ["'none'"]);
       assert.deepEqual(directives.get("base-uri"), ["'self'"]);
       assert.deepEqual(directives.get("frame-ancestors"), ["'none'"]);

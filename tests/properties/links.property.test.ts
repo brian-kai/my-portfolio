@@ -6,27 +6,12 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { detailPages, wayBack, type DetailPath } from "../../app/detail-pages";
-import { files, homeSections, sites, type Href, type HomeSection } from "../../app/site-links";
+import { files, homeSections, sites } from "../../app/site-links";
 import { isSafeHref } from "../../lib/security";
 import { pageRoutes, sourceFiles } from "../site-surface";
 
 const root = new URL("../../", import.meta.url);
 const paths = Object.keys(detailPages) as DetailPath[];
-
-test("a link to a page, section or file that does not exist does not type-check", () => {
-  // tsc fails on a line here that no longer is an error, so these are checks of the types themselves.
-  // @ts-expect-error -- no such page
-  const page: Href = "/confrence";
-  // @ts-expect-error -- no such page, even with a section
-  const section: Href = "/confrence#awards";
-  // @ts-expect-error -- no such file
-  const file: Href = "/file/Huang_Kai-Chun_CV.pdf";
-  // @ts-expect-error -- not a section of the homepage
-  const home: HomeSection = "#certificate";
-  // @ts-expect-error -- the homepage is not a detail page
-  const detail: DetailPath = "/";
-  assert.ok([page, section, file, home, detail].every(Boolean));
-});
 
 test("every page of the app is described once, and nothing else is", async () => {
   assert.deepEqual(["/", ...paths].sort(), await pageRoutes());

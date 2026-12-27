@@ -125,46 +125,31 @@ test("a page request carries a fresh nonce, the same one in the CSP it gets and 
   );
 });
 
-test("one client is served exactly its page budget per window, then told when to retry", () => {
-  fc.assert(
-    fc.property(fc.constantFrom("/", "/conference"), (path) => {
-      const ip = freshIp();
-      const request = () => proxy(new NextRequest(`https://portfolio.test${path}`, { headers: { "x-forwarded-for": ip } }));
-      let served = 0;
-      let response = request();
-      while (passesThrough(response)) {
-        served += 1;
-        assert.equal(response.headers.get("x-ratelimit-remaining"), String(Number(response.headers.get("x-ratelimit-limit")) - served));
-        response = request();
-      }
-      assert.equal(response.status, 429);
-      assert.equal(served, Number(response.headers.get("x-ratelimit-limit")));
-      const retryAfter = Number(response.headers.get("retry-after"));
-      assert.ok(Number.isInteger(retryAfter) && retryAfter >= 1 && retryAfter <= 60, `Retry-After ${retryAfter}`);
-      assert.equal(response.headers.get("x-ratelimit-remaining"), "0");
-    }),
-    { numRuns: 10 },
-  );
-});
+test("router requests leave the full page budget available, then pages return 429 with a retry time", () => {
+  // Next.js strips the other router headers before proxy() runs. Only next-url survives.
+  const ip = freshIp();
+  const request = (router: boolean, path = "/conference") => send("GET", path, {
+    "x-forwarded-for": ip,
+    ...(router ? { "next-url": "/" } : {}),
+  });
 
-test("the client router's requests (navigations and prefetches) never use up a reader's page budget", () => {
-  // Next.js strips its router headers (rsc, next-router-prefetch, ...) before the proxy runs;
-  // next-url is what is left to tell a router request from a document request.
-  fc.assert(
-    fc.property(fc.array(fc.boolean(), { minLength: 1, maxLength: 400, size: "max" }), (isRouterRequest) => {
-      const ip = freshIp();
-      const budget = Number(send("GET", "/", {}).headers.get("x-ratelimit-limit"));
-      let documents = 0;
-      for (const router of isRouterRequest) {
-        const headers: Record<string, string> = { "x-forwarded-for": ip, ...(router ? { "next-url": "/" } : {}) };
-        const response = proxy(new NextRequest("https://portfolio.test/conference", { headers }));
-        if (router) continue;
-        documents += 1;
-        if (documents <= budget) assert.ok(passesThrough(response), `page ${documents} refused after ${isRouterRequest.filter(Boolean).length} router requests`);
-      }
-    }),
-    { numRuns: 200 },
-  );
+  // Alternate page paths on the same client and include router requests to the same URL.
+  const limit = 120;
+  for (let served = 1; served <= limit; served++) {
+    const router = request(true);
+    assert.ok(passesThrough(router));
+    assert.equal(router.headers.get("x-ratelimit-remaining"), String(600 - served));
+    const page = request(false, served % 2 ? "/" : "/conference");
+    assert.ok(passesThrough(page));
+    assert.equal(page.headers.get("x-ratelimit-limit"), String(limit));
+    assert.equal(page.headers.get("x-ratelimit-remaining"), String(limit - served));
+  }
+  const blocked = request(false);
+  assert.equal(blocked.status, 429);
+  assert.equal(blocked.headers.get("x-ratelimit-remaining"), "0");
+  const retry = Number(blocked.headers.get("retry-after"));
+  assert.ok(Number.isInteger(retry) && retry >= 1 && retry <= 60, `Retry-After ${retry}`);
+  assert.ok(passesThrough(request(true)));
 });
 
 test("images are served without the proxy: they need no CSP and cannot use up a reader's budget", async () => {

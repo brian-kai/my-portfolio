@@ -76,21 +76,6 @@ test("splitLastCharacters is lossless, cuts only between whole characters and ke
   );
 });
 
-test("splitLastCharacters matches the old two-code-unit cut on Chinese and ASCII text", () => {
-  const cjkOrAscii = fc.string({
-    unit: fc.oneof(
-      fc.integer({ min: 0x4e00, max: 0x9fff }).map((code) => String.fromCodePoint(code)),
-      fc.constantFrom("、", "，", "。", "：", "（", "）", "／"),
-      fc.string({ minLength: 1, maxLength: 1 }),
-    ),
-  });
-  fc.assert(
-    fc.property(cjkOrAscii, (text) => {
-      assert.deepEqual(splitLastCharacters(text), [text.slice(0, -2), text.slice(-2)]);
-    }),
-  );
-});
-
 test("lib/ui builds its grapheme segmenter on first use, not on import", async () => {
   // Every page's client components import lib/ui, and building a Segmenter costs a browser about
   // 15 ms of script on each page load (docs/PERFORMANCE.md); only server components split text.

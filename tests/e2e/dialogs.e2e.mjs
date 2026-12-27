@@ -27,6 +27,9 @@ const composingEscape = (page) =>
     (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", isComposing: true, bubbles: true, cancelable: true })),
   );
 
+// Scroll anchoring and keyboard focus can finish on the next frame.
+const nextPaint = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
 const state = (page) =>
   page.evaluate(() => ({
     dialogs: document.querySelectorAll('[role="dialog"], [aria-modal="true"]').length,
@@ -44,6 +47,13 @@ test("viewers and drawer: however opened and closed, one at a time, and closing 
     const triggers = page.locator(`${width < 1024 ? `${DRAWER}, ` : ""}${VIEWER}`).filter({ visible: true });
     const count = await triggers.count();
     if (count === 0) return page.context().close();
+    // An image above the trigger can change the scroll anchor by a pixel as it decodes,
+    // even with no dialog open. Settle the background first. The viewer still loads on demand.
+    await page.evaluate(async () => {
+      const images = Array.from(document.querySelectorAll("main img"));
+      for (const image of images) image.loading = "eager";
+      await Promise.all(images.map(image => image.decode()));
+    });
     const visit = fc.record({
       trigger: fc.nat({ max: count - 1 }),
       open: fc.constantFrom("click", "Enter", "Space"),
@@ -56,9 +66,12 @@ test("viewers and drawer: however opened and closed, one at a time, and closing 
       const button = triggers.nth(trigger);
       const step = `${path} @${width}: ${(await button.getAttribute("aria-label")) ?? (await button.locator("h3").innerText())}, ${open}, ${wait ? "" : "at once "}${close}`;
       await button.scrollIntoViewIfNeeded();
+      // Measure from where the reader activates the control, after keyboard focus has moved.
+      if (open !== "click") await button.focus();
+      await nextPaint(page);
       const before = await state(page);
       if (open === "click") await button.click();
-      else await button.press(open);
+      else await page.keyboard.press(open);
       const dialog = page.getByRole("dialog");
       await dialog.waitFor();
       if (wait) await page.waitForFunction(() => document.activeElement?.closest('[role="dialog"]') && !document.querySelector('[role="dialog"] [role="status"]'));
@@ -78,7 +91,7 @@ test("viewers and drawer: however opened and closed, one at a time, and closing 
       else if (close === "button") await dialog.getByRole("button", { name: /^(關閉|關閉導覽選單|載入圖片中…)$/ }).click();
       else await page.mouse.click(width - 3, 420); // The overlay's edge: both dialogs keep clear of it.
       await dialog.waitFor({ state: "detached" });
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await nextPaint(page);
       const after = await state(page);
       if (after.dialogs) failures.push(`${step}: a dialog is still open`);
       if (after.locked || after.style !== before.style) failures.push(`${step}: the page's scroll lock is left on ("${after.style}")`);

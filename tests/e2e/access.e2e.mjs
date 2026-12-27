@@ -41,13 +41,19 @@ test("a control that shows only an icon has an aria-label, at rest and with the 
       named += icons.length;
       for (const { label, html } of icons) if (!label) failures.push(`${path} @${width}, ${state}: ${html}`);
     };
-    const axe = async (state) => {
-      const scan = `(${axeSource.length ? "async (scope) => (await axe.run(scope, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] })).violations.map(({ id, nodes }) => id + ': ' + nodes[0].html.slice(0, 120))" : ""})`;
-      if (!(await page.evaluate(() => "axe" in window))) await page.evaluate(axeSource);
-      const violations = await page.evaluate(`${scan}(${JSON.stringify(state === "notice" ? "[aria-live]" : '[role="dialog"]')})`);
+    await page.evaluate(axeSource);
+    const axe = async (state, selector) => {
+      const violations = await page.evaluate(async (scope) => {
+        const result = await window.axe.run(scope ?? document, {
+          runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+        });
+        return result.violations.map(({ id, nodes }) => `${id} ×${nodes.length}: ${nodes[0].html.slice(0, 120)}`);
+      }, selector);
       for (const violation of violations) failures.push(`${path} @${width}, ${state}: axe ${violation}`);
     };
     await check("at rest");
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().map(animation => animation.finished)));
+    await axe("at rest");
     const drawer = page.locator('[aria-label="開啟導覽選單"]').filter({ visible: true });
     const viewer = page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="查看證書"], main button.surface-card-interactive').filter({ visible: true });
     for (const [state, trigger] of [["drawer", drawer], ["viewer", viewer.first()]]) {
@@ -56,7 +62,7 @@ test("a control that shows only an icon has an aria-label, at rest and with the 
       await page.getByRole("dialog").waitFor();
       if (state === "viewer") await page.locator('[role="dialog"] img').waitFor();
       await check(state);
-      await axe(state);
+      await axe(state, '[role="dialog"]');
       await page.keyboard.press("Escape");
       await page.getByRole("dialog").waitFor({ state: "detached" });
     }
@@ -64,7 +70,7 @@ test("a control that shows only an icon has an aria-label, at rest and with the 
       await copy.click();
       await page.getByRole("button", { name: "關閉通知" }).first().waitFor();
       await check("notice");
-      await axe("notice");
+      await axe("notice", "[aria-live]");
     }
     await page.context().close();
   });

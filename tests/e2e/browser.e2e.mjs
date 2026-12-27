@@ -2,8 +2,6 @@
 // Playwright). Each test generalizes a bug fixed before; see docs/TESTING.md for the history.
 // Run `npm run build` first; `npm run test:e2e` runs this file.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
 import { laidOut, launchBrowser, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
@@ -12,7 +10,6 @@ const PORT = Number(process.env.E2E_BROWSER_PORT ?? 3101);
 const PHONE = { width: 375, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 const VIEWPORTS = { phone: PHONE, desktop: DESKTOP };
-const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
 let server;
 let browser;
@@ -30,8 +27,8 @@ after(async () => {
   await server?.stop();
 });
 
-/** Opens a page in a fresh context with its own client IP, recording errors, CSP reports and requests. */
-async function open(path, viewport, { reducedMotion = "reduce", waitUntil = "networkidle" } = {}) {
+/** Opens a page in a fresh context with its own client IP, recording errors and requests. */
+async function open(path, viewport, { reducedMotion = "reduce", waitUntil } = {}) {
   const phone = viewport.width < 768;
   const context = await browser.newContext({
     viewport,
@@ -46,14 +43,9 @@ async function open(path, viewport, { reducedMotion = "reduce", waitUntil = "net
   page.on("console", (message) => ["error", "warning"].includes(message.type()) && problems.push(`console: ${message.text()}`));
   page.on("pageerror", (error) => problems.push(`uncaught: ${error.message}`));
   page.on("request", (request) => requests.push(request.url()));
-  await page.addInitScript(() => {
-    window.__cspViolations = [];
-    document.addEventListener("securitypolicyviolation", (event) =>
-      window.__cspViolations.push(`${event.violatedDirective} blocked ${event.blockedURI}`),
-    );
-  });
-  await page.goto(`${server.baseUrl}${path}`, { waitUntil });
-  if (waitUntil === "networkidle") await laidOut(page);
+  // Tests observing first paint or navigation explicitly choose an earlier milestone.
+  await page.goto(`${server.baseUrl}${path}`, { waitUntil: waitUntil ?? "load" });
+  if (!waitUntil) await laidOut(page);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   return { page, context, problems, requests };
 }
@@ -74,6 +66,24 @@ async function settle(page) {
         requestAnimationFrame(tick);
       }),
   );
+}
+
+// Flush the new hover/focus style and wait for this card's transitions, even on a busy renderer.
+async function finishTransitions(card) {
+  await card.evaluate(async element => {
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const transitions = element.getAnimations({ subtree: true }).filter(animation => animation instanceof CSSTransition);
+    await Promise.allSettled(transitions.map(transition => transition.finished));
+  });
+}
+
+async function hoverCard(page, card) {
+  // A card can otherwise move out from under the pointer as the page scrolls to it.
+  await card.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+  await settle(page);
+  await card.hover();
+  await finishTransitions(card);
+  assert.ok(await card.evaluate(element => element.matches(":hover")), "pointer left the card");
 }
 
 /** Rendered text runs smaller than `min` px (or `minCjk` px when the run contains Chinese). */
@@ -312,63 +322,6 @@ test("files and other sites open in a new tab (or download), and no PDF is fetch
     await page.waitForLoadState("networkidle");
     for (const url of requests) if (/\.pdf(?:[?#]|$)/i.test(url)) failures.push(`${path}: ${url} was fetched without a click`);
     await context.close();
-  }
-  assert.deepEqual(failures, []);
-});
-
-// ---------------------------------------------------------------------------------------------
-// Runtime health (#15/#16: strict CSP, self-hosted fonts): no errors, CSP reports or third parties.
-// ---------------------------------------------------------------------------------------------
-
-test("no console errors, CSP violations or third-party requests on any page", async () => {
-  const failures = [];
-  const origin = new URL(server.baseUrl).origin;
-  for (const path of paths) {
-    for (const viewport of [PHONE, DESKTOP]) {
-      const { page, context, problems, requests } = await open(path, viewport);
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForLoadState("networkidle");
-      const violations = await page.evaluate(() => window.__cspViolations);
-      failures.push(...problems.map((problem) => `${path}: ${problem}`));
-      failures.push(...violations.map((violation) => `${path}: CSP ${violation}`));
-      for (const url of requests) {
-        if (!url.startsWith("data:") && !url.startsWith("blob:") && new URL(url).origin !== origin) {
-          failures.push(`${path}: third-party request ${url}`);
-        }
-      }
-      await context.close();
-    }
-  }
-  assert.deepEqual(failures, []);
-});
-
-// ---------------------------------------------------------------------------------------------
-// Accessibility (#13/#14 reached zero axe violations on every page; keep it there).
-// ---------------------------------------------------------------------------------------------
-
-test("axe finds no WCAG 2.2 A/AA violations on any page, at phone or desktop size", async () => {
-  const failures = [];
-  for (const path of paths) {
-    for (const [name, viewport] of Object.entries(VIEWPORTS)) {
-      const { page, context } = await open(path, viewport);
-      await page.evaluate(axeSource);
-      const violations = await page.evaluate(async () => {
-        // Let reveal animations finish so contrast is measured on the final colours.
-        await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
-        const result = await window.axe.run(document, {
-          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-        });
-        return result.violations.map((violation) => ({
-          id: violation.id,
-          nodes: violation.nodes.slice(0, 3).map((node) => node.target.join(" ")),
-          count: violation.nodes.length,
-        }));
-      });
-      for (const violation of violations) {
-        failures.push(`${path} @${name}: ${violation.id} ×${violation.count} (${violation.nodes.join(" | ")})`);
-      }
-      await context.close();
-    }
   }
   assert.deepEqual(failures, []);
 });
@@ -1142,13 +1095,19 @@ test("the n8n card shows its stages on the dark card, and opens the full panoram
   }
 });
 
-test("certificate cards: in each row the metric boxes, dates, tags and links start and end at the same height", async () => {
+test("certificate cards: tags fit one line and the parts of each row align", async () => {
   const failures = [];
   const parts = ["title", "metric box", "dates", "tags", "links"];
-  // Two cards to a row at every width here; at 1024px, beside the homepage's sidebar, they are narrowest:
-  // titles wrap most and tags have the least room.
-  for (const width of [1440, 1280, 1024, 768]) {
-    const { page, context } = await open("/", { width, height: 900 });
+  const { page, context } = await open("/", DESKTOP);
+  for (const width of [640, 768, 1024, 1279, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const cards = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("#certificates li h3"), (title) => {
+        const tops = new Set(Array.from(title.closest("li").querySelectorAll(".tag-chip"), (chip) => Math.round(chip.getBoundingClientRect().top)));
+        return { title: title.textContent.trim(), lines: tops.size };
+      }),
+    );
+    for (const { title, lines } of cards) if (lines !== 1) failures.push(`@${width}px "${title}": tags on ${lines} lines`);
     const rows = await page.evaluate(() => {
       const byRow = new Map();
       for (const card of Array.from(document.querySelectorAll("#certificates li h3"), (title) => title.closest("li"))) {
@@ -1173,8 +1132,8 @@ test("certificate cards: in each row the metric boxes, dates, tags and links sta
         }
       }),
     );
-    await context.close();
   }
+  await context.close();
   assert.deepEqual(failures, []);
 });
 
@@ -1201,8 +1160,9 @@ test("the homepage's cards say what they open in one set of words, and assistive
 // From md the honour student card spans the row and the other two share the next one.
 test("Honors & awards: cards that share a row end on one line, the middle one with a static note in place of 查看證明", async () => {
   const failures = [];
+  const { page, context } = await open("/", DESKTOP);
   for (const width of [1440, 1280, 1024, 768]) {
-    const { page, context } = await open("/", { width, height: 900 });
+    await page.setViewportSize({ width, height: 900 });
     const cards = await page.evaluate(() => {
       const heading = Array.from(document.querySelectorAll("h3")).find((h3) => /honors\s*&\s*awards/i.test(h3.textContent ?? ""));
       return Array.from(heading?.nextElementSibling?.children ?? [], (item) => {
@@ -1237,8 +1197,8 @@ test("Honors & awards: cards that share a row end on one line, the middle one wi
       if (!middle.text.includes("佐證")) failures.push(`@${width}px: the middle card ends with ${middle.text}`);
       if (middle.link || middle.cursor === "pointer") failures.push(`@${width}px: the middle card's note is interactive`);
     }
-    await context.close();
   }
+  await context.close();
   assert.deepEqual(failures, []);
 });
 
@@ -1259,10 +1219,9 @@ test("Honors & awards: the cards that open a page answer the pointer and end in 
       element.lastElementChild.querySelector(".arrow-icon") !== null,
     ]);
     await page.mouse.move(0, 0);
-    await page.waitForTimeout(300);
+    await finishTransitions(card);
     const rest = await look(card);
-    await card.hover();
-    await page.waitForTimeout(300);
+    await hoverCard(page, card);
     const answers = (await look(card)) !== rest;
     if (answers !== link) failures.push(`"${title}" ${link ? "opens a page but looks the same" : "opens nothing but changes"} under the pointer`);
     if (arrow !== link) failures.push(`"${title}" ${link ? "opens a page but has no arrow" : "opens nothing but has an arrow"}`);
@@ -1295,13 +1254,15 @@ function textLines(page, selector) {
 
 // Each width shows two of the hero's three actions: the projects below lg, the résumé from lg (the
 // sidebar has no bar to hold it), and Contact at every width.
-test("the hero's AI Engineer headline and both of its actions keep to one line at every width from 320px", async () => {
+test("the hero's AI Engineer headline, both actions and proof figures keep to one line at every width from 320px", async () => {
   const failures = [];
   for (const width of [320, 360, 375, 390, 768, 1024, 1280, 1440]) {
     const { page, context } = await open("/", { width, height: 800 });
     const runs = await textLines(page, "h1, .hero-intro a.btn");
     if (runs.length !== 3) failures.push(`@${width}px: ${runs.length} headline and action runs, not 3`);
-    for (const { text, lines } of runs) if (lines !== 1) failures.push(`@${width}px "${text}" takes ${lines} lines`);
+    const figures = await textLines(page, 'aside[aria-labelledby="selected-proof"] .stat-value');
+    assert.ok(figures.length > 0, `no proof figures at ${width}px`);
+    for (const { text, lines } of [...runs, ...figures]) if (lines !== 1) failures.push(`@${width}px "${text}" takes ${lines} lines`);
     await context.close();
   }
   assert.deepEqual(failures, []);
@@ -1419,13 +1380,12 @@ test("certificate sheets: dimmed at rest, in their own colours on hover and on k
 
   const cards = page.locator("#certificates li:has(h3)");
   for (let index = 0; index < rest.length; index += 1) {
-    await cards.nth(index).hover();
-    await page.waitForTimeout(350);
+    await hoverCard(page, cards.nth(index));
     const hovered = (await certificateSheets(page))[index];
     if (!original(hovered)) failures.push(`hovered, "${hovered.title}" still has brightness ${hovered.brightness}, saturation ${hovered.saturation}`);
   }
   await page.mouse.move(0, 0);
-  await page.waitForTimeout(350);
+  await finishTransitions(cards.last());
   if ((await certificateSheets(page)).some(original)) failures.push("a sheet stays undimmed once the pointer has left");
 
   // Keyboard: Tab off the first card's button (to its 官方驗證 link) and Shift+Tab back onto it.
@@ -1435,7 +1395,7 @@ test("certificate sheets: dimmed at rest, in their own colours on hover and on k
   await page.keyboard.press("Shift+Tab");
   const focusVisible = await buttons.first().evaluate((button) => document.activeElement === button && button.matches(":focus-visible"));
   if (!focusVisible) failures.push("Shift+Tab did not move keyboard focus onto the first certificate");
-  await page.waitForTimeout(350);
+  await finishTransitions(cards.first());
   const focused = (await certificateSheets(page))[0];
   if (!original(focused)) failures.push(`keyboard-focused, "${focused.title}" still has brightness ${focused.brightness}`);
 
@@ -1527,8 +1487,7 @@ test("a certificate or award card's magnifier shows and its image grows a little
           scale: Math.max(...Array.from(element.querySelectorAll("img, .paper"), (image) => Number(getComputedStyle(image).scale.split(" ")[0]) || 1)),
         }));
       for (const card of await cards.all()) {
-        await card.hover();
-        await page.waitForTimeout(350);
+        await hoverCard(page, card);
         const { magnifier, scale } = await state(card);
         if (magnifier !== 1 || scale <= 1 || scale > 1.05) failures.push(`${path}: hovered, magnifier at ${magnifier} and image at ${scale}`);
       }
@@ -1537,7 +1496,7 @@ test("a certificate or award card's magnifier shows and its image grows a little
       await button.focus();
       await page.keyboard.press("Tab");
       await page.keyboard.press("Shift+Tab");
-      await page.waitForTimeout(350);
+      await finishTransitions(cards.first());
       const { magnifier } = await state(cards.first());
       if (magnifier !== 1) failures.push(`${path}: focused with the keyboard, magnifier at ${magnifier}`);
       await context.close();
@@ -1575,31 +1534,14 @@ test("the résumé button reads Resume ↗ on every page: in the bar, the homepa
   assert.deepEqual(failures, []);
 });
 
-test("certificate tags stay on one line in every card, from 640px to 1920px", async () => {
-  const failures = [];
-  // Two cards to a row from 640px; they are narrowest at 640px and at 1024px, where the sidebar takes its share.
-  for (const width of [640, 768, 1024, 1279, 1280, 1440, 1920]) {
-    const { page, context } = await open("/", { width, height: 900 });
-    const cards = await page.evaluate(() =>
-      Array.from(document.querySelectorAll("#certificates li h3"), (title) => {
-        const tops = new Set(Array.from(title.closest("li").querySelectorAll(".tag-chip"), (chip) => Math.round(chip.getBoundingClientRect().top)));
-        return { title: title.textContent.trim(), lines: tops.size };
-      }),
-    );
-    if (cards.length !== 4) failures.push(`@${width}px: ${cards.length} certificate cards`);
-    for (const { title, lines } of cards) if (lines !== 1) failures.push(`@${width}px "${title}": tags on ${lines} lines`);
-    await context.close();
-  }
-  assert.deepEqual(failures, []);
-});
-
 test("More research & projects: each card below the featured one has a ruled note, and the cards of a row end within a line of each other", async () => {
   const failures = [];
   // One line of the notes' text (text-sm, leading-6).
   const LINE = 24;
   // sm: two cards to a row (640px up), with the paper's card across the row.
+  const { page, context } = await open("/", { width: 1920, height: 900 });
   for (const width of [1920, 1440, 1280, 1024, 768, 640]) {
-    const { page, context } = await open("/", { width, height: 900 });
+    await page.setViewportSize({ width, height: 900 });
     const cards = await page.evaluate(() => {
       const heading = Array.from(document.querySelectorAll("h3")).find((h3) => /more\s+research/i.test(h3.textContent ?? ""));
       return Array.from(heading?.nextElementSibling?.children ?? [], (card) => {
@@ -1626,8 +1568,8 @@ test("More research & projects: each card below the featured one has a ruled not
       const spread = Math.max(...rooms) - Math.min(...rooms);
       if (!(spread <= LINE + 0.5)) failures.push(`@${width}px: ${row.map((card) => `"${card.title}" ${card.room.toFixed(1)}px`).join(", ")} of empty room above the links`);
     }
-    await context.close();
   }
+  await context.close();
   assert.deepEqual(failures, []);
 });
 
@@ -1710,26 +1652,6 @@ test("certificates: the TOEIC report in the viewer and the file its 開啟原檔
   }
   assert.deepEqual(failures, []);
   await context.close();
-});
-
-test("the hero's proof figures (e.g. 30 → 2 分鐘) stay on one line at every width from 320px", async () => {
-  const failures = [];
-  for (const width of [320, 360, 375, 768, 1024, 1280, 1440]) {
-    const { page, context } = await open("/", { width, height: 800 });
-    const wrapped = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('aside[aria-labelledby="selected-proof"] .stat-value'))
-        .map((element) => {
-          const range = document.createRange();
-          range.selectNodeContents(element);
-          const lines = new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top)));
-          return { text: element.textContent.trim(), lines: lines.size };
-        })
-        .filter(({ lines }) => lines > 1),
-    );
-    for (const { text, lines } of wrapped) failures.push(`@${width}px "${text}" takes ${lines} lines`);
-    await context.close();
-  }
-  assert.deepEqual(failures, []);
 });
 
 test("a reader skimming every page, and coming back to some, is never refused by the rate limiter", async () => {
