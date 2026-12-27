@@ -382,7 +382,10 @@ test("Back brings the page that the address names, also after a link within that
       await page.waitForFunction(hash => location.hash === hash, hash);
       const on = await page.evaluateHandle(paths => Array.from(document.querySelectorAll('main a[href^="/"]'))
         .findLast(link => link.checkVisibility() && link.pathname !== location.pathname && paths.includes(link.pathname)), paths);
-      await on.press("Enter");
+      // Focusing a distant link normally scrolls to its section and replaces the hash
+      // before Enter. Keep the history entry under test intact (see section-nav.e2e.mjs).
+      await on.evaluate(link => link.focus({ preventScroll: true }));
+      await page.keyboard.press("Enter");
       await heading.filter({ hasNotText: own }).waitFor();
       await page.goBack();
       followed += 1;
