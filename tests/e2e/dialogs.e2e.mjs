@@ -47,6 +47,13 @@ test("viewers and drawer: however opened and closed, one at a time, and closing 
     const triggers = page.locator(`${width < 1024 ? `${DRAWER}, ` : ""}${VIEWER}`).filter({ visible: true });
     const count = await triggers.count();
     if (count === 0) return page.context().close();
+    // An image above the trigger can change the scroll anchor by a pixel as it decodes,
+    // even with no dialog open. Settle the background first. The viewer still loads on demand.
+    await page.evaluate(async () => {
+      const images = Array.from(document.querySelectorAll("main img"));
+      for (const image of images) image.loading = "eager";
+      await Promise.all(images.map(image => image.decode()));
+    });
     const visit = fc.record({
       trigger: fc.nat({ max: count - 1 }),
       open: fc.constantFrom("click", "Enter", "Space"),
