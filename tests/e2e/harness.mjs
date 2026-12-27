@@ -85,8 +85,11 @@ export async function openPage(browser, url, { width, reducedMotion = "reduce", 
   });
   const page = await context.newPage();
   if (init) await page.addInitScript(init);
-  await page.goto(url, { waitUntil: "networkidle" });
+  // A new page is already blank. Some callers install routes before the real navigation.
+  if (url === "about:blank") return page;
+  await page.goto(url);
   await laidOut(page);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   return page;
 }
 

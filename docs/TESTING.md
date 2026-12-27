@@ -1,18 +1,17 @@
 # Testing
 
-Historical regressions are covered by **properties** checked against
-generated inputs (fast-check), against every rendered page, or against the site in a real
-browser, never against one hand-picked example.
+Historical regressions are covered by generated inputs (fast-check), boundary cases,
+checks against every rendered page and interactions in Chromium.
 
 | Suite | Command | Checks |
 | --- | --- | --- |
-| Types | `npm run typecheck` | Next.js route types, then `tsc`: a link to a page, section or file that does not exist fails |
+| Types | `npm run typecheck` | Next.js route types, then `tsc` checks invalid pages, sections and files in `tests/link-types.ts` |
 | Unit and property | `npm test` | `tests/*.test.ts`, `tests/properties/*.test.ts` (fast-check) |
-| End-to-end | `npm run build && npm run test:e2e` | `tests/e2e-server.mjs` (HTTP and security headers) and `tests/e2e/`, below |
+| End-to-end | `npm run build && npm run test:e2e` | `tests/e2e/*.e2e.mjs`, below |
 
 | In `tests/e2e/` | Checks |
 | --- | --- |
-| `content`, `http` | every page's content and metadata; every method on every path |
+| `content`, `http` | page content, metadata, HTTP methods, headers, crawler handling and probe quotas |
 | `browser` | layout, navigation and media in Chromium, phone and desktop |
 | `pages` | every page and image loads, the first screen's photo first and each at the size it is drawn at; nothing moves while pages, images and fonts come; the site's own fonts draw every character; no page downloads again the scripts another has brought; a link brings its page whenever it is pressed |
 | `opening` | the first screen is laid out before the rest of the page, and no reader has to wait for the rest |
@@ -27,7 +26,7 @@ browser, never against one hand-picked example.
   (the default is 300 cases per property; some properties ask for 1000–3000).
 - **Browser suite:** after `npm ci`, run `npx playwright install chromium` or set
   `CHROMIUM_PATH` to a compatible local Chromium executable. Each suite starts its own `next start` on its own port
-  (3099 and 3101 to 3114; the variable at the top of each file, e.g. `E2E_BROWSER_PORT`, overrides it), so
+  (3101 to 3114; the variable at the top of each file, e.g. `E2E_BROWSER_PORT`, overrides it), so
   suites, and parts of one picked with `--test-name-pattern`, can run side by side. A page still open after three
   minutes is closed and fails its test ("Chromium has locked it up"); if that happens, run the test again. Requests use
   documentation-range client IPs, one per request, so the proxy's rate limiter never interferes.
@@ -93,7 +92,7 @@ browser, never against one hand-picked example.
 | An uneven Honors row | from 768px to 1440px the Honors & awards cards that share a row (the two below the full-width honour student card) end on one line, the course-honors card with a static note in place of 查看證明 that is no link (browser) |
 | One thing by several names (看證明 and 查看, 看案例 and 看案例研究) | every card on the homepage says what it opens in one of eleven labels, and an `aria-label` starts with the words shown (browser) |
 | Hero figures wrapping (#23) | every Selected Proof figure, e.g. 30 → 2 分鐘, stays on one line from 320px to 1440px (browser) |
-| A hero headline or action that wraps, a role named two ways | the AI Engineer headline and both hero actions shown at each width (瀏覽精選專案 below 1024px, Resume from 1024px, and 與我聯繫) keep to one line from 320px to 1440px (browser); the homepage's headline, title and JSON-LD `jobTitle` say AI Engineer, every page's header agrees, no page says NLP / LLM AI Engineer, and no page renders a system emoji (content) |
+| A hero headline or action that wraps, a role named two ways | the AI Engineer headline and both hero actions shown at each width (瀏覽精選專案 below 1024px, Resume from 1024px, and 與我聯繫) keep to one line from 320px to 1440px (browser); the homepage's headline, title and JSON-LD `jobTitle` say AI Engineer, every page's header agrees, and no page renders a system emoji (content) |
 | A long Work & activities list | under 全部 the four newest entries show, the internship and the 國科會 role among them, and the rest stay in the page, hidden behind 展開其餘 3 項教學與活動經歷（共 7 項）, with nothing but teaching and activities among them (content); that button opens and folds the one list and, folded, stays in view, and a group filter shows its whole group, at phone and desktop size (browser) |
 | Back to a folded timeline | Back after following a link in an entry past the first four, opened by the list's button or by 教學與分享, returns to the same place with that entry in view; a reload shows the default four (browser) |
 | Certificate sheets glaring on the dark page | at rest every sheet is dimmed (brightness at most 0.95); hovering its card, or focusing its button with the keyboard, restores its own colours, over 150–200ms; the viewer's image is never filtered (browser) |

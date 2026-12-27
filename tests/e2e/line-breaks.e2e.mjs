@@ -28,7 +28,7 @@ async function atEveryWidth(path, check) {
     reducedMotion: "reduce",
     extraHTTPHeaders: { "x-forwarded-for": nextClientIp() },
   });
-  await page.goto(server.baseUrl + path, { waitUntil: "networkidle" });
+  await page.goto(server.baseUrl + path);
   await laidOut(page);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const folded = page.locator('main section button[aria-expanded="false"]');

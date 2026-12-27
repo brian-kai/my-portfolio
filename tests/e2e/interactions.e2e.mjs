@@ -26,7 +26,7 @@ async function home(t, width) {
     await page.close();
     assert.deepEqual(errors, []);
   });
-  await page.goto(server.baseUrl, { waitUntil: "networkidle" });
+  await page.goto(server.baseUrl);
   await laidOut(page);
   // Network idle can precede hydration. Contact installs this link on the frame
   // after mount, once the homepage effects (including Escape) are registered.

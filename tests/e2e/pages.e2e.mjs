@@ -15,7 +15,7 @@ after(async () => {
   await server?.stop();
 });
 
-test("every public page fits, hydrates and decodes its images at both target sizes", async t => {
+test("every public page fits, hydrates and decodes images without CSP violations or third-party requests at both sizes", async t => {
   // Chromium uses the process setting for animations inside SVG images.
   const browser = await launchBrowser({ args: ["--force-prefers-reduced-motion"] });
   t.after(() => browser.close());
@@ -36,7 +36,19 @@ test("every public page fits, hydrates and decodes its images at both target siz
       page.on("console", msg => {
         if (["error", "warning"].includes(msg.type())) errors.push(`${label}: ${msg.text()}`);
       });
-      await page.goto(server.baseUrl + path, { waitUntil: "networkidle" });
+      page.on("request", request => {
+        const url = new URL(request.url());
+        if (!["blob:", "data:"].includes(url.protocol) && url.origin !== server.baseUrl) {
+          errors.push(`${label}: third-party request ${url}`);
+        }
+      });
+      await page.addInitScript(() => {
+        window.cspViolations = [];
+        document.addEventListener("securitypolicyviolation", event =>
+          window.cspViolations.push(`${event.violatedDirective} blocked ${event.blockedURI}`),
+        );
+      });
+      await page.goto(server.baseUrl + path);
       await laidOut(page);
       // Include lazy images far below the fold, even when a scroll sweep skips them.
       const broken = await page.evaluate(async () => {
@@ -50,6 +62,9 @@ test("every public page fits, hydrates and decodes its images at both target siz
       errors.push(...broken.map(img => `${label}: ${img}`));
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, label);
       if (output) await page.screenshot({ fullPage: true, path: `${output}/${width}-${path.slice(1) || "home"}.png` });
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForLoadState("networkidle");
+      for (const violation of await page.evaluate(() => window.cspViolations)) errors.push(`${label}: CSP ${violation}`);
       await page.close();
     }
   }

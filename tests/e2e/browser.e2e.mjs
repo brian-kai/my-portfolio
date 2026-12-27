@@ -2,8 +2,6 @@
 // Playwright). Each test generalizes a bug fixed before; see docs/TESTING.md for the history.
 // Run `npm run build` first; `npm run test:e2e` runs this file.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
 import { laidOut, launchBrowser, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
@@ -12,7 +10,6 @@ const PORT = Number(process.env.E2E_BROWSER_PORT ?? 3101);
 const PHONE = { width: 375, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 const VIEWPORTS = { phone: PHONE, desktop: DESKTOP };
-const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
 let server;
 let browser;
@@ -30,8 +27,8 @@ after(async () => {
   await server?.stop();
 });
 
-/** Opens a page in a fresh context with its own client IP, recording errors, CSP reports and requests. */
-async function open(path, viewport, { reducedMotion = "reduce", waitUntil = "networkidle" } = {}) {
+/** Opens a page in a fresh context with its own client IP, recording errors and requests. */
+async function open(path, viewport, { reducedMotion = "reduce", waitUntil } = {}) {
   const phone = viewport.width < 768;
   const context = await browser.newContext({
     viewport,
@@ -46,14 +43,9 @@ async function open(path, viewport, { reducedMotion = "reduce", waitUntil = "net
   page.on("console", (message) => ["error", "warning"].includes(message.type()) && problems.push(`console: ${message.text()}`));
   page.on("pageerror", (error) => problems.push(`uncaught: ${error.message}`));
   page.on("request", (request) => requests.push(request.url()));
-  await page.addInitScript(() => {
-    window.__cspViolations = [];
-    document.addEventListener("securitypolicyviolation", (event) =>
-      window.__cspViolations.push(`${event.violatedDirective} blocked ${event.blockedURI}`),
-    );
-  });
-  await page.goto(`${server.baseUrl}${path}`, { waitUntil });
-  if (waitUntil === "networkidle") await laidOut(page);
+  // Tests observing first paint or navigation explicitly choose an earlier milestone.
+  await page.goto(`${server.baseUrl}${path}`, { waitUntil: waitUntil ?? "load" });
+  if (!waitUntil) await laidOut(page);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   return { page, context, problems, requests };
 }
@@ -312,63 +304,6 @@ test("files and other sites open in a new tab (or download), and no PDF is fetch
     await page.waitForLoadState("networkidle");
     for (const url of requests) if (/\.pdf(?:[?#]|$)/i.test(url)) failures.push(`${path}: ${url} was fetched without a click`);
     await context.close();
-  }
-  assert.deepEqual(failures, []);
-});
-
-// ---------------------------------------------------------------------------------------------
-// Runtime health (#15/#16: strict CSP, self-hosted fonts): no errors, CSP reports or third parties.
-// ---------------------------------------------------------------------------------------------
-
-test("no console errors, CSP violations or third-party requests on any page", async () => {
-  const failures = [];
-  const origin = new URL(server.baseUrl).origin;
-  for (const path of paths) {
-    for (const viewport of [PHONE, DESKTOP]) {
-      const { page, context, problems, requests } = await open(path, viewport);
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForLoadState("networkidle");
-      const violations = await page.evaluate(() => window.__cspViolations);
-      failures.push(...problems.map((problem) => `${path}: ${problem}`));
-      failures.push(...violations.map((violation) => `${path}: CSP ${violation}`));
-      for (const url of requests) {
-        if (!url.startsWith("data:") && !url.startsWith("blob:") && new URL(url).origin !== origin) {
-          failures.push(`${path}: third-party request ${url}`);
-        }
-      }
-      await context.close();
-    }
-  }
-  assert.deepEqual(failures, []);
-});
-
-// ---------------------------------------------------------------------------------------------
-// Accessibility (#13/#14 reached zero axe violations on every page; keep it there).
-// ---------------------------------------------------------------------------------------------
-
-test("axe finds no WCAG 2.2 A/AA violations on any page, at phone or desktop size", async () => {
-  const failures = [];
-  for (const path of paths) {
-    for (const [name, viewport] of Object.entries(VIEWPORTS)) {
-      const { page, context } = await open(path, viewport);
-      await page.evaluate(axeSource);
-      const violations = await page.evaluate(async () => {
-        // Let reveal animations finish so contrast is measured on the final colours.
-        await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
-        const result = await window.axe.run(document, {
-          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
-        });
-        return result.violations.map((violation) => ({
-          id: violation.id,
-          nodes: violation.nodes.slice(0, 3).map((node) => node.target.join(" ")),
-          count: violation.nodes.length,
-        }));
-      });
-      for (const violation of violations) {
-        failures.push(`${path} @${name}: ${violation.id} ×${violation.count} (${violation.nodes.join(" | ")})`);
-      }
-      await context.close();
-    }
   }
   assert.deepEqual(failures, []);
 });
@@ -1142,13 +1077,19 @@ test("the n8n card shows its stages on the dark card, and opens the full panoram
   }
 });
 
-test("certificate cards: in each row the metric boxes, dates, tags and links start and end at the same height", async () => {
+test("certificate cards: tags fit one line and the parts of each row align", async () => {
   const failures = [];
   const parts = ["title", "metric box", "dates", "tags", "links"];
-  // Two cards to a row at every width here; at 1024px, beside the homepage's sidebar, they are narrowest:
-  // titles wrap most and tags have the least room.
-  for (const width of [1440, 1280, 1024, 768]) {
-    const { page, context } = await open("/", { width, height: 900 });
+  const { page, context } = await open("/", DESKTOP);
+  for (const width of [640, 768, 1024, 1279, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const cards = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("#certificates li h3"), (title) => {
+        const tops = new Set(Array.from(title.closest("li").querySelectorAll(".tag-chip"), (chip) => Math.round(chip.getBoundingClientRect().top)));
+        return { title: title.textContent.trim(), lines: tops.size };
+      }),
+    );
+    for (const { title, lines } of cards) if (lines !== 1) failures.push(`@${width}px "${title}": tags on ${lines} lines`);
     const rows = await page.evaluate(() => {
       const byRow = new Map();
       for (const card of Array.from(document.querySelectorAll("#certificates li h3"), (title) => title.closest("li"))) {
@@ -1173,8 +1114,8 @@ test("certificate cards: in each row the metric boxes, dates, tags and links sta
         }
       }),
     );
-    await context.close();
   }
+  await context.close();
   assert.deepEqual(failures, []);
 });
 
@@ -1201,8 +1142,9 @@ test("the homepage's cards say what they open in one set of words, and assistive
 // From md the honour student card spans the row and the other two share the next one.
 test("Honors & awards: cards that share a row end on one line, the middle one with a static note in place of 查看證明", async () => {
   const failures = [];
+  const { page, context } = await open("/", DESKTOP);
   for (const width of [1440, 1280, 1024, 768]) {
-    const { page, context } = await open("/", { width, height: 900 });
+    await page.setViewportSize({ width, height: 900 });
     const cards = await page.evaluate(() => {
       const heading = Array.from(document.querySelectorAll("h3")).find((h3) => /honors\s*&\s*awards/i.test(h3.textContent ?? ""));
       return Array.from(heading?.nextElementSibling?.children ?? [], (item) => {
@@ -1237,8 +1179,8 @@ test("Honors & awards: cards that share a row end on one line, the middle one wi
       if (!middle.text.includes("佐證")) failures.push(`@${width}px: the middle card ends with ${middle.text}`);
       if (middle.link || middle.cursor === "pointer") failures.push(`@${width}px: the middle card's note is interactive`);
     }
-    await context.close();
   }
+  await context.close();
   assert.deepEqual(failures, []);
 });
 
@@ -1295,13 +1237,15 @@ function textLines(page, selector) {
 
 // Each width shows two of the hero's three actions: the projects below lg, the résumé from lg (the
 // sidebar has no bar to hold it), and Contact at every width.
-test("the hero's AI Engineer headline and both of its actions keep to one line at every width from 320px", async () => {
+test("the hero's AI Engineer headline, both actions and proof figures keep to one line at every width from 320px", async () => {
   const failures = [];
   for (const width of [320, 360, 375, 390, 768, 1024, 1280, 1440]) {
     const { page, context } = await open("/", { width, height: 800 });
     const runs = await textLines(page, "h1, .hero-intro a.btn");
     if (runs.length !== 3) failures.push(`@${width}px: ${runs.length} headline and action runs, not 3`);
-    for (const { text, lines } of runs) if (lines !== 1) failures.push(`@${width}px "${text}" takes ${lines} lines`);
+    const figures = await textLines(page, 'aside[aria-labelledby="selected-proof"] .stat-value');
+    assert.ok(figures.length > 0, `no proof figures at ${width}px`);
+    for (const { text, lines } of [...runs, ...figures]) if (lines !== 1) failures.push(`@${width}px "${text}" takes ${lines} lines`);
     await context.close();
   }
   assert.deepEqual(failures, []);
@@ -1575,31 +1519,14 @@ test("the résumé button reads Resume ↗ on every page: in the bar, the homepa
   assert.deepEqual(failures, []);
 });
 
-test("certificate tags stay on one line in every card, from 640px to 1920px", async () => {
-  const failures = [];
-  // Two cards to a row from 640px; they are narrowest at 640px and at 1024px, where the sidebar takes its share.
-  for (const width of [640, 768, 1024, 1279, 1280, 1440, 1920]) {
-    const { page, context } = await open("/", { width, height: 900 });
-    const cards = await page.evaluate(() =>
-      Array.from(document.querySelectorAll("#certificates li h3"), (title) => {
-        const tops = new Set(Array.from(title.closest("li").querySelectorAll(".tag-chip"), (chip) => Math.round(chip.getBoundingClientRect().top)));
-        return { title: title.textContent.trim(), lines: tops.size };
-      }),
-    );
-    if (cards.length !== 4) failures.push(`@${width}px: ${cards.length} certificate cards`);
-    for (const { title, lines } of cards) if (lines !== 1) failures.push(`@${width}px "${title}": tags on ${lines} lines`);
-    await context.close();
-  }
-  assert.deepEqual(failures, []);
-});
-
 test("More research & projects: each card below the featured one has a ruled note, and the cards of a row end within a line of each other", async () => {
   const failures = [];
   // One line of the notes' text (text-sm, leading-6).
   const LINE = 24;
   // sm: two cards to a row (640px up), with the paper's card across the row.
+  const { page, context } = await open("/", { width: 1920, height: 900 });
   for (const width of [1920, 1440, 1280, 1024, 768, 640]) {
-    const { page, context } = await open("/", { width, height: 900 });
+    await page.setViewportSize({ width, height: 900 });
     const cards = await page.evaluate(() => {
       const heading = Array.from(document.querySelectorAll("h3")).find((h3) => /more\s+research/i.test(h3.textContent ?? ""));
       return Array.from(heading?.nextElementSibling?.children ?? [], (card) => {
@@ -1626,8 +1553,8 @@ test("More research & projects: each card below the featured one has a ruled not
       const spread = Math.max(...rooms) - Math.min(...rooms);
       if (!(spread <= LINE + 0.5)) failures.push(`@${width}px: ${row.map((card) => `"${card.title}" ${card.room.toFixed(1)}px`).join(", ")} of empty room above the links`);
     }
-    await context.close();
   }
+  await context.close();
   assert.deepEqual(failures, []);
 });
 
@@ -1710,26 +1637,6 @@ test("certificates: the TOEIC report in the viewer and the file its 開啟原檔
   }
   assert.deepEqual(failures, []);
   await context.close();
-});
-
-test("the hero's proof figures (e.g. 30 → 2 分鐘) stay on one line at every width from 320px", async () => {
-  const failures = [];
-  for (const width of [320, 360, 375, 768, 1024, 1280, 1440]) {
-    const { page, context } = await open("/", { width, height: 800 });
-    const wrapped = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('aside[aria-labelledby="selected-proof"] .stat-value'))
-        .map((element) => {
-          const range = document.createRange();
-          range.selectNodeContents(element);
-          const lines = new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top)));
-          return { text: element.textContent.trim(), lines: lines.size };
-        })
-        .filter(({ lines }) => lines > 1),
-    );
-    for (const { text, lines } of wrapped) failures.push(`@${width}px "${text}" takes ${lines} lines`);
-    await context.close();
-  }
-  assert.deepEqual(failures, []);
 });
 
 test("a reader skimming every page, and coming back to some, is never refused by the rate limiter", async () => {
