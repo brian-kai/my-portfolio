@@ -1,15 +1,11 @@
 import Link from "next/link";
 
-type BrandLogoProps = {
-  className?: string;
-};
-
 /** Shared brand mark and wordmark linking home; uses fixed Emerald accent across all themes. */
-export default function BrandLogo({ className = "" }: BrandLogoProps) {
+export default function BrandLogo() {
   return (
     <Link
       href="/"
-      className={`group -mx-1.5 inline-flex min-w-0 items-center gap-3 rounded-lg px-1.5 py-1 transition-colors duration-150 hover:bg-white/[0.04] outline-emerald-400 ${className}`.trim()}
+      className="group -mx-1.5 inline-flex min-w-0 items-center gap-3 rounded-lg px-1.5 py-1 transition-colors duration-150 hover:bg-white/[0.04] outline-emerald-400"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG logo */}
       <img

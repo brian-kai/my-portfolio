@@ -29,9 +29,12 @@ function Pending({ onClose }: Pick<ProofViewerProps, "onClose">) {
     <div ref={dialog} role="dialog" aria-modal="true" aria-label="載入圖片中…"
       className="z-modal fixed inset-0 grid place-items-center bg-[var(--bg-overlay)] backdrop-blur-sm"
       onClick={onClose}>
-      <button type="button" ref={close} className="btn btn-secondary" aria-label="關閉">
+      <div className="surface-panel flex items-center gap-4 px-5 py-3" onClick={(event) => event.stopPropagation()}>
         <Spinner label="載入圖片中…" />
-      </button>
+        <button type="button" ref={close} onClick={onClose} className="btn btn-secondary">
+          關閉
+        </button>
+      </div>
     </div>,
     document.body,
   );

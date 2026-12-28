@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
-import { forEachOf, launchBrowser, openPage, sitemapPaths, startServer } from "./harness.mjs";
+import { DRAWER_TRIGGER, VIEWER_TRIGGER, forEachOf, launchBrowser, openPage, sitemapPaths, startServer } from "./harness.mjs";
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -54,8 +54,8 @@ test("a control that shows only an icon has an aria-label, at rest and with the 
     await check("at rest");
     await page.evaluate(() => Promise.allSettled(document.getAnimations().map(animation => animation.finished)));
     await axe("at rest");
-    const drawer = page.locator('[aria-label="開啟導覽選單"]').filter({ visible: true });
-    const viewer = page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="查看證書"], main button.surface-card-interactive').filter({ visible: true });
+    const drawer = page.locator(DRAWER_TRIGGER).filter({ visible: true });
+    const viewer = page.locator(VIEWER_TRIGGER).filter({ visible: true });
     for (const [state, trigger] of [["drawer", drawer], ["viewer", viewer.first()]]) {
       if (!(await trigger.count())) continue;
       await trigger.click();

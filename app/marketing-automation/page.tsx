@@ -16,8 +16,6 @@ import type { SectionLink } from "../site-links";
 
 // Sources: Huang_Kai-Chun_Resume.pdf (experience section) and the n8n workflow overview diagram on this page.
 
-const period = workflowInternship.period;
-
 const problems = [
   {
     label: "01",
@@ -141,7 +139,7 @@ export default function MarketingAutomationPage() {
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="eyebrow">Case study · Internship</p>
           <span className="pill px-3 py-1 font-mono text-xs font-medium text-ink-secondary">
-            ZOUSTEC · {period}
+            ZOUSTEC · {workflowInternship.period}
           </span>
         </div>
 

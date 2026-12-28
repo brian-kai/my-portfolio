@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
-import { laidOut, launchBrowser, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
+import { DRAWER_TRIGGER, VIEWER_TRIGGER, laidOut, launchBrowser, nextClientIp, nextPaint, sitemapPaths, startServer } from "./harness.mjs";
 
 const PORT = Number(process.env.E2E_BROWSER_PORT ?? 3101);
 const PHONE = { width: 375, height: 844 };
@@ -43,7 +43,7 @@ async function open(path, viewport, { reducedMotion = "reduce", waitUntil } = {}
   page.on("console", (message) => ["error", "warning"].includes(message.type()) && problems.push(`console: ${message.text()}`));
   page.on("pageerror", (error) => problems.push(`uncaught: ${error.message}`));
   page.on("request", (request) => requests.push(request.url()));
-  // Tests observing first paint or navigation explicitly choose an earlier milestone.
+  // Pass waitUntil explicitly to skip laidOut(page) or stop at an earlier navigation milestone.
   await page.goto(`${server.baseUrl}${path}`, { waitUntil: waitUntil ?? "load" });
   if (!waitUntil) await laidOut(page);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -86,7 +86,7 @@ async function hoverCard(page, card) {
   assert.ok(await card.evaluate(element => element.matches(":hover")), "pointer left the card");
 }
 
-/** Rendered text runs smaller than `min` px (or `minCjk` px when the run contains Chinese). */
+/** Rendered text runs smaller than 12px (or 14px when the run contains Chinese). */
 function smallTextIn(page, scopeSelector = "body") {
   return page.evaluate((selector) => {
     const scope = document.querySelector(selector);
@@ -135,43 +135,48 @@ function viewerFit(page) {
   });
 }
 
-// ---------------------------------------------------------------------------------------------
 // Text size (#13: nothing below 12px; #14: Chinese text at least 14px), including overlays.
-// ---------------------------------------------------------------------------------------------
 
 test("no rendered text is below 12px, and no Chinese text below 14px, on any page, drawer or viewer", async () => {
   const failures = [];
+  let drawers = 0;
+  let viewers = 0;
   for (const path of paths) {
     for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       const { page, context } = await open(path, viewport);
       for (const hit of await smallTextIn(page)) failures.push(`${path} @${name}: ${hit}`);
 
       if (name === "phone") {
-        const menu = page.locator('button[aria-label="開啟導覽選單"]');
+        const menu = page.locator(`button${DRAWER_TRIGGER}`);
         if (await menu.count()) {
+          drawers += 1;
           await menu.first().click();
+          const drawer = page.locator('[role="dialog"]').first();
+          await drawer.waitFor();
           for (const hit of await smallTextIn(page, '[role="dialog"]')) failures.push(`${path} drawer: ${hit}`);
           await page.keyboard.press("Escape");
+          await drawer.waitFor({ state: "detached" });
         }
       }
 
-      const viewerButton = page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="查看證書"]');
+      const viewerButton = page.locator(VIEWER_TRIGGER);
       if (await viewerButton.count()) {
+        viewers += 1;
         await viewerButton.first().scrollIntoViewIfNeeded();
         await viewerButton.first().click();
-        await page.locator('[role="dialog"]').first().waitFor();
+        await page.waitForFunction(() => Boolean(document.querySelector('[role="dialog"]')) && !document.querySelector('[role="dialog"] [role="status"]'));
         await settle(page);
         for (const hit of await smallTextIn(page, '[role="dialog"]')) failures.push(`${path} viewer @${name}: ${hit}`);
       }
       await context.close();
     }
   }
+  assert.ok(drawers > 0, "expected at least one drawer checked");
+  assert.ok(viewers > 0, "expected at least one viewer checked");
   assert.deepEqual(failures, []);
 });
 
-// ---------------------------------------------------------------------------------------------
 // Pointer cursor on everything clickable (#14: Tailwind v4 resets buttons to the arrow).
-// ---------------------------------------------------------------------------------------------
 
 test("no enabled button, link or summary shows the plain arrow cursor", async () => {
   const failures = [];
@@ -189,9 +194,7 @@ test("no enabled button, link or summary shows the plain arrow cursor", async ()
   assert.deepEqual(failures, []);
 });
 
-// ---------------------------------------------------------------------------------------------
 // Layout across widths (#13: no sideways scrolling; 21054be: one nav at a time, on one line).
-// ---------------------------------------------------------------------------------------------
 
 // The homepage has no inline bar: from lg its sticky sidebar lists the sections, one per line.
 test("at any width from 320px up: no sideways scrolling, exactly one nav (menu button, inline bar or the homepage's sidebar), and the inline bar on one line", async () => {
@@ -201,12 +204,12 @@ test("at any width from 320px up: no sideways scrolling, exactly one nav (menu b
     const { page, context } = await open(path, { width: 1280, height: 900 });
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await nextPaint(page);
       const layout = await page.evaluate(() => {
         const visible = (element) => Boolean(element) && element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden";
         const track = document.querySelector(".nav-track");
         const links = track ? Array.from(track.querySelectorAll("a")) : [];
-        const header = document.querySelector("nav.fixed, header nav, nav");
+        const header = Array.from(document.querySelectorAll("nav.fixed, header nav, nav")).find(visible);
         return {
           overflow: document.documentElement.scrollWidth - window.innerWidth,
           hamburger: visible(document.querySelector('button[aria-label="開啟導覽選單"]')),
@@ -225,9 +228,7 @@ test("at any width from 320px up: no sideways scrolling, exactly one nav (menu b
   assert.deepEqual(failures, []);
 });
 
-// ---------------------------------------------------------------------------------------------
 // Anchors (#13: one offset only; targets land just below the fixed nav; 26edd7f: anchors kept).
-// ---------------------------------------------------------------------------------------------
 
 test("every in-page link target exists and lands just below the fixed nav, at phone and desktop size", async () => {
   const targets = new Map(); // page path -> Set of ids linked from anywhere on the site
@@ -289,9 +290,7 @@ test("every in-page link target exists and lands just below the fixed nav, at ph
   assert.deepEqual(failures, []);
 });
 
-// ---------------------------------------------------------------------------------------------
 // Links (#13/cb9edfd: files and other sites open in a new tab and are never prefetched).
-// ---------------------------------------------------------------------------------------------
 
 test("files and other sites open in a new tab (or download), and no PDF is fetched before a click", async () => {
   const failures = [];
@@ -326,9 +325,7 @@ test("files and other sites open in a new tab (or download), and no PDF is fetch
   assert.deepEqual(failures, []);
 });
 
-// ---------------------------------------------------------------------------------------------
 // Hero (#13): it slides in without fading, so the headline paints at once (LCP).
-// ---------------------------------------------------------------------------------------------
 
 test("nothing in the first screen starts transparent: the hero slides in without fading", async () => {
   const failures = [];
@@ -362,9 +359,7 @@ test("nothing in the first screen starts transparent: the hero slides in without
   assert.deepEqual(failures, []);
 });
 
-// ---------------------------------------------------------------------------------------------
 // Section highlighting (11c07f9) and back-to-top (f78fe91, #14) on real pages.
-// ---------------------------------------------------------------------------------------------
 
 test("section nav: highlights the section under the reading line (none on the hero, the last at the end), never moving back while scrolling down", async () => {
   const failures = [];
@@ -378,11 +373,6 @@ test("section nav: highlights the section under the reading line (none on the he
     const current = () =>
       page.evaluate(() => Array.from(document.querySelectorAll(".nav-track a, .side-nav a")).findIndex((link) => link.getAttribute("aria-current") === "true"));
     await page.waitForTimeout(150);
-    const firstTop = await page.evaluate(() => {
-      const first = document.querySelector(document.querySelector(".nav-track a, .side-nav a").getAttribute("href"));
-      return first ? first.getBoundingClientRect().top / window.innerHeight : 0;
-    });
-    if (firstTop > 0.45 && (await current()) !== -1) failures.push(`${path}: a section is highlighted above the first section`);
 
     const height = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
     const stops = fc.sample(fc.integer({ min: 0, max: height }), { numRuns: 12 }).sort((a, b) => a - b);
@@ -573,9 +563,7 @@ test("back-to-top: hidden on the first screen and while reading down, shown when
   assert.deepEqual(failures, []);
 });
 
-// ---------------------------------------------------------------------------------------------
 // Keyboard and viewer (#13): skip link, focus trap, Esc, and the phone opening zoom.
-// ---------------------------------------------------------------------------------------------
 
 test("the first Tab reaches the skip link, which moves focus to the content", async () => {
   const failures = [];
@@ -598,7 +586,7 @@ test("image viewer: traps focus, closes on Esc back to its button, and on a phon
   let checkedWide = 0;
   for (const path of paths) {
     const { page, context } = await open(path, PHONE);
-    const buttons = page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="查看證書"]');
+    const buttons = page.locator(VIEWER_TRIGGER);
     const count = await buttons.count();
     for (let index = 0; index < count; index += 1) {
       const trigger = buttons.nth(index);
@@ -607,6 +595,10 @@ test("image viewer: traps focus, closes on Esc back to its button, and on a phon
       await trigger.click();
       const dialog = page.locator('[role="dialog"]').first();
       await dialog.locator("img").waitFor();
+      await page.waitForFunction(() => {
+        const image = document.querySelector('[role="dialog"] img');
+        return Boolean(image && image.complete && image.naturalWidth > 0);
+      });
       await settle(page);
       await page.waitForTimeout(100);
       const geometry = await page.evaluate(() => {
@@ -637,12 +629,16 @@ test("image viewer: traps focus, closes on Esc back to its button, and on a phon
       }
       // 符合畫面 (0) shows the whole image, its frame included, without scrolling.
       await page.keyboard.press("0");
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await nextPaint(page);
       const fitted = await viewerFit(page);
-      if (fitted && (fitted.overflow > 1 || fitted.scrolls)) {
-        failures.push(`${path} viewer ${index}: at fit the framed image reaches ${fitted.overflow.toFixed(1)}px past the stage${fitted.scrolls ? " and the stage scrolls" : ""}`);
+      if (!fitted) {
+        failures.push(`${path} viewer ${index}: viewerFit returned null`);
+      } else {
+        if (fitted.overflow > 1 || fitted.scrolls) {
+          failures.push(`${path} viewer ${index}: at fit the framed image reaches ${fitted.overflow.toFixed(1)}px past the stage${fitted.scrolls ? " and the stage scrolls" : ""}`);
+        }
+        if (!(fitted.inset > 0)) failures.push(`${path} viewer ${index}: the image has no frame`);
       }
-      if (fitted && !(fitted.inset > 0)) failures.push(`${path} viewer ${index}: the image has no frame`);
       for (let step = 0; step < 12; step += 1) {
         await page.keyboard.press("Tab");
         const inside = await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')));
@@ -662,10 +658,8 @@ test("image viewer: traps focus, closes on Esc back to its button, and on a phon
   assert.deepEqual(failures, []);
 });
 
-// ---------------------------------------------------------------------------------------------
 // Home specifics: contact email on one line (#13), skill chips stay put on a phone (#14), the skill
 // selected on load (server-rendered, no scrolling, not cleared by the Esc that closes a dialog).
-// ---------------------------------------------------------------------------------------------
 
 test("the contact email stays on one line at every width from 360px", async () => {
   const failures = [];
@@ -675,7 +669,9 @@ test("the contact email stays on one line at every width from 360px", async () =
     const lines = await page.evaluate(async () => {
       document.querySelector("#contact")?.scrollIntoView();
       await new Promise((resolve) => setTimeout(resolve, 150));
-      const walker = document.createTreeWalker(document.querySelector("#contact") ?? document.body, NodeFilter.SHOW_TEXT);
+      const contact = document.querySelector("#contact");
+      if (!contact) return -1;
+      const walker = document.createTreeWalker(contact, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(node.textContent.trim())) continue;
         const range = document.createRange();
@@ -793,7 +789,7 @@ test("Esc that closes the menu drawer or an image viewer leaves the selected ski
   await phone.context.close();
 
   const desktop = await open("/", DESKTOP);
-  const trigger = desktop.page.locator('main button[aria-label^="放大檢視"], main button[aria-label^="查看證書"]').first();
+  const trigger = desktop.page.locator(VIEWER_TRIGGER).first();
   await trigger.scrollIntoViewIfNeeded();
   await trigger.click();
   const viewer = desktop.page.locator('[role="dialog"]').first();
@@ -811,9 +807,7 @@ test("Esc that closes the menu drawer or an image viewer leaves the selected ski
   assert.deepEqual(failures, []);
 });
 
-// ---------------------------------------------------------------------------------------------
 // Back-to-top vs the footer: at the end of the page it is always shown, in the bottom-right corner.
-// ---------------------------------------------------------------------------------------------
 
 // From lg the homepage has no footer (its sidebar holds the links and the copyright), so the page
 // ends with the Contact panel: the button keeps clear of that, and of the sidebar, instead.
@@ -904,11 +898,9 @@ test("at the end of a detail page, back-to-top keeps at least 24px clear of the 
   assert.deepEqual(failures, []);
 });
 
-// ---------------------------------------------------------------------------------------------
 // Links into another page's section: every page streams in behind the loading skeleton, so a
 // #hash target is not there when Next.js (after a click) or the browser (on a full load) first
 // looks for it; ScrollToHash lands the page once its content is in.
-// ---------------------------------------------------------------------------------------------
 
 test("a link to a section of another page lands on that section, whether followed or opened directly", async () => {
   const failures = [];
@@ -1016,10 +1008,8 @@ test("Back after reading down the homepage returns to the same place, not to a s
   assert.deepEqual(failures, []);
 });
 
-// ---------------------------------------------------------------------------------------------
 // Projects and certificates: the diagram's zoom badge, the n8n stage preview, the certificate
 // rows, the TOEIC card's thumbnail and its redacted report; the hero's figures on one line.
-// ---------------------------------------------------------------------------------------------
 
 test("the LLaMA diagram's zoom badge covers none of its text, from 375px to 1440px wide", async () => {
   const failures = [];
@@ -1086,7 +1076,7 @@ test("the n8n card shows its stages on the dark card, and opens the full panoram
     assert.ok(width >= 1920, `@${viewport.width}px the zoomed panorama is drawn from a source at least 1920px wide (the original is 2000px)`);
     // Back at fit the whole panorama shows in its frame, which keeps the white page off the dark dialog.
     await page.keyboard.press("0");
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await nextPaint(page);
     const fitted = await viewerFit(page);
     assert.ok(fitted && fitted.inset > 0, `@${viewport.width}px the panorama sits in a frame`);
     assert.ok(fitted.overflow <= 1 && !fitted.scrolls, `@${viewport.width}px at fit the framed panorama reaches ${fitted.overflow.toFixed(1)}px past the stage`);

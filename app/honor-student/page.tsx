@@ -23,14 +23,14 @@ import { files, type Href, type SectionLink } from "../site-links";
 
 const photos = [
   {
-    title: "Recognition Portrait",
+    title: "榮譽學生個人照",
     image: honorStudentPortrait,
-    alt: "Kai-Chun Huang wearing honor student graduation regalia",
+    alt: "黃凱浚身著榮譽學生畢業服",
   },
   {
-    title: "Graduation Honor Record",
+    title: "畢業榮譽紀錄照",
     image: honorStudentPortraitAlt,
-    alt: "Kai-Chun Huang in honor student regalia posing for a portrait",
+    alt: "黃凱浚身著榮譽學生畢業服紀錄照",
   },
 ];
 
@@ -148,7 +148,7 @@ export default function HonorStudentPage() {
                 看五大面向 <Arrow kind="down" />
               </Link>
               <Link href="#proof" className="btn btn-secondary">
-                官方證書 <Arrow />
+                官方證書 <Arrow kind="down" />
               </Link>
             </div>
           </div>
@@ -196,7 +196,7 @@ export default function HonorStudentPage() {
                 {criterion.evidence.map((item) => (
                   <li
                     key={item.text}
-                    className="border-l border-amber-200/40 pl-3 text-sm leading-6 text-ink-secondary break-keep [text-wrap:pretty]"
+                    className="border-l border-amber-200/40 pl-3 text-sm leading-6 text-ink-secondary break-keep"
                   >
                     {item.href ? (
                       <SmartLink href={item.href} className="group text-ink transition-colors duration-150 hover:text-amber-200">
@@ -233,11 +233,11 @@ export default function HonorStudentPage() {
 
           <div className="flex min-w-0 flex-col p-6 md:p-8">
             <p className="eyebrow text-amber-200">{honorSharing.badge}</p>
-            <h3 className="mt-3 text-2xl font-semibold tracking-tight text-ink [text-wrap:balance] md:text-3xl">
+            <h3 className="mt-3 text-2xl font-semibold tracking-tight text-ink md:text-3xl">
               {words(honorSharing.title)}
             </h3>
             <p className="mt-2 font-mono text-sm font-medium text-ink-muted">{`逢甲大學｜${honorSharing.period}`}</p>
-            <p className="mt-5 text-base leading-[1.8] text-ink-secondary [text-wrap:pretty]">{words(honorSharing.description)}</p>
+            <p className="mt-5 text-base leading-[1.8] text-ink-secondary">{words(honorSharing.description)}</p>
             <TagList items={sharingTopics} accent className="mt-6" />
             <div className="mt-8 lg:mt-auto lg:pt-8">
               <StatStrip

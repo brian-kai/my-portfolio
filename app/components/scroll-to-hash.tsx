@@ -6,18 +6,19 @@ import { useEffect, useLayoutEffect } from "react";
 /** The path of the page on screen, and the state Next.js keeps in the history for it. */
 let shown = "";
 let shownState: unknown = null;
-// Back/Forward restores its own scroll position; the next page to mount must leave it alone.
-let traversed = false;
+// Back/Forward restores its own scroll position; only the destination page leaves it alone.
+let traversedPath: string | null = null;
 if (typeof window !== "undefined") {
   shown = window.location.pathname;
   // Ahead of the router's own listener, which may bring the page at once.
   window.addEventListener("popstate", (event) => {
-    traversed = window.location.pathname !== shown; // A #link within the page fires it too.
+    const isTraversal = window.location.pathname !== shown; // A #link within the page fires it too.
+    traversedPath = isTraversal ? window.location.pathname : null;
     if (event.state) {
       // On return to a section hash, Chrome can follow the fragment a second time
       // after restoring the saved position. Keep the offset it picked for this traversal.
       const { location, history } = window;
-      if (traversed && location.hash && history.scrollRestoration === "auto") {
+      if (isTraversal && location.hash && history.scrollRestoration === "auto") {
         history.scrollRestoration = "manual";
         requestAnimationFrame(() => { history.scrollRestoration = "auto"; });
       }
@@ -26,7 +27,7 @@ if (typeof window !== "undefined") {
     // Next.js ignores Back to an entry without its state: the address would change and the page stay.
     // The browser makes such an entry for a #link, and leaves one behind if the link is followed
     // before the scripts are here.
-    if (traversed) window.location.reload();
+    if (isTraversal) window.location.reload();
     else window.history.replaceState(shownState, ""); // The same page, so the same state.
   }, { capture: true });
 }
@@ -53,8 +54,8 @@ function hashTarget(): HTMLElement | null {
  */
 export default function ScrollToHash() {
   useEffect(() => {
-    const afterTraversal = traversed;
-    traversed = false;
+    const afterTraversal = traversedPath === shown;
+    traversedPath = null;
     if (afterTraversal || window.scrollY > 0) return;
 
     // Honours the page's scroll-padding-top, like a native #hash jump; no animation on arrival.
@@ -79,7 +80,8 @@ export function OpenAtTop() {
     shownState = window.history.state; // Next.js has just written it.
     if (path === shown) return; // A full load is the browser's to place.
     shown = path;
-    if (!traversed && window.location.hash && !hashTarget()) window.scrollTo({ top: 0, behavior: "instant" });
+    if (traversedPath !== path) traversedPath = null;
+    if (traversedPath === null && window.location.hash && !hashTarget()) window.scrollTo({ top: 0, behavior: "instant" });
   }, [path]);
 
   return null;

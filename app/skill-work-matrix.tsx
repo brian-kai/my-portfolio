@@ -19,7 +19,7 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
   const selectedCount = selected ? worksUsing(selected, ...categories).length : 0;
 
   useEffect(() => {
-    if (!selected) return;
+    if (!marked) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       // The Escape that ends an input method's composition is not the page's.
@@ -33,7 +33,7 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selected]);
+  }, [marked]);
 
   // Picking a skill answers "where was it used?" in the list at the bottom of its card. On a phone
   // that list is usually below the screen, so bring it into view; nothing moves if it already is.
@@ -44,8 +44,9 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
     const list = category ? document.getElementById(worksIdFor(category)) : null;
     if (!list) return;
 
+    const navClearance = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const { top, bottom } = list.getBoundingClientRect();
-    if (top >= 0 && bottom <= window.innerHeight) return;
+    if (top >= navClearance && bottom <= window.innerHeight) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     list.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
   }, [selected, byReader]);

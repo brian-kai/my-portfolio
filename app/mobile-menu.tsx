@@ -2,7 +2,7 @@
 
 import type { Route } from "next";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon from "./components/icons";
 import ResumeButton from "./resume-button";
 import { findActiveSection, scrollToSection } from "./scroll-to-section";
@@ -24,8 +24,7 @@ export default function MobileMenu({ items, title = "Menu", back }: MobileMenuPr
   const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  const close = useCallback(() => setIsOpen(false), []);
-  useDialog({ open: isOpen, dialog: panelRef, initialFocus: closeButtonRef, returnFocus: triggerRef, onClose: close });
+  useDialog({ open: isOpen, dialog: panelRef, initialFocus: closeButtonRef, returnFocus: triggerRef, onClose: () => setIsOpen(false) });
 
   useEffect(() => {
     if (!isOpen) {

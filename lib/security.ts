@@ -5,8 +5,8 @@ const ALLOWED_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 // Scanner probes: admin consoles and CMS paths, secrets, version control, server-side scripts and
 // backups. Matched case-insensitively against the raw and the percent-decoded path.
 const PROBE_PREFIX =
-  /^\/(wp-admin|wp-login|wp-content|wp-includes|xmlrpc\.php|phpinfo|phpmyadmin|cgi-bin|actuator|admin|console|\.htaccess|\.ds_store)/;
-const PROBE_PATH = /^\/(server-status|graphql)(\/|$)/;
+  /^\/+(wp-admin|wp-login|wp-content|wp-includes|xmlrpc\.php|phpinfo|phpmyadmin|cgi-bin|actuator|admin|console|\.htaccess|\.ds_store)/;
+const PROBE_PATH = /^\/+(server-status|graphql)(\/|$)/;
 const PROBE_SEGMENT = /^\.(env|git|svn)|^\.(htaccess|ds_store)$|\.(php|aspx?|jsp|sql|bak|old|orig|ini|log|sh|ya?ml|toml|env)$/;
 
 const BLOCKED_USER_AGENT_PATTERN =
@@ -42,7 +42,7 @@ function parseUrl(href: string, base?: string): URL | null {
  * and whitespace/control-char tricks), `#...` fragment anchors, `https://`, `http://`, or `mailto:`.
  */
 export function isSafeHref(href: string): boolean {
-  if (typeof href !== "string" || href.length === 0 || href.trim() !== href || CONTROL_CHAR_REGEX.test(href)) {
+  if (href.length === 0 || href.trim() !== href || CONTROL_CHAR_REGEX.test(href)) {
     return false;
   }
   if (href.startsWith("#")) {
@@ -80,7 +80,7 @@ export function safeJsonLdStringify(data: unknown): string {
 
 /** Allows only read-only / preflight HTTP methods (`GET`, `HEAD`, `OPTIONS`, case-insensitive). */
 export function isAllowedMethod(method: string): boolean {
-  return typeof method === "string" && ALLOWED_METHODS.has(method.trim().toUpperCase());
+  return ALLOWED_METHODS.has(method.trim().toUpperCase());
 }
 
 /**
@@ -108,23 +108,22 @@ function isProbe(lowerPath: string): boolean {
 
 /**
  * Identifies vulnerability scanner & secret-harvesting probes case-insensitively
- * while explicitly allowing `/.well-known/security.txt`.
+ * without blocking `/.well-known/security.txt`.
  */
 export function isBlockedProbePath(pathname: string): boolean {
-  if (typeof pathname !== "string" || pathname.length === 0) {
+  if (pathname.length === 0) {
     return false;
   }
   const raw = pathname.toLowerCase();
-  if (raw === "/.well-known/security.txt") {
-    return false;
-  }
   const decoded = decodePathname(pathname).toLowerCase();
   return isProbe(raw) || (decoded !== raw && isProbe(decoded));
 }
 
-/** Matches `/api` or `/api/*` case-insensitively. */
+const API_PATH = /^\/+api(\/|$)/i;
+
+/** Matches `/api` or `/api/*` case-insensitively across raw and percent-decoded paths. */
 export function isApiPath(pathname: string): boolean {
-  return typeof pathname === "string" && /^\/api(\/|$)/i.test(pathname);
+  return pathname.length > 0 && (API_PATH.test(pathname) || API_PATH.test(decodePathname(pathname)));
 }
 
 /**

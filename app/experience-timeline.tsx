@@ -7,7 +7,6 @@ import { nextView, type ExperienceGroup, type TimelineView } from "../lib/timeli
 import Arrow, { arrowFor } from "./arrow-icon";
 import DateRange from "./components/date-range";
 import { joined } from "./components/line-breaks";
-import FilterChips from "./filter-chips";
 
 const experienceKinds = {
   Work: {
@@ -37,7 +36,7 @@ const experienceKinds = {
   },
 } as const;
 
-export type ExperienceKind = keyof typeof experienceKinds;
+type ExperienceKind = keyof typeof experienceKinds;
 
 export type ExperienceItemData = {
   /** "YYYY.MM" or "YYYY.MM–YYYY.MM" (en dash), shown with <DateRange>. */
@@ -228,15 +227,28 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
 
   return (
     <div className="mt-10">
-      <FilterChips
-        heading="Work & activities"
-        label="篩選經歷：工作與研究、教學與分享"
-        options={filterOptions}
-        selected={selectedGroup}
-        onSelect={dispatch}
-        items={items}
-        kindOf={groupOf}
-      />
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h3 className="mono-label">Work &amp; activities</h3>
+        <div role="group" aria-label="篩選經歷：工作與研究、教學與分享" className="segments">
+          {filterOptions.map((option) => {
+            const isActive = selectedGroup === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => dispatch(option.id)}
+                className="segment"
+              >
+                <span>{option.label}</span>
+                <span className={`font-mono text-xs font-medium tabular-nums ${isActive ? "text-accent-strong" : "text-ink-muted"}`}>
+                  {option.id === "all" ? items.length : items.filter((item) => groupOf(item) === option.id).length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       <ol id={listId} className="relative">
         {filtered.map((experience, index) => (

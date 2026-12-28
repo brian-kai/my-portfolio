@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
-import { laidOut, launchBrowser, nextClientIp, startServer } from "./harness.mjs";
+import { laidOut, launchBrowser, nextClientIp, nextPaint, startServer } from "./harness.mjs";
 
 let server, browser;
 before(async () => {
@@ -145,7 +145,7 @@ test("only the latest clipboard attempt can announce a result, and feedback expi
   assert.notEqual(success, idle);
   assert.equal(await page.evaluate(() => window.writes[1].text), await page.locator('#contact a[href^="mailto:"]').evaluate(a => a.href.slice(7)));
   await page.evaluate(() => window.writes[0].reject());
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await nextPaint(page);
   assert.equal(await button.textContent(), success);
   assert.equal(await notices.count(), 1);
   await notices.click();

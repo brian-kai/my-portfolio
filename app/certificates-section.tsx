@@ -15,8 +15,8 @@ import toeicCertificate from "./image/toeic-score-report-redacted.webp";
 // The score panel only, for the card.
 import toeicThumbnail from "./image/toeic-score-report-thumb.webp";
 
-// From sm up each card's tags stay on one line, even in the narrowest layouts (four cards at 1280px,
-// two at 640px, ~250px for the tags): keep a card's tags short rather than shrinking the chips.
+// From sm up each card's tags stay on one line (two cards per row from 640px up): keep a card's tags
+// short rather than shrinking the chips.
 const certificates: Certificate[] = [
   {
     title: "Microsoft AI & ML Engineering",

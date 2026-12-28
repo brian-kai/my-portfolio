@@ -27,7 +27,9 @@ export async function startServer(port, cwd = process.cwd()) {
 
   const started = Date.now();
   for (;;) {
-    if (server.exitCode !== null) throw new Error(`next start exited with ${server.exitCode}\n${logs.join("")}`);
+    if (server.exitCode !== null || server.signalCode !== null) {
+      throw new Error(`next start exited with ${server.exitCode ?? server.signalCode}\n${logs.join("")}`);
+    }
     if (Date.now() - started > 30_000) throw new Error(`Timed out waiting for ${baseUrl}\n${logs.join("")}`);
     try {
       const response = await fetch(`${baseUrl}/robots.txt`, { headers: { "x-forwarded-for": "198.51.100.250" } });
@@ -43,7 +45,9 @@ export async function startServer(port, cwd = process.cwd()) {
     logs,
     async stop() {
       server.kill("SIGTERM");
-      await new Promise((resolve) => (server.exitCode === null ? server.once("exit", resolve) : resolve()));
+      await new Promise((resolve) =>
+        server.exitCode === null && server.signalCode === null ? server.once("exit", resolve) : resolve(),
+      );
     },
   };
 }
@@ -60,11 +64,20 @@ export async function launchBrowser(options) {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, ...options });
   browser.on("context", (context) => {
     const reason = `The page was still open after ${PAGE_LIMIT / 1000} s: Chromium has locked it up, or the machine is very slow.`;
-    const limit = setTimeout(() => context.close({ reason }), PAGE_LIMIT);
+    const limit = setTimeout(() => context.close({ reason }).catch(() => {}), PAGE_LIMIT);
     context.once("close", () => clearTimeout(limit));
   });
   return browser;
 }
+
+export const DRAWER_TRIGGER = '[aria-label="開啟導覽選單"]';
+export const ZOOM_TRIGGER = 'main button[aria-label^="放大檢視"]';
+export const CARD_VIEWER_TRIGGER = 'main button[aria-label^="查看證書"], main button.surface-card-interactive';
+export const VIEWER_TRIGGER = `${ZOOM_TRIGGER}, ${CARD_VIEWER_TRIGGER}`;
+
+/** Waits two animation frames so scroll anchoring, layout, and keyboard focus settle. */
+export const nextPaint = (page) =>
+  page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
 /** Until the page is laid out whole: at first the sections below the first screen take a guessed height (app/opening.ts). */
 export const laidOut = (page) => page.locator("html:not([data-opening])").waitFor();
@@ -131,16 +144,23 @@ export function withoutBreakMarks(html) {
   });
 }
 
-/** Visible text of an HTML document: no scripts, styles or tags; entities decoded; spaces collapsed. */
-export function visibleText(html) {
-  return withoutBreakMarks(html.replace(/<(script|style|noscript|template)[^>]*>[\s\S]*?<\/\1>/gi, " "))
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
+/** Decodes common HTML character entities in a single safe pass (ampersand last). */
+export function decodeEntities(value) {
+  return value
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+/** Visible text of an HTML document: no scripts, styles or tags; entities decoded; spaces collapsed. */
+export function visibleText(html) {
+  return decodeEntities(
+    withoutBreakMarks(html.replace(/<(script|style|noscript|template)[^>]*>[\s\S]*?<\/\1>/gi, " "))
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " "),
+  )
     .replace(/\s+/g, " ")
     .trim();
 }

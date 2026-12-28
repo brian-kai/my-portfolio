@@ -22,8 +22,7 @@ after(async () => {
 /** A window of this size whose pages get no script files until `release()`. */
 async function windowWithoutScripts(viewport) {
   const page = await openPage(browser, "about:blank", { width: viewport.width, viewport });
-  let release;
-  const released = new Promise((resolve) => (release = resolve));
+  const { promise: released, resolve: release } = Promise.withResolvers();
   await page.route(/\/_next\/static\/.*\.js/, async (route) => {
     await released;
     await route.continue().catch(() => {}); // the page may be gone
@@ -39,7 +38,7 @@ async function openUnscripted(page, url) {
 
 async function untilPainted(page) {
   await page.locator("main:not([aria-busy]) h1").first().waitFor();
-  await page.waitForLoadState("domcontentloaded").catch(() => {});
+  await page.waitForLoadState("domcontentloaded");
   await page.evaluate(async () => {
     await document.fonts.ready;
     for (let frame = 0; frame < 3; frame++) await new Promise((resolve) => requestAnimationFrame(resolve));

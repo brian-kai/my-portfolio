@@ -7,7 +7,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import { forEachOf, launchBrowser, openPage, sitemapPaths, startServer } from "./harness.mjs";
+import { CARD_VIEWER_TRIGGER, DRAWER_TRIGGER, ZOOM_TRIGGER, forEachOf, launchBrowser, openPage, sitemapPaths, startServer } from "./harness.mjs";
 
 const PORT = Number(process.env.E2E_MOTION_PORT || 3113);
 /**
@@ -54,6 +54,7 @@ test("at rest a page leaves the main thread alone, whichever part of it is in vi
     }
 
     const { traceEvents } = JSON.parse(await readFile(file, "utf8"));
+    assert.ok(traceEvents.length > 0, `${route} @${width}: trace captured no events`);
     const frames = traceEvents.filter(({ name }) => name === "Layerize").length; // once a frame
     if (frames > FRAMES) busy.push(`${route} @${width}: ${frames} frames in ${WATCH} ms`);
   });
@@ -103,7 +104,7 @@ test("behind an open viewer or drawer nothing moves, and once it is closed all o
     const page = await openPage(browser, server.baseUrl + route, { width, reducedMotion: "no-preference" });
     const { all } = await ownMotion(page);
     if (all) withMotion += 1;
-    const triggers = ['[aria-label="開啟導覽選單"]', 'main button[aria-label^="放大檢視"]', 'main button[aria-label^="查看證書"], main button.surface-card-interactive'];
+    const triggers = [DRAWER_TRIGGER, ZOOM_TRIGGER, CARD_VIEWER_TRIGGER];
     // The second time the viewer's code is there already, and it opens without the dialog that waits for it.
     for (const selector of [...triggers, ...triggers]) {
       const trigger = page.locator(selector).filter({ visible: true }).first();
@@ -190,6 +191,7 @@ test("with reduced motion nothing moves under the pointer or when pressed", asyn
 
 test("what is on screen when a page loads never fades in; the rest does, once, when scrolled to", async () => {
   const wrong = [];
+  let totalBelow = 0;
   await forEachOf(await sitemapPaths(server.baseUrl), async (route) => {
     const page = await openPage(browser, server.baseUrl + route, {
       width: 1440,
@@ -228,10 +230,12 @@ test("what is on screen when a page loads never fades in; the rest does, once, w
         faint: targets.filter((element) => getComputedStyle(element).opacity !== "1").length,
       };
     });
+    totalBelow += targets;
     if (early) wrong.push(`${route}: something fades in on load`);
     if (missed || twice || faint) wrong.push(`${route}: of ${targets} below the window ${missed} never faded in, ${twice} did twice, ${faint} stayed faint`);
     await page.context().close();
   });
+  assert.ok(totalBelow > 0, "expected below-fold reveal targets");
   assert.deepEqual(wrong, []);
 });
 

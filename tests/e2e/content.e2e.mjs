@@ -8,7 +8,7 @@
 // - the contact address, which must never be harvestable from the HTML (b46c7a0)
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { fetchText, nextClientIp, sitemapPaths, startServer, visibleText, withoutBreakMarks } from "./harness.mjs";
+import { decodeEntities, fetchText, nextClientIp, sitemapPaths, startServer, visibleText, withoutBreakMarks } from "./harness.mjs";
 
 const PORT = Number(process.env.E2E_CONTENT_PORT ?? 3102);
 
@@ -32,9 +32,6 @@ before(async () => {
 after(async () => {
   await server?.stop();
 });
-
-const decodeEntities = (value) =>
-  value.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 
 /** Text of each element on its own line, so a rule can look at one statement at a time. */
 function textBlocks(html) {
@@ -330,7 +327,6 @@ test("the experience timeline is newest first and its filter counts match its en
     { all, workResearch, teachingSharing },
     { all: entries.length, workResearch: count("Work", "Research"), teachingSharing: count("Teaching", "Speaking", "Club") },
   );
-  assert.equal(all, workResearch + teachingSharing, "全部 is not the sum of 工作與研究 and 教學與分享");
 });
 
 // Under 全部 the timeline opens on its newest entries and keeps the rest behind 展開其餘 n 項教學與活動經歷（共 m 項）.

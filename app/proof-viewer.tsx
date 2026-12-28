@@ -23,12 +23,11 @@ export type ProofViewerProps = {
   onIndexChange?: (index: number) => void;
 };
 
-/** Zoom is relative to "fit": at 1 the whole image is visible. */
 const SWIPE_DISTANCE = 56;
 const DRAG_THRESHOLD = 4;
 
 const toolButtonClass =
-  "btn btn-ghost btn-icon h-9 w-9 min-h-9 rounded-lg border-transparent bg-transparent text-ink-secondary shadow-none hover:border-line-default hover:bg-surface-hover hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed";
+  "btn btn-ghost btn-icon h-9 w-9 min-h-9 rounded-lg hover:border-line-default hover:bg-surface-hover hover:text-ink disabled:opacity-40";
 
 const kbdClass =
   "inline-flex items-center justify-center rounded border border-line-default bg-elevated px-1.5 py-0.5 font-mono text-xs font-medium text-ink shadow-[inset_0_-1px_0_rgb(255_255_255/0.06)]";

@@ -23,7 +23,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { chromium } from "playwright";
-import { nextClientIp, sitemapPaths, startServer } from "../tests/e2e/harness.mjs";
+import { VIEWER_TRIGGER, nextClientIp, sitemapPaths, startServer } from "../tests/e2e/harness.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -82,7 +82,7 @@ async function measure(page) {
     const chip = page.locator(chips).last();
     if (await chip.count()) await click(chip);
   }
-  const viewer = page.locator('main button[aria-label^="放大檢視"], main button.surface-card-interactive').first();
+  const viewer = page.locator(VIEWER_TRIGGER).first();
   if (await viewer.count()) {
     await click(viewer);
     // ResizeObserver replaces the provisional 100vw source after measuring the stage (an SVG has one source).

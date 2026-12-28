@@ -63,9 +63,14 @@ test("every work in the matrix links to a page, a public file, a homepage sectio
 });
 
 test("the Google Data Analytics certificate is never credited with R (a12b194)", () => {
+  let matched = 0;
   for (const work of categories.flatMap((category) => category.works)) {
-    if (/Google Data Analytics/i.test(work.title)) assert.ok(!work.skills.includes("R"), `${work.title} lists R`);
+    if (/Google Data Analytics/i.test(work.title)) {
+      matched += 1;
+      assert.ok(!work.skills.includes("R"), `${work.title} lists R`);
+    }
   }
+  assert.ok(matched > 0, "expected Google Data Analytics work entry");
 });
 
 const numbersIn = (text: string) => Array.from(text.matchAll(/\d+(?:\.\d+)?/g), ([number]) => Number(number));
