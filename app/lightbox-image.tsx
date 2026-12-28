@@ -21,19 +21,21 @@ type ZoomButtonProps = {
   /** What the viewer shows. */
   image: StaticImageData;
   alt: string;
+  originalHref?: string;
+  action?: string;
   className: string;
   children: ReactNode;
 };
 
 /** A button that opens one image in the viewer. */
-export function ZoomButton({ image, alt, className, children }: ZoomButtonProps) {
+export function ZoomButton({ image, alt, originalHref, action = "放大檢視", className, children }: ZoomButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setIsOpen(true)} aria-label={`放大檢視：${alt}`} className={`cursor-zoom-in ${className}`}>
+      <button type="button" onClick={() => setIsOpen(true)} aria-label={`${action}：${alt}`} className={`cursor-zoom-in ${className}`}>
         {children}
       </button>
-      {isOpen ? <ProofViewer currentIndex={0} items={[{ title: alt, image, alt }]} onClose={() => setIsOpen(false)} /> : null}
+      {isOpen ? <ProofViewer currentIndex={0} items={[{ title: alt, image, alt, originalHref }]} onClose={() => setIsOpen(false)} /> : null}
     </>
   );
 }

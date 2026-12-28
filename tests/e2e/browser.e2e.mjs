@@ -2,6 +2,7 @@
 // Playwright). Each test generalizes a bug fixed before; see docs/TESTING.md for the history.
 // Run `npm run build` first; `npm run test:e2e` runs this file.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
 import { DRAWER_TRIGGER, VIEWER_TRIGGER, laidOut, launchBrowser, nextClientIp, nextPaint, sitemapPaths, startServer } from "./harness.mjs";
@@ -1147,8 +1148,7 @@ test("the homepage's cards say what they open in one set of words, and assistive
   await context.close();
 });
 
-// From md the honour student card spans the row and the other two share the next one.
-test("Honors & awards: cards that share a row end on one line, the middle one with a static note in place of 查看證明", async () => {
+test("Honors & awards: cards align in pairs, with a static note for course honors in place of 查看證明", async () => {
   const failures = [];
   const { page, context } = await open("/", DESKTOP);
   for (const width of [1440, 1280, 1024, 768]) {
@@ -1169,12 +1169,12 @@ test("Honors & awards: cards that share a row end on one line, the middle one wi
         };
       });
     });
-    if (cards.length !== 3) {
-      failures.push(`@${width}px: ${cards.length} cards, not 3`);
+    if (cards.length !== 4) {
+      failures.push(`@${width}px: ${cards.length} cards, not 4`);
     } else {
       const rows = new Map();
       for (const card of cards) rows.set(card.row, [...(rows.get(card.row) ?? []), card]);
-      if (![...rows.values()].some((row) => row.length > 1)) failures.push(`@${width}px: no two cards share a row`);
+      if (![...rows.values()].every((row) => row.length === 2)) failures.push(`@${width}px: expected two cards per row`);
       for (const row of rows.values()) {
         for (const edge of ["top", "bottom"]) {
           const values = row.map((card) => card[edge]);
@@ -1182,17 +1182,36 @@ test("Honors & awards: cards that share a row end on one line, the middle one wi
           if (spread > 1) failures.push(`@${width}px: the last lines of a row's cards have ${edge}s ${spread.toFixed(1)}px apart`);
         }
       }
-      const [first, middle, last] = cards;
-      if (first.text !== "查看證明" || last.text !== "查看證明") failures.push(`@${width}px: the side cards end with ${first.text} and ${last.text}`);
-      if (!middle.text.includes("佐證")) failures.push(`@${width}px: the middle card ends with ${middle.text}`);
-      if (middle.link || middle.cursor === "pointer") failures.push(`@${width}px: the middle card's note is interactive`);
+      const [honor, scholarship, courses, service] = cards;
+      for (const card of [honor, scholarship, service]) {
+        if (!card.link || card.text !== "查看證明") failures.push(`@${width}px: missing 查看證明 action on ${card.text}`);
+      }
+      if (!courses.text.includes("佐證")) failures.push(`@${width}px: the course card ends with ${courses.text}`);
+      if (courses.link || courses.cursor === "pointer") failures.push(`@${width}px: the course card's note is interactive`);
     }
   }
   await context.close();
   assert.deepEqual(failures, []);
 });
 
-test("Honors & awards: the cards that open a page answer the pointer and end in an arrow; the one that states a fact does neither", async () => {
+test("Honors & awards: the scholarship opens its scan and links to the original PDF", async () => {
+  const { page, context } = await open("/", PHONE);
+  const card = page.getByRole("button", { name: /查看證明：系友獎學金｜學術優良獎/ });
+  assert.match(await card.textContent(), /2026\.12\.10.*115 學年度第一學期/);
+  await card.click();
+  const dialog = page.getByRole("dialog");
+  const image = dialog.getByRole("img", { name: /學術優良獎/ });
+  await image.evaluate((img) => img.decode());
+  assert.match(await image.getAttribute("src"), /alumni-scholarship-2026/);
+  const href = await dialog.getByRole("link", { name: "在新分頁開啟原檔" }).getAttribute("href");
+  const pdf = await page.request.get(new URL(href, server.baseUrl).href);
+  assert.equal(pdf.status(), 200);
+  assert.match(pdf.headers()["content-type"], /application\/pdf/);
+  assert.ok((await pdf.body()).equals(readFileSync("public/file/alumni-scholarship-2026.pdf")));
+  await context.close();
+});
+
+test("Honors & awards: interactive cards answer the pointer and end in an arrow; the static one does neither", async () => {
   const failures = [];
   const { page, context } = await open("/", DESKTOP, { reducedMotion: "no-preference" });
   const cards = page.locator("#experience h3", { hasText: /honors\s*&\s*awards/i }).locator("xpath=following-sibling::ul[1]/li/*");
@@ -1201,11 +1220,11 @@ test("Honors & awards: the cards that open a page answer the pointer and end in 
       const { borderColor, backgroundColor, backgroundImage, transform, translate, boxShadow } = getComputedStyle(element);
       return JSON.stringify({ borderColor, backgroundColor, backgroundImage, transform, translate, boxShadow });
     });
-  assert.equal(await cards.count(), 3);
+  assert.equal(await cards.count(), 4);
   for (const card of await cards.all()) {
     const [title, link, arrow] = await card.evaluate((element) => [
-      element.querySelector("p + p, h4, div + p")?.textContent.trim(),
-      element.matches("a[href]"),
+      element.querySelector(".card-title").textContent.trim(),
+      element.matches("a[href], button"),
       element.lastElementChild.querySelector(".arrow-icon") !== null,
     ]);
     await page.mouse.move(0, 0);

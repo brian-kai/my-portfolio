@@ -27,6 +27,7 @@ export const files = {
   electricityPoster: "/file/electricity-usage-trend-analysis-poster.pdf",
   competitionAward: "/file/industrial-engineering-competition-award-2026.pdf",
   orAward: "/file/or-competition-award-2026.pdf",
+  alumniScholarship: "/file/alumni-scholarship-2026.pdf",
   cieAward: "/file/cie-student-paper-honorable-award-2026.pdf",
   ciieAward: "/file/ciie-2026-best-paper-award.pdf",
   ciiePresentation: "/file/ciie-2026-presentation-proof.pdf",

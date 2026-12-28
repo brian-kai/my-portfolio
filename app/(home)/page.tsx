@@ -1,12 +1,12 @@
 import { minutes } from "../project-facts";
 import type { Route } from "next";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Arrow, { arrowFor } from "../arrow-icon";
 import { honorMonth, courseHonors, education, honorSharing, workflowInternship } from "../resume-highlights";
 import { contactEmailDomain, contactEmailUser, copyright, pageMetadata, siteDescription, siteTitle } from "../site-config";
-import { homeSections } from "../site-links";
+import { files, homeSections } from "../site-links";
 import { aboutIntro, heroIntro, place, workingTraits } from "../home-content";
 import { homeLayout as layout } from "../home-layout";
 
@@ -23,6 +23,7 @@ import StatusBadge from "../components/status-badge";
 import { phrases, words } from "../components/words";
 import ContactLinks from "../contact-links";
 import ExperienceTimeline, { type ExperienceItemData } from "../experience-timeline";
+import { ZoomButton } from "../lightbox-image";
 import MobileMenu from "../mobile-menu";
 import PageReveal from "../page-reveal";
 import ProjectsShowcase from "../projects-showcase";
@@ -36,6 +37,7 @@ import { matrixTexts } from "../skill-work-data";
 import SkillWorkMatrix from "../skill-work-matrix";
 
 import aboutPortrait from "../image/honor-student-portrait.jpg";
+import alumniScholarship from "../image/alumni-scholarship-2026.jpg";
 
 export const metadata = pageMetadata("/", siteTitle, siteDescription);
 
@@ -121,6 +123,7 @@ const recognitions: {
   detail: string | ReactNode;
   date: string;
   href?: Route;
+  proof?: { image: StaticImageData; originalHref: string };
   /** For an award with no page: a static label where the linked cards show 查看證明. */
   note?: string;
   featured: boolean;
@@ -133,6 +136,14 @@ const recognitions: {
     date: honorMonth,
     href: "/honor-student",
     featured: true,
+  },
+  {
+    kind: "Scholarship",
+    title: "系友獎學金｜學術優良獎",
+    detail: joined(["逢甲大學工業工程與系統管理學系", "115 學年度第一學期"]),
+    date: "2026.12.10",
+    proof: { image: alumniScholarship, originalHref: files.alumniScholarship },
+    featured: false,
   },
   {
     kind: "Course Honors",
@@ -425,24 +436,24 @@ export default function Home() {
             </ul>
 
             <h3 className="mono-label mb-4">Honors &amp; awards</h3>
-            {/* Two to a row from md: the featured honor across the row, the other two beside each other. */}
             <ul data-reveal-group className="grid gap-4 md:grid-cols-2">
               {recognitions.map((item) => {
+                const interactive = item.href || item.proof;
                 const body = (
                   <>
-                    <div className="flex items-center justify-between gap-3">
+                    <span className="flex items-center justify-between gap-3">
                       <span className={`mono-label ${item.featured ? "text-amber-300" : "text-ink-muted"}`}>
                         {item.kind}
                       </span>
                       <span className="font-mono text-xs font-medium tabular-nums text-ink-muted">
                         <DateRange value={item.date} />
                       </span>
-                    </div>
-                    <p className="card-title mt-3 leading-snug">{item.title}</p>
-                    <p className="mt-1.5 text-sm leading-6 text-ink-secondary">
+                    </span>
+                    <span className="card-title mt-3 leading-snug">{item.title}</span>
+                    <span className="mt-1.5 text-sm leading-6 text-ink-secondary">
                       {typeof item.detail === "string" ? words(item.detail) : item.detail}
-                    </p>
-                    {item.href ? (
+                    </span>
+                    {interactive ? (
                       <span className="link-arrow mt-auto pt-4">查看證明 <Arrow /></span>
                     ) : item.note ? (
                       // A quiet label, as tall as the line of .link-arrow (14px on the body's 1.65 line height), so
@@ -455,15 +466,13 @@ export default function Home() {
                     ) : null}
                   </>
                 );
-                // A card that opens a page is raised and lifts on hover; one that only states a fact is set into the
-                // page and stays as it is.
-                const cardClass = `${item.href ? "surface-card-interactive" : "surface-inset rounded-[var(--radius-card)]"} flex h-full flex-col p-5 ${
+                const cardClass = `${interactive ? "surface-card-interactive" : "surface-inset rounded-[var(--radius-card)]"} flex h-full flex-col p-5 ${
                   item.featured
                     ? "border-amber-300/35 bg-[linear-gradient(150deg,rgb(251_191_36/0.09),rgb(255_255_255/0.02)_60%)]"
                     : ""
                 }`;
                 return (
-                  <li key={item.title} id={item.id} className={item.featured ? "md:col-span-2" : undefined}>
+                  <li key={item.title} id={item.id}>
                     {item.href ? (
                       <Link
                         href={item.href}
@@ -472,6 +481,15 @@ export default function Home() {
                       >
                         {body}
                       </Link>
+                    ) : item.proof ? (
+                      <ZoomButton
+                        {...item.proof}
+                        action="查看證明"
+                        alt={`${item.title}獎狀`}
+                        className={`${cardClass} pressable group w-full text-left`}
+                      >
+                        {body}
+                      </ZoomButton>
                     ) : (
                       <div className={cardClass}>{body}</div>
                     )}
