@@ -87,8 +87,6 @@
 html {
   scroll-padding-top: 5rem;
   color-scheme: dark;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.16) transparent;
 }
 
 /* From lg the homepage has no fixed bar (its sidebar is sticky beside the sections): a section
@@ -213,7 +211,7 @@ html[data-opening] main section:not(#about, #overview) {
     animation: skeleton-sweep 1.8s var(--ease-out) infinite;
   }
 
-  .drawer-panel { animation: drawer-enter 180ms var(--ease-out); }
+  .drawer-panel { animation: drawer-enter var(--duration-base) var(--ease-out); }
 }
 
 @keyframes skeleton-sweep {

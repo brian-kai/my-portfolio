@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { fetchText, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
 
-const PORT = Number(process.env.E2E_HTTP_PORT ?? process.env.E2E_PORT ?? 3103);
+const PORT = Number(process.env.E2E_HTTP_PORT ?? 3103);
 const NEGATIVE_PATHS = ["/no-such-page", "/api", "/api/x", "/.env"];
 const METHODS = ["GET", "HEAD", "OPTIONS", "POST", "PUT", "DELETE", "PATCH"];
 

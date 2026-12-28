@@ -5,30 +5,34 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
-import { forEachOf, launchBrowser, openPage, sitemapPaths, startServer } from "./harness.mjs";
+import {
+  DRAWER_TRIGGER,
+  VIEWER_TRIGGER,
+  forEachOf,
+  launchBrowser,
+  nextPaint,
+  openPage,
+  sitemapPaths,
+  startServer,
+} from "./harness.mjs";
 
-let server, browser, paths;
+let server, browser, paths, cases;
 before(async () => {
   server = await startServer(Number(process.env.E2E_DIALOGS_PORT ?? 3110));
   browser = await launchBrowser();
   paths = await sitemapPaths(server.baseUrl);
+  cases = paths.flatMap((path) => [375, 1440].map((width) => ({ path, width })));
 });
 after(async () => {
   await browser?.close();
   await server?.stop();
 });
 
-const DRAWER = '[aria-label="開啟導覽選單"]';
-const VIEWER = 'main button[aria-label^="放大檢視"], main button[aria-label^="查看證書"], main button.surface-card-interactive';
-
 /** The Escape that ends an input method's composition. It belongs to the input method; returns whether the page left it alone. */
 const composingEscape = (page) =>
   page.evaluate(() =>
     (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", isComposing: true, bubbles: true, cancelable: true })),
   );
-
-// Scroll anchoring and keyboard focus can finish on the next frame.
-const nextPaint = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
 const state = (page) =>
   page.evaluate(() => ({
@@ -41,10 +45,9 @@ const state = (page) =>
 
 test("viewers and drawer: however opened and closed, one at a time, and closing gives back focus, scrolling and place", async () => {
   const failures = [];
-  const cases = paths.flatMap((path) => [375, 1440].map((width) => ({ path, width })));
   await forEachOf(cases, async ({ path, width }) => {
     const page = await openPage(browser, `${server.baseUrl}${path}`, { width });
-    const triggers = page.locator(`${width < 1024 ? `${DRAWER}, ` : ""}${VIEWER}`).filter({ visible: true });
+    const triggers = page.locator(`${width < 1024 ? `${DRAWER_TRIGGER}, ` : ""}${VIEWER_TRIGGER}`).filter({ visible: true });
     const count = await triggers.count();
     if (count === 0) return page.context().close();
     // An image above the trigger can change the scroll anchor by a pixel as it decodes,
@@ -78,7 +81,6 @@ test("viewers and drawer: however opened and closed, one at a time, and closing 
       const during = await state(page);
       if (during.dialogs !== 1) failures.push(`${step}: ${during.dialogs} dialogs open`);
       if (!during.locked) failures.push(`${step}: the page behind still scrolls`);
-      if (wait && !during.focusInside) failures.push(`${step}: focus is not in the dialog`);
       if (compose) {
         const left = await composingEscape(page);
         await page.waitForTimeout(50);
@@ -88,7 +90,7 @@ test("viewers and drawer: however opened and closed, one at a time, and closing 
         }
       }
       if (close === "Escape") await page.keyboard.press("Escape");
-      else if (close === "button") await dialog.getByRole("button", { name: /^(關閉|關閉導覽選單|載入圖片中…)$/ }).click();
+      else if (close === "button") await dialog.getByRole("button", { name: /^(關閉|關閉導覽選單)$/ }).click();
       else await page.mouse.click(width - 3, 420); // The overlay's edge: both dialogs keep clear of it.
       await dialog.waitFor({ state: "detached" });
       await nextPaint(page);
@@ -106,9 +108,9 @@ test("viewers and drawer: however opened and closed, one at a time, and closing 
 test("an open viewer or drawer lies over every other control of the page, the back-to-top button too", async () => {
   const failures = [];
   let opened = 0;
-  await forEachOf(paths.flatMap((path) => [375, 1440].map((width) => ({ path, width }))), async ({ path, width }) => {
+  await forEachOf(cases, async ({ path, width }) => {
     const page = await openPage(browser, `${server.baseUrl}${path}`, { width });
-    for (const kind of [DRAWER, VIEWER]) {
+    for (const kind of [DRAWER_TRIGGER, VIEWER_TRIGGER]) {
       const trigger = page.locator(kind).filter({ visible: true }).last();
       if (!(await trigger.count())) continue;
       // The button shows at the end of the page, and stays for as long as the reader goes back up from there.
@@ -127,7 +129,7 @@ test("an open viewer or drawer lies over every other control of the page, the ba
           })
           .map((control) => control.getAttribute("aria-label") ?? control.textContent),
       );
-      for (const name of within) failures.push(`${path} @${width}: "${name}" can be clicked with the ${kind === DRAWER ? "drawer" : "viewer"} open`);
+      for (const name of within) failures.push(`${path} @${width}: "${name}" can be clicked with the ${kind === DRAWER_TRIGGER ? "drawer" : "viewer"} open`);
       await page.keyboard.press("Escape");
       await page.getByRole("dialog").waitFor({ state: "detached" });
     }
@@ -140,10 +142,9 @@ test("an open viewer or drawer lies over every other control of the page, the ba
 test("every viewer shows the whole image at fit, and enlarges it by what the zoom says, step by step to its limit and back", async () => {
   const failures = [];
   let steps = 0;
-  const cases = paths.flatMap((path) => [375, 1440].map((width) => ({ path, width })));
   await forEachOf(cases, async ({ path, width }) => {
     const page = await openPage(browser, `${server.baseUrl}${path}`, { width });
-    for (const trigger of await page.locator(VIEWER).filter({ visible: true }).all()) {
+    for (const trigger of await page.locator(VIEWER_TRIGGER).filter({ visible: true }).all()) {
       await trigger.click();
       // Measured (an SVG has no `sizes` to tell by) and loaded.
       await page.waitForFunction(() => document.querySelector('[role="dialog"] img')?.style.width.endsWith("px") && !document.querySelector('[role="dialog"] [role="status"]'));

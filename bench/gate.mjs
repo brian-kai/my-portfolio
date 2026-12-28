@@ -51,7 +51,7 @@ const pick = (list) => (i) => list[i % list.length];
 const returning = (i) => `10.200.${(i >> 8) & 15}.${i & 255}`; // 4,096 clients, each well within budget
 
 const cases = [
-  // First, while the limiter's tables are empty: the usual case, clients it already knows.
+  // First, before the flood fills the limiter past capacity: the usual case, clients it already knows.
   ["proxy: page request, returning client", (i) => request("/llama-marketing-system", { "x-forwarded-for": returning(i) }), (r) => proxy(r), 20_000],
   // Then a flood: every request from a new client, so once 10,000 are tracked each one evicts.
   ["proxy: page request, new client (flood)", () => request("/llama-marketing-system"), (r) => proxy(r), 20_000],

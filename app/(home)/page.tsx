@@ -138,26 +138,21 @@ const recognitions: {
     kind: "Course Honors",
     title: "課程優異表現 ×2",
     // A course never parts from its date: a line breaks only after an enumeration comma or before the
-    // issuer. The last course and the issuer share a box that is shifted left by the bar's width and
-    // clipped, as in the workflow preview: the course starts its line after a blank, always hidden,
-    // and an issuer moved down starts its line with the bar hidden, so no bar starts or ends a line.
-    // Top-aligned, as a clipped inline block would otherwise sit on its bottom edge.
+    // issuer. Top-aligned, as a clipped inline block would otherwise sit on its bottom edge.
     detail: courseHonors.map((honor, index) => {
       const course = `${honor.title.replace(" 課程優異表現", "")}（${honor.date}）`;
       return index < courseHonors.length - 1 ? (
         <span key={honor.title} className="inline-block whitespace-nowrap">{`${course}、`}</span>
       ) : (
-        <span key={honor.title} className="inline-block overflow-hidden align-top">
-          <span className="-ml-[1em] block">
-            <span className="whitespace-nowrap">
-              <span className="inline-block w-[1em]" />
-              {course}
-            </span>
-            <span className="whitespace-nowrap">
-              <span className="inline-block w-[1em]">｜</span>
-              {honor.issuer}
-            </span>
-          </span>
+        <span key={honor.title} className="inline-block align-top">
+          {joined(
+            [
+              <span key="c" className="whitespace-nowrap">{course}</span>,
+              <span key="i" className="whitespace-nowrap">{honor.issuer}</span>,
+            ],
+            "[--separator-width:1em]",
+            "｜",
+          )}
         </span>
       );
     }),
@@ -478,7 +473,7 @@ export default function Home() {
                         {body}
                       </Link>
                     ) : (
-                      <div data-tone={item.featured ? "amber" : undefined} className={cardClass}>{body}</div>
+                      <div className={cardClass}>{body}</div>
                     )}
                   </li>
                 );

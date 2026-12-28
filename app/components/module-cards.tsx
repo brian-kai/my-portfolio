@@ -1,7 +1,7 @@
 import TagList from "./tag-list";
 import { words } from "./words";
 
-export type SystemModule = { title: string; summary: string; steps: string[]; methods: string[] };
+type SystemModule = { title: string; summary: string; steps: string[]; methods: string[] };
 
 /** The three modules of a system: what each is for, its steps and its methods. */
 export default function ModuleCards({ modules, className }: { modules: SystemModule[]; className: string }) {

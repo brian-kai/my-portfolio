@@ -29,11 +29,13 @@ test("every page leads on to two others and back to its section, and can be reac
   }
 });
 
-test("every file and every page elsewhere is a safe link, and every file is in public/file", async () => {
+test("every file and every page elsewhere is a safe link, and public/file matches app/site-links.ts", async () => {
   assert.deepEqual([...Object.values(sites), ...Object.values(files)].filter((href) => !isSafeHref(href)), []);
   assert.deepEqual(Object.values(sites).filter((href) => !href.startsWith("https://")), []);
+  const declared: readonly string[] = Object.values(files);
   const served = (await readdir(new URL("public/file", root))).map((name) => `/file/${name}`);
-  assert.deepEqual(Object.values(files).filter((href) => !served.includes(href)), []);
+  assert.deepEqual(declared.filter((href) => !served.includes(href)), []);
+  assert.deepEqual(served.filter((href) => !declared.includes(href)), []);
 });
 
 test("no file, and no page of the owner elsewhere, is written out anywhere but in app/site-links.ts", async () => {

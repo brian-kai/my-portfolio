@@ -1,6 +1,6 @@
 import { words } from "./words";
 
-export type LabelCard = { label: string; title: string; text: string };
+type LabelCard = { label: string; title: string; text: string };
 
 /** Three points side by side, each a label, a title and a sentence or two. */
 export default function LabelCards({ items, className }: { items: LabelCard[]; className: string }) {

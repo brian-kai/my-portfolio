@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { wordBreaks } from "../../lib/word-breaks.ts";
-import { laidOut, launchBrowser, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
+import { forEachOf, laidOut, launchBrowser, nextClientIp, nextPaint, sitemapPaths, startServer } from "./harness.mjs";
 
 const WIDTHS = [320, 360, 375, 414, 430, 500, 560, 640, 700, 768, 834, 900, 1024, 1100, 1180, 1280, 1366, 1440, 1536, 1680, 1920];
 
@@ -38,7 +38,7 @@ async function atEveryWidth(path, check) {
     await page.setViewportSize({ width, height: 900 });
     for (const tab of tabs.length ? tabs : [null]) {
       await tab?.click();
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await nextPaint(page);
       await check(page, width);
     }
   }
@@ -96,26 +96,23 @@ test("on every page and at every width, Chinese lines break between words, start
   const failures = new Set();
   let lines = 0;
   const paths = [...(await sitemapPaths(server.baseUrl)), "/no-such-page"];
-  const next = async () => {
-    for (let path = paths.shift(); path; path = paths.shift()) {
-      await atEveryWidth(path, async (page, width) => {
-        for (const { text, starts, past, loose } of await textBlocks(page)) {
-          const at = (offset) => `${text.slice(Math.max(0, offset - 12), offset)}⏎${text.slice(offset, offset + 12)}`.replace(/\s+/g, " ");
-          const fail = (what) => failures.add(`${path} @${width}px ${what}`);
-          const allowed = new Set(wordBreaks(text));
-          lines += starts.length;
-          for (const start of starts) {
-            if (HAN.test(text[start.at - 1]) && HAN.test(text[start.at]) && !start.own && !allowed.has(start.at)) fail(`inside a word: ${at(start.at)}`);
-            if (/^\p{Script=Han}[，。、；：！？）」』]/u.test(text.slice(start.at))) fail(`one character and its punctuation: ${at(start.at)}`);
-          }
-          const last = starts.at(-1);
-          if (last && !loose && Array.from(text.slice(last.at).replace(/\s/g, "")).length <= 3) fail(`a short last line: ${at(last.at)}`);
-          if (past > 1) fail(`${past.toFixed(0)}px past its block: ${text.trim().slice(0, 40)}`);
+  await forEachOf(paths, async (path) => {
+    await atEveryWidth(path, async (page, width) => {
+      for (const { text, starts, past, loose } of await textBlocks(page)) {
+        const at = (offset) => `${text.slice(Math.max(0, offset - 12), offset)}⏎${text.slice(offset, offset + 12)}`.replace(/\s+/g, " ");
+        const fail = (what) => failures.add(`${path} @${width}px ${what}`);
+        const allowed = new Set(wordBreaks(text));
+        lines += starts.length;
+        for (const start of starts) {
+          if (HAN.test(text[start.at - 1]) && HAN.test(text[start.at]) && !start.own && !allowed.has(start.at)) fail(`inside a word: ${at(start.at)}`);
+          if (/^\p{Script=Han}[，。、；：！？）」』]/u.test(text.slice(start.at))) fail(`one character and its punctuation: ${at(start.at)}`);
         }
-      });
-    }
-  };
-  await Promise.all([next(), next(), next()]);
+        const last = starts.at(-1);
+        if (last && !loose && Array.from(text.slice(last.at).replace(/\s/g, "")).length <= 3) fail(`a short last line: ${at(last.at)}`);
+        if (past > 1) fail(`${past.toFixed(0)}px past its block: ${text.trim().slice(0, 40)}`);
+      }
+    });
+  });
   assert.ok(lines > 2000, `only ${lines} lines checked`);
   assert.deepEqual([...failures], []);
 });

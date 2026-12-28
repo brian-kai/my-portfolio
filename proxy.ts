@@ -54,7 +54,7 @@ export function proxy(request: NextRequest) {
     const probeRate = probeLimiter.check(clientIp);
     if (!probeRate.allowed) return tooManyRequests(probeRate, NOINDEX);
     if (isProbe) return refuse(403, "Forbidden", NOINDEX);
-    if (!isAllowedMethod(request.method)) return refuse(405, "Method Not Allowed", { Allow: "GET, HEAD", ...NOINDEX });
+    if (!isAllowedMethod(request.method)) return refuse(405, "Method Not Allowed", { Allow: "GET, HEAD, OPTIONS", ...NOINDEX });
     return refuse(404, "Not Found", NOINDEX);
   }
 
@@ -97,5 +97,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Static assets and optimized images need no CSP and must not count against a reader's budget.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!_next/static(?:/|$)|_next/image(?:/|$)|favicon\\.ico$).*)"],
 };

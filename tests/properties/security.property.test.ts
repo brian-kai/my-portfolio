@@ -22,10 +22,6 @@ import { siteSurfacePaths } from "../site-surface";
 const BASE = new URL("https://safe.invalid/");
 const NAVIGABLE_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
 
-// ---------------------------------------------------------------------------------------------
-// isSafeHref
-// ---------------------------------------------------------------------------------------------
-
 const hrefPrefix = fc.constantFrom(
   "javascript:", "JaVaScRiPt:", "java\tscript:", "java\nscript:", " javascript:", "\u0000javascript:",
   "data:text/html,", "vbscript:", "file:///", "blob:", "//", "/\\", "\\\\", "\\/", "/\t/", "/ /", "/\n/",
@@ -107,10 +103,6 @@ test("isSafeHref accepts every well-formed http(s) URL, site path, fragment and 
   );
 });
 
-// ---------------------------------------------------------------------------------------------
-// safeJsonLdStringify
-// ---------------------------------------------------------------------------------------------
-
 test("safeJsonLdStringify is lossless and can never end the <script> element it is embedded in", () => {
   const htmlish = fc.string({
     unit: fc.constantFrom("<", ">", "&", "/", "!", "-", "s", "c", "r", "i", "p", "t", "S", "C", "R", "I", "P", "T",
@@ -132,10 +124,6 @@ test("safeJsonLdStringify is lossless and can never end the <script> element it 
     { numRuns: 1000 },
   );
 });
-
-// ---------------------------------------------------------------------------------------------
-// isAllowedMethod
-// ---------------------------------------------------------------------------------------------
 
 const READ_ONLY_METHODS = ["GET", "HEAD", "OPTIONS"];
 const KNOWN_METHODS = [
@@ -160,10 +148,6 @@ test("isAllowedMethod admits exactly the read-only methods, in any letter case a
     ),
   );
 });
-
-// ---------------------------------------------------------------------------------------------
-// isBlockedProbePath / isApiPath
-// ---------------------------------------------------------------------------------------------
 
 const safeSegment = fc.stringMatching(/^[a-z0-9][a-z0-9-]{0,11}$/);
 const probeSuffix = fc.string({ unit: fc.constantFrom("a", "Z", "0", "-", "_", ".", "/", "~"), maxLength: 12 });
@@ -197,8 +181,6 @@ const probePath = fc.oneof(
   ).map(([dirs, name, extension]) => `/${[...dirs, name + extension].join("/")}`),
 );
 
-const asciiMixedCase = (path: string) => fc.mixedCase(fc.constant(path));
-
 function percentEncodeSome(path: string, mask: boolean[], lowerHex: boolean[]): string {
   return Array.from(path, (char, index) => {
     if (!mask[index] || char === "/") return char;
@@ -208,7 +190,13 @@ function percentEncodeSome(path: string, mask: boolean[], lowerHex: boolean[]): 
 }
 
 test("isBlockedProbePath blocks every scanner path family, in any letter case", () => {
-  fc.assert(fc.property(probePath.chain(asciiMixedCase), (path) => isBlockedProbePath(path)), { numRuns: 2000 });
+  fc.assert(
+    fc.property(probePath.chain((path) => fc.mixedCase(fc.constant(path))), (path) => isBlockedProbePath(path)),
+    { numRuns: 2000 },
+  );
+  for (const path of ["//wp-admin", "/%2fwp-admin", "//graphql", "/%2fserver-status"]) {
+    assert.equal(isBlockedProbePath(path), true, `${path} should be blocked`);
+  }
 });
 
 test("isBlockedProbePath sees through percent-encoding, whatever else the path contains", () => {
@@ -246,15 +234,14 @@ test("isApiPath matches /api and everything below it, and nothing else", () => {
   fc.assert(
     fc.property(
       fc.mixedCase(fc.constant("/api")),
-      fc.string({ minLength: 1 }).filter((rest) => !rest.startsWith("/")),
+      fc.string({ minLength: 1 }).filter((rest) => !rest.startsWith("/") && !/^%2f/i.test(rest)),
       (api, rest) => !isApiPath(api + rest),
     ),
   );
+  for (const path of ["//api", "/%61pi", "/%61pi/users", "/%2fapi", "/api%2fusers"]) {
+    assert.equal(isApiPath(path), true, `${path} should match isApiPath`);
+  }
 });
-
-// ---------------------------------------------------------------------------------------------
-// isBlockedUserAgent / hasBlockedInternalHeaders / getClientIp
-// ---------------------------------------------------------------------------------------------
 
 const SCANNER_TOKENS = [
   "sqlmap", "nikto", "nessus", "masscan", "zgrab", "nmap", "nuclei", "dirbuster", "gobuster", "ffuf", "wpscan",
@@ -363,9 +350,7 @@ test("getClientIp returns a bounded, header-safe key, and the first forwarded ho
   );
 });
 
-// ---------------------------------------------------------------------------------------------
 // RateLimiter: model-based test against an executable specification
-// ---------------------------------------------------------------------------------------------
 
 type Entry = { key: string; count: number; resetAt: number };
 
@@ -493,10 +478,6 @@ test("RateLimiter memory stays within capacity, and a full table never locks out
     { numRuns: 1000 },
   );
 });
-
-// ---------------------------------------------------------------------------------------------
-// Content-Security-Policy and static headers
-// ---------------------------------------------------------------------------------------------
 
 function parsePolicy(policy: string) {
   const directives = policy

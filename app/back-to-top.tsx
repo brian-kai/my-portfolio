@@ -34,10 +34,7 @@ export default function BackToTop() {
     }
 
     const content = document.getElementById("content");
-    if (content) {
-      if (!content.hasAttribute("tabindex")) content.setAttribute("tabindex", "-1");
-      content.focus({ preventScroll: true });
-    }
+    if (content) content.focus({ preventScroll: true });
   };
 
   return (

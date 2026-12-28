@@ -110,17 +110,17 @@ export default function IcccmPage() {
     <SubpageFrame path="/icccm" items={icccmNavItems}>
       <section id="overview" className="pb-14 md:pb-16">
         <Breadcrumb path="/icccm" />
-        <p className="mono-label pill pill-accent mt-5 px-3 py-1.5 normal-case">
+        <p lang="en" className="mono-label pill pill-accent mt-5 px-3 py-1.5 normal-case">
           Accepted for Presentation · ICCCM 2026
         </p>
-        <h1 className="page-title mt-5 max-w-5xl leading-[1.14]">
+        <h1 lang="en" className="page-title mt-5 max-w-5xl leading-[1.14]">
           {paper.title}
         </h1>
         <p className="mt-3 text-lg font-medium text-ink-secondary">{words(paper.titleZh)}</p>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-stretch">
           {/* A dl may only hold dt/dd groups wrapped in one level of div. */}
-          <dl className="surface-panel grid content-start gap-4 p-5 sm:grid-cols-2 md:p-6">
+          <dl lang="en" className="surface-panel grid content-start gap-4 p-5 sm:grid-cols-2 md:p-6">
             <div className="border-b border-line-subtle pb-4 sm:col-span-2">
               <dt className="mono-label">Conference</dt>
               <dd className="mt-1 text-[15px] font-semibold leading-6 text-ink">{paper.conference}</dd>

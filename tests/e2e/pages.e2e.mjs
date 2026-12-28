@@ -128,8 +128,7 @@ test("every image has the room before it arrives that it takes once it is here, 
   const cases = (await sitemapPaths(server.baseUrl)).flatMap(path => [375, 640, 1440].map(width => ({ path, width })));
   await forEachOf(cases, async ({ path, width }) => {
     const page = await openPage(browser, "about:blank", { width });
-    let release;
-    const released = new Promise(resolve => (release = resolve));
+    const { promise: released, resolve: release } = Promise.withResolvers();
     await page.route(url => /\/_next\/image|\.(svg|png|jpe?g|webp|avif)$/.test(url.pathname), async route => {
       await released;
       await route.continue().catch(() => {}); // The page may have closed.
@@ -257,8 +256,7 @@ test("next to nothing moves when the web fonts come after everything else", asyn
   const cases = (await sitemapPaths(server.baseUrl)).flatMap(path => [360, 375, 768, 1440].map(width => ({ path, width })));
   await forEachOf(cases, async ({ path, width }) => {
     const page = await pageCountingShifts({ width });
-    let release;
-    const released = new Promise(resolve => (release = resolve));
+    const { promise: released, resolve: release } = Promise.withResolvers();
     const held = [];
     await page.route(/\.woff2/, async route => {
       held.push(route.request().url());

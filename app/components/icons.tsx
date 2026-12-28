@@ -20,7 +20,7 @@ const icons = {
   menu: "M3.5 5.5h13M3.5 10h13M3.5 14.5h13",
 };
 
-export type IconName = keyof typeof icons;
+type IconName = keyof typeof icons;
 
 /** The site's line icons, in the colour of the text around them. How they are drawn is in .icon (app/styles/buttons-accent.css). */
 export default function Icon({ name, className = "h-5 w-5" }: { name: IconName; className?: string }) {

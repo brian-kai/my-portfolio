@@ -51,11 +51,6 @@ body {
   text-rendering: geometricPrecision;
 }
 
-main p,
-main dd {
-  text-align: left;
-}
-
 /* Avoid a lone character on the last line of a paragraph, and uneven heading lines. */
 h1,
 h2,
@@ -97,6 +92,11 @@ figcaption {
 }
 
 @layer base {
+  main p,
+  main dd {
+    text-align: left;
+  }
+
   h1,
   h2 {
     letter-spacing: -0.025em;

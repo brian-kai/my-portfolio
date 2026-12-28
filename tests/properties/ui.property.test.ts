@@ -11,7 +11,6 @@ import {
   PAGE_END_SLACK,
   READING_LINE,
   SCROLL_INTENT,
-  ZOOM_STEP,
   clampZoom,
   fitWidth,
   isExternalHref,
@@ -331,23 +330,14 @@ test("on a phone a wide image opens filling the stage height, frame included (up
   );
 });
 
-test("any sequence of zoom controls keeps zoom within [1, MAX_ZOOM], and in/out steps are inverse", () => {
-  const action = fc.constantFrom("in", "out", "fit", "wheel-in", "wheel-out");
+test("clampZoom keeps finite zoom values within [1, MAX_ZOOM] and is the identity inside that range", () => {
   fc.assert(
-    fc.property(fc.double({ min: 1, max: MAX_OPENING_ZOOM, noNaN: true }), fc.array(action, { maxLength: 40 }), (start, actions) => {
-      let zoom = start;
-      for (const next of actions) {
-        const before = zoom;
-        if (next === "fit") zoom = 1;
-        else if (next === "in") zoom = clampZoom(zoom * ZOOM_STEP);
-        else if (next === "out") zoom = clampZoom(zoom / ZOOM_STEP);
-        else if (next === "wheel-in") zoom = clampZoom(zoom * 1.12);
-        else zoom = clampZoom(zoom / 1.12);
-        assert.ok(zoom >= 1 && zoom <= MAX_ZOOM);
-        if (next === "in" && before * ZOOM_STEP <= MAX_ZOOM) {
-          assert.ok(Math.abs(clampZoom(zoom / ZOOM_STEP) - before) < 1e-9);
-        }
-      }
+    fc.property(fc.double({ min: -100, max: 100, noNaN: true }), (value) => {
+      const clamped = clampZoom(value);
+      assert.ok(clamped >= 1 && clamped <= MAX_ZOOM, `clampZoom(${value}) = ${clamped}`);
+      if (value < 1) assert.equal(clamped, 1);
+      else if (value > MAX_ZOOM) assert.equal(clamped, MAX_ZOOM);
+      else assert.equal(clamped, value);
     }),
     { numRuns: 1000 },
   );

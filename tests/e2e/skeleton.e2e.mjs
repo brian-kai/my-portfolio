@@ -3,7 +3,7 @@
 // cards, on a homepage with a sidebar and one column.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { laidOut, launchBrowser, nextClientIp, sitemapPaths, startServer } from "./harness.mjs";
+import { laidOut, launchBrowser, nextClientIp, nextPaint, sitemapPaths, startServer } from "./harness.mjs";
 
 let server;
 let browser;
@@ -128,7 +128,7 @@ test("a link opens the next page at its top, or at the section it names, behind 
     const target = document.getElementById(location.hash.slice(1));
     const clearance = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    return { y: Math.round(scrollY), off: !target || atEnd ? 0 : Math.round(target.getBoundingClientRect().top - clearance) };
+    return { y: Math.round(scrollY), off: !target ? Infinity : atEnd ? 0 : Math.round(target.getBoundingClientRect().top - clearance) };
   };
 
   await Promise.all(
@@ -185,7 +185,7 @@ test("a link opens the next page at its top, or at the section it names, behind 
 
         hold.resolve();
         await skeleton.waitFor({ state: "detached" });
-        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await nextPaint(page);
         const landed = await page.evaluate(position);
         if (section ? Math.abs(landed.off) > 2 : landed.y !== 0) {
           failures.push(`${where}: ${section ? `lands ${landed.off}px from the section` : `opens ${landed.y}px down`}`);

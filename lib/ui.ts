@@ -18,10 +18,10 @@ let graphemes: Intl.Segmenter | undefined;
  * arrow so the arrow never wraps onto a line of its own. Splits between whole characters only, so
  * an emoji or an accented letter is never cut in half.
  */
-export function splitLastCharacters(text: string, count = 2): [head: string, tail: string] {
+export function splitLastCharacters(text: string): [head: string, tail: string] {
   graphemes ??= new Intl.Segmenter(undefined, { granularity: "grapheme" });
   const characters = Array.from(graphemes.segment(text), ({ segment }) => segment);
-  const cut = Math.max(0, characters.length - count);
+  const cut = Math.max(0, characters.length - 2);
   return [characters.slice(0, cut).join(""), characters.slice(cut).join("")];
 }
 
