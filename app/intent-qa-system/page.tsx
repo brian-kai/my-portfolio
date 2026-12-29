@@ -143,8 +143,8 @@ export default function IntentQaSystemPage() {
 
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="eyebrow">Case study · NLP research</p>
-          <a href="#award" className="pill pill-gold px-3 py-1 text-sm font-semibold">
-            <StarIcon className="h-3.5 w-3.5" />
+          <a href="#award" className="pill pill-gold pill-lg">
+            <StarIcon />
             <span>CIIE 2026 {paper.award}</span>
           </a>
           <span className="pill px-3 py-1 font-mono text-sm font-medium text-ink">
@@ -152,7 +152,7 @@ export default function IntentQaSystemPage() {
           </span>
         </div>
 
-        <h1 className="page-title mt-4 lg:text-[3.4rem]">
+        <h1 className="page-title page-title-lg mt-4">
           {words("知識蒸餾 × 意圖辨識問答系統")}
         </h1>
 
@@ -284,7 +284,7 @@ export default function IntentQaSystemPage() {
               </div>
             </dl>
 
-            <p className="mt-6 max-w-[42em] border-l-2 border-amber-300/50 pl-3.5 text-sm leading-7 text-ink-secondary">
+            <p className="mt-6 max-w-measure border-l-2 border-amber-300/50 pl-3.5 text-sm leading-7 text-ink-secondary">
               {words(`研討會（${paper.conferenceDates}）與 ${paper.coEvent}合併舉行。本論文於會中發表並獲獎。`)}
             </p>
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-5">
@@ -302,7 +302,7 @@ export default function IntentQaSystemPage() {
         <SectionHeader eyebrow="04 · Status" title="目前進度" />
 
         <div className="surface-panel mt-6 p-5 md:p-6" data-reveal>
-          <div className="max-w-[42em] border-l-2 border-[rgb(var(--accent)/0.5)] pl-4">
+          <div className="max-w-measure border-l-2 border-[rgb(var(--accent)/0.5)] pl-4">
             <p className="font-semibold text-ink">持續進行中</p>
             <p className="mt-2 text-[15px] leading-[1.75] text-ink-secondary">
               {words("專案自 2025.09 開始、仍在進行中。目前已完成意圖辨識的蒸餾、Gemma 4-E4B 的微調，以及比較生成答案的評估流程；論文已於 CIIE 2026 經大會評選為最佳論文。")}

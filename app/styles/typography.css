@@ -30,11 +30,12 @@
   --text-primary: #f4f4f5;
   --text-secondary: #a8a8b4;
   --text-muted: #9898a6;
-  --text-inverse: #09090b;
+  --text-inverse: var(--bg-canvas);
   --heading-gradient: linear-gradient(180deg, #ffffff 0%, #f4f4f5 46%, rgb(255 255 255 / 0.72) 100%);
 }
 
 .theme-amber {
+  --text-inverse: var(--bg-canvas);
   --heading-gradient: linear-gradient(180deg, #fffdf7 0%, #f5f2eb 46%, rgb(255 247 230 / 0.74) 100%);
 }
 
@@ -118,6 +119,10 @@ figcaption {
     @apply text-3xl font-semibold leading-[1.16] tracking-tight md:text-5xl;
   }
 
+  .page-title-lg {
+    @apply lg:text-[3.4rem];
+  }
+
   .section-title {
     @apply text-2xl font-semibold leading-tight tracking-tight md:text-3xl;
   }
@@ -137,8 +142,13 @@ figcaption {
     @apply font-mono text-xs font-medium uppercase tracking-[0.16em] text-ink-muted;
   }
 
+  .mono-label-accent,
   .eyebrow {
-    @apply inline-flex items-center gap-2.5 text-[rgb(var(--accent)/0.92)];
+    @apply text-[rgb(var(--accent)/0.92)];
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5;
   }
 
   .eyebrow::before {

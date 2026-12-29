@@ -256,7 +256,7 @@ export default function HonorStudentPage() {
         <div data-reveal-group className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <figure className="surface-panel overflow-hidden">
             <div className="paper-mat border-b border-line-subtle">
-              <div className="shadow-[0_8px_24px_rgb(0_0_0/0.32)]">
+              <div className="shadow-[var(--shadow-paper)]">
                 <LightboxImage
                   image={honorStudentCertificate}
                   alt="逢甲大學榮譽學生證書"

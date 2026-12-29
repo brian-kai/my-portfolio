@@ -1,7 +1,7 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isSafeHref } from "../lib/security";
 import { MAX_ZOOM, ZOOM_STEP, clampZoom, fitWidth as fitWidthFor, openingZoom as openingZoomFor } from "../lib/ui";
@@ -39,10 +39,8 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
   const imageRef = useRef<HTMLImageElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const currentIndexRef = useRef(currentIndex);
-  const hasMultipleItemsRef = useRef(false);
-  const itemCountRef = useRef(items.length);
-  const onIndexChangeRef = useRef(onIndexChange);
   const openingZoomRef = useRef(1);
+  const programmaticScrollRef = useRef<{ left: number; top: number } | null>(null);
   /** Point of the image (0–1 on each axis) to keep centred across the next zoom change. */
   const anchorRef = useRef<{ x: number; y: number } | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -87,35 +85,32 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
 
   useEffect(() => {
     currentIndexRef.current = currentIndex;
-    hasMultipleItemsRef.current = hasMultipleItems;
-    itemCountRef.current = items.length;
-    onIndexChangeRef.current = onIndexChange;
     openingZoomRef.current = openingZoom;
-  }, [currentIndex, hasMultipleItems, items.length, onIndexChange, openingZoom]);
+  }, [currentIndex, openingZoom]);
 
   useEffect(() => {
     const img = imageRef.current;
-    if (!activeSrc || !img?.complete || img.naturalWidth === 0) return;
+    if (!activeSrc || !img?.complete) return;
     const frame = window.requestAnimationFrame(() => {
       setLoadedSrc((current) => (current === activeSrc ? current : activeSrc));
     });
     return () => window.cancelAnimationFrame(frame);
   }, [activeSrc]);
 
-  const moveTo = useCallback((direction: -1 | 1) => {
-    if (!hasMultipleItemsRef.current) {
+  const moveTo = (direction: -1 | 1) => {
+    if (!hasMultipleItems) {
       return;
     }
 
-    const itemCount = itemCountRef.current;
-    const nextIndex = (currentIndexRef.current + direction + itemCount) % itemCount;
-    onIndexChangeRef.current?.(nextIndex);
+    const nextIndex = (currentIndexRef.current + direction + items.length) % items.length;
+    currentIndexRef.current = nextIndex;
+    onIndexChange?.(nextIndex);
     anchorRef.current = null;
     dragRef.current = null;
     setIsDragging(false);
     setZoom(null);
     setPanned(false);
-  }, []);
+  };
 
   /** Remember what is at the centre of the view, so zooming keeps it there. */
   const rememberCentre = useCallback(() => {
@@ -135,12 +130,12 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
     [rememberCentre],
   );
 
-  const fitToScreen = useCallback(() => {
+  const fitToScreen = () => {
     anchorRef.current = null;
     dragRef.current = null;
     setIsDragging(false);
     setZoom(1);
-  }, []);
+  };
 
   /** Tapping the image switches between the whole image and a readable close-up. */
   const toggleZoom = () => {
@@ -181,6 +176,7 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
     const anchor = anchorRef.current;
     element.scrollLeft = anchor ? anchor.x * element.scrollWidth - element.clientWidth / 2 : 0;
     element.scrollTop = anchor ? anchor.y * element.scrollHeight - element.clientHeight / 2 : 0;
+    programmaticScrollRef.current = { left: element.scrollLeft, top: element.scrollTop };
   }, [imageWidth, currentIndex]);
 
   useEffect(() => {
@@ -247,18 +243,15 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
     };
   }, []);
 
-  const keys = useMemo(
-    () => ({
-      ArrowLeft: () => moveTo(-1),
-      ArrowRight: () => moveTo(1),
-      "+": () => zoomBy(ZOOM_STEP),
-      "=": () => zoomBy(ZOOM_STEP),
-      "-": () => zoomBy(1 / ZOOM_STEP),
-      "0": fitToScreen,
-    }),
-    [fitToScreen, moveTo, zoomBy],
-  );
-  useDialog({ dialog: dialogRef, initialFocus: closeButtonRef, onClose, keys });
+  const keys = {
+    ArrowLeft: () => moveTo(-1),
+    ArrowRight: () => moveTo(1),
+    "+": () => zoomBy(ZOOM_STEP),
+    "=": () => zoomBy(ZOOM_STEP),
+    "-": () => zoomBy(1 / ZOOM_STEP),
+    "0": fitToScreen,
+  };
+  useDialog({ open: Boolean(activeItem), dialog: dialogRef, initialFocus: closeButtonRef, onClose, keys });
 
   if (!activeItem) {
     return null;
@@ -308,7 +301,7 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-subtle bg-subtle/85 px-3 py-2.5 sm:px-5 sm:py-3">
           <div className="min-w-0 flex-1 basis-48">
             <div className="flex items-center gap-2">
-              <p className="mono-label text-[rgb(var(--accent)/0.92)]">Proof viewer</p>
+              <p className="mono-label mono-label-accent">Proof viewer</p>
               {pageLabel ? (
                 <span className="inline-flex items-center rounded-md border border-line-subtle bg-elevated px-2 py-0.5 font-mono text-xs font-medium tabular-nums text-ink-secondary">
                   {pageLabel}
@@ -356,11 +349,9 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
             >
               <Icon name="zoomOut" />
             </button>
-            <span
-              className="inline-flex h-9 min-w-[3.5rem] items-center justify-center rounded-lg border border-line-subtle bg-surface px-2.5 font-mono text-xs font-medium tabular-nums text-ink"
-              aria-label={`目前縮放比例 ${Math.round(activeZoom * 100)}%`}
-            >
-              {Math.round(activeZoom * 100)}%
+            <span className="inline-flex h-9 min-w-[3.5rem] items-center justify-center rounded-lg border border-line-subtle bg-surface px-2.5 font-mono text-xs font-medium tabular-nums text-ink">
+              <span className="sr-only">目前縮放比例 </span>
+              <span data-zoom-level="">{Math.round(activeZoom * 100)}%</span>
             </span>
             <button
               type="button"
@@ -439,7 +430,17 @@ export default function ProofViewer({ currentIndex, items, onClose, onIndexChang
               }
               if (event.target === event.currentTarget) onClose();
             }}
-            onScroll={() => {
+            onScroll={(event) => {
+              const expected = programmaticScrollRef.current;
+              if (expected) {
+                programmaticScrollRef.current = null;
+                if (
+                  Math.abs(event.currentTarget.scrollLeft - expected.left) <= 1 &&
+                  Math.abs(event.currentTarget.scrollTop - expected.top) <= 1
+                ) {
+                  return;
+                }
+              }
               if (!panned) setPanned(true);
             }}
             onTouchStart={(event) => {

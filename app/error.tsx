@@ -24,7 +24,7 @@ export default function Error({ error, retry }: ErrorProps) {
   return (
     <StatusPage>
       <div className="rounded-2xl border border-line-subtle bg-surface p-6 shadow-[var(--shadow-panel)] sm:p-8 md:p-10">
-        <p className="mono-label text-[rgb(var(--accent)/0.92)]">Unexpected Error</p>
+        <p className="mono-label mono-label-accent">Unexpected Error</p>
         <h1 className="page-title mt-4">
           頁面載入時發生錯誤
         </h1>

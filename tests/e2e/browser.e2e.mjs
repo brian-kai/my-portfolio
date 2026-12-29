@@ -1504,7 +1504,7 @@ test("every image that opens in the viewer has one cue at rest, and a certificat
 test("a certificate or award card's magnifier shows and its image grows a little on hover, and shows on keyboard focus", async () => {
   const failures = [];
   await Promise.all(
-    [["/", "#certificates li:has(h3)"], ["/conference", "#first-place button.group"]].map(async ([path, selector]) => {
+    [["/", "#certificates li:has(h3)"], ["/conference", "#first-place .group:has(button[data-gallery-trigger])"]].map(async ([path, selector]) => {
       const { page, context } = await open(path, DESKTOP, { reducedMotion: "no-preference" });
       const cards = page.locator(selector);
       const state = (card) =>

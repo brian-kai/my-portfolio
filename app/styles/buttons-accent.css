@@ -1,14 +1,14 @@
 :root {
   --cta-primary-bg: #fafafa;
   --cta-primary-bg-hover: #e8e8ec;
-  --cta-primary-fg: #09090b;
+  --cta-primary-fg: var(--bg-canvas);
   --cta-primary-glow: rgb(255 255 255 / 0.24);
 }
 
 .theme-amber {
   --cta-primary-bg: #fafaf9;
   --cta-primary-bg-hover: #eae7e1;
-  --cta-primary-fg: #0b0a09;
+  --cta-primary-fg: var(--bg-canvas);
   --cta-primary-glow: rgb(255 244 214 / 0.24);
 }
 
@@ -182,6 +182,9 @@
   .pill {
     @apply inline-flex w-fit items-center gap-1.5 rounded-lg border border-line-default bg-elevated px-2.5 py-0.5;
   }
+  .pill-lg {
+    @apply px-3 py-1 text-sm font-semibold;
+  }
   .pill-gold {
     @apply border-amber-300/35 bg-amber-300/10 text-amber-200 outline-amber-300 transition-colors duration-150 ease-out;
   }
@@ -189,7 +192,7 @@
     @apply border-amber-300/65 bg-amber-300/[0.14];
   }
   .pill-accent {
-    @apply border-[rgb(var(--accent)/0.3)] bg-[rgb(var(--accent)/0.08)] text-emerald-200;
+    @apply border-[rgb(var(--accent)/0.3)] bg-[rgb(var(--accent)/0.08)] text-[var(--accent-pill-text)];
   }
 
   /* Section nav: links sit in one rounded track; the active one is tinted with the page accent. */

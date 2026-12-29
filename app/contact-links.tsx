@@ -75,7 +75,7 @@ export default function ContactLinks({ emailUser, emailDomain }: { emailUser: st
 
   return (
     <div className="grid min-w-0 gap-3">
-      <div className="surface-card-interactive group relative flex min-w-0 items-center rounded-xl border-line-default">
+      <div className="surface-card-interactive relative flex min-w-0 items-center rounded-xl border-line-default hover:border-line-strong">
         {assembled ? (
           <a href={`mailto:${email}`} className={rowClass}>
             <RowBody email icon={<Icon name="email" className={fineIcon} />} label="Email" value={email} arrow="external" />
@@ -96,7 +96,7 @@ export default function ContactLinks({ emailUser, emailDomain }: { emailUser: st
               void copyEmail();
             }}
             className={`pointer-events-auto inline-flex min-h-6 shrink-0 items-center justify-center gap-1 rounded-md border px-2 text-sm font-medium transition-colors duration-150 ease-out sm:min-h-8 sm:min-w-[5.25rem] sm:rounded-lg sm:px-3 ${look}`}
-            aria-live="polite"
+            data-copy-email=""
           >
             {label}
             {copyState === "copied" ? <Icon name="check" className="h-3.5 w-3.5" /> : null}

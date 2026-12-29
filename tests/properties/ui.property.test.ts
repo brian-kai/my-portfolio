@@ -53,6 +53,9 @@ test("an absolute http(s) URL is always external, and a site path or fragment ne
       return !isExternalHref(`${path}${rest}`) && !isExternalHref(`#${path.slice(1)}`);
     }),
   );
+  for (const href of ["/a?x=.pdf", "/a#x.pdf", "/a?file=report.pdf#top"]) {
+    assert.equal(isExternalHref(href), false, href);
+  }
 });
 
 // ---------------------------------------------------------------------------------------------

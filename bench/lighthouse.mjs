@@ -50,7 +50,12 @@ async function report(url, attempts = 3) {
 
 async function audit(url) {
   const { categories, audits } = await report(url);
-  const scores = Object.fromEntries(Object.entries(categories).map(([name, { score }]) => [name, Math.round(score * 100)]));
+  const scores = Object.fromEntries(
+    Object.entries(categories).map(([name, { score }]) => {
+      if (typeof score !== "number") throw new Error(`Lighthouse returned ${score} score for ${name} on ${url}`);
+      return [name, Math.round(score * 100)];
+    }),
+  );
   const time = (name) => Math.round(audits[name].numericValue);
   return {
     ...scores,

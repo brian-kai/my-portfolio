@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 const accents = {
   emerald: { bar: "bg-emerald-400/90", value: "text-emerald-300", delta: "border-emerald-400/26 bg-emerald-400/10 text-emerald-300" },
   amber: { bar: "bg-amber-400/90", value: "text-amber-300", delta: "border-amber-400/26 bg-amber-400/10 text-amber-300" },
-  muted: { bar: "bg-zinc-400", value: "text-ink", delta: "" },
+  muted: { bar: "bg-zinc-400", value: "text-ink", delta: "border-line-default bg-white/[0.05] text-ink-secondary" },
 };
 
 type BarMetricProps = {

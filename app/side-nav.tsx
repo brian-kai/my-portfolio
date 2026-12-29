@@ -1,7 +1,7 @@
 "use client";
 
 import { sideNavLink } from "./home-layout";
-import { scrollToSection } from "./scroll-to-section";
+import { isModifiedClick, scrollToSection } from "./scroll-to-section";
 import type { SectionLink } from "./site-links";
 import { useActiveSection } from "./use-active-section";
 
@@ -25,6 +25,7 @@ export default function SideNav({ items }: { items: readonly SectionLink[] }) {
             <a
               href={item.href}
               onClick={(event) => {
+                if (isModifiedClick(event)) return;
                 event.preventDefault();
                 scrollToSection(item.href);
               }}

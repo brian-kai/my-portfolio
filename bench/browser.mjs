@@ -124,14 +124,24 @@ async function load(browser, baseUrl, path) {
       await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     }
     let scriptBytes = 0;
-    page.on("response", async (response) => {
+    const pendingSizes = [];
+    page.on("response", (response) => {
       if (response.request().resourceType() !== "script") return;
-      const size = Number(response.headers()["content-length"] ?? 0) || (await response.body().catch(() => Buffer.alloc(0))).length;
-      scriptBytes += size;
+      pendingSizes.push(
+        response.request().sizes()
+          .then(({ responseBodySize }) => {
+            const size = responseBodySize > 0 ? responseBodySize : Number(response.headers()["content-length"] ?? 0);
+            scriptBytes += size;
+          })
+          .catch(() => {
+            scriptBytes += Number(response.headers()["content-length"] ?? 0);
+          }),
+      );
     });
     // A fresh client IP per load, so the proxy's limiter never answers in place of the page.
     await page.setExtraHTTPHeaders({ "x-forwarded-for": nextClientIp() });
     await page.goto(`${baseUrl}${path}`, { waitUntil: "networkidle" });
+    await Promise.all(pendingSizes);
     const timing = await page.evaluate(() => {
       const [nav] = performance.getEntriesByType("navigation");
       return { ttfb: nav.responseStart, domContentLoaded: nav.domContentLoadedEventEnd, load: nav.loadEventEnd };

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./components/icons";
 import ResumeButton from "./resume-button";
-import { findActiveSection, scrollToSection } from "./scroll-to-section";
+import { findActiveSection, isModifiedClick, scrollToSection } from "./scroll-to-section";
 import type { SectionLink } from "./site-links";
 import { useDialog } from "./use-dialog";
 
@@ -55,6 +55,7 @@ export default function MobileMenu({ items, title = "Menu", back }: MobileMenuPr
     event: React.MouseEvent<HTMLAnchorElement>,
     href: string,
   ) => {
+    if (isModifiedClick(event)) return;
     event.preventDefault();
     setActiveHref(href);
     setIsOpen(false);
@@ -91,7 +92,7 @@ export default function MobileMenu({ items, title = "Menu", back }: MobileMenuPr
             className="drawer-panel absolute bottom-3 left-3 top-3 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col overflow-y-auto rounded-2xl border border-line-default bg-surface/95 p-5 shadow-[var(--shadow-modal)] backdrop-blur-xl"
           >
             <div className="flex items-center justify-between gap-4 border-b border-line-subtle pb-4">
-              <p className="mono-label text-[rgb(var(--accent)/0.92)]">{title}</p>
+              <p className="mono-label mono-label-accent">{title}</p>
               <button
                 ref={closeButtonRef}
                 type="button"

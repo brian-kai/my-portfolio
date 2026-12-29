@@ -102,7 +102,10 @@ test("with a mouse, resting on a skill previews it, leaving restores the selecti
           under = preview = null;
         } else {
           if (action.do === "press Escape") await page.keyboard.press("Escape");
-          else if (action.do === "press Enter on") await chip(target).press("Enter");
+          else if (action.do === "press Enter on") {
+            await chip(target).press("Enter");
+            under = await page.evaluate(() => document.querySelector("#skills button[aria-pressed]:hover")?.textContent?.trim() ?? null);
+          }
           else if (action.do === "click clear") {
             if (!selected) continue;
             await page.locator('#skills button[aria-label^="清除選取"]').click();

@@ -76,6 +76,14 @@ function hold(href: string, section: HTMLElement) {
  * fixed nav exactly where a plain #hash link would put it. The URL is replaced rather
  * than pushed, so Back leaves the page instead of stepping through sections.
  */
+export const isModifiedClick = (event: {
+  button: number;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+}) => event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey;
+
 export function scrollToSection(href: string) {
   const section = document.querySelector<HTMLElement>(href);
   if (!section) return;

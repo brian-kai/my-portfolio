@@ -109,7 +109,7 @@ export default function StudentAssociationPage() {
         <ol data-reveal-group className="mt-8 grid gap-4 md:grid-cols-3">
           {ledEvents.map((event) => (
             <li key={event.title} className="surface-card flex flex-col p-5 md:p-6">
-              <span className="pill pill-gold px-3 py-1 text-sm font-semibold">
+              <span className="pill pill-gold pill-lg">
                 {event.role}
               </span>
               <h3 className="card-title mt-4 text-xl leading-snug">{words(event.title)}</h3>
@@ -152,7 +152,7 @@ export default function StudentAssociationPage() {
           className="surface-panel mt-8 grid overflow-hidden md:grid-cols-[20rem_minmax(0,1fr)]"
         >
           <div className="paper-mat flex items-center justify-center border-b border-line-subtle md:border-b-0 md:border-r">
-            <div className="w-full max-w-[340px] shadow-[0_8px_24px_rgb(0_0_0/0.32)]">
+            <div className="w-full max-w-[340px] shadow-[var(--shadow-paper)]">
               <LightboxImage
                 image={studentAssociationAward}
                 alt="系學會服務獎狀"

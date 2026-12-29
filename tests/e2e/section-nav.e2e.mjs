@@ -134,7 +134,7 @@ test("scrolling the homepage replaces the active hash without another scroll or 
       assert.equal(state.query, "?source=portfolio", where);
       assert.equal(state.length, length, where);
       assert.equal(state.y, top, where);
-      if (id === "about") assert.ok(["", "#about"].includes(state.hash), where);
+      if (id === "about") assert.equal(state.hash, "", where);
       else assert.equal(state.hash, "#" + id, where);
       if (width >= 1024) assert.equal(state.active, "#" + id, where);
     }
@@ -183,7 +183,7 @@ test("scrolling detail pages syncs the active hash via replaceState and preserve
         const where = `${route} ${id}`;
         assert.equal(state.length, length, where);
         assert.equal(state.y, top, where);
-        if (id === "overview") assert.ok(["", "#overview"].includes(state.hash), where);
+        if (id === "overview") assert.equal(state.hash, "", where);
         else assert.equal(state.hash, `#${id}`, where);
         assert.equal(state.active, `#${id}`, where);
       }

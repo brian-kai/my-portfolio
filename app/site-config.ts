@@ -36,3 +36,19 @@ export function pageMetadata(path: string, title: string, description: string): 
     twitter: { card: "summary_large_image", title: fullTitle, description, images: [{ url: "/twitter-image", ...shareImage }] },
   };
 }
+export function statusMetadata(title: string, description: string): Metadata {
+  const fullTitle = `${title}${titleSuffix}`;
+  return {
+    title: { absolute: fullTitle },
+    description,
+    openGraph: {
+      title: fullTitle,
+      description,
+      siteName,
+      type: "website",
+      locale: "zh_TW",
+      images: [{ url: "/opengraph-image", ...shareImage }],
+    },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: [{ url: "/twitter-image", ...shareImage }] },
+  };
+}

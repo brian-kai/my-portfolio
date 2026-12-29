@@ -79,15 +79,22 @@ export default function ImageLightboxGallery({
     <>
       <div className={`grid ${proofs ? `gap-4 ${proofs.columns}` : ""} ${className}`}>
         {items.map((item, index) => (
-          <button
+          <div
             key={item.title}
-            type="button"
-            onClick={() => setSelectedIndex(index)}
             data-tone={amber ? "amber" : undefined}
-            className={`pressable surface-card-interactive group flex h-full cursor-zoom-in flex-col overflow-hidden text-left ${
-              amber ? "outline-amber-300 hover:border-amber-300/45" : ""
+            className={`pressable surface-card-interactive group relative flex h-full flex-col overflow-hidden text-left ${
+              amber ? "hover:border-amber-300/45" : ""
             } ${nested ? "" : "rounded-2xl"}`}
           >
+            <button
+              type="button"
+              onClick={() => setSelectedIndex(index)}
+              data-gallery-trigger=""
+              aria-label={`${actionLabel}：${item.title}`}
+              className={`absolute inset-0 z-10 cursor-zoom-in -outline-offset-2 ${
+                amber ? "outline-amber-300" : ""
+              } ${nested ? "rounded-[var(--radius-card)]" : "rounded-2xl"}`}
+            />
             {item.paper ? (
               <div className="paper-mat relative aspect-[3/4] w-full border-b border-line-subtle">
                 {/* The page as large as its box allows, whichever way it is tighter. That follows from the
@@ -98,7 +105,7 @@ export default function ImageLightboxGallery({
                     alt={item.alt ?? item.title}
                     sizes={proofs?.paperSizes}
                     style={{ width: `min(100cqw, ${item.image.width / item.image.height} * 100cqh)` }}
-                    className="paper h-auto rounded-md shadow-[0_8px_24px_rgb(0_0_0/0.32)] motion-safe:group-hover:scale-[1.02]"
+                    className="paper h-auto rounded-md shadow-[var(--shadow-paper)] motion-safe:group-hover:scale-[1.02]"
                   />
                 </div>
                 <ZoomCue />
@@ -134,7 +141,7 @@ export default function ImageLightboxGallery({
                 {actionLabel} <Arrow />
               </span>
             </div>
-          </button>
+          </div>
         ))}
       </div>
 

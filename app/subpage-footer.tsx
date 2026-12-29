@@ -24,7 +24,7 @@ export default function SubpageFooter({ path }: { path: DetailPath }) {
                   href={href}
                   className="surface-card-interactive pressable group flex h-full flex-col p-5 md:p-6"
                 >
-                  <span className="mono-label text-[rgb(var(--accent)/0.92)]">{page.kind}</span>
+                  <span className="mono-label mono-label-accent">{page.kind}</span>
                   <span className="card-title mt-2.5 leading-snug md:text-xl">{words(page.title)}</span>
                   <span className="mt-2 text-sm leading-6 text-ink-secondary">{words(page.note)}</span>
                   <span className="link-arrow mt-auto pt-5">
@@ -38,7 +38,7 @@ export default function SubpageFooter({ path }: { path: DetailPath }) {
 
         <div className="surface-panel mt-5 flex flex-col gap-5 p-5 md:flex-row md:items-center md:justify-between md:p-6">
           <div className="min-w-0">
-            <p className="mono-label text-[rgb(var(--accent)/0.92)]">Next step</p>
+            <p className="mono-label mono-label-accent">Next step</p>
             <p className="text-phrase mt-1.5 text-[15px] leading-7 text-ink">
               {phrases("想進一步了解這段經歷，或有合適的機會？歡迎直接與我聯繫。")}
             </p>

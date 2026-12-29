@@ -3,11 +3,13 @@ import Link from "next/link";
 import Arrow from "./arrow-icon";
 import { words } from "./components/words";
 import PageReveal from "./page-reveal";
+import { statusMetadata } from "./site-config";
 import StatusPage from "./status-page";
 
-export const metadata: Metadata = {
-  title: "找不到頁面",
-};
+export const metadata: Metadata = statusMetadata(
+  "找不到頁面",
+  "網址可能打錯了，或是這個頁面已經搬家。可以回到首頁，或從下面的入口繼續看。",
+);
 
 // Where a lost visitor most likely wanted to go.
 const destinations: { href: Route; label: string; note: string }[] = [
@@ -22,7 +24,7 @@ export default function NotFound() {
   return (
     <StatusPage>
       <PageReveal />
-      <p className="mono-label text-[rgb(var(--accent)/0.92)]">Error 404</p>
+      <p className="mono-label mono-label-accent">Error 404</p>
       <h1 className="page-title mt-4">
         找不到這個頁面
       </h1>

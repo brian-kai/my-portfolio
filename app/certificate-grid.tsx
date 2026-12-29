@@ -43,7 +43,7 @@ const keepTogether = (text: string) => text.replace(/ /g, "\u00a0");
 function Sheet({ certificate }: { certificate: Certificate }) {
   return (
     <div className="paper-mat pointer-events-none relative self-start rounded-lg border border-line-subtle sm:self-auto sm:rounded-none sm:border-0 sm:border-b">
-      <div className="paper aspect-[22/17] overflow-hidden rounded-[0.3125rem] bg-white shadow-[0_8px_24px_rgb(0_0_0/0.32)] motion-safe:group-hover:scale-[1.02] sm:rounded-md">
+      <div className="paper aspect-[22/17] overflow-hidden rounded-[0.3125rem] bg-white shadow-[var(--shadow-paper)] motion-safe:group-hover:scale-[1.02] sm:rounded-md">
         <Image
           src={certificate.thumbnail ?? certificate.image}
           alt={`${certificate.title} 證書`}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import fc from "fast-check";
-import { laidOut, launchBrowser, nextClientIp, nextPaint, startServer } from "./harness.mjs";
+import { CARD_VIEWER_TRIGGER, laidOut, launchBrowser, nextClientIp, nextPaint, startServer } from "./harness.mjs";
 
 let server, browser;
 before(async () => {
@@ -13,7 +13,7 @@ after(async () => {
   await server?.stop();
 });
 
-async function home(t, width) {
+async function home(t, width, path = "/") {
   const page = await browser.newPage({
     viewport: { width, height: width < 768 ? 844 : 900 },
     extraHTTPHeaders: { "x-forwarded-for": nextClientIp() },
@@ -26,11 +26,13 @@ async function home(t, width) {
     await page.close();
     assert.deepEqual(errors, []);
   });
-  await page.goto(server.baseUrl);
+  await page.goto(`${server.baseUrl}${path}`, { waitUntil: path === "/" ? "load" : "networkidle" });
   await laidOut(page);
   // Network idle can precede hydration. Contact installs this link on the frame
   // after mount, once the homepage effects (including Escape) are registered.
-  await page.locator('#contact a[href^="mailto:"]').waitFor({ state: "attached" });
+  if (path === "/" || path.startsWith("/#")) {
+    await page.locator('#contact a[href^="mailto:"]').waitFor({ state: "attached" });
+  }
   return page;
 }
 
@@ -91,7 +93,7 @@ test("zoom limits, drag without click, reset, Escape and reopen", async (t) => {
     return img?.sizes.endsWith("px") && img.complete && img.naturalWidth > 0;
   });
   const stage = dialog.locator('[class*="overflow-auto"]');
-  const zoom = () => dialog.locator('[aria-label^="目前縮放"]').textContent();
+  const zoom = () => dialog.locator("[data-zoom-level]").textContent();
   await trigger.click();
   await ready();
   const opening = await zoom();
@@ -128,7 +130,7 @@ test("zoom limits, drag without click, reset, Escape and reopen", async (t) => {
 
 test("only the latest clipboard attempt can announce a result, and feedback expires", async t => {
   const page = await home(t, 375);
-  const button = page.locator("#contact button[aria-live]");
+  const button = page.locator("#contact button[data-copy-email]");
   const notices = page.getByRole("button", { name: "關閉通知" });
   const idle = await button.textContent();
   await page.evaluate(() => {
@@ -160,7 +162,7 @@ test("only the latest clipboard attempt can announce a result, and feedback expi
 
 test("without a working clipboard, both copy buttons say so, recover, and leave the address one click away", async t => {
   const page = await home(t, 1440);
-  const contact = page.locator("#contact button[aria-live]");
+  const contact = page.locator("#contact button[data-copy-email]");
   const sidebar = page.getByRole("button", { name: "複製 Email 地址", exact: true });
   const notices = page.getByRole("button", { name: "關閉通知" });
   const idle = await contact.textContent();
@@ -177,7 +179,7 @@ test("without a working clipboard, both copy buttons say so, recover, and leave 
     }
   }
   assert.match(await page.locator('#contact a[href*="@"]').getAttribute("href"), /^mailto:/);
-  await page.waitForFunction(text => document.querySelector("#contact button[aria-live]").textContent === text, idle);
+  await page.waitForFunction(text => document.querySelector("#contact button[data-copy-email]").textContent === text, idle);
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: text => { window.copied = text; return Promise.resolve(); } } }));
   await sidebar.click();
   await page.getByText("已複製 Email 地址").waitFor();
@@ -185,10 +187,8 @@ test("without a working clipboard, both copy buttons say so, recover, and leave 
 });
 
 test("a zoomed image can be panned from the keyboard, and the arrow keys change image everywhere else", async t => {
-  const page = await home(t, 1440);
-  await page.goto(`${server.baseUrl}/conference`, { waitUntil: "networkidle" });
-  await laidOut(page);
-  await page.locator("main button.surface-card-interactive").first().click();
+  const page = await home(t, 1440, "/conference");
+  await page.locator(CARD_VIEWER_TRIGGER).first().click();
   const dialog = page.getByRole("dialog");
   const stage = dialog.locator('[class*="overflow-auto"]');
   const place = () => stage.evaluate(el => ({ focused: el === document.activeElement, left: el.scrollLeft, top: el.scrollTop }));
@@ -245,14 +245,13 @@ test("Back preserves an expanded timeline even without session storage", async t
 });
 
 test("a malformed fragment cannot break hydration", async t => {
-  const page = await home(t, 375);
-  await page.goto(server.baseUrl + "/#%E0%A4", { waitUntil: "networkidle" });
-  await page.reload({ waitUntil: "networkidle" });
+  const page = await home(t, 375, "/#%E0%A4");
   assert.equal(await page.locator("#projects").isVisible(), true);
 });
 
-test("重新嘗試 on the error page fetches the page again and shows it", async () => {
+test("重新嘗試 on the error page fetches the page again and shows it", async (t) => {
   const page = await browser.newPage({ extraHTTPHeaders: { "x-forwarded-for": nextClientIp() } });
+  t.after(() => page.close());
   // The page asks the browser whether it has a mouse (card-spotlight.tsx), which fails while `broken` is set.
   await page.addInitScript(() => {
     const { matchMedia } = window;
@@ -273,13 +272,12 @@ test("重新嘗試 on the error page fetches the page again and shows it", async
   );
   await Promise.all([fetchedAgain, retry.click()]);
   await page.locator("#contact").waitFor();
-  await page.close();
 });
 
 test("keyboard focus is visible and reduced motion disables animated transitions", async t => {
   const page = await home(t, 1440);
   await page.keyboard.press("Tab");
-  for (const selector of ["#skills button[aria-pressed]", "#experience button[aria-pressed]", "#contact button[aria-live]"]) {
+  for (const selector of ["#skills button[aria-pressed]", "#experience button[aria-pressed]", "#contact button[data-copy-email]"]) {
     const button = page.locator(selector).first();
     await button.focus();
     const visible = await button.evaluate(el => {

@@ -137,7 +137,7 @@ export default function ConferencePage() {
           <div className="flex flex-col gap-4">
             <StatStrip items={stats} />
             <div className="surface-panel p-5 md:p-6">
-              <p className="mono-label text-[rgb(var(--accent)/0.92)]">Case study &amp; poster</p>
+              <p className="mono-label mono-label-accent">Case study &amp; poster</p>
               <p className="mt-2 text-sm leading-7 text-ink-secondary">
                 {words("研究動機、方法與三個實驗的完整內容，整理在案例頁。")}
               </p>
@@ -155,7 +155,7 @@ export default function ConferencePage() {
           <div className="surface-panel overflow-hidden">
             <div className="flex items-center justify-between gap-4 border-b border-line-subtle px-4 py-3 sm:px-5">
               <span className="mono-label text-balance">Quick jump · Awards index</span>
-              <span className="mono-label whitespace-nowrap text-[rgb(var(--accent)/0.92)] tabular-nums">
+              <span className="mono-label mono-label-accent whitespace-nowrap tabular-nums">
                 2025–2026
               </span>
             </div>

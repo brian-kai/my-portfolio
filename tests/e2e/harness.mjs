@@ -72,7 +72,7 @@ export async function launchBrowser(options) {
 
 export const DRAWER_TRIGGER = '[aria-label="開啟導覽選單"]';
 export const ZOOM_TRIGGER = 'main button[aria-label^="放大檢視"]';
-export const CARD_VIEWER_TRIGGER = 'main button[aria-label^="查看證書"], main button.surface-card-interactive';
+export const CARD_VIEWER_TRIGGER = 'main button[aria-label^="查看證書"], main button[aria-label^="查看證明"], main button[data-gallery-trigger]';
 export const VIEWER_TRIGGER = `${ZOOM_TRIGGER}, ${CARD_VIEWER_TRIGGER}`;
 
 /** Waits two animation frames so scroll anchoring, layout, and keyboard focus settle. */

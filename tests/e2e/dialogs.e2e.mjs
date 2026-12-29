@@ -154,7 +154,7 @@ test("every viewer shows the whole image at fit, and enlarges it by what the zoo
           const { paddingLeft, borderLeftWidth } = getComputedStyle(image);
           return {
             width: image.getBoundingClientRect().width - 2 * (parseFloat(paddingLeft) + parseFloat(borderLeftWidth)),
-            says: Number(document.querySelector('[role="dialog"] [aria-label^="目前縮放"]').textContent.replace("%", "")) / 100,
+            says: Number(document.querySelector('[role="dialog"] [data-zoom-level]').textContent.replace("%", "")) / 100,
             title: document.querySelector('[role="dialog"] h2').textContent,
             // How far it can be scrolled, and so how much of the image is out of sight.
             hidden: [image.parentElement.scrollWidth - image.parentElement.clientWidth, image.parentElement.scrollHeight - image.parentElement.clientHeight],

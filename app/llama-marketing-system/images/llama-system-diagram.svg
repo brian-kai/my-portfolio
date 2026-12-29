@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" id="still" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
   <title id="title">LLaMA 3 個人化產品行銷文案生成系統架構</title>
-  <desc id="desc">產品描述、消費者評論與行銷文案資料，經消費者偏好分析（TextRank、LDA、K-Means）與語義偏好分析（SBERT、UMAP、HDBSCAN、OpenAI 資料增強），匯入以 QLoRA 微調的 LLaMA 3 8B 生成個人化文案，評估結果 BLEU-3 18.92、BLEU-4 14.44、METEOR 23.62。</desc>
+  <desc id="desc">產品描述、消費者評論與行銷文案資料，經消費者偏好分析（TextRank、LDA、K-Means）與語意偏好分析（SBERT、UMAP、HDBSCAN、OpenAI 資料增強），匯入以 QLoRA 微調的 LLaMA 3 8B 生成個人化文案，評估結果 BLEU-3 18.92、BLEU-4 14.44、METEOR 23.62。</desc>
   <defs>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M40 0H0V40" fill="none" stroke="#94a3b8" stroke-opacity="0.07" stroke-width="1"/>
@@ -60,7 +60,8 @@
   <text x="138" y="484" text-anchor="middle" font-size="17" class="muted">Amazon · Walmart · eBay</text>
 
   <!-- Bus from sources to modules -->
-  <path class="link" d="M240 221H262M240 319H262M240 417H262M262 221V417"/>
+  <path class="link" d="M240 221H262M240 319H262M240 417H262"/>
+  <path class="link" d="M262 215V425" stroke-linecap="square"/>
   <path class="link" d="M262 215H278" marker-end="url(#arrow)"/>
   <path class="link" d="M262 425H278" marker-end="url(#arrow)"/>
 
@@ -83,7 +84,7 @@
   <!-- Module 02 -->
   <rect class="card" x="284" y="338" width="414" height="174" rx="14"/>
   <text x="306" y="378" class="mono" font-size="19" font-weight="700" fill="#6ee7b7">02</text>
-  <text x="342" y="379" font-size="24" font-weight="800">語義偏好分析</text>
+  <text x="342" y="379" font-size="24" font-weight="800">語意偏好分析</text>
   <g>
     <rect class="pill" x="302" y="406" width="112" height="44" rx="8"/>
     <text x="358" y="434" text-anchor="middle" class="pill-text">SBERT</text>
@@ -99,7 +100,7 @@
   <!-- Modules into core -->
   <path class="link" d="M698 215C716 215 716 285 732 285" marker-end="url(#arrow)"/>
   <path class="link" d="M698 425C716 425 716 355 732 355" marker-end="url(#arrow)"/>
-  <path class="flow" d="M240 319H262V221M262 319V417M262 215H284M262 425H284M698 215C716 215 716 285 738 285M698 425C716 425 716 355 738 355M960 320H1006"/>
+  <path class="flow" d="M240 319H262V215M262 319V425M262 215H284M262 425H284M698 215C716 215 716 285 738 285M698 425C716 425 716 355 738 355M960 320H1006"/>
 
   <!-- Core: LLaMA 3 -->
   <rect x="738" y="200" width="222" height="236" rx="20" fill="url(#coreFill)" stroke="url(#coreStroke)" stroke-width="2.5"/>
