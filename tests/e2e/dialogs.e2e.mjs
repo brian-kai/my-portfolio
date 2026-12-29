@@ -67,7 +67,7 @@ test("viewers and drawer: however opened and closed, one at a time, and closing 
     const [visits] = fc.sample(fc.array(visit, { minLength: 5, maxLength: 7 }), { numRuns: 1, seed: Number(process.env.FC_SEED ?? 7) + cases.findIndex((item) => item.path === path && item.width === width) });
     for (const { trigger, open, compose, wait, close } of visits) {
       const button = triggers.nth(trigger);
-      const step = `${path} @${width}: ${(await button.getAttribute("aria-label")) ?? (await button.locator("h3").innerText())}, ${open}, ${wait ? "" : "at once "}${close}`;
+      const step = `${path} @${width}: ${(await button.getAttribute("aria-label")) ?? (await button.locator("h3, .card-title").innerText())}, ${open}, ${wait ? "" : "at once "}${close}`;
       await button.scrollIntoViewIfNeeded();
       // Measure from where the reader activates the control, after keyboard focus has moved.
       if (open !== "click") await button.focus();

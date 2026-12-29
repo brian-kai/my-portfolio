@@ -435,7 +435,7 @@ export default function Home() {
                         <DateRange value={item.date} />
                       </span>
                     </span>
-                    <span className="card-title mt-3 leading-snug">{item.title}</span>
+                    <span className="card-title mt-3 leading-snug">{words(item.title)}</span>
                     <span className="mt-1.5 text-sm leading-6 text-ink-secondary">
                       {typeof item.detail === "string" ? words(item.detail) : item.detail}
                     </span>
@@ -460,8 +460,6 @@ export default function Home() {
                     ) : (
                       <ZoomButton
                         items={item.proofs}
-                        action="查看證明"
-                        alt={item.title}
                         className={`${cardClass} pressable group w-full text-left`}
                       >
                         {body}

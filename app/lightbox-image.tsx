@@ -20,7 +20,8 @@ export function ZoomBadge() {
 type ZoomButtonProps = {
   /** What the viewer shows. */
   items: ProofViewerItem[];
-  alt: string;
+  /** Accessible label for image/icon-only triggers; omit when children already supply visible text. */
+  alt?: string;
   action?: string;
   className: string;
   children: ReactNode;
@@ -31,7 +32,13 @@ export function ZoomButton({ items, alt, action = "放大檢視", className, chi
   const [index, setIndex] = useState<number | null>(null);
   return (
     <>
-      <button type="button" onClick={() => setIndex(0)} aria-label={`${action}：${alt}`} className={`cursor-zoom-in ${className}`}>
+      <button
+        type="button"
+        onClick={() => setIndex(0)}
+        aria-label={alt ? `${action}：${alt}` : undefined}
+        data-viewer-button={alt ? undefined : ""}
+        className={`cursor-zoom-in ${className}`}
+      >
         {children}
       </button>
       {index !== null ? <ProofViewer currentIndex={index} items={items} onIndexChange={setIndex} onClose={() => setIndex(null)} /> : null}
