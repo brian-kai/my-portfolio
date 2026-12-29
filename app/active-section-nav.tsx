@@ -1,6 +1,6 @@
 "use client";
 
-import { scrollToSection } from "./scroll-to-section";
+import { isModifiedClick, scrollToSection } from "./scroll-to-section";
 import type { SectionLink } from "./site-links";
 import { useActiveSection } from "./use-active-section";
 
@@ -15,6 +15,7 @@ export default function ActiveSectionNav({ items }: { items: readonly SectionLin
           key={item.href}
           href={item.href}
           onClick={(event) => {
+            if (isModifiedClick(event)) return;
             event.preventDefault();
             scrollToSection(item.href);
           }}

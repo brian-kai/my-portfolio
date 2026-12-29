@@ -39,7 +39,13 @@ function ToastCard({ id, message, tone, dismiss }: Toast & { id: number; dismiss
     >
       <Icon name={tone} className={`mx-0.5 h-4 w-4 ${icon}`} />
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
-      <p className="min-w-0 flex-1 text-sm font-medium leading-5 text-ink [overflow-wrap:anywhere]">{message}</p>
+      <p
+        aria-live="polite"
+        aria-atomic="true"
+        className="min-w-0 flex-1 text-sm font-medium leading-5 text-ink [overflow-wrap:anywhere]"
+      >
+        {message}
+      </p>
       <button
         type="button"
         onClick={() => dismiss(id)}
@@ -58,7 +64,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const show = useCallback((toast: Toast) => {
     const id = ++lastId.current;
-    setToasts((shown) => [...shown.slice(1 - MAX_TOASTS), { ...toast, id }]);
+    setToasts((shown) => [...(MAX_TOASTS > 1 ? shown.slice(1 - MAX_TOASTS) : []), { ...toast, id }]);
   }, []);
   const dismiss = useCallback((id: number) => setToasts((shown) => shown.filter((toast) => toast.id !== id)), []);
 
@@ -66,8 +72,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext value={show}>
       {children}
       <div
-        aria-live="polite"
-        aria-atomic="true"
+        data-toast-region=""
         className="z-toast pointer-events-none fixed bottom-5 right-5 flex w-[min(22rem,calc(100vw-2.5rem))] flex-col gap-2.5"
       >
         {toasts.map((toast) => (

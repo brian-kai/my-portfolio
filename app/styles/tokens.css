@@ -14,6 +14,7 @@
   --accent-strong: 110 231 183;  /* #6ee7b7 */
   --accent-soft: rgb(var(--accent) / 0.11);
   --accent-border: rgb(var(--accent) / 0.34);
+  --accent-pill-text: #a7f3d0;
   --gold-text: #fcd34d;
 
   /* 1px Hairline Border Hierarchy */
@@ -54,6 +55,7 @@
   --accent-strong: 253 224 128;  /* #fde080 */
   --accent-soft: rgb(var(--accent) / 0.11);
   --accent-border: rgb(var(--accent) / 0.34);
+  --accent-pill-text: #fde68a;
   --border-subtle: rgb(255 244 214 / 0.09);
   --border-default: rgb(255 244 214 / 0.14);
   --border-strong: rgb(255 244 214 / 0.24);
@@ -112,6 +114,8 @@ html[data-opening] main section:not(#about, #overview) {
    ones. */
 @custom-variant lg-short (@media (min-width: 64rem) and (max-height: 56rem));
 @custom-variant lg-shorter (@media (min-width: 64rem) and (max-height: 47.5rem));
+/* A zoomable card or button that is hovered or focused (either .group itself or its direct overlay <button>). */
+@custom-variant group-active (:is(.group:hover, .group:focus-visible, .group:has(> button:focus-visible)) &);
 
 ::selection {
   background: rgb(var(--accent) / 0.24);

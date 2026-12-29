@@ -66,11 +66,14 @@ test("a control that shows only an icon has an aria-label, at rest and with the 
       await page.keyboard.press("Escape");
       await page.getByRole("dialog").waitFor({ state: "detached" });
     }
-    for (const copy of await page.locator('#contact button[aria-live], [aria-label="複製 Email 地址"]').filter({ visible: true }).all()) {
+    for (const copy of await page.locator('#contact button[data-copy-email], [aria-label="複製 Email 地址"]').filter({ visible: true }).all()) {
       await copy.click();
-      await page.getByRole("button", { name: "關閉通知" }).first().waitFor();
+      const dismiss = page.getByRole("button", { name: "關閉通知" });
+      await dismiss.waitFor();
       await check("notice");
-      await axe("notice", "[aria-live]");
+      await axe("notice", "[data-toast-region]");
+      await dismiss.click();
+      await dismiss.waitFor({ state: "detached" });
     }
     await page.context().close();
   });

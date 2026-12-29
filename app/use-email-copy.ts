@@ -14,7 +14,7 @@ export function useEmailCopy(emailUser: string, emailDomain: string) {
 
   useEffect(() => {
     return () => {
-      latestAttempt.current = 0;
+      latestAttempt.current += 1;
       if (resetTimer.current !== null) {
         window.clearTimeout(resetTimer.current);
         resetTimer.current = null;

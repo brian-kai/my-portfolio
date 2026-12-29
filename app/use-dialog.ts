@@ -54,9 +54,9 @@ export function useDialog({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     // For each frame of an animation behind it, the browser would blur the whole window again.
-    const moving = document.getAnimations().filter(({ effect }) => {
+    const moving = document.getAnimations().filter(({ effect, playState }) => {
       const target = effect instanceof KeyframeEffect ? effect.target : null;
-      return effect?.getTiming().iterations === Infinity && !dialog.current?.contains(target);
+      return playState === "running" && effect?.getTiming().iterations === Infinity && !dialog.current?.contains(target);
     });
     for (const animation of moving) animation.pause();
     const focusFrame = window.requestAnimationFrame(() => initialFocus.current?.focus());

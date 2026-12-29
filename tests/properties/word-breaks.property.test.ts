@@ -37,12 +37,18 @@ function lineEnds(text: string): Set<number> {
 }
 
 /** The words of `text` that some line can end inside of. */
-const splitWords = (text: string, words: string[]) =>
-  words.filter((word) => {
-    const start = text.indexOf(word);
+const splitWords = (text: string, words: string[]) => {
+  const ends = Array.from(lineEnds(text));
+  return words.filter((word) => {
+    let start = text.indexOf(word);
     assert.notEqual(start, -1, `「${text}」 has no 「${word}」`);
-    return Array.from(lineEnds(text)).some((end) => end > start && end < start + word.length);
+    while (start !== -1) {
+      if (ends.some((end) => end > start && end < start + word.length)) return true;
+      start = text.indexOf(word, start + 1);
+    }
+    return false;
   });
+};
 
 test("the pieces of a text are the text again, and so is the marked string without its marks", () => {
   fc.assert(
@@ -127,7 +133,10 @@ test("a list of phrases breaks only between them", () => {
       assert.equal(parts.length, phrases.length);
       parts.forEach((part, index) => {
         assert.ok(!/\s(?=\S)/.test(part.replace(/\u00a0/g, "")), `a space inside 「${part}」 lets the line break there`);
-        assert.equal(part.replace(/\u2060/g, "").replace(/\u00a0/g, " ").trimEnd(), phrases[index].trimEnd());
+        assert.equal(
+          part.replace(/\u2060/g, "").replace(/\u00a0/g, " "),
+          `${phrases[index].trimEnd()}${phrases[index].endsWith(" ") ? " " : ""}`,
+        );
       });
     }),
   );

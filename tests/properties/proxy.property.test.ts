@@ -158,9 +158,10 @@ test("router requests leave the full page budget available, then pages return 42
 test("images are served without the proxy: they need no CSP and cannot use up a reader's budget", async () => {
   const { config } = await import("../../proxy");
   const runs = (path: string) => config.matcher.some((pattern) => new RegExp(`^${pattern}$`).test(path));
-  for (const path of ["/_next/image", "/_next/static", "/_next/static/chunks/app.js", "/favicon.ico"]) assert.ok(!runs(path), `the proxy runs on ${path}`);
+  for (const path of ["/_next/image", "/_next/static", "/_next/static/chunks/app.js", "/favicon.ico", "/icon.svg", "/apple-icon.png"]) assert.ok(!runs(path), `the proxy runs on ${path}`);
   for (const path of [
     "/", "/conference", "/api/x", "/.env", "/file/resume.pdf", "/opengraph-image",
     "/_next/staticfoo", "/_next/image-evil", "/favicon.ico.php", "/favicon.ico/.env", "/faviconXico",
+    "/icon.svg.php", "/icon.svg/.env", "/iconXsvg", "/apple-icon.png.php", "/apple-iconXpng",
   ]) assert.ok(runs(path), `the proxy skips ${path}`);
 });

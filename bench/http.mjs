@@ -11,10 +11,11 @@
 // nonce per request) and measures that too: the floor for any server that renders nonces.
 import http from "node:http";
 import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 const { values: options } = parseArgs({
@@ -98,11 +99,21 @@ async function startServer(args, cwd) {
   child.stdout.on("data", (chunk) => logs.push(String(chunk)));
   child.stderr.on("data", (chunk) => logs.push(String(chunk)));
   for (let started = Date.now(); ; await delay(100)) {
-    if (child.exitCode !== null || Date.now() - started > 30_000) throw new Error(`server failed to start\n${logs.join("")}`);
+    if (child.exitCode !== null || child.signalCode !== null || Date.now() - started > 30_000) {
+      throw new Error(`server failed to start\n${logs.join("")}`);
+    }
     const ready = await request("/robots.txt", {}).catch(() => null);
     if (ready?.status === 200) break;
   }
-  return { pid: child.pid, stop: () => child.kill("SIGTERM") };
+  return {
+    pid: child.pid,
+    async stop() {
+      child.kill("SIGTERM");
+      await new Promise((resolve) =>
+        child.exitCode === null && child.signalCode === null ? child.once("exit", resolve) : resolve(),
+      );
+    },
+  };
 }
 
 async function measure(server, scenario) {
@@ -166,18 +177,20 @@ try {
   ].filter((scenario) => !options.only || scenario.name.includes(options.only));
   for (const scenario of scenarios) results.push(await measure(next, scenario));
 } finally {
-  next.stop();
+  await next.stop();
 }
 
 if (options.floor) {
-  await delay(500); // let the port close
-  const page = join(mkdtempSync(join(tmpdir(), "bench-")), "home.html");
-  writeFileSync(page, home);
-  const floor = await startServer([new URL("./floor-server.mjs", import.meta.url).pathname, String(port), page]);
+  const floorDir = mkdtempSync(join(tmpdir(), "bench-"));
+  const page = join(floorDir, "home.html");
+  let floor;
   try {
+    writeFileSync(page, home);
+    floor = await startServer([fileURLToPath(new URL("./floor-server.mjs", import.meta.url)), String(port), page]);
     results.push(await measure(floor, { name: "home page, bare server + fresh nonce", path: "/" }));
   } finally {
-    floor.stop();
+    await floor?.stop();
+    rmSync(floorDir, { recursive: true, force: true });
   }
 }
 

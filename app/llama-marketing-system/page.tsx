@@ -175,14 +175,14 @@ export default function LlamaMarketingSystemPage() {
           <p className="eyebrow">Case study · Graduation research</p>
           <Link
             href="#awards"
-            className="pill pill-gold px-3 py-1 text-sm font-semibold"
+            className="pill pill-gold pill-lg"
           >
-            <StarIcon className="h-3.5 w-3.5" />
+            <StarIcon />
             <span>{`CIIE 2025 最佳論文 · ${llamaAwards.length} 項獎項`}</span>
           </Link>
         </div>
 
-        <h1 className="page-title mt-4 lg:text-[3.4rem]">
+        <h1 className="page-title page-title-lg mt-4">
           {words("LLaMA 3 個人化產品行銷文案生成系統")}
         </h1>
         <p className="lead text-phrase mt-5 max-w-3xl">
@@ -227,7 +227,7 @@ export default function LlamaMarketingSystemPage() {
         <ol className="mt-4 grid gap-4 md:grid-cols-3" data-reveal-group>
           {goals.map(([title, text], index) => (
             <li key={title} className="surface-card p-5">
-              <span className="mono-label inline-flex h-6 items-center rounded-md border border-[rgb(var(--accent)/0.22)] bg-[rgb(var(--accent)/0.035)] px-2 text-accent">
+              <span className="mono-label inline-flex h-6 items-center rounded-md border surface-accent-tint px-2 text-accent">
                 0{index + 1}
               </span>
               <p className="mt-3 font-semibold tracking-tight text-ink">{title}</p>

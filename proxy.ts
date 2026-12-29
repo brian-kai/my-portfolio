@@ -97,5 +97,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Static assets and optimized images need no CSP and must not count against a reader's budget.
-  matcher: ["/((?!_next/static(?:/|$)|_next/image(?:/|$)|favicon\\.ico$).*)"],
+  matcher: ["/((?!_next/static(?:/|$)|_next/image(?:/|$)|(?:favicon\\.ico|icon\\.svg|apple-icon\\.png)$).*)"],
 };

@@ -4,7 +4,7 @@ import { StarIcon } from "./icons";
 export default function AwardPill({ children }: { children: string }) {
   return (
     <span className="pill pill-gold rounded-md text-sm font-semibold">
-      <StarIcon className="h-3.5 w-3.5" />
+      <StarIcon />
       <span>{children}</span>
     </span>
   );

@@ -259,14 +259,27 @@ test("ICCCM is described as accepted for presentation, never as a publication", 
 });
 
 test("the Google Data Analytics certificate is never credited with R", () => {
+  const namesR = (item) => /^R(?:語言)?(?=$|[\s(（])/i.test(item.trim());
+  let matched = 0;
   for (const [path, { html }] of pages) {
     for (const block of textBlocks(html)) {
       const listed = /Google Data Analytics[^：:]*[：:]\s*(.+)$/.exec(block)?.[1];
       if (!listed) continue;
-      const items = listed.split(/[、,，/]/).map((item) => item.trim().split(/\s/)[0]);
-      assert.ok(!items.includes("R"), `${path}: "${block}" lists R`);
+      matched += 1;
+      const items = listed.split(/[、,，/]/);
+      assert.ok(!items.some(namesR), `${path}: "${block}" lists R`);
+    }
+    const certsSection = html.match(/<section\b[^>]*\bid="certificates"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+    for (const card of certsSection.split(/<li\b[^>]*class="[^"]*\bsurface-card-interactive\b[^"]*"[^>]*>/).slice(1)) {
+      const text = visibleText(card);
+      if (!/Google Data Analytics/.test(text) || !/Coursera/i.test(text)) continue;
+      matched += 1;
+      const tags = Array.from(card.matchAll(/<li\b[^>]*class="[^"]*\btag-chip\b[^"]*"[^>]*>([\s\S]*?)<\/li>/g), ([, tag]) => visibleText(tag));
+      assert.ok(tags.length > 0, `${path}: Google Data Analytics card has no tags`);
+      assert.ok(!tags.some(namesR), `${path}: Google Data Analytics card lists R (${tags.join(", ")})`);
     }
   }
+  assert.ok(matched >= 2, `expected at least 2 Google Data Analytics entries, found ${matched}`);
 });
 
 // Chinese copy takes full-width brackets（…）like the rest of its punctuation; the diagram had half-width ones.

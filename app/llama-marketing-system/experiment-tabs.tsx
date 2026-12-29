@@ -43,8 +43,8 @@ function MetricExperimentCard({ experiment, expanded }: { experiment: MetricExpe
           expanded ? "lg:grid-cols-4" : ""
         }`}
       >
-        {experiment.metrics.map(([value, label]) => (
-          <div key={value} className="flex flex-col bg-cell px-4 py-3.5">
+        {experiment.metrics.map(([value, label], index) => (
+          <div key={`${value}-${index}`} className="flex flex-col bg-cell px-4 py-3.5">
             <dt className="order-last mt-1 text-sm leading-5 text-ink-muted">{label}</dt>
             <dd className={`stat-value text-ink ${value.length > 7 ? "text-lg md:text-xl" : "text-xl md:text-2xl"}`}>{value}</dd>
           </div>

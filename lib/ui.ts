@@ -6,7 +6,7 @@
  * downloads a PDF as soon as its link scrolls into view.
  */
 export function isExternalHref(href: string): boolean {
-  return /^https?:/i.test(href) || /\.pdf(?:[?#]|$)/i.test(href);
+  return /^https?:/i.test(href) || /\.pdf$/i.test(href.split(/[?#]/, 1)[0]);
 }
 
 // Created on first use: constructing a Segmenter loads ICU's break data, about 15 ms of script in

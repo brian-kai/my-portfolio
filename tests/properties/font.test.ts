@@ -3,19 +3,26 @@ import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 
 const again = "Run python3 scripts/subset-font.py";
-const sources = await Promise.all(
-  (await readdir("app", { recursive: true }))
-    .filter((path) => /\.(tsx?|css)$/.test(path))
-    .map(async (path) => ({ path, text: await readFile(`app/${path}`, "utf8") })),
-);
+const sources = (
+  await Promise.all(
+    ["app", "components"].map(async (dir) =>
+      Promise.all(
+        (await readdir(dir, { recursive: true }))
+          .filter((entry) => /\.(tsx?|css)$/.test(entry))
+          .map(async (entry) => ({ path: `${dir}/${entry}`, text: await readFile(`${dir}/${entry}`, "utf8") })),
+      ),
+    ),
+  )
+).flat();
 
 test("the fonts were cut with every character of the site's own text", async () => {
   const covered = new Set(await readFile("app/fonts/characters.txt", "utf8"));
   const missing = new Set<string>();
-  for (const { path, text } of sources) {
-    if (path.endsWith(".css")) continue;
-    const written = text.replace(/\\u([0-9a-f]{4})/gi, (_, code: string) => String.fromCharCode(Number.parseInt(code, 16)));
-    for (const char of written) if (char.charCodeAt(0) > 127 && !covered.has(char)) missing.add(char);
+  for (const { text } of sources) {
+    const written = text.replace(/\\u\{([0-9a-f]+)\}|\\u([0-9a-f]{4})/gi, (_, braced?: string, quad?: string) =>
+      String.fromCodePoint(Number.parseInt(braced ?? quad!, 16)),
+    );
+    for (const char of written) if (char.codePointAt(0)! > 127 && !covered.has(char)) missing.add(char);
   }
   assert.deepEqual([...missing], [], `${again} for new characters`);
 });
@@ -23,7 +30,7 @@ test("the fonts were cut with every character of the site's own text", async () 
 // A browser draws a weight that a font lacks in the nearest one it has.
 test("the fonts have every weight the site sets", () => {
   const named = { thin: 100, extralight: 200, light: 300, normal: 400, medium: 500, semibold: 600, bold: 700, extrabold: 800, black: 900 };
-  const layout = sources.find(({ path }) => path === "layout.tsx")!.text;
+  const layout = sources.find(({ path }) => path === "app/layout.tsx")!.text;
   const ranges = Array.from(layout.matchAll(/weight: "(\d+) (\d+)"/g), ([, from, to]) => [Number(from), Number(to)]);
   assert.equal(ranges.length, 3);
   let set = 0;

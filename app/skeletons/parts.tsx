@@ -17,7 +17,7 @@ const marked = new Map<string, string>();
  * width: between words, as words() does, or for a list of phrases between those, as phrases() does.
  */
 export function TextLines({ text, className = "" }: { text: string | readonly string[]; className?: string }) {
-  const key = typeof text === "string" ? text : text.join("\n");
+  const key = typeof text === "string" ? `s:${text}` : `a:${JSON.stringify(text)}`;
   let content = marked.get(key);
   if (content === undefined) {
     content = typeof text === "string" ? withBreakMarks(text) : phraseBreakMarks(text);

@@ -23,6 +23,7 @@
   --shadow-card-hover: inset 0 1px 0 var(--surface-highlight-strong), 0 2px 6px rgb(0 0 0 / 0.45), 0 18px 40px -12px rgb(0 0 0 / 0.62);
   --shadow-panel: inset 0 1px 0 var(--surface-highlight), 0 20px 50px -16px rgb(0 0 0 / 0.6);
   --shadow-modal: inset 0 1px 0 var(--surface-highlight), 0 32px 84px -16px rgb(0 0 0 / 0.78);
+  --shadow-paper: 0 8px 24px rgb(0 0 0 / 0.32);
 
   /* Motion */
   --duration-fast: 150ms;
@@ -390,5 +391,12 @@
   .surface-card-interactive[data-tone="amber"]:hover,
   .surface-panel[data-spotlight][data-tone="amber"]:hover {
     border-color: rgb(251 191 36 / 0.45);
+  }
+}
+
+@layer utilities {
+  .surface-accent-tint {
+    border-color: rgb(var(--accent) / 0.22);
+    background-color: rgb(var(--accent) / 0.035);
   }
 }

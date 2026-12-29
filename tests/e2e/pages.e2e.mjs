@@ -363,6 +363,11 @@ test("a link brings its page whenever it is pressed, also while that page is sti
 
 // A link within a page has the browser write the history entry, and Next.js ignores Back to an entry without its state:
 // the address changed, and the page on screen stayed until a reload.
+const shownHeading = (page) =>
+  page.evaluate(
+    () => document.querySelector("main:not([aria-busy]) h1")?.textContent ?? (document.querySelector("main") ? "a skeleton" : "nothing"),
+  );
+
 test("Back brings the page that the address names, also after a link within that page", async () => {
   const failures = [];
   const paths = await sitemapPaths(server.baseUrl);
@@ -389,7 +394,7 @@ test("Back brings the page that the address names, also after a link within that
       followed += 1;
       const back = await heading.filter({ hasText: own }).waitFor({ timeout: 5000 }).then(() => true, () => false);
       if (back && page.url() === server.baseUrl + path + hash) continue;
-      failures.push(`${path}${hash}: Back leads to ${page.url().slice(server.baseUrl.length)} and shows ${await heading.textContent()}`);
+      failures.push(`${path}${hash}: Back leads to ${page.url().slice(server.baseUrl.length)} and shows ${await shownHeading(page)}`);
       break; // The other links are on the page that did not come.
     }
     await page.context().close();
@@ -419,7 +424,7 @@ test("Back past a link that was pressed before the page's scripts came brings th
   assert.ok(await page.evaluate(() => window.sameDocument), "the router brought the next page");
   await page.evaluate(() => history.go(-2));
   await heading.filter({ hasText: own }).waitFor({ timeout: 5000 }).catch(() => {});
-  assert.deepEqual([page.url(), await heading.textContent()], [`${server.baseUrl}/`, own]);
+  assert.deepEqual([page.url(), await shownHeading(page)], [`${server.baseUrl}/`, own]);
   await page.context().close();
 });
 

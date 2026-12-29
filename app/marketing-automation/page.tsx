@@ -143,7 +143,7 @@ export default function MarketingAutomationPage() {
           </span>
         </div>
 
-        <h1 className="page-title mt-4 lg:text-[3.4rem]">
+        <h1 className="page-title page-title-lg mt-4">
           AI 行銷內容自動化
         </h1>
         <p className="mt-3 text-lg font-medium text-ink-secondary">{workflowInternship.title}</p>
@@ -196,7 +196,7 @@ export default function MarketingAutomationPage() {
               <p className="mt-1 text-sm leading-6 text-ink-muted">結構化 JSON 輸出</p>
             </div>
             <FlowArrow />
-            <div className="surface-inset flex-1 border-[rgb(var(--accent)/0.22)] bg-[rgb(var(--accent)/0.035)] px-4 py-3.5">
+            <div className="surface-inset flex-1 surface-accent-tint px-4 py-3.5">
               <p className="font-semibold text-ink">LLM 品質檢查</p>
               <p className="mt-1 text-sm leading-6 text-ink-secondary">通過才放行</p>
             </div>
@@ -257,7 +257,7 @@ export default function MarketingAutomationPage() {
             </ul>
           </article>
 
-          <article className="surface-card border-[rgb(var(--accent)/0.22)] bg-[rgb(var(--accent)/0.035)] p-5 md:p-6">
+          <article className="surface-card surface-accent-tint p-5 md:p-6">
             <p className="mono-label text-sm text-accent">After · HTML 模板</p>
             <h3 className="card-title mt-2">文字由模板排版後再輸出成圖</h3>
             <ul className="mt-3 grid gap-2 text-[15px] leading-[1.75] text-ink">

@@ -67,7 +67,7 @@ test("viewers and drawer: however opened and closed, one at a time, and closing 
     const [visits] = fc.sample(fc.array(visit, { minLength: 5, maxLength: 7 }), { numRuns: 1, seed: Number(process.env.FC_SEED ?? 7) + cases.findIndex((item) => item.path === path && item.width === width) });
     for (const { trigger, open, compose, wait, close } of visits) {
       const button = triggers.nth(trigger);
-      const step = `${path} @${width}: ${(await button.getAttribute("aria-label")) ?? (await button.locator("h3").innerText())}, ${open}, ${wait ? "" : "at once "}${close}`;
+      const step = `${path} @${width}: ${(await button.getAttribute("aria-label")) ?? (await button.locator("h3, .card-title").innerText())}, ${open}, ${wait ? "" : "at once "}${close}`;
       await button.scrollIntoViewIfNeeded();
       // Measure from where the reader activates the control, after keyboard focus has moved.
       if (open !== "click") await button.focus();
@@ -154,7 +154,7 @@ test("every viewer shows the whole image at fit, and enlarges it by what the zoo
           const { paddingLeft, borderLeftWidth } = getComputedStyle(image);
           return {
             width: image.getBoundingClientRect().width - 2 * (parseFloat(paddingLeft) + parseFloat(borderLeftWidth)),
-            says: Number(document.querySelector('[role="dialog"] [aria-label^="目前縮放"]').textContent.replace("%", "")) / 100,
+            says: Number(document.querySelector('[role="dialog"] [data-zoom-level]').textContent.replace("%", "")) / 100,
             title: document.querySelector('[role="dialog"] h2').textContent,
             // How far it can be scrolled, and so how much of the image is out of sight.
             hidden: [image.parentElement.scrollWidth - image.parentElement.clientWidth, image.parentElement.scrollHeight - image.parentElement.clientHeight],

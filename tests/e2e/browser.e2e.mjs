@@ -1192,7 +1192,7 @@ test("Honors & awards: cards align in pairs and all offer 查看證明", async (
 
 test("Honors & awards: the scholarship opens its scan and links to the original PDF", async () => {
   const { page, context } = await open("/", PHONE);
-  const card = page.getByRole("button", { name: /查看證明：系友獎學金｜學術優良獎/ });
+  const card = page.getByRole("button", { name: /系友獎學金｜學術優良獎.*查看證明/ });
   assert.match(await card.textContent(), /2026\.12\.10.*115 學年度第一學期/);
   await card.click();
   const dialog = page.getByRole("dialog");
@@ -1209,7 +1209,7 @@ test("Honors & awards: the scholarship opens its scan and links to the original 
 
 test("Honors & awards: each course opens its own certificate and PDF", async () => {
   const { page, context } = await open("/", PHONE);
-  const card = page.getByRole("button", { name: /查看證明：系友獎學金｜專業課程成績優異獎/ });
+  const card = page.getByRole("button", { name: /系友獎學金｜專業課程成績優異獎.*查看證明/ });
   assert.match(await card.textContent(), /資料庫設計（2024\.12\.02）決策與數據分析（2025\.06\.01）/);
   await card.click();
   const dialog = page.getByRole("dialog");
@@ -1504,7 +1504,7 @@ test("every image that opens in the viewer has one cue at rest, and a certificat
 test("a certificate or award card's magnifier shows and its image grows a little on hover, and shows on keyboard focus", async () => {
   const failures = [];
   await Promise.all(
-    [["/", "#certificates li:has(h3)"], ["/conference", "#first-place button.group"]].map(async ([path, selector]) => {
+    [["/", "#certificates li:has(h3)"], ["/conference", "#first-place .group:has(button[data-gallery-trigger])"]].map(async ([path, selector]) => {
       const { page, context } = await open(path, DESKTOP, { reducedMotion: "no-preference" });
       const cards = page.locator(selector);
       const state = (card) =>

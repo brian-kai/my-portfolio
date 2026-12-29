@@ -24,8 +24,17 @@ noto_digest = "864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f"
 weights = (400, 700)
 # Those of `body` and `tabular-nums`, and what browsers use of themselves to set Latin and Chinese.
 features = ["kern", "liga", "calt", "tnum", "ccmp", "locl", "mark", "mkmk", "palt", "halt", "chws"]
-sources = "".join(path.read_text("utf-8") for path in (root / "app").rglob("*.ts*"))
-written_out = re.sub(r"\\u([0-9a-fA-F]{4})", lambda escape: chr(int(escape[1], 16)), sources)
+sources = "".join(
+    path.read_text("utf-8")
+    for directory in ("app", "components")
+    for pattern in ("*.ts*", "*.css")
+    for path in (root / directory).rglob(pattern)
+)
+written_out = re.sub(
+    r"\\u\{([0-9a-fA-F]+)\}|\\u([0-9a-fA-F]{4})",
+    lambda escape: chr(int(escape[1] or escape[2], 16)),
+    sources,
+)
 characters = "".join(sorted({c for c in written_out if not c.isascii()}))
 latin = "".join(map(chr, range(0x20, 0x7F)))
 

@@ -29,14 +29,22 @@ export function useActiveSection(
     const list = key.split(" ");
     let previous: string | null | undefined;
     let pending = 0;
+    let leavingTimer = 0;
     // Next treats a history edit as a new navigation. While a link is waiting for
     // its destination to load, even a hash edit could cancel that navigation.
     let leaving = false;
     const followLink = (event: MouseEvent) => {
       if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]");
-      if (link && !link.target && !link.hasAttribute("download") && link.origin === window.location.origin) {
+      if (link && (!link.target || link.target === "_self") && !link.hasAttribute("download") && link.origin === window.location.origin) {
         leaving = link.pathname !== window.location.pathname;
+        window.clearTimeout(leavingTimer);
+        if (leaving) {
+          window.clearTimeout(pending);
+          leavingTimer = window.setTimeout(() => {
+            leaving = false;
+          }, 2000);
+        }
       }
     };
     if (syncHash) document.addEventListener("click", followLink, true);
@@ -96,6 +104,7 @@ export function useActiveSection(
 
     return () => {
       window.clearTimeout(pending);
+      window.clearTimeout(leavingTimer);
       if (syncHash) document.removeEventListener("click", followLink, true);
       band.disconnect();
       end.disconnect();

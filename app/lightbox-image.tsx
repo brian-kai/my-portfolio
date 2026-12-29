@@ -10,7 +10,7 @@ export function ZoomBadge() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 ease-out group-hover:border-[rgb(var(--accent)/0.65)] group-hover:bg-elevated group-hover:text-accent-strong group-focus-visible:border-[rgb(var(--accent)/0.65)] group-focus-visible:bg-elevated group-focus-visible:text-accent-strong group-has-[>button:focus-visible]:border-[rgb(var(--accent)/0.65)] group-has-[>button:focus-visible]:bg-elevated group-has-[>button:focus-visible]:text-accent-strong"
+      className="pointer-events-none absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-line-default bg-[var(--bg-nav)] text-ink shadow-sm backdrop-blur-md transition duration-150 ease-out group-active:border-[rgb(var(--accent)/0.65)] group-active:bg-elevated group-active:text-accent-strong"
     >
       <Icon name="zoomIn" />
     </span>
@@ -20,7 +20,8 @@ export function ZoomBadge() {
 type ZoomButtonProps = {
   /** What the viewer shows. */
   items: ProofViewerItem[];
-  alt: string;
+  /** Accessible label for image/icon-only triggers; omit when children already supply visible text. */
+  alt?: string;
   action?: string;
   className: string;
   children: ReactNode;
@@ -31,7 +32,13 @@ export function ZoomButton({ items, alt, action = "放大檢視", className, chi
   const [index, setIndex] = useState<number | null>(null);
   return (
     <>
-      <button type="button" onClick={() => setIndex(0)} aria-label={`${action}：${alt}`} className={`cursor-zoom-in ${className}`}>
+      <button
+        type="button"
+        onClick={() => setIndex(0)}
+        aria-label={alt ? `${action}：${alt}` : undefined}
+        data-viewer-button={alt ? undefined : ""}
+        className={`cursor-zoom-in ${className}`}
+      >
         {children}
       </button>
       {index !== null ? <ProofViewer currentIndex={index} items={items} onIndexChange={setIndex} onClose={() => setIndex(null)} /> : null}
@@ -93,9 +100,9 @@ export default function LightboxImage({ image, preview = image, alt, look, round
       }`}
     >
       {framed ? (
-        <div className="media-diagram-frame">
-          <div className="media-diagram-viewport">{picture}</div>
-        </div>
+        <span className="media-diagram-frame block">
+          <span className="media-diagram-viewport block">{picture}</span>
+        </span>
       ) : (
         picture
       )}
