@@ -1148,7 +1148,7 @@ test("the homepage's cards say what they open in one set of words, and assistive
   await context.close();
 });
 
-test("Honors & awards: cards align in pairs, with a static note for course honors in place of 查看證明", async () => {
+test("Honors & awards: cards align in pairs and all offer 查看證明", async () => {
   const failures = [];
   const { page, context } = await open("/", DESKTOP);
   for (const width of [1440, 1280, 1024, 768]) {
@@ -1165,7 +1165,6 @@ test("Honors & awards: cards align in pairs, with a static note for course honor
           top: box.top,
           bottom: box.bottom,
           link: Boolean(last.closest("a, button")),
-          cursor: getComputedStyle(last).cursor,
         };
       });
     });
@@ -1182,12 +1181,9 @@ test("Honors & awards: cards align in pairs, with a static note for course honor
           if (spread > 1) failures.push(`@${width}px: the last lines of a row's cards have ${edge}s ${spread.toFixed(1)}px apart`);
         }
       }
-      const [honor, scholarship, courses, service] = cards;
-      for (const card of [honor, scholarship, service]) {
+      for (const card of cards) {
         if (!card.link || card.text !== "查看證明") failures.push(`@${width}px: missing 查看證明 action on ${card.text}`);
       }
-      if (!courses.text.includes("佐證")) failures.push(`@${width}px: the course card ends with ${courses.text}`);
-      if (courses.link || courses.cursor === "pointer") failures.push(`@${width}px: the course card's note is interactive`);
     }
   }
   await context.close();
@@ -1211,7 +1207,28 @@ test("Honors & awards: the scholarship opens its scan and links to the original 
   await context.close();
 });
 
-test("Honors & awards: interactive cards answer the pointer and end in an arrow; the static one does neither", async () => {
+test("Honors & awards: each course opens its own certificate and PDF", async () => {
+  const { page, context } = await open("/", PHONE);
+  const card = page.getByRole("button", { name: /查看證明：系友獎學金｜專業課程成績優異獎/ });
+  assert.match(await card.textContent(), /資料庫設計（2024\.12\.02）決策與數據分析（2025\.06\.01）/);
+  await card.click();
+  const dialog = page.getByRole("dialog");
+  async function checkProof(name, file) {
+    const image = dialog.getByRole("img", { name });
+    await image.evaluate((img) => img.decode());
+    assert.ok((await image.getAttribute("src")).includes(file));
+    const href = await dialog.getByRole("link", { name: "在新分頁開啟原檔" }).getAttribute("href");
+    assert.equal(href, `/file/${file}.pdf`);
+    const pdf = await page.request.get(new URL(href, server.baseUrl).href);
+    assert.ok((await pdf.body()).equals(readFileSync(`public${href}`)));
+  }
+  await checkProof(/資料庫設計｜113 學年度第一學期/, "database-design-scholarship");
+  await dialog.getByRole("button", { name: "下一張" }).click();
+  await checkProof(/決策與數據分析｜113 學年度第二學期/, "data-analysis-scholarship");
+  await context.close();
+});
+
+test("Honors & awards: interactive cards answer the pointer and end in an arrow", async () => {
   const failures = [];
   const { page, context } = await open("/", DESKTOP, { reducedMotion: "no-preference" });
   const cards = page.locator("#experience h3", { hasText: /honors\s*&\s*awards/i }).locator("xpath=following-sibling::ul[1]/li/*");

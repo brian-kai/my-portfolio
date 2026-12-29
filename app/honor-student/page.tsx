@@ -44,7 +44,7 @@ const criteria: { key: string; title: string; en: string; evidence: { text: stri
     evidence: [
       { text: `LLaMA 3 畢業專題：CIIE 2025 最佳論文獎等 ${llamaAwards.length} 項獎項`, href: "/llama-marketing-system#awards" },
       { text: "擔任畢業專題組長，規劃研究進度與分工" },
-      { text: "資料庫設計、決策與數據分析 課程優異表現" },
+      { text: "系友獎學金｜專業課程成績優異獎（資料庫設計、決策與數據分析）" },
     ],
   },
   {

@@ -85,7 +85,7 @@ export default function WorkflowPreview({ label, stages, image, alt, children }:
           ))}
         </ol>
 
-        <ZoomButton image={image} alt={alt} className="absolute inset-0 z-10 rounded-xl">
+        <ZoomButton items={[{ title: alt, image }]} alt={alt} className="absolute inset-0 z-10 rounded-xl">
           <ZoomBadge />
         </ZoomButton>
       </div>

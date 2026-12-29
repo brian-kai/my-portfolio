@@ -49,9 +49,9 @@ export const honorSharing = {
 };
 
 export const courseHonors = [
-  { title: "資料庫設計 課程優異表現", date: "2024.12", issuer: "逢甲大學" },
-  { title: "決策與數據分析 課程優異表現", date: "2025.12", issuer: "逢甲大學" },
-];
+  { proof: "databaseScholarship", title: "資料庫設計", date: "2024.12.02", semester: "113 學年度第一學期" },
+  { proof: "analysisScholarship", title: "決策與數據分析", date: "2025.06.01", semester: "113 學年度第二學期" },
+] as const;
 
 export const cieAward = {
   title: "2026 中國工程師學會學生分會工程論文競賽",

@@ -1,6 +1,6 @@
 import { minutes } from "../project-facts";
 import type { Route } from "next";
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Arrow, { arrowFor } from "../arrow-icon";
@@ -37,6 +37,9 @@ import { matrixTexts } from "../skill-work-data";
 import SkillWorkMatrix from "../skill-work-matrix";
 
 import aboutPortrait from "../image/honor-student-portrait.jpg";
+import type { ProofViewerItem } from "../viewer";
+import databaseScholarship from "../image/database-design-scholarship.jpg";
+import analysisScholarship from "../image/data-analysis-scholarship.jpg";
 import alumniScholarship from "../image/alumni-scholarship-2026.jpg";
 
 export const metadata = pageMetadata("/", siteTitle, siteDescription);
@@ -116,19 +119,15 @@ const experiences: ExperienceItemData[] = [
 
 // Awards only; leadership roles live in the timeline. The service award carries the
 // #student-association anchor that the /student-association page links back to.
-const recognitions: {
+const recognitions: ({
   kind: string;
   title: string;
   /** Text breaks between words (words()); a node sets its own line breaks. */
   detail: string | ReactNode;
   date: string;
-  href?: Route;
-  proof?: { image: StaticImageData; originalHref: string };
-  /** For an award with no page: a static label where the linked cards show 查看證明. */
-  note?: string;
   featured: boolean;
   id?: string;
-}[] = [
+} & ({ href: Route } | { proofs: ProofViewerItem[] }))[] = [
   {
     kind: "Honor Student",
     title: "校級榮譽學生",
@@ -142,33 +141,21 @@ const recognitions: {
     title: "系友獎學金｜學術優良獎",
     detail: joined(["逢甲大學工業工程與系統管理學系", "115 學年度第一學期"]),
     date: "2026.12.10",
-    proof: { image: alumniScholarship, originalHref: files.alumniScholarship },
+    proofs: [{ title: "系友獎學金｜學術優良獎", image: alumniScholarship, originalHref: files.alumniScholarship }],
     featured: false,
   },
   {
     kind: "Course Honors",
-    title: "課程優異表現 ×2",
-    // A course never parts from its date: a line breaks only after an enumeration comma or before the
-    // issuer. Top-aligned, as a clipped inline block would otherwise sit on its bottom edge.
-    detail: courseHonors.map((honor, index) => {
-      const course = `${honor.title.replace(" 課程優異表現", "")}（${honor.date}）`;
-      return index < courseHonors.length - 1 ? (
-        <span key={honor.title} className="inline-block whitespace-nowrap">{`${course}、`}</span>
-      ) : (
-        <span key={honor.title} className="inline-block align-top">
-          {joined(
-            [
-              <span key="c" className="whitespace-nowrap">{course}</span>,
-              <span key="i" className="whitespace-nowrap">{honor.issuer}</span>,
-            ],
-            "[--separator-width:1em]",
-            "｜",
-          )}
-        </span>
-      );
-    }),
+    title: "系友獎學金｜專業課程成績優異獎 ×2",
+    detail: courseHonors.map(({ title, date }) => (
+      <span key={title} className="block">{title}（{date}）</span>
+    )),
     date: "2024–2025",
-    note: "成績單／修課紀錄佐證",
+    proofs: courseHonors.map(({ title, semester, proof }) => ({
+      title: `${title}｜${semester} 專業課程成績優異獎`,
+      image: { databaseScholarship, analysisScholarship }[proof],
+      originalHref: files[proof],
+    })),
     featured: false,
   },
   {
@@ -438,7 +425,6 @@ export default function Home() {
             <h3 className="mono-label mb-4">Honors &amp; awards</h3>
             <ul data-reveal-group className="grid gap-4 md:grid-cols-2">
               {recognitions.map((item) => {
-                const interactive = item.href || item.proof;
                 const body = (
                   <>
                     <span className="flex items-center justify-between gap-3">
@@ -453,27 +439,17 @@ export default function Home() {
                     <span className="mt-1.5 text-sm leading-6 text-ink-secondary">
                       {typeof item.detail === "string" ? words(item.detail) : item.detail}
                     </span>
-                    {interactive ? (
-                      <span className="link-arrow mt-auto pt-4">查看證明 <Arrow /></span>
-                    ) : item.note ? (
-                      // A quiet label, as tall as the line of .link-arrow (14px on the body's 1.65 line height), so
-                      // the cards of a row end on one line.
-                      <p className="mt-auto flex pt-4 text-sm">
-                        <span className="inline-flex h-[1.65em] items-center rounded-md border border-line-subtle bg-white/[0.035] px-2 leading-none text-ink-muted">
-                          {item.note}
-                        </span>
-                      </p>
-                    ) : null}
+                    <span className="link-arrow mt-auto pt-4">查看證明 <Arrow /></span>
                   </>
                 );
-                const cardClass = `${interactive ? "surface-card-interactive" : "surface-inset rounded-[var(--radius-card)]"} flex h-full flex-col p-5 ${
+                const cardClass = `surface-card-interactive flex h-full flex-col p-5 ${
                   item.featured
                     ? "border-amber-300/35 bg-[linear-gradient(150deg,rgb(251_191_36/0.09),rgb(255_255_255/0.02)_60%)]"
                     : ""
                 }`;
                 return (
                   <li key={item.title} id={item.id}>
-                    {item.href ? (
+                    {"href" in item ? (
                       <Link
                         href={item.href}
                         data-tone={item.featured ? "amber" : undefined}
@@ -481,17 +457,15 @@ export default function Home() {
                       >
                         {body}
                       </Link>
-                    ) : item.proof ? (
+                    ) : (
                       <ZoomButton
-                        {...item.proof}
+                        items={item.proofs}
                         action="查看證明"
-                        alt={`${item.title}獎狀`}
+                        alt={item.title}
                         className={`${cardClass} pressable group w-full text-left`}
                       >
                         {body}
                       </ZoomButton>
-                    ) : (
-                      <div className={cardClass}>{body}</div>
                     )}
                   </li>
                 );

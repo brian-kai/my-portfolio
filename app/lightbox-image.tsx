@@ -3,7 +3,7 @@
 import Image, { type StaticImageData } from "next/image";
 import { useState, type ReactNode } from "react";
 import Icon from "./components/icons";
-import ProofViewer from "./viewer";
+import ProofViewer, { type ProofViewerItem } from "./viewer";
 
 /** The magnifier on a picture that opens in the viewer: always visible, so that it reads as zoomable on touch screens too. */
 export function ZoomBadge() {
@@ -19,23 +19,22 @@ export function ZoomBadge() {
 
 type ZoomButtonProps = {
   /** What the viewer shows. */
-  image: StaticImageData;
+  items: ProofViewerItem[];
   alt: string;
-  originalHref?: string;
   action?: string;
   className: string;
   children: ReactNode;
 };
 
-/** A button that opens one image in the viewer. */
-export function ZoomButton({ image, alt, originalHref, action = "放大檢視", className, children }: ZoomButtonProps) {
-  const [isOpen, setIsOpen] = useState(false);
+/** A button that opens a gallery in the viewer. */
+export function ZoomButton({ items, alt, action = "放大檢視", className, children }: ZoomButtonProps) {
+  const [index, setIndex] = useState<number | null>(null);
   return (
     <>
-      <button type="button" onClick={() => setIsOpen(true)} aria-label={`${action}：${alt}`} className={`cursor-zoom-in ${className}`}>
+      <button type="button" onClick={() => setIndex(0)} aria-label={`${action}：${alt}`} className={`cursor-zoom-in ${className}`}>
         {children}
       </button>
-      {isOpen ? <ProofViewer currentIndex={0} items={[{ title: alt, image, alt, originalHref }]} onClose={() => setIsOpen(false)} /> : null}
+      {index !== null ? <ProofViewer currentIndex={index} items={items} onIndexChange={setIndex} onClose={() => setIndex(null)} /> : null}
     </>
   );
 }
@@ -87,7 +86,7 @@ export default function LightboxImage({ image, preview = image, alt, look, round
 
   return (
     <ZoomButton
-      image={image}
+      items={[{ title: alt, image }]}
       alt={alt}
       className={`pressable-subtle group relative isolate block w-full transition duration-150 ease-out ${
         framed ? "rounded-[var(--radius-card)]" : `overflow-hidden ${rounded} ${look === "paper" ? "bg-white" : "bg-cell"}`
