@@ -36,7 +36,7 @@ export function Button({ label, arrow, className }: { label: string; arrow?: Arr
   );
 }
 
-/** components/BrandLogo.tsx: the mark, the name and the role. */
+/** app/components/brand-logo.tsx: the mark, the name and the role. */
 export function Brand() {
   return (
     <span className="-mx-1.5 inline-flex min-w-0 items-center gap-3 px-1.5 py-1">

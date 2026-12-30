@@ -26,9 +26,8 @@ weights = (400, 700)
 features = ["kern", "liga", "calt", "tnum", "ccmp", "locl", "mark", "mkmk", "palt", "halt", "chws"]
 sources = "".join(
     path.read_text("utf-8")
-    for directory in ("app", "components")
     for pattern in ("*.ts*", "*.css")
-    for path in (root / directory).rglob(pattern)
+    for path in (root / "app").rglob(pattern)
 )
 written_out = re.sub(
     r"\\u\{([0-9a-fA-F]+)\}|\\u([0-9a-fA-F]{4})",

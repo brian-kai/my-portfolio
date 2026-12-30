@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { nextBackToTop, type BackToTopState } from "../lib/ui";
 import Icon from "./components/icons";
+import { scrollBehavior } from "./scroll-to-section";
 import { usePageView } from "./use-page-view";
 
 /**
@@ -26,8 +27,7 @@ export default function BackToTop() {
 
   const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
 
     if (window.location.hash) {
       window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);

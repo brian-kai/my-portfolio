@@ -84,11 +84,11 @@ export function nextBackToTop(
   state: BackToTopState,
   view: PageView,
 ): BackToTopState {
-  const { scrollY, viewportHeight, pageHeight } = view;
+  const { scrollY, viewportHeight } = view;
   const delta = scrollY - state.anchorY;
   let visible = state.visible;
   if (scrollY <= viewportHeight * 0.6) visible = false;
-  else if (scrollY + viewportHeight >= pageHeight - PAGE_END_SLACK || delta < -SCROLL_INTENT) visible = true;
+  else if (atPageEnd(view) || delta < -SCROLL_INTENT) visible = true;
   else if (delta > SCROLL_INTENT) visible = false;
   return { visible, anchorY: Math.abs(delta) > SCROLL_INTENT ? scrollY : state.anchorY };
 }

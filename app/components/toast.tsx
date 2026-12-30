@@ -64,7 +64,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const show = useCallback((toast: Toast) => {
     const id = ++lastId.current;
-    setToasts((shown) => [...(MAX_TOASTS > 1 ? shown.slice(1 - MAX_TOASTS) : []), { ...toast, id }]);
+    setToasts((shown) => [...shown.slice(1 - MAX_TOASTS), { ...toast, id }]);
   }, []);
   const dismiss = useCallback((id: number) => setToasts((shown) => shown.filter((toast) => toast.id !== id)), []);
 

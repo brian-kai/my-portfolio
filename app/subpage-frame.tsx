@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import ActiveSectionNav from "./active-section-nav";
+import BrandLogo from "./components/brand-logo";
 import PageBackdrop from "./components/page-backdrop";
 import PageEnd from "./components/page-end";
 import ScrollToHash from "./components/scroll-to-hash";
 import MobileMenu from "./mobile-menu";
 import PageReveal from "./page-reveal";
 import ScrollProgress from "./scroll-progress";
-import BrandLogo from "@/components/BrandLogo";
 import ResumeButton from "./resume-button";
 import { wayBack, type DetailPath } from "./detail-pages";
 import type { SectionLink } from "./site-links";

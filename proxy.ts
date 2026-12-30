@@ -20,6 +20,7 @@ const routerLimiter = new RateLimiter({ maxRequests: 600, windowMs: 60_000 });
 const probeLimiter = new RateLimiter({ maxRequests: 15, windowMs: 60_000 });
 
 const NOINDEX = { "X-Robots-Tag": "noindex, nofollow" };
+const ALLOW = { Allow: "GET, HEAD, OPTIONS" };
 
 function rateLimitHeaders({ limit, remaining, resetAt }: RateLimitResult): Record<string, string> {
   return {
@@ -54,19 +55,19 @@ export function proxy(request: NextRequest) {
     const probeRate = probeLimiter.check(clientIp);
     if (!probeRate.allowed) return tooManyRequests(probeRate, NOINDEX);
     if (isProbe) return refuse(403, "Forbidden", NOINDEX);
-    if (!isAllowedMethod(request.method)) return refuse(405, "Method Not Allowed", { Allow: "GET, HEAD, OPTIONS", ...NOINDEX });
+    if (!isAllowedMethod(request.method)) return refuse(405, "Method Not Allowed", { ...ALLOW, ...NOINDEX });
     return refuse(404, "Not Found", NOINDEX);
   }
 
   // 3) Pages are read-only. Next.js has no handler for OPTIONS (pages answer 400, public files
   //    500), so the proxy answers it.
   if (!isAllowedMethod(request.method)) {
-    return refuse(405, "Method Not Allowed", { Allow: "GET, HEAD, OPTIONS" });
+    return refuse(405, "Method Not Allowed", ALLOW);
   }
   if (request.method === "OPTIONS") {
     return new NextResponse(null, {
       status: 204,
-      headers: { Allow: "GET, HEAD, OPTIONS", "Cache-Control": "no-store" },
+      headers: { ...ALLOW, "Cache-Control": "no-store" },
     });
   }
 

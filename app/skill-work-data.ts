@@ -1,7 +1,7 @@
 import { automation } from "./project-facts";
 import { files, sites, type Href } from "./site-links";
 
-export type Work = {
+type Work = {
   title: string;
   href: Href;
   skills: string[];

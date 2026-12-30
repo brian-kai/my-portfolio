@@ -53,13 +53,6 @@ export const courseHonors = [
   { proof: "analysisScholarship", title: "決策與數據分析", date: "2025.06.01", semester: "113 學年度第二學期" },
 ] as const;
 
-export const cieAward = {
-  title: "2026 中國工程師學會學生分會工程論文競賽",
-  result: "Honorable Award — Industrial Engineering Division",
-  date: "2026.07",
-  project: "基於 LLaMA 3 模型結合消費者偏好生成個人化產品行銷文案模式",
-};
-
 export const automationMetrics = [
   { value: minutes, label: "分鐘 / 篇內容" },
   { value: `${automation.success}%`, label: "工作流程執行成功率" },
