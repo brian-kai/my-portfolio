@@ -33,7 +33,7 @@ if (typeof window !== "undefined") {
 }
 
 /** What the URL's #hash names, once it is on the page. */
-function hashTarget(): HTMLElement | null {
+export function hashTarget(): HTMLElement | null {
   try {
     return document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
   } catch {

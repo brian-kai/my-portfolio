@@ -43,8 +43,7 @@ function hold(href: string, section: HTMLElement) {
     notify();
   };
 
-  // Where scrollIntoView() puts a section's top.
-  const landing = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const landing = navClearance();
   let closest = Infinity;
   let since = 0;
   let frames = 0;
@@ -69,13 +68,14 @@ function hold(href: string, section: HTMLElement) {
   frame = window.requestAnimationFrame(watch);
 }
 
-/**
- * In-page navigation shared by the desktop section navs and the mobile menu.
- *
- * scrollIntoView() honours the page's scroll-padding-top, so the target lands below the
- * fixed nav exactly where a plain #hash link would put it. The URL is replaced rather
- * than pushed, so Back leaves the page instead of stepping through sections.
- */
+/** The page's scroll-padding-top (px): the fixed nav's clearance, where scrollIntoView() puts a section's top. */
+export const navClearance = () => Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+
+/** Smooth, or at once for a reader who prefers reduced motion. */
+export const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+/** Whether a click is the browser's to answer, such as one that opens a new tab. */
 export const isModifiedClick = (event: {
   button: number;
   metaKey: boolean;
@@ -84,13 +84,19 @@ export const isModifiedClick = (event: {
   shiftKey: boolean;
 }) => event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey;
 
+/**
+ * In-page navigation shared by the desktop section navs and the mobile menu.
+ *
+ * scrollIntoView() honours the page's scroll-padding-top, so the target lands below the
+ * fixed nav exactly where a plain #hash link would put it. The URL is replaced rather
+ * than pushed, so Back leaves the page instead of stepping through sections.
+ */
 export function scrollToSection(href: string) {
   const section = document.querySelector<HTMLElement>(href);
   if (!section) return;
 
   hold(href, section);
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  section.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  section.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   window.history.replaceState(null, "", href);
   notify();
 
@@ -100,6 +106,13 @@ export function scrollToSection(href: string) {
     if (!section.hasAttribute("tabindex")) section.setAttribute("tabindex", "-1");
     section.focus({ preventScroll: true });
   });
+}
+
+/** A click on a section's link in the desktop navs. The drawer (app/mobile-menu.tsx) also closes on one. */
+export function followSectionLink(event: React.MouseEvent, href: string) {
+  if (isModifiedClick(event)) return;
+  event.preventDefault();
+  scrollToSection(href);
 }
 
 /**

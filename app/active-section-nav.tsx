@@ -1,6 +1,6 @@
 "use client";
 
-import { isModifiedClick, scrollToSection } from "./scroll-to-section";
+import { followSectionLink } from "./scroll-to-section";
 import type { SectionLink } from "./site-links";
 import { useActiveSection } from "./use-active-section";
 
@@ -14,11 +14,7 @@ export default function ActiveSectionNav({ items }: { items: readonly SectionLin
         <a
           key={item.href}
           href={item.href}
-          onClick={(event) => {
-            if (isModifiedClick(event)) return;
-            event.preventDefault();
-            scrollToSection(item.href);
-          }}
+          onClick={(event) => followSectionLink(event, item.href)}
           aria-current={activeHref === item.href ? "true" : undefined}
           className="nav-link"
         >

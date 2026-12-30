@@ -7,6 +7,7 @@ import { nextView, type ExperienceGroup, type TimelineView } from "../lib/timeli
 import Arrow, { arrowFor } from "./arrow-icon";
 import DateRange from "./components/date-range";
 import { joined } from "./components/line-breaks";
+import { navClearance } from "./scroll-to-section";
 
 const experienceKinds = {
   Work: {
@@ -220,9 +221,7 @@ export default function ExperienceTimeline({ items }: { items: ExperienceItemDat
     const button = toggleRef.current;
     if (!button) return;
     const { top, bottom } = button.getBoundingClientRect();
-    // The nav's clearance: the scroll-padding-top that scrollIntoView() honours too.
-    const navClearance = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    if (top < navClearance || bottom > window.innerHeight) button.scrollIntoView({ block: "nearest" });
+    if (top < navClearance() || bottom > window.innerHeight) button.scrollIntoView({ block: "nearest" });
   }, [expanded]);
 
   return (

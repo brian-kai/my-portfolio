@@ -4,6 +4,7 @@ import { useEffect, useReducer, type ReactNode } from "react";
 import Arrow from "./arrow-icon";
 import { cardOf, firstSkillView, markedSkill, nextSkillView, worksUsing, type SkillAction, type SkillView } from "../lib/skills";
 import { isExternalHref } from "../lib/ui";
+import { navClearance, scrollBehavior } from "./scroll-to-section";
 import { categories, defaultSkill, type SkillCategory } from "./skill-work-data";
 import SmartLink from "./smart-link";
 
@@ -44,11 +45,9 @@ export default function SkillWorkMatrix({ wrapped }: { wrapped: Record<string, R
     const list = category ? document.getElementById(worksIdFor(category)) : null;
     if (!list) return;
 
-    const navClearance = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const { top, bottom } = list.getBoundingClientRect();
-    if (top >= navClearance && bottom <= window.innerHeight) return;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    list.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
+    if (top >= navClearance() && bottom <= window.innerHeight) return;
+    list.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
   }, [selected, byReader]);
 
   return (

@@ -1,7 +1,7 @@
 "use client";
 
 import { sideNavLink } from "./home-layout";
-import { isModifiedClick, scrollToSection } from "./scroll-to-section";
+import { followSectionLink } from "./scroll-to-section";
 import type { SectionLink } from "./site-links";
 import { useActiveSection } from "./use-active-section";
 
@@ -24,11 +24,7 @@ export default function SideNav({ items }: { items: readonly SectionLink[] }) {
           <li key={item.href}>
             <a
               href={item.href}
-              onClick={(event) => {
-                if (isModifiedClick(event)) return;
-                event.preventDefault();
-                scrollToSection(item.href);
-              }}
+              onClick={(event) => followSectionLink(event, item.href)}
               aria-current={activeHref === item.href ? "true" : undefined}
               className={sideNavLink}
             >

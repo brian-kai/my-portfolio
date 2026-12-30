@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { READING_LINE } from "../lib/ui";
-import { findActiveSection, watchClickedSection } from "./scroll-to-section";
+import { hashTarget } from "./components/scroll-to-hash";
+import { findActiveSection, isModifiedClick, watchClickedSection } from "./scroll-to-section";
 
 /** Marks the point PAGE_END_SLACK px (lib/ui.ts) above the end of the page; app/components/page-end.tsx. */
 const PAGE_END_MARKER = "[data-page-end]";
@@ -34,7 +35,7 @@ export function useActiveSection(
     // its destination to load, even a hash edit could cancel that navigation.
     let leaving = false;
     const followLink = (event: MouseEvent) => {
-      if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      if (isModifiedClick(event)) return;
       const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]");
       if (link && (!link.target || link.target === "_self") && !link.hasAttribute("download") && link.origin === window.location.origin) {
         leaving = link.pathname !== window.location.pathname;
@@ -62,25 +63,18 @@ export function useActiveSection(
       window.clearTimeout(pending);
       const { href, hash, pathname, search } = window.location;
       if (current === hash) return;
-      let hashTarget: HTMLElement | null = null;
-      if (hash.length > 1) {
-        try {
-          hashTarget = document.getElementById(decodeURIComponent(hash.slice(1)));
-        } catch {
-          hashTarget = null;
-        }
-      }
+      const target = hashTarget();
       // Keep a more specific anchor inside the active section (e.g. /conference#first-place inside #awards)
       // until the reader scrolls to another section or back to the top.
       const currentSection = current?.startsWith("#") ? document.querySelector(current) : null;
-      if (currentSection && hashTarget && window.scrollY > 0 && currentSection.contains(hashTarget)) return;
+      if (currentSection && target && window.scrollY > 0 && currentSection.contains(target)) return;
 
       // Above the first section (or at scrollY === 0), only clear a section hash or an anchor inside one
       // of the tracked sections — never an unrelated hash such as #content (skip link).
       const next = current && window.scrollY > 0 ? current : null;
       const hashBelongsToSections =
         list.includes(hash) ||
-        Boolean(hashTarget && list.some((item) => item.startsWith("#") && document.querySelector(item)?.contains(hashTarget)));
+        Boolean(target && list.some((item) => item.startsWith("#") && document.querySelector(item)?.contains(target)));
       if (!next && !hashBelongsToSections) return;
 
       // A keyboard activation can focus (and scroll to) a link just before the click.
