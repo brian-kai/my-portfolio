@@ -7,7 +7,7 @@ import { access } from "node:fs/promises";
 import test from "node:test";
 import sitemap from "../../app/sitemap";
 import { categories, defaultSkill } from "../../app/skill-work-data";
-import { automationMetrics, cieAward, courseHonors, education, honorSharing, workflowInternship } from "../../app/resume-highlights";
+import { automationMetrics, courseHonors, education, honorSharing, workflowInternship } from "../../app/resume-highlights";
 import { isSafeHref } from "../../lib/security";
 import { pageRoutes } from "../site-surface";
 
@@ -103,7 +103,6 @@ test("every date in the shared résumé data is a real month and every range run
   for (const text of [
     workflowInternship.period,
     honorSharing.period,
-    cieAward.date,
     ...courseHonors.map((honor) => honor.date),
     ...education.map((item) => item.period),
   ]) {
