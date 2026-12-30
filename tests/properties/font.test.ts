@@ -3,17 +3,11 @@ import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 
 const again = "Run python3 scripts/subset-font.py";
-const sources = (
-  await Promise.all(
-    ["app", "components"].map(async (dir) =>
-      Promise.all(
-        (await readdir(dir, { recursive: true }))
-          .filter((entry) => /\.(tsx?|css)$/.test(entry))
-          .map(async (entry) => ({ path: `${dir}/${entry}`, text: await readFile(`${dir}/${entry}`, "utf8") })),
-      ),
-    ),
-  )
-).flat();
+const sources = await Promise.all(
+  (await readdir("app", { recursive: true }))
+    .filter((entry) => /\.(tsx?|css)$/.test(entry))
+    .map(async (entry) => ({ path: `app/${entry}`, text: await readFile(`app/${entry}`, "utf8") })),
+);
 
 test("the fonts were cut with every character of the site's own text", async () => {
   const covered = new Set(await readFile("app/fonts/characters.txt", "utf8"));

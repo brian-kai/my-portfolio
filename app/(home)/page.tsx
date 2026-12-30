@@ -12,6 +12,7 @@ import { homeLayout as layout } from "../home-layout";
 
 import BackToTop from "../back-to-top";
 import CertificatesSection from "../certificates-section";
+import BrandLogo from "../components/brand-logo";
 import DateRange from "../components/date-range";
 import { joined } from "../components/line-breaks";
 import PageBackdrop from "../components/page-backdrop";
@@ -31,7 +32,6 @@ import ResumeButton from "../resume-button";
 import ScrollProgress from "../scroll-progress";
 import SideNav from "../side-nav";
 import SidebarSocial from "../sidebar-social";
-import BrandLogo from "@/components/BrandLogo";
 import SiteFooter from "../site-footer";
 import { matrixTexts } from "../skill-work-data";
 import SkillWorkMatrix from "../skill-work-matrix";

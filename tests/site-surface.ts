@@ -19,7 +19,7 @@ const toPosix = (from: string, file: string) => path.relative(from, file).split(
 
 /** The app's own TypeScript, e.g. "app/layout.tsx" and "lib/ui.ts". */
 export async function sourceFiles(): Promise<string[]> {
-  const nested = await Promise.all(["app", "components", "lib"].map((directory) => walk(path.join(root, directory))));
+  const nested = await Promise.all(["app", "lib"].map((directory) => walk(path.join(root, directory))));
   return nested.flat().map((file) => toPosix(root, file)).filter((file) => /\.tsx?$/.test(file)).sort();
 }
 

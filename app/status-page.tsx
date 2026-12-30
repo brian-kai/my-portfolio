@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import BrandLogo from "./components/brand-logo";
 import PageBackdrop from "./components/page-backdrop";
 import { copyright } from "./site-config";
-import BrandLogo from "@/components/BrandLogo";
 
 /** The frame of the error and not-found pages: the site's header, one centred column and a footer. */
 export default function StatusPage({ children }: { children: ReactNode }) {

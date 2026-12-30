@@ -1,8 +1,8 @@
 import Arrow from "./arrow-icon";
+import BrandLogo from "./components/brand-logo";
 import { container } from "./home-layout";
 import { copyright } from "./site-config";
 import { files, homeSections, sites } from "./site-links";
-import BrandLogo from "@/components/BrandLogo";
 import SmartLink from "./smart-link";
 
 // In the Contact section's order.
